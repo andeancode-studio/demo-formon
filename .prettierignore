@@ -1,0 +1,13 @@
+# Generated
+dist/
+.astro/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.lighthouseci/
+.wrangler/
+pnpm-lock.yaml
+
+# Documentation is written by hand: Prettier must not rewrite it.
+*.md
