@@ -1,0 +1,100 @@
+# Plan — Demo Formón
+
+> Bloques en orden, cada uno con su objetivo, las herramientas que usa y su criterio de terminado. Un bloque = una rama = un issue = un PR.
+> **Los prompts para Claude Code no van aquí:** se preparan en el chat de decisiones al empezar cada bloque, según cómo vaya el proyecto.
+> Versión 1.1 · 30-nov-2026 · Meta: **v1.0.0 publicada el 13-dic** · Sesiones: lunes, miércoles y viernes, 5–10 p. m.
+
+## Calendario
+
+| Sesión | Bloques |
+|---|---|
+| Lun 30-nov | B0 Entorno y repo · B1 Esqueleto y calidad (inicio) |
+| Mié 2-dic | B1 (fin y despliegue) · B2 Dominio y catálogo |
+| Vie 4-dic | B3 Diseño base · B4 Catálogo y ficha (inicio) |
+| Lun 7-dic | B4 (fin) · B5 Cotizador |
+| Mié 9-dic | B6 Inicio, A medida y El taller · B7 AndeanCode |
+| Vie 11-dic | B8 Fotos reales · B9 Pulido, auditoría y lanzamiento |
+| Sáb 12 / dom 13 | Colchón · etiqueta `v1.0.0` |
+
+**Fuera de Claude Code** (antes del 4-dic): P-04 verificar el nombre · P-08 escoger las fotos · P-01 precios · P-02 hablar con Juan Camilo.
+
+## Herramientas de diseño en el flujo
+
+Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verificar → auditar** (en esta demo no se anima con GSAP, D-22).
+
+| Herramienta | Cuándo se usa en Formón |
+|---|---|
+| **frontend-design** (skill) | En todo bloque con interfaz (B3–B7), siempre **siguiendo `DISENO.md`** |
+| **Playwright MCP** (que Claude mire la página) | **Una vez al final** de cada bloque con interfaz: móvil 390 px y escritorio 1440 px, capturas y correcciones. No después de cada ajuste pequeño (gasta mucho) |
+| **web-design-guidelines** (skill) | Antes del PR de B4, B5 y B6, y una auditoría completa de `src/` en B9 |
+| Playwright Test (las pruebas e2e del repo) | En todos los bloques, dentro de `pnpm ci`. **No es lo mismo** que el Playwright MCP: uno son pruebas automáticas del proyecto y el otro, los ojos de Claude |
+| find-skills | Solo si aparece una necesidad nueva. Nunca instala nada sin aprobación |
+
+## Cómo trabajar cada bloque
+
+1. Pedir en el chat de decisiones el prompt del bloque.
+2. Crear el issue del bloque y la rama: `git switch main && git pull && git switch -c <rama>`.
+3. Abrir **un chat nuevo** de Claude Code, activar el **modo Plan** y pegar el prompt.
+4. Revisar el plan y aprobarlo. Claude Code implementa; **pedirle que explique todo lo que no entiendas** antes de aceptar.
+5. `pnpm ci` en verde → commit (Conventional Commits en español, con cuerpo) → `git push -u origin <rama>` → PR con la plantilla y `Closes #N`.
+6. Revisar la vista previa de Cloudflare **en el celular**, completar la autorrevisión de la plantilla → *squash merge*.
+7. Marcar el bloque como hecho aquí y contar en el chat de decisiones cómo fue.
+
+---
+
+## B0 · Entorno y repositorio — `docs/initial-docs`
+**Sin Claude Code (≈ 1 h).**
+1. Instalar todo según `docs/INSTALACION.md` y confirmar con `/skills` y `/mcp` en Claude Code que aparecen frontend-design, web-design-guidelines y Playwright.
+2. Crear en GitHub `andeancode-studio/demo-formon`: **público**, sin README, sin licencia y sin `.gitignore`.
+3. Clonarlo en `C:\dev\andeancode\demo-formon`, crear la rama `docs/initial-docs` y copiar la documentación.
+4. Commit `docs: agrega la documentación inicial del proyecto` (con cuerpo) → push → PR → merge.
+5. En *Settings*: dejar **solo "Allow squash merging"** y activar **"Automatically delete head branches"**.
+
+**Terminado cuando:** la documentación está en `main` mediante un PR. ☐
+
+## B1 · Esqueleto y calidad — `chore/project-setup`
+**Objetivo:** proyecto Astro 6 creado con todas las herramientas de calidad y el CI funcionando **antes** de cualquier funcionalidad.
+**Incluye:** Astro 6 + TypeScript estricto + Preact + Tailwind 4 + sitemap; ESLint, Prettier, Vitest, Playwright Test + axe; scripts de `ARQUITECTURA.md` §7; `.nvmrc`, `packageManager`, `.editorconfig`, `.gitattributes`, `.vscode/extensions.json`; estructura de carpetas; página temporal; `ci.yml` (lint, tipos, pruebas, build, e2e, lychee, Lighthouse CI, título del PR) y Dependabot.
+**Después, a mano:** conectar el repo a Cloudflare (Workers Builds), comprobar la URL `*.workers.dev` y la vista previa, crear el **ruleset** de `main` y activar Web Analytics.
+**Terminado cuando:** CI en verde, sitio publicado y ruleset activo. ☐
+
+## B2 · Dominio y catálogo — `feat/catalog-domain`
+**Objetivo:** el corazón del sitio sin interfaz: tipos, reglas y datos.
+**Incluye:** `domain/` (catálogos fijos, `formatCop`, validación del pedido, `buildQuoteMessage`, `buildWhatsAppUrl` y la **geometría del plano de medidas**) con pruebas; esquema Zod de la colección; los 16 JSON con `priceFrom: null` e imagen de relleno; `data/catalog-repository.ts`.
+**Terminado cuando:** cobertura ≥ 90 % en `domain/`, los 16 JSON validan y un JSON roto hace fallar el build. ☐
+
+## B3 · Diseño base y layout — `feat/base-layout`
+**Herramientas:** frontend-design (con `DISENO.md`) → Playwright MCP al final.
+**Incluye:** variables de diseño en Tailwind, Archivo con la Fonts API (anchos expandido, normal y condensado), logo de Formón en SVG y favicon; `BaseLayout`, `Header` (menú accesible), `Footer`, `WhatsAppFab`, `Seo`; componentes base (botones, muestra de madera, nota "De ejemplo"); **`MeasurePlan`**; páginas 404 y privacidad.
+**Terminado cuando:** layout correcto a 390 y 1440 px, 0 errores de axe, menú usable con teclado y `MeasurePlan` dibujando bien varias medidas. ☐
+
+## B4 · Catálogo y ficha — `feat/catalog-pages`
+**Herramientas:** frontend-design → Playwright MCP → web-design-guidelines (archivos del bloque).
+**Incluye:** `/catalogo`, `/catalogo/[categoria]`, ficha; isla `WoodFilter`; galería; muestras de madera que cambian el precio "desde"; selector de tamaño que **redibuja el plano**; botón a `/cotizar?mueble=slug`; JSON-LD `Product`; e2e del filtro y de la navegación.
+**Terminado cuando:** RF-01 a RF-04 cumplen su criterio. ☐
+
+## B5 · Cotizador — `feat/quote-form`
+**Herramientas:** frontend-design → Playwright MCP → web-design-guidelines.
+**Incluye:** isla `QuoteForm` por pasos, preselección por `?mueble=`, el plano de medidas en vivo en el paso de medidas, validación accesible, vista previa como nota de pedido, diálogo de modo demo y `wa.me`; e2e de punta a punta.
+**Terminado cuando:** RF-05 a RF-08 cumplen su criterio. ☐
+
+## B6 · Inicio, A medida y El taller — `feat/content-pages`
+**Herramientas:** frontend-design → Playwright MCP → web-design-guidelines.
+**Incluye:** las tres páginas con las secciones de `DISENO.md` §5 y los textos de `CONTENIDO.md` §7–§8; la **cota animada de la portada** (único movimiento automático, con `prefers-reduced-motion`); preguntas frecuentes con `<details>`; `StaticMap` con imagen de relleno.
+**Terminado cuando:** las 3 páginas están completas a 390 y 1440 px, con 0 errores de axe. ☐
+
+## B7 · Integración AndeanCode — `feat/agency-integration`
+**Herramientas:** Playwright MCP al final.
+**Incluye:** `agency.config.ts`, `AgencyBanner`, `SiteInfoDialog`, `tracking.ts` con pruebas y los 4 eventos; e2e de `?r=` y del panel con teclado.
+**Terminado cuando:** RF-10 a RF-12 cumplen su criterio. ☐
+
+## B8 · Fotos reales y créditos — `feat/real-photos`
+**Antes, tú:** tener las ~35 fotos (P-08) con la URL de origen de cada una.
+**Incluye:** reemplazar todos los rellenos, `alt` descriptivos, `CREDITOS.md` completo, mapa estático de OpenStreetMap con atribución, imágenes Open Graph; ninguna imagen de más de 200 KB en móvil. Playwright MCP al final para revisar el conjunto.
+**Terminado cuando:** no queda ningún relleno y `CREDITOS.md` está completo. ☐
+
+## B9 · Pulido, auditoría y lanzamiento — `chore/release-v1`
+**Herramientas:** web-design-guidelines (auditoría completa de `src/`) → Playwright MCP (recorrido final en móvil y escritorio).
+**Incluye:** recorrer el criterio de terminado de `ALCANCE.md` §8, corregir los hallazgos de la auditoría, ajustar Lighthouse, README con capturas y notas de la versión.
+**Después, a mano:** merge → etiqueta `v1.0.0` y Release → Lighthouse en la URL publicada desde el celular → avisarle a Juan Camilo para la revisión cruzada (`ARQUITECTURA.md` §8.4).
+**Terminado cuando:** se cumple todo `ALCANCE.md` §8. ☐

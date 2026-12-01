@@ -1,0 +1,190 @@
+# Arquitectura — Demo Formón
+
+> Cómo está construido el sitio y por qué. Si cambias algo de aquí, registra la decisión en `DECISIONES.md`.
+> Versión 1.1 · 30-nov-2026
+
+## 1. Vista general
+
+Formón es un **sitio estático**: no tiene servidor, ni API, ni base de datos. Todo el HTML se genera **al construir** el proyecto y Cloudflare lo entrega desde su red.
+
+```
+  REPOSITORIO                          CONSTRUCCIÓN (pnpm build)              PUBLICACIÓN
+  ─────────────                        ───────────────────────────           ─────────────
+  src/content/muebles/*.json  ──┐      Astro lee y valida el catálogo (Zod)   Cloudflare Workers
+  src/pages/*.astro           ──┼────► arma el HTML de cada página      ───►  (archivos estáticos)
+  src/assets/ (fotos)         ──┘      optimiza fotos (AVIF/WebP)                    │
+                                        empaqueta las islas (Preact)                 ▼
+                                        → carpeta dist/                       Celular del visitante
+                                                                              (HTML + muy poco JS)
+```
+
+**Islas:** casi todo es HTML sin JavaScript. Solo dos partes son interactivas y cargan Preact: el **cotizador** y el **filtro por madera**. El panel de la agencia usa el elemento nativo `<dialog>` con un script mínimo.
+
+## 2. Stack
+
+| Capa | Tecnología | Versión | Para qué |
+|---|---|---|---|
+| Entorno | Node.js | 24.22.3 LTS | Ejecutar todo |
+| Paquetes | pnpm | 11.x (fijada en `packageManager`) | Dependencias reproducibles |
+| Framework | Astro | 6.x | Páginas, colecciones de contenido, imágenes, fuentes |
+| Islas | Preact (`@astrojs/preact`) | 10.x / integración 6.x | Cotizador y filtro |
+| Lenguaje | TypeScript | La que exige Astro 6, modo `strict` | Tipos |
+| Estilos | Tailwind CSS (`@tailwindcss/vite`) | 4.x | Diseño |
+| Validación | Zod (incluido en Astro) | — | Esquema del catálogo y del formulario |
+| Pruebas unitarias | Vitest | Actual | Dominio |
+| Pruebas e2e | Playwright + `@axe-core/playwright` | Actual | Flujos y accesibilidad |
+| Calidad | ESLint (+ `eslint-plugin-astro`, `jsx-a11y`), Prettier (+ `prettier-plugin-astro`, `prettier-plugin-tailwindcss`) | Actual | Lint y formato |
+| Auditoría | Lighthouse CI, lychee | Actual | Rendimiento/SEO/a11y y enlaces rotos en CI |
+| Hosting | Cloudflare Workers (archivos estáticos) + Wrangler | Actual | Publicación y vistas previas |
+| Analítica | Cloudflare Web Analytics | — | Visitas sin cookies |
+
+Las versiones exactas quedan en `pnpm-lock.yaml`. **No se agregan dependencias sin aprobación de Samuel** (ver `CLAUDE.md`).
+
+## 3. Estructura de carpetas
+
+```
+demo-formon/
+├── .github/
+│   ├── workflows/ci.yml            # lint, tipos, pruebas, build, e2e, enlaces, Lighthouse
+│   ├── pull_request_template.md
+│   └── dependabot.yml
+├── docs/                           # esta documentación
+├── public/                         # favicon, robots.txt, imagen Open Graph por defecto
+├── src/
+│   ├── domain/                     # ① DOMINIO: tipos y reglas puras (sin Astro ni Preact)
+│   │   ├── catalog.ts              #    Furniture, Category, Wood, Finish (tipos + catálogos fijos)
+│   │   ├── quote.ts                #    Quote (pedido) + validación
+│   │   ├── whatsapp.ts             #    buildQuoteMessage(), buildWhatsAppUrl()
+│   │   ├── money.ts                #    formatCop()
+│   │   ├── measure-plan.ts         #    geometría del plano de medidas (caja en perspectiva + cotas)
+│   │   └── *.test.ts               #    pruebas unitarias al lado del código
+│   ├── content/
+│   │   └── muebles/*.json          # ② DATOS: un archivo por mueble
+│   ├── content.config.ts           #    esquema Zod de la colección
+│   ├── data/
+│   │   └── catalog-repository.ts   # ③ ACCESO A DATOS: única capa que importa astro:content
+│   ├── agency/                     # ④ AGENCIA: config, franja, panel, rastreo (ver §8)
+│   │   ├── agency.config.ts
+│   │   ├── tracking.ts
+│   │   ├── AgencyBanner.astro
+│   │   └── SiteInfoDialog.astro
+│   ├── components/                 # ⑤ PRESENTACIÓN
+│   │   ├── ui/                     #    Button, WoodSwatch, ExampleNote, MeasurePlan…
+│   │   ├── layout/                 #    Header, Footer, WhatsAppFab, Seo
+│   │   ├── catalog/                #    FurnitureCard, FurnitureGallery…
+│   │   └── islands/                #    QuoteForm.tsx, WoodFilter.tsx (Preact)
+│   ├── layouts/BaseLayout.astro
+│   ├── pages/                      # ⑥ PÁGINAS: solo componen; sin lógica de negocio
+│   │   ├── index.astro
+│   │   ├── catalogo/index.astro
+│   │   ├── catalogo/[categoria]/index.astro
+│   │   ├── catalogo/[categoria]/[mueble].astro
+│   │   ├── cotizar.astro · a-medida.astro · taller.astro · privacidad.astro · 404.astro
+│   ├── assets/                     # fotos que Astro optimiza
+│   └── styles/global.css           # Tailwind + variables de diseño
+├── tests/e2e/                      # pruebas Playwright
+├── astro.config.ts · wrangler.jsonc · tsconfig.json · eslint.config.js · .prettierrc
+├── .nvmrc · .editorconfig · .gitattributes · .vscode/extensions.json
+└── README.md · CLAUDE.md · CREDITOS.md
+```
+
+## 4. Reglas de dependencia entre capas
+
+```
+pages ──► components ──► domain
+  │            │
+  └──► data ───┴──────► domain
+  └──► agency ─────────► domain
+```
+
+1. **`domain/` no importa nada** de Astro, Preact, el navegador ni otras carpetas. Son funciones puras con pruebas. *(En una entrevista: "la lógica del negocio no depende del framework").*
+2. **`data/` es la única capa que importa `astro:content`.** Las páginas piden datos con funciones como `getFurnitureByCategory()`. *Si mañana el catálogo viene de un CMS, solo cambia `data/`.*
+3. **Las páginas solo componen**: llaman a `data/`, pasan props y arman la vista. Nada de cálculos ni de armar mensajes.
+4. **Las islas reciben props serializables** (datos simples) y llaman a funciones de `domain/`. No leen archivos ni hacen `fetch`.
+5. Los textos visibles van en español; los nombres de código, en inglés. **Las rutas son en español** (`/catalogo`, `/cotizar`).
+
+## 5. Rutas y renderizado
+
+| Ruta | Archivo | Cómo se genera | Isla |
+|---|---|---|---|
+| `/` | `index.astro` | Estática | — |
+| `/catalogo` | `catalogo/index.astro` | Estática | `WoodFilter` (`client:idle`) |
+| `/catalogo/[categoria]` | `catalogo/[categoria]/index.astro` | `getStaticPaths()`: 4 páginas | `WoodFilter` (`client:idle`) |
+| `/catalogo/[categoria]/[mueble]` | `…/[mueble].astro` | `getStaticPaths()`: 16 páginas | — |
+| `/cotizar` | `cotizar.astro` | Estática; lee `?mueble=` en el navegador | `QuoteForm` (`client:load`) |
+| `/a-medida`, `/taller`, `/privacidad`, `/404` | `.astro` | Estáticas | — |
+
+**Mejora progresiva:** sin JavaScript se ve todo el catálogo; el filtro y el cotizador son el único JS de la página.
+
+## 6. Imágenes, fuentes y SEO
+
+- **Fotos:** en `src/assets/` y referenciadas desde el JSON con el helper `image()` del esquema, para que Astro las convierta a AVIF/WebP con tamaños adaptables. `alt` obligatorio en el esquema. Las fotos de portada se cargan con prioridad; las demás, en diferido.
+- **Fuentes:** Archivo (variable, con eje de ancho) con la **Fonts API de Astro 6**, servida desde el mismo sitio (sin Google Fonts en tiempo de ejecución). Ver `DISENO.md` §4.
+- **Plano de medidas:** `domain/measure-plan.ts` recibe ancho, fondo y alto y devuelve las coordenadas de la caja y de las cotas (función pura, con pruebas). `MeasurePlan.astro` lo dibuja como SVG en las páginas estáticas, y las islas usan la misma función para redibujarlo en vivo.
+- **SEO:** componente `Seo.astro` con título, descripción, canonical, Open Graph y Twitter Card; JSON-LD `FurnitureStore` en el layout y `Product` (con `offers` solo si hay precio) en cada ficha; `@astrojs/sitemap`; `robots.txt`.
+
+## 7. Calidad, CI y despliegue
+
+### Pruebas
+| Nivel | Qué cubre | Herramienta |
+|---|---|---|
+| Unitarias | `domain/`: mensaje de WhatsApp (tildes, saltos de línea, codificación), URL con y sin número, `formatCop`, validación del pedido, lectura del código `?r=` | Vitest (cobertura ≥ 90 % en `domain/`) |
+| Contenido | El build falla si un JSON no cumple el esquema | Zod (Astro) |
+| e2e | 1) ficha → cotizar → vista previa → URL de WhatsApp correcta; 2) filtro por madera; 3) `?r=` se conserva y la franja lo propaga | Playwright |
+| Accesibilidad | 0 errores de axe en todas las páginas | `@axe-core/playwright` |
+| Auditoría | Rendimiento ≥ 90, a11y ≥ 95, SEO ≥ 95 sobre el build | Lighthouse CI |
+
+### Verificación visual y auditoría (no forman parte del CI)
+- **Playwright MCP:** Claude abre la página en el servidor local y la mira en 390 y 1440 px al final de cada bloque con interfaz. **No confundir** con Playwright Test (las pruebas e2e del repo, que sí corren en el CI).
+- **web-design-guidelines:** auditoría del código de la interfaz contra las Web Interface Guidelines de Vercel antes de los PR de B4–B6 y completa en B9 (D-23).
+
+### Scripts de `package.json`
+`dev` · `build` · `preview` · `check` (astro check) · `lint` · `format` · `test` · `test:e2e` · `ci` (todo junto).
+
+### GitHub Actions (`ci.yml`) — en cada PR y en cada push a `main`
+1. Instalar con pnpm (con caché) usando la versión de `.nvmrc`.
+2. `lint` + `prettier --check` → `check` → `test --coverage` → `build`.
+3. `test:e2e` contra `astro preview`.
+4. lychee sobre `dist/` y Lighthouse CI con los umbrales de RNF-02 a RNF-04.
+5. Validación del **título del PR** con formato de Conventional Commits.
+
+### Despliegue
+- **Cloudflare Workers Builds** conectado al repo: cada push a `main` publica en producción (`demo-formon.<cuenta>.workers.dev`), y cada rama/PR obtiene una **URL de vista previa**.
+- Si Workers Builds da problemas, el plan B es un job de GitHub Actions con `wrangler deploy` y un token guardado en los *secrets* del repo.
+- **Nunca** hay tokens ni claves en el código.
+
+### Reglas del repositorio (ruleset sobre `main`)
+PR obligatorio · checks de CI obligatorios · **sin aprobación obligatoria** (D-09) · historial lineal (solo *squash*) · sin *force push* ni borrado · borrar la rama al fusionar. Dependabot semanal, con actualizaciones agrupadas.
+
+## 8. Integración con AndeanCode
+
+### 8.1 Lo que se acuerda entre las demos (contrato de la agencia)
+Esto es lo que el cliente ve como "AndeanCode", así que debe ser igual en todas las demos:
+
+| Tema | Qué se acuerda |
+|---|---|
+| **Configuración de la agencia** | Mismos campos y valores: `name`, `tagline`, `logo`, `url`, `whatsapp`, `email`, `ctaText`, `trackingEndpoint`. Colores oficiales: verde `#1F3D2E`, hueso `#E9EDE6`, dorado `#D9A54A` |
+| **Franja "Demo hecha por AndeanCode"** | Texto, posición, si se puede cerrar, colores de la agencia (no los de la demo) y enlace que conserva `?r=` |
+| **Panel "Qué tiene este sitio"** | Misma estructura: qué incluye · cómo se administra · paquete y precio "desde" · botón de contacto. El contenido cambia en cada demo |
+| **Precios y paquetes** | Los que muestra el panel salen de la hoja de precios de la agencia |
+| **Rastreo `?r=`** | Formato del código (prefijo por demo, por ejemplo `MU001` para mueblerías, como en el documento de arranque), nombres de eventos y forma del envío (§8.3) |
+| **Legal y honestidad** | Texto base del aviso de privacidad, el aviso "negocio ficticio", el formato de `CREDITOS.md` y las licencias permitidas |
+| **Calidad mínima** | Lighthouse en verde, celular primero, accesibilidad AA, $0 de hosting (la página principal de la agencia lo promete) |
+| **Infraestructura** | Nombres en Cloudflare y GitHub (`demo-<nombre>`), subdominios cuando exista el dominio |
+
+### 8.2 Lo que cada uno decide solo
+Stack, arquitectura, código, pruebas, flujo de Git, alcance, páginas, contenido y **la identidad visual del negocio ficticio** (cada nicho debe verse distinto).
+
+### 8.3 Contrato del rastreo (propuesta, pendiente P-02)
+- **Código:** `?r=` con patrón `^[A-Z]{2}\d{3}$`. Se guarda en `sessionStorage` (envuelto en `try/catch`) mientras dure la visita.
+- **Eventos:** `page_view` · `quote_started` · `whatsapp_opened` · `info_panel_opened`.
+- **Datos enviados:** `{ event, code, demo: "formon", path, ts }`. **Nada personal** del visitante.
+- **Envío:** `navigator.sendBeacon(config.trackingEndpoint, json)`. Si no hay `trackingEndpoint` o no hay código, no se envía nada; en desarrollo se muestra en consola.
+- El **endpoint** (Worker + almacenamiento + CRM) lo construye la agencia (Juan Camilo). La demo solo usa `src/agency/tracking.ts`.
+
+### 8.4 Revisión cruzada final (cuando ambas demos estén terminadas)
+- [ ] La franja, el panel y la configuración cumplen §8.1.
+- [ ] `?r=` funciona de punta a punta (cuando exista el endpoint).
+- [ ] Textos legales y "negocio ficticio" presentes.
+- [ ] Lighthouse móvil en verde en la URL publicada.
+- [ ] Sin errores evidentes en celular (Android e iPhone).

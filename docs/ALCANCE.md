@@ -1,0 +1,88 @@
+# Alcance — Demo Formón
+
+> Qué hace la demo, qué no hace y cuándo está terminada. Si algo cambia, primero se cambia aquí (y se registra en `DECISIONES.md`) y después en el código.
+> Versión 1.1 · 30-nov-2026 · Responsable: Samuel Giraldo Villada
+
+## 1. Objetivo
+
+Mostrarle a una mueblería real de El Retiro, La Ceja o Llanogrande **cómo se vería su negocio en internet**, con un sitio de un taller ficticio, **Formón**, que:
+
+1. Muestra el catálogo con fotos, maderas, acabados, medidas y precio "desde".
+2. Convierte una visita en un **pedido escrito por WhatsApp** (el cotizador).
+3. Carga rápido en celular y aparece bien en Google y al compartirse por WhatsApp.
+
+Demuestra el paquete **"Recomendado"** de AndeanCode (catálogo o landing, de $0,9 a 2 millones).
+
+## 2. Para quién
+
+| Usuario | Qué necesita | Dónde lo resuelve la demo |
+|---|---|---|
+| **Comprador** (Medellín, Llanogrande, Oriente; fincas y casas campestres) | Ver los muebles antes de ir a El Retiro, saber el precio aproximado y pedir una cotización sin llamar | Catálogo, ficha, cotizador, "A medida" |
+| **Prospecto** (dueño de una mueblería real) | Entender qué le venderíamos y cómo le llegarían los pedidos | Franja y panel "Qué tiene este sitio", aviso del cotizador |
+
+## 3. Páginas
+
+| Ruta | Página | Qué muestra |
+|---|---|---|
+| `/` | Inicio | Foto principal, frase ("Muebles en madera maciza, hechos en El Retiro"), botones **Cotizar** y **Ver catálogo**; 3 diferenciales; las 4 categorías; el proceso en 4 pasos; 3 trabajos; 2 testimonios marcados "de ejemplo"; franja de ubicación con llamado a la acción |
+| `/catalogo` | Catálogo | Las 4 categorías y todos los muebles, con filtro por madera |
+| `/catalogo/[categoria]` | Categoría | Los muebles de esa categoría, con filtro por madera |
+| `/catalogo/[categoria]/[mueble]` | Ficha | 1–3 fotos, descripción, maderas (muestras de color) con su precio "desde", acabados, medidas estándar con el **plano de medidas**, tiempo de fabricación y el botón **Cotizar este mueble** |
+| `/cotizar` | Cotizador | Formulario por pasos que termina en WhatsApp. Acepta `?mueble=slug` para llegar con el mueble ya elegido |
+| `/a-medida` | Hecho a medida | Cocinas, clósets y puertas con su galería; el proceso con tiempos; una guía corta de maderas; preguntas frecuentes |
+| `/taller` | El taller | Historia; galería de trabajos; horario, mapa estático, cómo llegar y zonas de envío |
+| `/privacidad` | Aviso de privacidad | Texto sencillo (Ley 1581): qué se guarda (nada en el sitio; analítica sin cookies; el código `?r=`) |
+| `/404` | No encontrada | Mensaje y enlaces al inicio y al catálogo |
+
+En todas las páginas: encabezado con menú, **botón flotante de WhatsApp**, pie de página con "negocio ficticio, fotos de ejemplo", **franja de AndeanCode** y **panel "Qué tiene este sitio"**.
+
+## 4. Requisitos funcionales
+
+| ID | Requisito | Criterio de aceptación |
+|---|---|---|
+| RF-01 | Catálogo por categoría | Las 4 categorías tienen URL propia y muestran solo sus muebles |
+| RF-02 | Filtro por madera | Al elegir una madera se ocultan los muebles que no la ofrecen; sin JavaScript, se ven todos |
+| RF-03 | Ficha del mueble | Muestra todos los datos de `CONTENIDO.md`; si el precio es `null` dice "A cotizar" |
+| RF-03b | Plano de medidas | En la ficha y en el paso de medidas del cotizador se ve un dibujo con el ancho, el fondo y el alto, en proporción real, que cambia al elegir un tamaño o escribir medidas propias. Las medidas también están en texto |
+| RF-04 | Cotizar desde la ficha | El botón lleva a `/cotizar?mueble=slug` con ese mueble ya elegido |
+| RF-05 | Cotizador | Pide: mueble o "proyecto a medida" (con descripción), madera, acabado, medidas (estándar o propias), cantidad, municipio de entrega, nombre y comentarios. Valida lo obligatorio con mensajes claros |
+| RF-06 | Vista previa del mensaje | Antes de enviar, muestra el texto exacto que llegará por WhatsApp |
+| RF-07 | Envío por WhatsApp | Abre `wa.me` con el mensaje codificado. Sin número configurado, usa `https://wa.me/?text=` (el visitante elige el chat) |
+| RF-08 | Aviso de modo demo | Antes de abrir WhatsApp, un diálogo explica: "En tu sitio, este pedido te llega directo a ti. Aquí puedes enviártelo a ti mismo para ver cómo llega" |
+| RF-09 | WhatsApp flotante | Visible en todas las páginas; abre un mensaje genérico ("Hola, vi su página y quiero información") |
+| RF-10 | Franja AndeanCode | Visible en todas las páginas, con enlace a AndeanCode que conserva el `?r=` |
+| RF-11 | Panel "Qué tiene este sitio" | Se abre desde la franja; explica lo que incluye la demo, cómo se administra el catálogo y el paquete; se cierra con botón y con `Esc` |
+| RF-12 | Código de prospecto | Si la URL trae `?r=CODIGO`, se guarda durante la visita y se reporta con los 4 eventos de `ARQUITECTURA.md` §8 |
+
+## 5. Requisitos no funcionales
+
+| ID | Requisito | Criterio de aceptación |
+|---|---|---|
+| RNF-01 | Celular primero | Todo se usa bien a 360 px de ancho; los botones miden al menos 44 × 44 px |
+| RNF-02 | Rendimiento | Lighthouse móvil ≥ 90 en Rendimiento en la URL publicada (Inicio, Catálogo, Ficha y Cotizador) |
+| RNF-03 | Accesibilidad | Lighthouse ≥ 95; 0 errores de axe; se navega con teclado; foco visible; textos alternativos en todas las fotos; contraste AA |
+| RNF-04 | SEO local | Título y descripción por página; datos estructurados `FurnitureStore` (LocalBusiness) y `Product`; `sitemap.xml`; `robots.txt`; imagen Open Graph por página; Lighthouse SEO ≥ 95 |
+| RNF-05 | Privacidad | Sin cookies; Cloudflare Web Analytics; sin mapas ni fuentes cargados de terceros |
+| RNF-06 | Costo | $0 en hosting y herramientas |
+| RNF-07 | Calidad de código | TypeScript estricto; lint, formato, pruebas y build en verde en CI; cobertura de la capa `domain/` ≥ 90 % |
+| RNF-08 | Contenido honesto | "Negocio ficticio" visible; testimonios y trabajos marcados "de ejemplo"; todas las fotos registradas en `CREDITOS.md` |
+
+## 6. Fuera del alcance (extras vendibles)
+
+Carrito y pagos · inventario · **panel para editar el catálogo** · cálculo automático de precios · cotizar varios muebles a la vez · versión en inglés · blog · cuenta de usuario · Google Maps embebido · redes sociales del taller.
+
+**Si sobra tiempo** (en este orden): 1) cotizar varios muebles en un mensaje; 2) conectar un CMS basado en Git (Pages CMS) para mostrarlo en ventas.
+
+## 7. Contenido mínimo
+
+4 categorías × 4 muebles = **16 muebles** (detalle en `CONTENIDO.md`) · unas **35 fotos** con licencia libre · 4 maderas · 4 acabados.
+
+## 8. Criterio de terminado (versión `v1.0.0`)
+
+- [ ] Todos los RF y RNF cumplen su criterio de aceptación.
+- [ ] El cotizador genera bien el mensaje desde la ficha y desde `/cotizar` (prueba e2e en verde).
+- [ ] La franja, el panel y el `?r=` funcionan.
+- [ ] Lighthouse móvil en verde en la URL publicada (RNF-02 a RNF-04).
+- [ ] `CREDITOS.md` completo y sin fotos de relleno en el sitio publicado.
+- [ ] README con capturas y enlace a la demo.
+- [ ] Revisión cruzada final con Juan Camilo según `ARQUITECTURA.md` §8.4 (después de terminar).
