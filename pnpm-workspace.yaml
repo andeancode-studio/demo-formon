@@ -1,0 +1,13 @@
+# pnpm 11 settings (it is not a monorepo: this file only holds configuration).
+
+# Install scripts reviewed and denied on purpose. Both packages ship their
+# Windows/Linux binary as an optional dependency, so the script is not needed.
+allowBuilds:
+  esbuild: false
+  workerd: false
+
+# eslint-plugin-jsx-a11y 6.10.2 declares eslint up to ^9, but it was checked to
+# work with ESLint 10 (B1). Remove this rule when the plugin declares ^10.
+peerDependencyRules:
+  allowedVersions:
+    eslint-plugin-jsx-a11y>eslint: '10'
