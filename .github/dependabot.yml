@@ -1,0 +1,39 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Bogota
+    # Prefix that passes the PR title check (Conventional Commits).
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      # One PR a week with every minor and patch update.
+      npm-minor-patch:
+        update-types: [minor, patch]
+      # Major updates in their own grouped PR: they can break things.
+      npm-major:
+        update-types: [major]
+    ignore:
+      # Fixed by decision (docs/DECISIONES.md): change them only with a new decision.
+      - dependency-name: '@types/node' # matches Node 24 (D-07)
+        update-types: [version-update:semver-major]
+      - dependency-name: preact # Preact 10 (ARQUITECTURA.md §2)
+        update-types: [version-update:semver-major]
+      - dependency-name: typescript # @astrojs/check and typescript-eslint support up to 6.x
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Bogota
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ['*']
