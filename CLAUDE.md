@@ -16,9 +16,9 @@ Samuel es estudiante de Ingeniería de Sistemas (conoce TypeScript, NestJS, Angu
 - **No hagas commit, push ni merge** sin que él lo pida. Propón el mensaje.
 
 ## Stack (no cambiar sin una decisión en DECISIONES.md)
-Node 24.22.3 LTS (`nvm use 24.22.3`) · pnpm 11 · **Astro 6** · Preact (islas) · TypeScript strict · Tailwind CSS 4 (`@tailwindcss/vite`) · Zod (de Astro) · Vitest · Playwright + axe · ESLint + Prettier · Cloudflare Workers (archivos estáticos).
+Node 24.22.3 LTS (`nvm use 24.22.3`) · pnpm 11 · **Astro 7** (D-25) · Preact (islas) · TypeScript strict · Tailwind CSS 4 (`@tailwindcss/vite`) · Zod (de Astro) · Vitest · Playwright + axe · ESLint + Prettier · Cloudflare Workers (archivos estáticos).
 
-**Astro 6:** colecciones en `src/content.config.ts` con loaders (`glob`); imágenes con `astro:assets` y el helper `image()` del esquema; fuentes con la Fonts API. Si dudas de una API, consulta la documentación oficial (<https://docs.astro.build>) en vez de suponer; no uses patrones de Astro 2–4.
+**Astro 7:** colecciones en `src/content.config.ts` con loaders (`glob`); imágenes con `astro:assets` y el helper `image()` del esquema; fuentes con la Fonts API. Si dudas de una API, consulta la documentación oficial (<https://docs.astro.build>) en vez de suponer; no uses patrones de Astro 2–5. Ojo en Astro 7: el compilador (Rust) da error con HTML mal anidado o sin cerrar, y `compressHTML` vale `'jsx'` (los espacios entre etiquetas en líneas distintas se eliminan; usa `{" "}` si hace falta).
 
 ## Herramientas de diseño (ver `claude/herramientas-diseno-web.md` en el proyecto de Claude)
 - **frontend-design:** úsala en todo trabajo de interfaz, **siguiendo `docs/DISENO.md`**. Si el documento y la skill chocan, gana el documento; si crees que el documento está mal, dilo antes de desviarte.
@@ -37,7 +37,7 @@ pnpm lint         # ESLint + Prettier --check
 pnpm format       # Prettier --write
 pnpm test         # Vitest
 pnpm test:e2e     # Playwright
-pnpm ci           # todo lo anterior en orden (debe pasar antes de cada PR)
+pnpm verify       # lint → check → test → build → test:e2e (debe pasar antes de cada PR; D-26)
 ```
 
 ## Arquitectura (resumen de docs/ARQUITECTURA.md §3–§4)
@@ -61,18 +61,16 @@ pnpm ci           # todo lo anterior en orden (debe pasar antes de cada PR)
 
 ## Git
 - GitHub Flow: nunca trabajes en `main`. Rama `tipo/descripcion` en inglés (`feat/quote-form`).
-- **Conventional Commits en español, bien explicados:**
+- **Commits de la rama (D-27):** Conventional Commits en español, asunto de **máximo 72 caracteres**, **varios commits pequeños por bloque** (uno por paso lógico). Cuerpo de 1–2 líneas **solo si el porqué no es obvio**.
   ```
-  feat(cotizador): arma el mensaje con madera, acabado y medidas
-
-  El mensaje se construye en domain/whatsapp.ts para poder probarlo sin
-  navegador. Se codifica con encodeURIComponent para conservar tildes y ñ.
+  feat(cotizador): codifica el mensaje de WhatsApp con encodeURIComponent
   ```
   Tipos: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `ci`, `perf`.
-- Un PR por bloque de `docs/PLAN.md`, con la plantilla completa. Se fusiona con *squash*.
+- **La explicación completa va en la descripción del PR**, con la plantilla (`.github/pull_request_template.md`).
+- Un PR por bloque de `docs/PLAN.md`. Se fusiona con *squash*: el commit que queda en `main` es el **título del PR (#número) + la lista de commits de la rama** (configurado en GitHub).
 
 ## Al terminar una tarea
-1. `pnpm ci` en verde.
+1. `pnpm verify` en verde (ojo: `pnpm ci` es otro comando de pnpm, ver D-26).
 2. Resumen: archivos tocados, decisiones y cómo probarlo a mano.
-3. Mensaje de commit y título del PR propuestos.
+3. Al cerrar un bloque: la **lista de commits** propuesta (en orden, con los archivos de cada uno) y el **título y la descripción del PR** ya llenos con la plantilla.
 4. Si algo cambió respecto a los documentos, indica qué documento actualizar.

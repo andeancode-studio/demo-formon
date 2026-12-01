@@ -1,0 +1,12 @@
+// Cloudflare Workers with static assets only (D-06): no Worker code, only dist/.
+// https://developers.cloudflare.com/workers/static-assets/
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "demo-formon",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": "./dist",
+    // Unknown URLs get Astro's 404.html (created in B3) with a 404 status.
+    "not_found_handling": "404-page",
+  },
+}

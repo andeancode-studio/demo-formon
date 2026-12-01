@@ -45,7 +45,7 @@
 
 ## 2. Node.js 24.22.3 LTS
 
-**Por qué la 24 y no la 26:** la 24 es LTS (soporte largo) hasta abril de 2028. Es la línea más probada por Astro, pnpm y GitHub Actions, y cumple el mínimo de Astro 6 (Node 22). La 26 apenas pasó a LTS en octubre de 2026; no la necesitamos.
+**Por qué la 24 y no la 26:** la 24 es LTS (soporte largo) hasta abril de 2028. Es la línea más probada por Astro, pnpm y GitHub Actions, y cumple el mínimo de Astro 7 (Node 22.23.4). La 26 apenas pasó a LTS en octubre de 2026; no la necesitamos.
 
 Tú ya usas **nvm para Windows** (tienes 22.23.4, 22.12.0 y 20.18.0), así que agregamos la 24 sin tocar las otras. Inmuebles El Guarzo sigue con la suya.
 
@@ -142,10 +142,10 @@ Las versiones exactas quedan escritas en `pnpm-lock.yaml`, para que tu máquina,
 
 | Paquete | Línea | Qué es |
 |---|---|---|
-| `astro` | 6.x | El framework del sitio |
-| `@astrojs/preact` + `preact` | Integración 6.x | Las islas interactivas (cotizador, filtro) |
+| `astro` | 7.x (D-25) | El framework del sitio |
+| `@astrojs/preact` + `preact` | Integración 6.x · Preact 10.x | Las islas interactivas (cotizador, filtro) |
 | `tailwindcss` + `@tailwindcss/vite` | 4.x | Los estilos |
-| `typescript` | La que pida Astro 6 | Tipos |
+| `typescript` | 6.0.x (la que aceptan `@astrojs/check` y `typescript-eslint`) | Tipos |
 | `vitest` | Actual | Pruebas unitarias |
 | `@playwright/test` + `@axe-core/playwright` | Actual | Pruebas de navegador y de accesibilidad |
 | `eslint`, `prettier` y sus plugins de Astro | Actual | Calidad y formato del código |
