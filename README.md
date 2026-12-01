@@ -16,14 +16,14 @@ Sitio de un taller de muebles **ficticio** de El Retiro (Antioquia): catálogo e
 - Pensado para celular, rápido, accesible (AA) y con SEO local. Sin cookies.
 
 ## Stack
-Astro 6 · Preact · TypeScript · Tailwind CSS 4 · Zod · Vitest · Playwright + axe · Lighthouse CI · Cloudflare Workers. Sitio 100 % estático: sin backend ni base de datos ([por qué](docs/DECISIONES.md)).
+Astro 7 · Preact · TypeScript · Tailwind CSS 4 · Zod · Vitest · Playwright + axe · Lighthouse CI · Cloudflare Workers. Sitio 100 % estático: sin backend ni base de datos ([por qué](docs/DECISIONES.md)).
 
 ## Cómo correrlo
 Requisitos: Node 24 LTS y pnpm 11 ([guía de instalación](docs/INSTALACION.md)).
 ```bash
 pnpm install
 pnpm dev        # http://localhost:4321
-pnpm ci         # lint, tipos, pruebas, build y e2e
+pnpm verify     # lint, tipos, pruebas, build y e2e
 ```
 
 ## Documentación

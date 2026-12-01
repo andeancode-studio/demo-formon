@@ -16,7 +16,7 @@ Closes #
 <!-- Celular (360 px) y escritorio, si cambia algo visible. -->
 
 ## Autorrevisión
-- [ ] `pnpm ci` pasa en local y el CI está en verde.
+- [ ] `pnpm verify` pasa en local y el CI está en verde.
 - [ ] Revisé la vista previa **en mi celular**.
 - [ ] Entiendo y puedo explicar cada archivo de este PR.
 - [ ] Sin `any`, sin código muerto, sin `console.log` olvidados.

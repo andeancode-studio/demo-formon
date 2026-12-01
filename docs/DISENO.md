@@ -49,7 +49,7 @@ Cinco colores con nombre de taller. Contrastes verificados con la fórmula WCAG;
 - Móvil: texto 17 (cuerpo) · H2 24 · H1 36. Escritorio: texto 18 · H2 36 · H1 60.
 - Interlineado: 1,55 en texto; 1,1 en títulos. Línea de texto: **máximo 70 caracteres**.
 - Cifras en precios y medidas con `font-variant-numeric: tabular-nums`.
-- Se carga con la **Fonts API de Astro 6**, servida desde el sitio. Si la API no expone el eje de ancho, se usa `@font-face` local con `font-stretch`.
+- Se carga con la **Fonts API de Astro**, servida desde el sitio. Si la API no expone el eje de ancho, se usa `@font-face` local con `font-stretch`.
 
 **Reglas de texto (para que no parezca hecho por IA):** nada de etiquetas en MAYÚSCULAS encima de los títulos; no resaltar una sola palabra del titular con otro color o en cursiva; nada de flechas "→" pegadas a botones y enlaces; nada de cadenas "A · B · C" en la interfaz; los números (1, 2, 3) **solo** donde hay una secuencia real (el proceso y los pasos del cotizador).
 
