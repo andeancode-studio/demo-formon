@@ -27,7 +27,7 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 | **frontend-design** (skill) | En todo bloque con interfaz (B3–B7), siempre **siguiendo `DISENO.md`** |
 | **Playwright MCP** (que Claude mire la página) | **Una vez al final** de cada bloque con interfaz: móvil 390 px y escritorio 1440 px, capturas y correcciones. No después de cada ajuste pequeño (gasta mucho) |
 | **web-design-guidelines** (skill) | Antes del PR de B4, B5 y B6, y una auditoría completa de `src/` en B9 |
-| Playwright Test (las pruebas e2e del repo) | En todos los bloques, dentro de `pnpm ci`. **No es lo mismo** que el Playwright MCP: uno son pruebas automáticas del proyecto y el otro, los ojos de Claude |
+| Playwright Test (las pruebas e2e del repo) | En todos los bloques, dentro de `pnpm verify`. **No es lo mismo** que el Playwright MCP: uno son pruebas automáticas del proyecto y el otro, los ojos de Claude |
 | find-skills | Solo si aparece una necesidad nueva. Nunca instala nada sin aprobación |
 
 ## Cómo trabajar cada bloque
@@ -36,7 +36,7 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 2. Crear el issue del bloque y la rama: `git switch main && git pull && git switch -c <rama>`.
 3. Abrir **un chat nuevo** de Claude Code, activar el **modo Plan** y pegar el prompt.
 4. Revisar el plan y aprobarlo. Claude Code implementa; **pedirle que explique todo lo que no entiendas** antes de aceptar.
-5. `pnpm ci` en verde → commit (Conventional Commits en español, con cuerpo) → `git push -u origin <rama>` → PR con la plantilla y `Closes #N`.
+5. `pnpm verify` en verde → commits pequeños (Conventional Commits en español, asunto ≤ 72 caracteres, uno por paso lógico; D-27) → `git push -u origin <rama>` → PR con la plantilla y `Closes #N`.
 6. Revisar la vista previa de Cloudflare **en el celular**, completar la autorrevisión de la plantilla → *squash merge*.
 7. Marcar el bloque como hecho aquí y contar en el chat de decisiones cómo fue.
 
@@ -53,10 +53,10 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 **Terminado cuando:** la documentación está en `main` mediante un PR. ☐
 
 ## B1 · Esqueleto y calidad — `chore/project-setup`
-**Objetivo:** proyecto Astro 6 creado con todas las herramientas de calidad y el CI funcionando **antes** de cualquier funcionalidad.
-**Incluye:** Astro 6 + TypeScript estricto + Preact + Tailwind 4 + sitemap; ESLint, Prettier, Vitest, Playwright Test + axe; scripts de `ARQUITECTURA.md` §7; `.nvmrc`, `packageManager`, `.editorconfig`, `.gitattributes`, `.vscode/extensions.json`; estructura de carpetas; página temporal; `ci.yml` (lint, tipos, pruebas, build, e2e, lychee, Lighthouse CI, título del PR) y Dependabot.
+**Objetivo:** proyecto Astro 7 creado con todas las herramientas de calidad y el CI funcionando **antes** de cualquier funcionalidad.
+**Incluye:** Astro 7 + TypeScript estricto + Preact + Tailwind 4 + sitemap; ESLint, Prettier, Vitest, Playwright Test + axe; scripts de `ARQUITECTURA.md` §7; `.nvmrc`, `packageManager`, `.editorconfig`, `.gitattributes`, `.vscode/extensions.json`; estructura de carpetas; página temporal; `ci.yml` (lint, tipos, pruebas, build, e2e, lychee, Lighthouse CI, título del PR) y Dependabot.
 **Después, a mano:** conectar el repo a Cloudflare (Workers Builds), comprobar la URL `*.workers.dev` y la vista previa, crear el **ruleset** de `main` y activar Web Analytics.
-**Terminado cuando:** CI en verde, sitio publicado y ruleset activo. ☐
+**Terminado cuando:** CI en verde, sitio publicado y ruleset activo. ☑ *(30-nov: proyecto, calidad y CI hechos con Claude Code; Astro 7 por D-25 y script `verify` por D-26. Quedan los pasos a mano: Cloudflare, ruleset y Web Analytics.)*
 
 ## B2 · Dominio y catálogo — `feat/catalog-domain`
 **Objetivo:** el corazón del sitio sin interfaz: tipos, reglas y datos.

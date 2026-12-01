@@ -26,9 +26,9 @@ Formón es un **sitio estático**: no tiene servidor, ni API, ni base de datos. 
 |---|---|---|---|
 | Entorno | Node.js | 24.22.3 LTS | Ejecutar todo |
 | Paquetes | pnpm | 11.x (fijada en `packageManager`) | Dependencias reproducibles |
-| Framework | Astro | 6.x | Páginas, colecciones de contenido, imágenes, fuentes |
-| Islas | Preact (`@astrojs/preact`) | 10.x / integración 6.x | Cotizador y filtro |
-| Lenguaje | TypeScript | La que exige Astro 6, modo `strict` | Tipos |
+| Framework | Astro | 7.x (D-25) | Páginas, colecciones de contenido, imágenes, fuentes |
+| Islas | Preact (`@astrojs/preact`) | Preact 10.x / integración 6.x (la línea de la integración para Astro 7) | Cotizador y filtro |
+| Lenguaje | TypeScript | 6.0.x (la que aceptan `@astrojs/check` y `typescript-eslint`), modo `strict` | Tipos |
 | Estilos | Tailwind CSS (`@tailwindcss/vite`) | 4.x | Diseño |
 | Validación | Zod (incluido en Astro) | — | Esquema del catálogo y del formulario |
 | Pruebas unitarias | Vitest | Actual | Dominio |
@@ -82,9 +82,13 @@ demo-formon/
 │   │   ├── cotizar.astro · a-medida.astro · taller.astro · privacidad.astro · 404.astro
 │   ├── assets/                     # fotos que Astro optimiza
 │   └── styles/global.css           # Tailwind + variables de diseño
-├── tests/e2e/                      # pruebas Playwright
-├── astro.config.ts · wrangler.jsonc · tsconfig.json · eslint.config.js · .prettierrc
-├── .nvmrc · .editorconfig · .gitattributes · .vscode/extensions.json
+├── tests/
+│   ├── e2e/                        # pruebas Playwright (*.spec.ts) + axe
+│   └── unit/architecture.test.ts   # regla de capas: domain/ no importa Astro, Preact ni el navegador
+├── astro.config.ts · wrangler.jsonc · tsconfig.json · eslint.config.js · .prettierrc · .prettierignore
+├── vitest.config.ts · playwright.config.ts · lighthouserc.json
+├── package.json · pnpm-lock.yaml · pnpm-workspace.yaml   # este último solo guarda configuración de pnpm 11
+├── .nvmrc · .editorconfig · .gitattributes · .gitignore · .vscode/extensions.json
 └── README.md · CLAUDE.md · CREDITOS.md
 ```
 
@@ -119,7 +123,7 @@ pages ──► components ──► domain
 ## 6. Imágenes, fuentes y SEO
 
 - **Fotos:** en `src/assets/` y referenciadas desde el JSON con el helper `image()` del esquema, para que Astro las convierta a AVIF/WebP con tamaños adaptables. `alt` obligatorio en el esquema. Las fotos de portada se cargan con prioridad; las demás, en diferido.
-- **Fuentes:** Archivo (variable, con eje de ancho) con la **Fonts API de Astro 6**, servida desde el mismo sitio (sin Google Fonts en tiempo de ejecución). Ver `DISENO.md` §4.
+- **Fuentes:** Archivo (variable, con eje de ancho) con la **Fonts API de Astro**, servida desde el mismo sitio (sin Google Fonts en tiempo de ejecución). Ver `DISENO.md` §4.
 - **Plano de medidas:** `domain/measure-plan.ts` recibe ancho, fondo y alto y devuelve las coordenadas de la caja y de las cotas (función pura, con pruebas). `MeasurePlan.astro` lo dibuja como SVG en las páginas estáticas, y las islas usan la misma función para redibujarlo en vivo.
 - **SEO:** componente `Seo.astro` con título, descripción, canonical, Open Graph y Twitter Card; JSON-LD `FurnitureStore` en el layout y `Product` (con `offers` solo si hay precio) en cada ficha; `@astrojs/sitemap`; `robots.txt`.
 
@@ -128,6 +132,7 @@ pages ──► components ──► domain
 ### Pruebas
 | Nivel | Qué cubre | Herramienta |
 |---|---|---|
+| Arquitectura | `domain/` no importa Astro, Preact, `@astrojs/*`, otras carpetas de `src/` ni globales del navegador | Vitest (`tests/unit/architecture.test.ts`) |
 | Unitarias | `domain/`: mensaje de WhatsApp (tildes, saltos de línea, codificación), URL con y sin número, `formatCop`, validación del pedido, lectura del código `?r=` | Vitest (cobertura ≥ 90 % en `domain/`) |
 | Contenido | El build falla si un JSON no cumple el esquema | Zod (Astro) |
 | e2e | 1) ficha → cotizar → vista previa → URL de WhatsApp correcta; 2) filtro por madera; 3) `?r=` se conserva y la franja lo propaga | Playwright |
@@ -139,7 +144,7 @@ pages ──► components ──► domain
 - **web-design-guidelines:** auditoría del código de la interfaz contra las Web Interface Guidelines de Vercel antes de los PR de B4–B6 y completa en B9 (D-23).
 
 ### Scripts de `package.json`
-`dev` · `build` · `preview` · `check` (astro check) · `lint` · `format` · `test` · `test:e2e` · `ci` (todo junto).
+`dev` · `build` · `preview` · `check` (astro check) · `lint` · `format` · `test` · `test:e2e` · `verify` (lint → check → test → build → test:e2e; no se llama `ci` porque `pnpm ci` es un comando de pnpm, D-26).
 
 ### GitHub Actions (`ci.yml`) — en cada PR y en cada push a `main`
 1. Instalar con pnpm (con caché) usando la versión de `.nvmrc`.
@@ -147,6 +152,8 @@ pages ──► components ──► domain
 3. `test:e2e` contra `astro preview`.
 4. lychee sobre `dist/` y Lighthouse CI con los umbrales de RNF-02 a RNF-04.
 5. Validación del **título del PR** con formato de Conventional Commits.
+
+**Mensaje del squash (D-27):** el commit que queda en `main` es el título del PR (#número) + la lista de commits de la rama; en GitHub, *Settings → General → Pull Requests → Allow squash merging → Default commit message: "Pull request title and commit details"*.
 
 ### Despliegue
 - **Cloudflare Workers Builds** conectado al repo: cada push a `main` publica en producción (`demo-formon.<cuenta>.workers.dev`), y cada rama/PR obtiene una **URL de vista previa**.
