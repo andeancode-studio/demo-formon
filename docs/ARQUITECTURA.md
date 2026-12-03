@@ -159,6 +159,8 @@ pages ──► components ──► domain
 - **Cloudflare Workers Builds** conectado al repo (30-nov): cada push a `main` publica en producción en **https://demo-formon.andeancode.workers.dev**, y cada rama/PR obtiene una **URL de vista previa** (preview builds activados).
 - Comandos configurados en Workers Builds: build `pnpm run build` · deploy `npx wrangler deploy` · vista previa `npx wrangler preview`. Workers Builds detecta solo Node 24.22.3 (`.nvmrc`) y pnpm 11.29.0 (`packageManager`).
 - `wrangler.jsonc` declara `workers_dev: true` y `preview_urls: true` de forma explícita (sin ellos, Wrangler los activa por defecto y muestra advertencias).
+- La vista previa usa **`npx wrangler preview`**, que está en **beta abierta** (Worker Previews, Wrangler ≥ 4.135.0). Ese comando exige un bloque **`"previews": {}`** en `wrangler.jsonc`; vacío basta porque el sitio no tiene *bindings* ni variables, y `assets` se queda en el nivel principal. Sin el bloque, el check de Cloudflare falla en todas las ramas que no son `main` (pasó en el PR #5). Ver <https://developers.cloudflare.com/workers/previews/configuration/>.
+  - **Plan B** si la beta da problemas: en la configuración de Workers Builds del Worker en Cloudflare, cambiar el comando de vista previa por `npx wrangler versions upload`, que sube una versión sin publicarla y también da una URL de vista previa.
 - Workers Builds usa un **token de API propio de Formón**, guardado en Cloudflare (no en el repositorio).
 - Si Workers Builds da problemas, el plan B es un job de GitHub Actions con `wrangler deploy` y un token guardado en los *secrets* del repo.
 - **Nunca** hay tokens ni claves en el código.
