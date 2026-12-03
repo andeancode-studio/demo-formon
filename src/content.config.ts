@@ -33,6 +33,23 @@ const centimeters = z
 
 const weeks = z.number().int().min(1);
 
+/**
+ * A measure inside a text: a number followed by "cm", "m" or "metro(s)", or
+ * the "×" sign. "2 mesas" or "4 puestos" do not match.
+ */
+const MEASURE_IN_TEXT = /\d\s*(?:cm|m|metros?)\b|×/i;
+
+/** The summary may name capacity and woods, never measures (CONTENIDO.md §1). */
+const summary = z
+  .string()
+  .trim()
+  .min(1)
+  .max(SUMMARY_MAX_LENGTH)
+  .refine((text) => !MEASURE_IN_TEXT.test(text), {
+    message:
+      'El summary no puede tener medidas (números con "cm" o "m", ni el signo "×"). Es el texto de Google y de la vista previa de WhatsApp: puede nombrar la capacidad y las maderas, pero las medidas se muestran desde "sizes" (excepción de CONTENIDO.md §1).',
+  });
+
 const muebles = defineCollection({
   loader: glob({
     pattern: '*.json',
@@ -47,7 +64,7 @@ const muebles = defineCollection({
     z.strictObject({
       name: z.string().trim().min(1),
       category: z.enum(CATEGORY_IDS),
-      summary: z.string().trim().min(1).max(SUMMARY_MAX_LENGTH),
+      summary,
       description: z.string().trim().min(1),
       woods: z
         .array(
