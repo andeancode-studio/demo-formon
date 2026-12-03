@@ -2,7 +2,7 @@
 
 > Bloques en orden, cada uno con su objetivo, las herramientas que usa y su criterio de terminado. Un bloque = una rama = un issue = un PR.
 > **Los prompts para Claude Code no van aquí:** se preparan en el chat de decisiones al empezar cada bloque, según cómo vaya el proyecto.
-> Versión 1.1 · 30-nov-2026 · Meta: **v1.0.0 publicada el 13-dic** · Sesiones: lunes, miércoles y viernes, 5–10 p. m.
+> Versión 1.2 · 2-dic-2026 · Meta: **v1.0.0 publicada el 13-dic** · Sesiones: lunes, miércoles y viernes, 5–10 p. m.
 
 ## Calendario
 
@@ -56,12 +56,12 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 **Objetivo:** proyecto Astro 7 creado con todas las herramientas de calidad y el CI funcionando **antes** de cualquier funcionalidad.
 **Incluye:** Astro 7 + TypeScript estricto + Preact + Tailwind 4 + sitemap; ESLint, Prettier, Vitest, Playwright Test + axe; scripts de `ARQUITECTURA.md` §7; `.nvmrc`, `packageManager`, `.editorconfig`, `.gitattributes`, `.vscode/extensions.json`; estructura de carpetas; página temporal; `ci.yml` (lint, tipos, pruebas, build, e2e, lychee, Lighthouse CI, título del PR) y Dependabot.
 **Después, a mano:** conectar el repo a Cloudflare (Workers Builds), comprobar la URL `*.workers.dev` y la vista previa, crear el **ruleset** de `main` y activar Web Analytics.
-**Terminado cuando:** CI en verde, sitio publicado y ruleset activo. ☑ *(30-nov: proyecto, calidad y CI hechos con Claude Code; Astro 7 por D-25 y script `verify` por D-26. Quedan los pasos a mano: Cloudflare, ruleset y Web Analytics.)*
+**Terminado cuando:** CI en verde, sitio publicado y ruleset activo. ☑ *(30-nov: proyecto, calidad y CI hechos con Claude Code; Astro 7 por D-25 y script `verify` por D-26. Pasos a mano hechos el 30-nov: Workers Builds conectado (detectó solo Node 24.22.3 y pnpm 11.29.0), sitio en https://demo-formon.andeancode.workers.dev, ruleset "main protegida" activo y Web Analytics creado.)*
 
 ## B2 · Dominio y catálogo — `feat/catalog-domain`
 **Objetivo:** el corazón del sitio sin interfaz: tipos, reglas y datos.
 **Incluye:** `domain/` (catálogos fijos, `formatCop`, validación del pedido, `buildQuoteMessage`, `buildWhatsAppUrl` y la **geometría del plano de medidas**) con pruebas; esquema Zod de la colección; los 16 JSON con `priceFrom: null` e imagen de relleno; `data/catalog-repository.ts`.
-**Terminado cuando:** cobertura ≥ 90 % en `domain/`, los 16 JSON validan y un JSON roto hace fallar el build. ☐
+**Terminado cuando:** cobertura ≥ 90 % en `domain/`, los 16 JSON validan y un JSON roto hace fallar el build. ☑ *(2-dic: cobertura de `domain/` al 100 %; nombres descriptivos y medidas (D-29), validación del pedido sin Zod (D-31), plano en proyección de gabinete con `fitTo` y 4 ilustraciones provisionales. Se probó que un JSON fuera del esquema, uno mal escrito y un slug duplicado rompen el build.)*
 
 ## B3 · Diseño base y layout — `feat/base-layout`
 **Herramientas:** frontend-design (con `DISENO.md`) → Playwright MCP al final.

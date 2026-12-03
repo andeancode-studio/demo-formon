@@ -1,7 +1,7 @@
 # Arquitectura — Demo Formón
 
 > Cómo está construido el sitio y por qué. Si cambias algo de aquí, registra la decisión en `DECISIONES.md`.
-> Versión 1.1 · 30-nov-2026
+> Versión 1.2 · 2-dic-2026
 
 ## 1. Vista general
 
@@ -30,7 +30,7 @@ Formón es un **sitio estático**: no tiene servidor, ni API, ni base de datos. 
 | Islas | Preact (`@astrojs/preact`) | Preact 10.x / integración 6.x (la línea de la integración para Astro 7) | Cotizador y filtro |
 | Lenguaje | TypeScript | 6.0.x (la que aceptan `@astrojs/check` y `typescript-eslint`), modo `strict` | Tipos |
 | Estilos | Tailwind CSS (`@tailwindcss/vite`) | 4.x | Diseño |
-| Validación | Zod (incluido en Astro) | — | Esquema del catálogo y del formulario |
+| Validación | Zod (incluido en Astro, `astro/zod`) | — | Esquema del catálogo. El pedido se valida con TypeScript a mano en `domain/quote.ts` (D-31) |
 | Pruebas unitarias | Vitest | Actual | Dominio |
 | Pruebas e2e | Playwright + `@axe-core/playwright` | Actual | Flujos y accesibilidad |
 | Calidad | ESLint (+ `eslint-plugin-astro`, `jsx-a11y`), Prettier (+ `prettier-plugin-astro`, `prettier-plugin-tailwindcss`) | Actual | Lint y formato |
@@ -52,11 +52,11 @@ demo-formon/
 ├── public/                         # favicon, robots.txt, imagen Open Graph por defecto
 ├── src/
 │   ├── domain/                     # ① DOMINIO: tipos y reglas puras (sin Astro ni Preact)
-│   │   ├── catalog.ts              #    Furniture, Category, Wood, Finish (tipos + catálogos fijos)
+│   │   ├── catalog.ts              #    Furniture, Category, Wood, Finish, Size, entregas (tipos + catálogos fijos)
 │   │   ├── quote.ts                #    Quote (pedido) + validación
 │   │   ├── whatsapp.ts             #    buildQuoteMessage(), buildWhatsAppUrl()
 │   │   ├── money.ts                #    formatCop()
-│   │   ├── measure-plan.ts         #    geometría del plano de medidas (caja en perspectiva + cotas)
+│   │   ├── measure-plan.ts         #    geometría del plano de medidas (proyección de gabinete + cotas)
 │   │   └── *.test.ts               #    pruebas unitarias al lado del código
 │   ├── content/
 │   │   └── muebles/*.json          # ② DATOS: un archivo por mueble
@@ -124,7 +124,7 @@ pages ──► components ──► domain
 
 - **Fotos:** en `src/assets/` y referenciadas desde el JSON con el helper `image()` del esquema, para que Astro las convierta a AVIF/WebP con tamaños adaptables. `alt` obligatorio en el esquema. Las fotos de portada se cargan con prioridad; las demás, en diferido.
 - **Fuentes:** Archivo (variable, con eje de ancho) con la **Fonts API de Astro**, servida desde el mismo sitio (sin Google Fonts en tiempo de ejecución). Ver `DISENO.md` §4.
-- **Plano de medidas:** `domain/measure-plan.ts` recibe ancho, fondo y alto y devuelve las coordenadas de la caja y de las cotas (función pura, con pruebas). `MeasurePlan.astro` lo dibuja como SVG en las páginas estáticas, y las islas usan la misma función para redibujarlo en vivo.
+- **Plano de medidas:** `domain/measure-plan.ts` recibe ancho, fondo y alto y devuelve las aristas visibles de la caja y las tres cotas con sus líneas de referencia y etiquetas (función pura, con pruebas). Usa **proyección de gabinete**: el frente en verdadera forma (ancho y alto exactos) y el fondo a 30° y reducido a la mitad. Con la opción `fitTo` (la caja más grande del mueble) todos los tamaños comparten escala y la esquina frontal inferior izquierda queda fija, así el dibujo crece y se encoge al cambiar de tamaño. `MeasurePlan.astro` lo dibuja como SVG en las páginas estáticas, y las islas usan la misma función para redibujarlo en vivo. `describeDimensions()` da el texto accesible.
 - **SEO:** componente `Seo.astro` con título, descripción, canonical, Open Graph y Twitter Card; JSON-LD `FurnitureStore` en el layout y `Product` (con `offers` solo si hay precio) en cada ficha; `@astrojs/sitemap`; `robots.txt`.
 
 ## 7. Calidad, CI y despliegue
@@ -156,7 +156,12 @@ pages ──► components ──► domain
 **Mensaje del squash (D-27):** el commit que queda en `main` es el título del PR (#número) + la lista de commits de la rama; en GitHub, *Settings → General → Pull Requests → Allow squash merging → Default commit message: "Pull request title and commit details"*.
 
 ### Despliegue
-- **Cloudflare Workers Builds** conectado al repo: cada push a `main` publica en producción (`demo-formon.<cuenta>.workers.dev`), y cada rama/PR obtiene una **URL de vista previa**.
+- **Cloudflare Workers Builds** conectado al repo (30-nov): cada push a `main` publica en producción en **https://demo-formon.andeancode.workers.dev**, y cada rama/PR obtiene una **URL de vista previa** (preview builds activados).
+- Comandos configurados en Workers Builds: build `pnpm run build` · deploy `npx wrangler deploy` · vista previa `npx wrangler preview`. Workers Builds detecta solo Node 24.22.3 (`.nvmrc`) y pnpm 11.29.0 (`packageManager`).
+- `wrangler.jsonc` declara `workers_dev: true` y `preview_urls: true` de forma explícita (sin ellos, Wrangler los activa por defecto y muestra advertencias).
+- La vista previa usa **`npx wrangler preview`**, que está en **beta abierta** (Worker Previews, Wrangler ≥ 4.135.0). Ese comando exige un bloque **`"previews": {}`** en `wrangler.jsonc`; vacío basta porque el sitio no tiene *bindings* ni variables, y `assets` se queda en el nivel principal. Sin el bloque, el check de Cloudflare falla en todas las ramas que no son `main` (pasó en el PR #5). Ver <https://developers.cloudflare.com/workers/previews/configuration/>.
+  - **Plan B** si la beta da problemas: en la configuración de Workers Builds del Worker en Cloudflare, cambiar el comando de vista previa por `npx wrangler versions upload`, que sube una versión sin publicarla y también da una URL de vista previa.
+- Workers Builds usa un **token de API propio de Formón**, guardado en Cloudflare (no en el repositorio).
 - Si Workers Builds da problemas, el plan B es un job de GitHub Actions con `wrangler deploy` y un token guardado en los *secrets* del repo.
 - **Nunca** hay tokens ni claves en el código.
 

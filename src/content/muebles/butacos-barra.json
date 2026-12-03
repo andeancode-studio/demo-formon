@@ -1,0 +1,47 @@
+{
+  "name": "Butacos de barra (par)",
+  "category": "auxiliares",
+  "summary": "Par de butacos en madera maciza para la barra o el mesón de la cocina. En pino pátula, flor morado o nogal cafetero.",
+  "description": "Se venden en par, y las medidas que ves son las de un butaco. Los de barra van con barras de 105 a 110 cm de alto, y los de mesón, con mesones de cocina de 90 cm. Antes de elegir, mide la altura de tu barra o tu mesón.",
+  "woods": [
+    {
+      "wood": "pino-patula",
+      "priceFrom": null
+    },
+    {
+      "wood": "flor-morado",
+      "priceFrom": null
+    },
+    {
+      "wood": "nogal-cafetero",
+      "priceFrom": null
+    }
+  ],
+  "finishes": ["natural", "laca-mate", "entintado", "patinado"],
+  "sizes": [
+    {
+      "label": "Barra",
+      "widthCm": 40,
+      "depthCm": 40,
+      "heightCm": 75
+    },
+    {
+      "label": "Mesón",
+      "widthCm": 40,
+      "depthCm": 40,
+      "heightCm": 65
+    }
+  ],
+  "customSizes": true,
+  "leadTimeWeeks": {
+    "min": 2,
+    "max": 3
+  },
+  "images": [
+    {
+      "src": "../../assets/placeholders/auxiliares.webp",
+      "alt": "Dibujo provisional de una banca, mientras llega la foto de los butacos de barra."
+    }
+  ],
+  "featured": false
+}

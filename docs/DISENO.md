@@ -1,5 +1,6 @@
 # Diseño — Demo Formón
 
+> **Este documento es el punto de partida, no un techo (D-30).** Si con frontend-design se ve una forma de que el diseño quede claramente mejor, se propone con argumentos antes de construirla y, si se aprueba, primero se actualiza este archivo. No se negocian: accesibilidad AA, Lighthouse móvil en verde y contenido honesto.
 > Dirección visual del taller ficticio y cómo se ve cada página. Hecho con la skill **frontend-design** a partir del brief de `ALCANCE.md`. Claude Code debe usar esa skill **siguiendo este documento**: la skill aporta el criterio y este archivo, la marca.
 > Versión 2.0 · 30-nov-2026 (reemplaza la 1.0: ver §9)
 
@@ -16,7 +17,7 @@ En un taller de El Retiro, todo mueble empieza en un **plano**: un dibujo a láp
 - La foto muestra **el mueble terminado** (madera, calidez).
 - El dibujo técnico muestra **que está hecho a la medida** (precisión, oficio).
 
-**Lo memorable (solo una cosa):** el **plano de medidas**. Es un dibujo lineal en azul tiza de la pieza como una caja en perspectiva, con sus cotas de ancho, fondo y alto. **Cambia en vivo** cuando el visitante elige un tamaño en la ficha o escribe sus medidas en el cotizador. Responde a algo que el cliente sí se pregunta ("¿me cabe?") y conecta la ficha con el cotizador. Todo lo demás es sobrio y le deja el protagonismo a las fotos y a ese dibujo.
+**Lo memorable (solo una cosa):** el **plano de medidas**. Es un dibujo lineal en azul tiza de la pieza como una caja en proyección de gabinete (frente en verdadera forma, fondo a 30° y a la mitad), con sus cotas de ancho, fondo y alto. **Cambia en vivo** cuando el visitante elige un tamaño en la ficha o escribe sus medidas en el cotizador. Responde a algo que el cliente sí se pregunta ("¿me cabe?") y conecta la ficha con el cotizador. Todo lo demás es sobrio y le deja el protagonismo a las fotos y a ese dibujo.
 
 ## 3. Paleta
 
@@ -87,16 +88,16 @@ Cinco colores con nombre de taller. Contrastes verificados con la fórmula WCAG;
 ┌──────────────────────────────┐
 │ Catálogo / Comedores         │
 │ [foto 4:5, deslizable 1/3]   │
-│ Comedor Pantanillo           │
+│ Comedor clásico              │
 │ desde $X                     │  ← cifras condensadas
 │ en flor morado               │
 │ Madera                       │
 │ [▬][▬][▬]  Flor morado       │  ← muestras rectangulares
 │ Tamaño                       │
-│ (4 puestos) (6 puestos) (8)  │
+│ (6 puestos) (8 puestos)      │
 │┌── Plano de medidas ────────┐│  ← fondo aserrín
 ││      ╱‾‾‾‾‾‾‾‾‾‾‾╱│        ││
-││     ╱___________╱ │ 76 cm  ││  ← caja en perspectiva, cotas en tiza,
+││     ╱___________╱ │ 76 cm  ││  ← caja en proyección de gabinete, cotas en tiza,
 ││     │           │╱ 90 cm   ││     cambia al elegir el tamaño
 ││     |◄─ 180 cm ─►|         ││
 │└────────────────────────────┘│
@@ -115,7 +116,7 @@ Cinco colores con nombre de taller. Contrastes verificados con la fórmula WCAG;
 │ │ foto 4:5 │ │ foto 4:5 │     │  ← 2 columnas, sin cajas
 │ └──────────┘ └──────────┘     │
 │ Comedor      Comedor          │
-│ Pantanillo   Don Diego        │
+│ clásico      compacto         │
 │ ▬▬▬ desde…   ▬▬ A cotizar     │
 ```
 

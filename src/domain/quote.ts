@@ -1,0 +1,476 @@
+/**
+ * The quote (pedido): what the form collects and how it is validated (D-31).
+ *
+ * The form gives a `QuoteDraft`: plain strings, as typed. `validateQuote`
+ * turns it into a typed `Quote` or returns one error message per field,
+ * like a DTO going through NestJS's ValidationPipe. The `Quote` type only
+ * allows valid states: a catalog piece always has wood, finish and size;
+ * only a custom project may leave them "Por definir" (`null`).
+ */
+
+import {
+  MAX_DIMENSION_CM,
+  MIN_DIMENSION_CM,
+  getDeliveryOption,
+  getFinish,
+  getPriceFrom,
+  getWood,
+  isDeliveryId,
+  isFinishId,
+  isWoodId,
+  type DeliveryId,
+  type Dimensions,
+  type FinishId,
+  type Furniture,
+  type WoodId,
+} from './catalog';
+
+export const QUOTE_LIMITS = {
+  quantity: { min: 1, max: 20 },
+  name: { min: 2, max: 60 },
+  description: { min: 10, max: 500 },
+  comments: { max: 500 },
+  deliveryPlace: { min: 2, max: 60 },
+} as const;
+
+// ── Input: the raw form values ───────────────────────────────────────────────
+
+export interface QuoteDraft {
+  /** A catalog piece or a custom project ("proyecto a medida"). */
+  readonly itemKind: 'catalog' | 'custom';
+  readonly furnitureSlug: string;
+  readonly description: string;
+  /** Empty string = not chosen. */
+  readonly wood: string;
+  readonly finish: string;
+  /** Only for catalog pieces; custom projects always use the three fields. */
+  readonly sizeKind: 'standard' | 'custom';
+  readonly sizeLabel: string;
+  readonly widthCm: string;
+  readonly depthCm: string;
+  readonly heightCm: string;
+  readonly quantity: string;
+  readonly delivery: string;
+  readonly deliveryPlace: string;
+  readonly name: string;
+  readonly comments: string;
+}
+
+/** Fields that can carry an error message (the island links each to its input). */
+export type QuoteField = Exclude<keyof QuoteDraft, 'itemKind' | 'sizeKind'>;
+export type QuoteErrors = Partial<Record<QuoteField, string>>;
+
+/** The part of a catalog piece the quote needs (props of the island stay small). */
+export type QuotableFurniture = Pick<
+  Furniture,
+  'slug' | 'name' | 'category' | 'woods' | 'finishes' | 'sizes' | 'customSizes'
+>;
+
+// ── Output: a valid quote ────────────────────────────────────────────────────
+
+export type QuoteSize =
+  | {
+      readonly kind: 'standard';
+      readonly label: string;
+      readonly dimensions: Dimensions;
+    }
+  | { readonly kind: 'custom'; readonly dimensions: Dimensions };
+
+export interface QuoteDelivery {
+  readonly option: DeliveryId;
+  /** The town typed by the customer (only for "ask-place" options). */
+  readonly place: string | null;
+}
+
+interface QuoteBase {
+  readonly quantity: number;
+  readonly delivery: QuoteDelivery;
+  readonly name: string;
+  readonly comments: string | null;
+}
+
+export interface CatalogQuote extends QuoteBase {
+  readonly kind: 'catalog';
+  readonly furniture: Pick<Furniture, 'slug' | 'name' | 'category'>;
+  readonly wood: WoodId;
+  readonly finish: FinishId;
+  readonly size: QuoteSize;
+  /** "From" price of the piece in the chosen wood, if the site shows one. */
+  readonly priceFrom: number | null;
+}
+
+export interface CustomQuote extends QuoteBase {
+  readonly kind: 'custom';
+  readonly description: string;
+  /** `null` = "Por definir": the workshop advises the customer. */
+  readonly wood: WoodId | null;
+  readonly finish: FinishId | null;
+  readonly dimensions: Dimensions | null;
+}
+
+export type Quote = CatalogQuote | CustomQuote;
+
+export type QuoteResult =
+  | { readonly ok: true; readonly quote: Quote }
+  | { readonly ok: false; readonly errors: QuoteErrors };
+
+// ── Field parsers: each returns the value or an error message ────────────────
+
+type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
+const valid = <T>(value: T): Parsed<T> => ({ ok: true, value });
+const invalid = <T>(error: string): Parsed<T> => ({ ok: false, error });
+
+const WHOLE_NUMBER = /^\d+$/;
+
+function parseWholeNumber(
+  raw: string,
+  min: number,
+  max: number,
+  messages: { empty: string; notWhole: string; outOfRange: string },
+): Parsed<number> {
+  const text = raw.trim();
+  if (text === '') return invalid(messages.empty);
+  if (!WHOLE_NUMBER.test(text)) return invalid(messages.notWhole);
+  const value = Number(text);
+  return value >= min && value <= max
+    ? valid(value)
+    : invalid(messages.outOfRange);
+}
+
+function parseText(
+  raw: string,
+  min: number,
+  max: number,
+  messages: { tooShort: string; tooLong: string },
+): Parsed<string> {
+  const text = raw.trim();
+  if (text.length < min) return invalid(messages.tooShort);
+  if (text.length > max) return invalid(messages.tooLong);
+  return valid(text);
+}
+
+const DIMENSION_NAMES = {
+  widthCm: 'el ancho',
+  depthCm: 'el fondo',
+  heightCm: 'el alto',
+} as const;
+type DimensionField = keyof typeof DIMENSION_NAMES;
+const DIMENSION_FIELDS = Object.keys(DIMENSION_NAMES) as DimensionField[];
+
+function parseDimension(raw: string, field: DimensionField): Parsed<number> {
+  const name = DIMENSION_NAMES[field];
+  const range = `entre ${MIN_DIMENSION_CM} y ${MAX_DIMENSION_CM} cm`;
+  return parseWholeNumber(raw, MIN_DIMENSION_CM, MAX_DIMENSION_CM, {
+    empty: `Escribe ${name} en centímetros.`,
+    notWhole: `Escribe ${name} en centímetros enteros, sin puntos ni comas.`,
+    outOfRange: `${capitalize(name)} debe estar ${range}.`,
+  });
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// ── The validation ───────────────────────────────────────────────────────────
+
+/** Collects the errors of one validation run. */
+class ErrorBag {
+  readonly errors: QuoteErrors = {};
+
+  /** Stores the error (if any) and returns the value (or `undefined`). */
+  take<T>(field: QuoteField, parsed: Parsed<T>): T | undefined {
+    if (parsed.ok) return parsed.value;
+    this.errors[field] ??= parsed.error;
+    return undefined;
+  }
+
+  add(field: QuoteField, message: string): void {
+    this.errors[field] ??= message;
+  }
+
+  get isEmpty(): boolean {
+    return Object.keys(this.errors).length === 0;
+  }
+}
+
+/**
+ * Validates a draft against the catalog. All fields are checked in one run,
+ * so the form can show every error at once.
+ */
+export function validateQuote(
+  draft: QuoteDraft,
+  catalog: readonly QuotableFurniture[],
+): QuoteResult {
+  const bag = new ErrorBag();
+  const common = validateCommon(draft, bag);
+
+  if (draft.itemKind === 'custom') {
+    const custom = validateCustom(draft, bag);
+    return bag.isEmpty && common && custom
+      ? { ok: true, quote: { kind: 'custom', ...custom, ...common } }
+      : { ok: false, errors: bag.errors };
+  }
+
+  const piece = validateCatalog(draft, catalog, bag);
+  return bag.isEmpty && common && piece
+    ? { ok: true, quote: { kind: 'catalog', ...piece, ...common } }
+    : { ok: false, errors: bag.errors };
+}
+
+/** Quantity, delivery, name and comments: the same for both kinds. */
+function validateCommon(
+  draft: QuoteDraft,
+  bag: ErrorBag,
+): QuoteBase | undefined {
+  const { quantity: q, name: n, comments: c } = QUOTE_LIMITS;
+
+  const quantity = bag.take(
+    'quantity',
+    parseWholeNumber(draft.quantity, q.min, q.max, {
+      empty: 'Escribe cuántas unidades necesitas.',
+      notWhole: `La cantidad debe ser un número entero entre ${q.min} y ${q.max}.`,
+      outOfRange: `La cantidad debe ser un número entero entre ${q.min} y ${q.max}.`,
+    }),
+  );
+
+  const delivery = validateDelivery(draft, bag);
+
+  const name = bag.take(
+    'name',
+    parseText(draft.name, n.min, n.max, {
+      tooShort: `Escribe tu nombre (entre ${n.min} y ${n.max} caracteres).`,
+      tooLong: `Escribe tu nombre en ${n.max} caracteres o menos.`,
+    }),
+  );
+
+  const commentsText = draft.comments.trim();
+  if (commentsText.length > c.max) {
+    bag.add(
+      'comments',
+      `Resume los comentarios en ${c.max} caracteres o menos.`,
+    );
+  }
+
+  if (quantity === undefined || delivery === undefined || name === undefined) {
+    return undefined;
+  }
+  return {
+    quantity,
+    delivery,
+    name,
+    comments: commentsText === '' ? null : commentsText,
+  };
+}
+
+function validateDelivery(
+  draft: QuoteDraft,
+  bag: ErrorBag,
+): QuoteDelivery | undefined {
+  if (!isDeliveryId(draft.delivery)) {
+    bag.add('delivery', 'Elige dónde entregamos el pedido.');
+    return undefined;
+  }
+  if (getDeliveryOption(draft.delivery).kind !== 'ask-place') {
+    return { option: draft.delivery, place: null };
+  }
+  const { min, max } = QUOTE_LIMITS.deliveryPlace;
+  const place = bag.take(
+    'deliveryPlace',
+    parseText(draft.deliveryPlace, min, max, {
+      tooShort: 'Escribe el nombre del municipio.',
+      tooLong: `Escribe el municipio en ${max} caracteres o menos.`,
+    }),
+  );
+  return place === undefined ? undefined : { option: draft.delivery, place };
+}
+
+function validateCustom(
+  draft: QuoteDraft,
+  bag: ErrorBag,
+): Omit<CustomQuote, 'kind' | keyof QuoteBase> | undefined {
+  const { min, max } = QUOTE_LIMITS.description;
+  const description = bag.take(
+    'description',
+    parseText(draft.description, min, max, {
+      tooShort: `Cuéntanos qué necesitas: qué mueble, para qué espacio y cualquier detalle (mínimo ${min} caracteres).`,
+      tooLong: `Resume la descripción en ${max} caracteres o menos.`,
+    }),
+  );
+
+  // Optional in a custom project: empty means "Por definir".
+  const wood = parseOptionalId(
+    draft.wood,
+    isWoodId,
+    'wood',
+    'Elige una madera de la lista.',
+    bag,
+  );
+  const finish = parseOptionalId(
+    draft.finish,
+    isFinishId,
+    'finish',
+    'Elige un acabado de la lista.',
+    bag,
+  );
+  const allEmpty = DIMENSION_FIELDS.every(
+    (field) => draft[field].trim() === '',
+  );
+  const dimensions = allEmpty ? null : parseDimensions(draft, bag);
+
+  if (
+    description === undefined ||
+    wood === undefined ||
+    finish === undefined ||
+    dimensions === undefined
+  ) {
+    return undefined;
+  }
+  return { description, wood, finish, dimensions };
+}
+
+/** `null` when empty, the id when valid, `undefined` (with an error) otherwise. */
+function parseOptionalId<T extends string>(
+  raw: string,
+  isId: (value: string) => value is T,
+  field: QuoteField,
+  message: string,
+  bag: ErrorBag,
+): T | null | undefined {
+  if (raw === '') return null;
+  if (isId(raw)) return raw;
+  bag.add(field, message);
+  return undefined;
+}
+
+function parseDimensions(
+  draft: QuoteDraft,
+  bag: ErrorBag,
+): Dimensions | undefined {
+  const [widthCm, depthCm, heightCm] = DIMENSION_FIELDS.map((field) =>
+    bag.take(field, parseDimension(draft[field], field)),
+  );
+  if (
+    widthCm === undefined ||
+    depthCm === undefined ||
+    heightCm === undefined
+  ) {
+    return undefined;
+  }
+  return { widthCm, depthCm, heightCm };
+}
+
+function validateCatalog(
+  draft: QuoteDraft,
+  catalog: readonly QuotableFurniture[],
+  bag: ErrorBag,
+): Omit<CatalogQuote, 'kind' | keyof QuoteBase> | undefined {
+  const piece = catalog.find((item) => item.slug === draft.furnitureSlug);
+  if (!piece) {
+    bag.add('furnitureSlug', 'Elige un mueble del catálogo.');
+    // Without the piece we can still check that wood and finish exist.
+    if (draft.wood !== '' && !isWoodId(draft.wood)) {
+      bag.add('wood', 'Elige una madera de la lista.');
+    }
+    if (draft.finish !== '' && !isFinishId(draft.finish)) {
+      bag.add('finish', 'Elige un acabado de la lista.');
+    }
+    return undefined;
+  }
+
+  const wood = validateWood(draft.wood, piece, bag);
+  const finish = validateFinish(draft.finish, piece, bag);
+  const size = validateSize(draft, piece, bag);
+
+  if (wood === undefined || finish === undefined || size === undefined) {
+    return undefined;
+  }
+  return {
+    furniture: { slug: piece.slug, name: piece.name, category: piece.category },
+    wood,
+    finish,
+    size,
+    priceFrom: getPriceFrom(piece, wood),
+  };
+}
+
+function validateWood(
+  raw: string,
+  piece: QuotableFurniture,
+  bag: ErrorBag,
+): WoodId | undefined {
+  if (raw === '') {
+    bag.add('wood', 'Elige una madera.');
+    return undefined;
+  }
+  if (!isWoodId(raw)) {
+    bag.add('wood', 'Elige una madera de la lista.');
+    return undefined;
+  }
+  if (!piece.woods.some((option) => option.wood === raw)) {
+    bag.add(
+      'wood',
+      `${piece.name} no se hace en ${getWood(raw).name}. Elige otra madera.`,
+    );
+    return undefined;
+  }
+  return raw;
+}
+
+function validateFinish(
+  raw: string,
+  piece: QuotableFurniture,
+  bag: ErrorBag,
+): FinishId | undefined {
+  if (raw === '') {
+    bag.add('finish', 'Elige un acabado.');
+    return undefined;
+  }
+  if (!isFinishId(raw)) {
+    bag.add('finish', 'Elige un acabado de la lista.');
+    return undefined;
+  }
+  if (!piece.finishes.includes(raw)) {
+    bag.add(
+      'finish',
+      `${piece.name} no se hace con el acabado ${getFinish(raw).name}. Elige otro acabado.`,
+    );
+    return undefined;
+  }
+  return raw;
+}
+
+function validateSize(
+  draft: QuoteDraft,
+  piece: QuotableFurniture,
+  bag: ErrorBag,
+): QuoteSize | undefined {
+  if (draft.sizeKind === 'custom') {
+    if (!piece.customSizes) {
+      bag.add(
+        'sizeLabel',
+        `${piece.name} solo se hace en los tamaños de la lista.`,
+      );
+      return undefined;
+    }
+    const dimensions = parseDimensions(draft, bag);
+    return dimensions === undefined
+      ? undefined
+      : { kind: 'custom', dimensions };
+  }
+
+  if (draft.sizeLabel === '') {
+    bag.add('sizeLabel', 'Elige un tamaño.');
+    return undefined;
+  }
+  const size = piece.sizes.find((item) => item.label === draft.sizeLabel);
+  if (!size) {
+    bag.add('sizeLabel', 'Elige uno de los tamaños de la lista.');
+    return undefined;
+  }
+  const { label, widthCm, depthCm, heightCm } = size;
+  return {
+    kind: 'standard',
+    label,
+    dimensions: { widthCm, depthCm, heightCm },
+  };
+}
