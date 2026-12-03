@@ -13,4 +13,9 @@
     // Unknown URLs get Astro's 404.html (created in B3) with a 404 status.
     "not_found_handling": "404-page",
   },
+  // Required by `wrangler preview` (open beta), the command Workers Builds
+  // runs on branches other than main. Empty: the site has no bindings or vars,
+  // and assets stay at the top level.
+  // https://developers.cloudflare.com/workers/previews/configuration/
+  "previews": {},
 }
