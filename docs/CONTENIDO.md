@@ -1,32 +1,34 @@
 # Contenido — Demo Formón
 
 > El modelo de datos del catálogo y el contenido de la demo. Claude Code **no inventa** contenido que no esté aquí: si falta algo, se agrega primero en este documento.
-> Versión 1.0 · 29-nov-2026 · Los precios están pendientes (P-01) y los tiempos de fabricación son provisionales (P-07).
+> Versión 1.1 · 2-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07).
 
 ## 1. Modelo de datos: un mueble (`src/content/muebles/<slug>.json`)
 
 | Campo (código) | Tipo | Obligatorio | Ejemplo / regla |
 |---|---|---|---|
-| `slug` | string | Sí (nombre del archivo) | `comedor-pantanillo-6` |
-| `name` | string | Sí | "Comedor Pantanillo 6 puestos" |
+| `slug` | string | Sí: **es el nombre del archivo**, no se escribe dentro del JSON | `comedor-clasico` (de `comedor-clasico.json`). Solo minúsculas, números y guiones simples: sin tildes, espacios ni mayúsculas |
+| `name` | string | Sí | "Comedor clásico" |
 | `category` | `"comedores" \| "salas" \| "alcobas" \| "auxiliares"` | Sí | Debe existir en §2 |
 | `summary` | string (≤ 140 caracteres) | Sí | Para tarjetas, meta descripción y Open Graph |
-| `description` | string | Sí | 2–4 frases |
+| `description` | string | Sí | 2–4 frases sobre el carácter, el uso y el contexto del mueble (ver la regla de abajo) |
 | `woods` | `{ wood, priceFrom }[]` (mínimo 1) | Sí | `wood` existe en §3; `priceFrom`: entero en COP o `null` ("A cotizar") |
 | `finishes` | `Finish[]` (mínimo 1) | Sí | Existen en §4 |
-| `sizes` | `{ label, widthCm, depthCm, heightCm }[]` | Sí (mínimo 1) | "6 puestos · 180 × 90 × 76 cm" |
+| `sizes` | `{ label, widthCm, depthCm, heightCm }[]` | Sí (mínimo 1) | `{ "label": "6 puestos", "widthCm": 180, "depthCm": 90, "heightCm": 76 }` |
 | `customSizes` | boolean | Sí | Si acepta medidas a pedido |
 | `leadTimeWeeks` | `{ min, max }` | Sí | Ver §5 |
 | `images` | `{ src: image(), alt }[]` (1–3) | Sí | La primera es la portada; `alt` describe la foto, no el producto en abstracto |
 | `featured` | boolean | No (por defecto `false`) | Aparece en Inicio |
 
-Validaciones extra: `slug` único; `priceFrom` > 0 o `null`; `widthCm`, `depthCm` y `heightCm` entre 20 y 400; `leadTimeWeeks.min ≤ max`.
+Validaciones extra: `slug` único: el nombre del archivo es el slug y el build falla si no está en minúsculas con guiones (`slugFromFileName()` en `src/domain/catalog.ts`, usado como `generateId` del loader), así que dos muebles no pueden compartirlo; `priceFrom` entero > 0 o `null`; `widthCm`, `depthCm` y `heightCm` enteros entre 20 y 400; `leadTimeWeeks` enteros ≥ 1 y `min ≤ max`; sin maderas, acabados ni etiquetas de tamaño repetidas dentro de un mueble. Los valores permitidos de `category`, `wood` y `finish` salen de `src/domain/catalog.ts` (el esquema no los copia).
+
+**Un solo lugar para cada dato:** `description` no repite medidas, maderas ni acabados: la página los muestra desde `sizes`, `woods` y `finishes`, y así un cambio en los datos nunca deja un texto desactualizado. Habla del carácter, el uso y el contexto del mueble. Se permite contexto que no está en los datos, como los colchones que admite la cama o la altura de la barra para la que sirve un butaco.
 
 ## 2. Categorías
 
 | Clave | Nombre visible | Descripción corta |
 |---|---|---|
-| `comedores` | Comedores | Mesas y sillas para reunir a la familia, de 4 a 8 puestos |
+| `comedores` | Comedores | Mesas y sillas para reunir a la familia, de 4 a 10 puestos |
 | `salas` | Salas | Sofás, poltronas y mesas en madera maciza |
 | `alcobas` | Alcobas | Camas, nocheros, escaparates y cómodas |
 | `auxiliares` | Auxiliares | Bancas, consolas, bibliotecas y butacos |
@@ -58,28 +60,51 @@ Comedores y alcobas: 3–5 semanas · Salas: 4–6 semanas · Auxiliares: 2–3 
 
 ## 6. Los 16 muebles
 
-Los nombres usan veredas y sectores de El Retiro para darles identidad local. Precios: **pendientes (P-01)**; mientras tanto, `null` ("A cotizar").
+Nombres descriptivos, como los usa un taller del pueblo y como los busca la gente (D-29). Precios: **pendientes (P-01)**; mientras tanto, `null` ("A cotizar"). **Todos** los muebles: los 4 acabados de §4, `customSizes: true` y `leadTimeWeeks` según su categoría (§5).
 
 | # | Slug | Nombre | Categoría | Maderas | Destacado |
 |---|---|---|---|---|---|
-| 1 | `comedor-don-diego-4` | Comedor Don Diego 4 puestos | comedores | pino, flor morado, nogal | |
-| 2 | `comedor-pantanillo-6` | Comedor Pantanillo 6 puestos | comedores | flor morado, nogal, cedro | ✅ |
-| 3 | `comedor-llanogrande-8` | Comedor Llanogrande 8 puestos (mesa de tablón) | comedores | flor morado, nogal, cedro | ✅ |
-| 4 | `aparador-la-fe` | Aparador La Fe | comedores | flor morado, nogal, cedro | |
-| 5 | `sofa-tabacal-3` | Sofá Tabacal 3 puestos (estructura en madera, cojinería en tela) | salas | flor morado, nogal | ✅ |
-| 6 | `poltrona-normandia` | Poltrona Normandía | salas | flor morado, nogal, cedro | |
-| 7 | `mesa-centro-santa-elena` | Mesa de centro Santa Elena | salas | pino, flor morado, nogal, cedro | |
-| 8 | `mueble-tv-carrizales` | Mueble de TV Carrizales | salas | pino, flor morado, nogal | |
-| 9 | `cama-los-salados` | Cama Los Salados (doble, queen y king) | alcobas | pino, flor morado, nogal, cedro | ✅ |
-| 10 | `nochero-el-chuscal` | Nochero El Chuscal | alcobas | pino, flor morado, nogal, cedro | |
-| 11 | `escaparate-pantalio` | Escaparate Pantalio | alcobas | flor morado, cedro | |
-| 12 | `comoda-riberas` | Cómoda Riberas | alcobas | pino, flor morado, nogal | |
-| 13 | `banca-puente-pelaez` | Banca de entrada Puente Peláez | auxiliares | pino, flor morado, nogal | |
-| 14 | `consola-la-aldea` | Consola La Aldea | auxiliares | flor morado, nogal, cedro | |
-| 15 | `biblioteca-el-plan` | Biblioteca El Plan | auxiliares | pino, flor morado, nogal | |
-| 16 | `butacos-martin-pescador` | Butacos de barra Martín Pescador (par) | auxiliares | pino, flor morado, nogal | |
+| 1 | `comedor-compacto` | Comedor compacto 4 puestos | comedores | pino, flor morado, nogal | |
+| 2 | `comedor-clasico` | Comedor clásico | comedores | flor morado, nogal, cedro | ✅ |
+| 3 | `comedor-tablon` | Comedor de tablón | comedores | flor morado, nogal, cedro | ✅ |
+| 4 | `aparador` | Aparador | comedores | flor morado, nogal, cedro | |
+| 5 | `sofa-madera` | Sofá de madera con cojines | salas | flor morado, nogal | ✅ |
+| 6 | `poltrona` | Poltrona de descanso | salas | flor morado, nogal, cedro | |
+| 7 | `mesa-centro` | Mesa de centro | salas | pino, flor morado, nogal, cedro | |
+| 8 | `mueble-tv` | Mueble de TV | salas | pino, flor morado, nogal | |
+| 9 | `cama-cabecero-listones` | Cama con cabecero de listones | alcobas | pino, flor morado, nogal, cedro | ✅ |
+| 10 | `nochero` | Nochero de dos cajones | alcobas | pino, flor morado, nogal, cedro | |
+| 11 | `escaparate` | Escaparate | alcobas | flor morado, cedro | |
+| 12 | `comoda` | Cómoda de cuatro cajones | alcobas | pino, flor morado, nogal | |
+| 13 | `banca-entrada` | Banca de entrada | auxiliares | pino, flor morado, nogal | |
+| 14 | `consola` | Consola de pasillo | auxiliares | flor morado, nogal, cedro | |
+| 15 | `biblioteca` | Biblioteca abierta | auxiliares | pino, flor morado, nogal | |
+| 16 | `butacos-barra` | Butacos de barra (par) | auxiliares | pino, flor morado, nogal | |
 
-Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §2, y Samuel los revisa en el PR.
+### Tamaños (ancho × fondo × alto, en cm; provisionales, P-07)
+
+| Slug | Tamaños |
+|---|---|
+| `comedor-compacto` | 4 puestos: 120 × 80 × 76 |
+| `comedor-clasico` | 6 puestos: 180 × 90 × 76 · 8 puestos: 220 × 100 × 76 |
+| `comedor-tablon` | 8 puestos: 240 × 100 × 76 · 10 puestos: 280 × 100 × 76 |
+| `aparador` | Estándar: 160 × 45 × 85 |
+| `sofa-madera` | 2 puestos: 160 × 90 × 85 · 3 puestos: 210 × 90 × 85 |
+| `poltrona` | Estándar: 80 × 85 × 90 |
+| `mesa-centro` | Rectangular: 110 × 60 × 42 · Cuadrada: 90 × 90 × 42 |
+| `mueble-tv` | 160 cm: 160 × 45 × 55 · 200 cm: 200 × 45 × 55 |
+| `cama-cabecero-listones` | Doble: 150 × 205 × 110 · Queen: 170 × 205 × 110 · King: 210 × 215 × 110 |
+| `nochero` | Estándar: 50 × 40 × 55 |
+| `escaparate` | 2 puertas: 100 × 60 × 200 · 3 puertas: 150 × 60 × 200 |
+| `comoda` | Estándar: 100 × 45 × 90 |
+| `banca-entrada` | 120 cm: 120 × 40 × 45 · 150 cm: 150 × 40 × 45 |
+| `consola` | Estándar: 120 × 35 × 80 |
+| `biblioteca` | 90 cm: 90 × 35 × 190 · 120 cm: 120 × 35 × 190 |
+| `butacos-barra` | Barra: 40 × 40 × 75 · Mesón: 40 × 40 × 65 (medidas de **un** butaco; se venden en par) |
+
+Notas: las camas suponen colchones colombianos (doble 140 × 190, queen 160 × 190, king 200 × 200). Los butacos "Barra" son para barras de 105–110 cm y los "Mesón" para mesones de cocina de 90 cm.
+
+Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §2, y Samuel los revisa en el PR. Hasta B8, cada mueble usa la ilustración provisional de su categoría (`src/assets/placeholders/`), hecha para este proyecto.
 
 ## 7. Textos de la marca
 
@@ -118,3 +143,71 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 | Envíos | Medellín, Valle de Aburrá, El Retiro, La Ceja, Rionegro, Llanogrande y el resto del Oriente |
 | WhatsApp | Sin número (D-12) |
 | Redes | No se muestran (no hay redes reales) |
+
+## 9. Cotizador
+
+### Entrega (`DELIVERY_OPTIONS` en `src/domain/catalog.ts`)
+
+| Clave | Texto visible | Pide el nombre del municipio | En el mensaje |
+|---|---|---|---|
+| `medellin` | Medellín | No | Entrega en: Medellín |
+| `valle-aburra` | Otro municipio del Valle de Aburrá | **Sí** | Entrega en: Envigado (Valle de Aburrá) |
+| `el-retiro` | El Retiro | No | Entrega en: El Retiro |
+| `la-ceja` | La Ceja | No | Entrega en: La Ceja |
+| `rionegro` | Rionegro | No | Entrega en: Rionegro |
+| `llanogrande` | Llanogrande | No | Entrega en: Llanogrande |
+| `oriente` | Otro municipio del Oriente | **Sí** | Entrega en: Guarne (Oriente) |
+| `otro` | Otro | **Sí** | Entrega en: Santa Fe de Antioquia |
+| `recoger` | Recojo en el taller | No | Entrega: lo recojo en el taller |
+
+### Reglas del pedido (`src/domain/quote.ts`, D-31)
+
+| Campo | Regla |
+|---|---|
+| Mueble | Un mueble del catálogo **o** "proyecto a medida" con descripción (10–500 caracteres) |
+| Madera y acabado | Deben existir (§3 y §4). En un mueble del catálogo, además, estar disponibles para él. En el proyecto a medida son **opcionales** ("Por definir") |
+| Medidas | Un tamaño estándar del mueble **o** medidas propias (enteros de 20 a 400 cm), estas solo si el mueble acepta `customSizes`. En el proyecto a medida son **opcionales** |
+| Cantidad | Entero de 1 a 20 |
+| Entrega | Una opción de la tabla anterior; las que piden el municipio exigen 2–60 caracteres |
+| Nombre | 2–60 caracteres |
+| Comentarios | Opcionales, máximo 500 caracteres |
+
+Todos los textos se recortan (`trim`) antes de validar. Los mensajes de error dicen qué hacer ("Escribe tu nombre (entre 2 y 60 caracteres).").
+
+### Mensaje de WhatsApp (aprobado el 2-dic)
+
+Etiquetas fijas, siempre en el mismo orden; las líneas opcionales vacías no salen. Sin emojis; solo `*negrita*` de WhatsApp. Los datos de los ejemplos (nombres, precio, comentarios) son ilustrativos.
+
+```
+Hola, Formón. Quiero cotizar este mueble de su página:
+
+*Comedor clásico*
+Tamaño: 6 puestos, 180 × 90 × 76 cm (ancho × fondo × alto)
+Madera: Flor morado (roble)
+Acabado: Laca catalizada mate
+Cantidad: 1
+Precio en la página: desde $ 1.850.000
+Entrega en: Llanogrande
+
+Nombre: Laura Restrepo
+Comentarios: Es para la finca, lo necesitamos antes del 15 de diciembre.
+
+https://demo-formon.andeancode.workers.dev/catalogo/comedores/comedor-clasico
+```
+
+- Con medidas propias: `Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)`.
+- "Precio en la página" solo sale si el mueble tiene precio para la madera elegida (si es `null`, no sale).
+
+```
+Hola, Formón. Quiero cotizar un *proyecto a medida*:
+
+Clóset de tres cuerpos con puertas corredizas para la alcoba principal.
+
+Medidas: 240 × 60 × 230 cm (ancho × fondo × alto)
+Madera: Cedro
+Acabado: Por definir
+Cantidad: 1
+Entrega en: Guarne (Oriente)
+
+Nombre: Andrés
+```
