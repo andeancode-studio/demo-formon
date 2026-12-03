@@ -1,0 +1,129 @@
+/**
+ * The WhatsApp order message (CONTENIDO.md §9) and its wa.me link (D-12).
+ *
+ * Fixed labels in a fixed order, so the carpenter reads it at a glance.
+ * Optional lines are left out when empty. No emojis; only *bold*.
+ */
+
+import {
+  formatDimensions,
+  getDeliveryOption,
+  getFinish,
+  getFurniturePath,
+  getWood,
+  type FinishId,
+  type WoodId,
+} from './catalog';
+import { formatPriceFrom } from './money';
+import type { CatalogQuote, CustomQuote, Quote, QuoteDelivery } from './quote';
+
+/** The fictitious workshop the message is addressed to (CONTENIDO.md §8). */
+export const SHOP_NAME = 'Formón';
+
+const TO_BE_DEFINED = 'Por definir';
+const AXES = '(ancho × fondo × alto)';
+
+export interface QuoteMessageOptions {
+  /** Absolute site URL (e.g. https://demo-formon.andeancode.workers.dev). With it,
+   * a catalog quote ends with the link to the piece, and WhatsApp shows its photo. */
+  readonly siteUrl?: string;
+}
+
+export function buildQuoteMessage(
+  quote: Quote,
+  options: QuoteMessageOptions = {},
+): string {
+  const lines =
+    quote.kind === 'catalog'
+      ? catalogLines(quote, options.siteUrl)
+      : customLines(quote);
+  return lines.filter((line): line is string => line !== null).join('\n');
+}
+
+/** Each element is one line; `''` is a blank line and `null` is skipped. */
+type Lines = (string | null)[];
+
+function catalogLines(quote: CatalogQuote, siteUrl?: string): Lines {
+  const { size } = quote;
+  const sizeText =
+    size.kind === 'standard'
+      ? `${size.label}, ${formatDimensions(size.dimensions)} ${AXES}`
+      : `a medida, ${formatDimensions(size.dimensions)} ${AXES}`;
+
+  return [
+    `Hola, ${SHOP_NAME}. Quiero cotizar este mueble de su página:`,
+    '',
+    `*${quote.furniture.name}*`,
+    `Tamaño: ${sizeText}`,
+    `Madera: ${woodName(quote.wood)}`,
+    `Acabado: ${finishName(quote.finish)}`,
+    `Cantidad: ${quote.quantity}`,
+    quote.priceFrom === null
+      ? null
+      : `Precio en la página: ${formatPriceFrom(quote.priceFrom)}`,
+    deliveryLine(quote.delivery),
+    '',
+    ...customerLines(quote),
+    ...(siteUrl === undefined
+      ? []
+      : ['', new URL(getFurniturePath(quote.furniture), siteUrl).href]),
+  ];
+}
+
+function customLines(quote: CustomQuote): Lines {
+  const measures =
+    quote.dimensions === null
+      ? TO_BE_DEFINED
+      : `${formatDimensions(quote.dimensions)} ${AXES}`;
+
+  return [
+    `Hola, ${SHOP_NAME}. Quiero cotizar un *proyecto a medida*:`,
+    '',
+    quote.description,
+    '',
+    `Medidas: ${measures}`,
+    `Madera: ${woodName(quote.wood)}`,
+    `Acabado: ${finishName(quote.finish)}`,
+    `Cantidad: ${quote.quantity}`,
+    deliveryLine(quote.delivery),
+    '',
+    ...customerLines(quote),
+  ];
+}
+
+function customerLines(quote: Quote): Lines {
+  return [
+    `Nombre: ${quote.name}`,
+    quote.comments === null ? null : `Comentarios: ${quote.comments}`,
+  ];
+}
+
+function woodName(wood: WoodId | null): string {
+  return wood === null ? TO_BE_DEFINED : getWood(wood).name;
+}
+
+function finishName(finish: FinishId | null): string {
+  return finish === null ? TO_BE_DEFINED : getFinish(finish).name;
+}
+
+/** "Entrega en: Guarne (Oriente)", or the pickup line. */
+function deliveryLine(delivery: QuoteDelivery): string {
+  const option = getDeliveryOption(delivery.option);
+  if (option.kind === 'pickup') return 'Entrega: lo recojo en el taller';
+  if (option.kind === 'place' || delivery.place === null) {
+    return `Entrega en: ${option.name}`;
+  }
+  return option.region === undefined
+    ? `Entrega en: ${delivery.place}`
+    : `Entrega en: ${delivery.place} (${option.region})`;
+}
+
+/**
+ * wa.me link with the message (RF-07). With a phone number the chat opens
+ * with that number; without one (D-12), WhatsApp lets the visitor pick the
+ * chat. `encodeURIComponent` encodes accents, ñ and line breaks (%0A).
+ */
+export function buildWhatsAppUrl(message: string, phone?: string): string {
+  const digits = (phone ?? '').replace(/\D/g, '');
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}

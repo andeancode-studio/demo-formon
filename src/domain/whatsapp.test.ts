@@ -1,0 +1,179 @@
+import { describe, expect, it } from 'vitest';
+import type { CatalogQuote, CustomQuote } from './quote';
+import { buildQuoteMessage, buildWhatsAppUrl } from './whatsapp';
+
+const SITE = 'https://demo-formon.andeancode.workers.dev';
+
+const catalogQuote: CatalogQuote = {
+  kind: 'catalog',
+  furniture: {
+    slug: 'comedor-clasico',
+    name: 'Comedor clásico',
+    category: 'comedores',
+  },
+  wood: 'flor-morado',
+  finish: 'laca-mate',
+  size: {
+    kind: 'standard',
+    label: '6 puestos',
+    dimensions: { widthCm: 180, depthCm: 90, heightCm: 76 },
+  },
+  priceFrom: 1_850_000,
+  quantity: 1,
+  delivery: { option: 'llanogrande', place: null },
+  name: 'Laura Restrepo',
+  comments: 'Es para la finca, lo necesitamos antes del 15 de diciembre.',
+};
+
+const customQuote: CustomQuote = {
+  kind: 'custom',
+  description:
+    'Clóset de tres cuerpos con puertas corredizas para la alcoba principal.',
+  wood: 'cedro',
+  finish: null,
+  dimensions: { widthCm: 240, depthCm: 60, heightCm: 230 },
+  quantity: 1,
+  delivery: { option: 'oriente', place: 'Guarne' },
+  name: 'Andrés',
+  comments: null,
+};
+
+describe('buildQuoteMessage: catalog piece', () => {
+  it('matches the approved format (CONTENIDO.md §9)', () => {
+    expect(buildQuoteMessage(catalogQuote, { siteUrl: SITE })).toBe(
+      [
+        'Hola, Formón. Quiero cotizar este mueble de su página:',
+        '',
+        '*Comedor clásico*',
+        'Tamaño: 6 puestos, 180 × 90 × 76 cm (ancho × fondo × alto)',
+        'Madera: Flor morado (roble)',
+        'Acabado: Laca catalizada mate',
+        'Cantidad: 1',
+        'Precio en la página: desde $ 1.850.000',
+        'Entrega en: Llanogrande',
+        '',
+        'Nombre: Laura Restrepo',
+        'Comentarios: Es para la finca, lo necesitamos antes del 15 de diciembre.',
+        '',
+        'https://demo-formon.andeancode.workers.dev/catalogo/comedores/comedor-clasico',
+      ].join('\n'),
+    );
+  });
+
+  it('leaves out the price line when the price is null', () => {
+    const message = buildQuoteMessage({ ...catalogQuote, priceFrom: null });
+    expect(message).not.toContain('Precio');
+    expect(message).toContain('Cantidad: 1\nEntrega en: Llanogrande');
+  });
+
+  it('leaves out the comments and the link when there are none', () => {
+    const message = buildQuoteMessage({ ...catalogQuote, comments: null });
+    expect(message.endsWith('Nombre: Laura Restrepo')).toBe(true);
+  });
+
+  it('writes custom measures as "a medida"', () => {
+    const message = buildQuoteMessage({
+      ...catalogQuote,
+      size: {
+        kind: 'custom',
+        dimensions: { widthCm: 200, depthCm: 95, heightCm: 76 },
+      },
+    });
+    expect(message).toContain(
+      'Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)',
+    );
+  });
+
+  it('builds the link from a site URL with a trailing slash', () => {
+    const message = buildQuoteMessage(catalogQuote, { siteUrl: `${SITE}/` });
+    expect(message).toContain(`\n${SITE}/catalogo/comedores/comedor-clasico`);
+  });
+});
+
+describe('buildQuoteMessage: custom project', () => {
+  it('matches the approved format, with "Por definir" for missing data', () => {
+    expect(buildQuoteMessage(customQuote, { siteUrl: SITE })).toBe(
+      [
+        'Hola, Formón. Quiero cotizar un *proyecto a medida*:',
+        '',
+        'Clóset de tres cuerpos con puertas corredizas para la alcoba principal.',
+        '',
+        'Medidas: 240 × 60 × 230 cm (ancho × fondo × alto)',
+        'Madera: Cedro',
+        'Acabado: Por definir',
+        'Cantidad: 1',
+        'Entrega en: Guarne (Oriente)',
+        '',
+        'Nombre: Andrés',
+      ].join('\n'),
+    );
+  });
+
+  it('says "Por definir" for measures and wood too', () => {
+    const message = buildQuoteMessage({
+      ...customQuote,
+      wood: null,
+      dimensions: null,
+    });
+    expect(message).toContain('Medidas: Por definir\nMadera: Por definir');
+  });
+
+  it('keeps line breaks typed in the description', () => {
+    const message = buildQuoteMessage({
+      ...customQuote,
+      description: 'Cocina en L.\nMesón de 3 m.',
+    });
+    expect(message).toContain('\n\nCocina en L.\nMesón de 3 m.\n\n');
+  });
+});
+
+describe('buildQuoteMessage: delivery line', () => {
+  it.each([
+    [{ option: 'medellin', place: null }, 'Entrega en: Medellín'],
+    [
+      { option: 'valle-aburra', place: 'Envigado' },
+      'Entrega en: Envigado (Valle de Aburrá)',
+    ],
+    [
+      { option: 'otro', place: 'Santa Fe de Antioquia' },
+      'Entrega en: Santa Fe de Antioquia',
+    ],
+    [{ option: 'recoger', place: null }, 'Entrega: lo recojo en el taller'],
+    // Not produced by validateQuote, but the message must not break.
+    [
+      { option: 'oriente', place: null },
+      'Entrega en: Otro municipio del Oriente',
+    ],
+  ] as const)('%o → %s', (delivery, line) => {
+    expect(buildQuoteMessage({ ...customQuote, delivery })).toContain(
+      `\n${line}\n`,
+    );
+  });
+});
+
+describe('buildWhatsAppUrl', () => {
+  it('uses wa.me without a number when there is none (D-12)', () => {
+    expect(buildWhatsAppUrl('Hola')).toBe('https://wa.me/?text=Hola');
+    expect(buildWhatsAppUrl('Hola', '')).toBe('https://wa.me/?text=Hola');
+  });
+
+  it('keeps only the digits of the number', () => {
+    expect(buildWhatsAppUrl('Hola', '+57 300 123-4567')).toBe(
+      'https://wa.me/573001234567?text=Hola',
+    );
+  });
+
+  it('encodes accents, ñ, line breaks, spaces, $ and &', () => {
+    const url = buildWhatsAppUrl('Ñame y café\nTotal: $ 5 & más');
+    expect(url).toBe(
+      'https://wa.me/?text=%C3%91ame%20y%20caf%C3%A9%0ATotal%3A%20%24%205%20%26%20m%C3%A1s',
+    );
+  });
+
+  it('round-trips the whole message through the URL', () => {
+    const message = buildQuoteMessage(catalogQuote, { siteUrl: SITE });
+    const url = new URL(buildWhatsAppUrl(message, '573001234567'));
+    expect(url.origin + url.pathname).toBe('https://wa.me/573001234567');
+    expect(url.searchParams.get('text')).toBe(message);
+  });
+});
