@@ -1,0 +1,41 @@
+{
+  "name": "Aparador",
+  "category": "comedores",
+  "summary": "Aparador de 160 cm para guardar la vajilla y servir junto al comedor. En flor morado, nogal cafetero o cedro.",
+  "description": "Un mueble bajo para guardar la vajilla y los manteles, a buena altura para servir junto a la mesa. Si lo pides en la misma madera y con el mismo acabado del comedor, los dos quedan de juego.",
+  "woods": [
+    {
+      "wood": "flor-morado",
+      "priceFrom": null
+    },
+    {
+      "wood": "nogal-cafetero",
+      "priceFrom": null
+    },
+    {
+      "wood": "cedro",
+      "priceFrom": null
+    }
+  ],
+  "finishes": ["natural", "laca-mate", "entintado", "patinado"],
+  "sizes": [
+    {
+      "label": "Estándar",
+      "widthCm": 160,
+      "depthCm": 45,
+      "heightCm": 85
+    }
+  ],
+  "customSizes": true,
+  "leadTimeWeeks": {
+    "min": 3,
+    "max": 5
+  },
+  "images": [
+    {
+      "src": "../../assets/placeholders/comedores.webp",
+      "alt": "Dibujo provisional de una mesa con dos sillas, mientras llega la foto del aparador."
+    }
+  ],
+  "featured": false
+}

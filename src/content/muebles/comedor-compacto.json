@@ -1,0 +1,41 @@
+{
+  "name": "Comedor compacto 4 puestos",
+  "category": "comedores",
+  "summary": "Mesa de 120 × 80 cm con cuatro sillas, para apartamentos y cocinas abiertas. En madera maciza, hecha a mano en El Retiro.",
+  "description": "Un comedor para cuatro que cabe en apartamentos y cocinas abiertas. Es la mesa del día a día: el desayuno, las tareas, la comida de entre semana. Lo hacemos con madera seca e inmunizada para que no se tuerza ni se pique.",
+  "woods": [
+    {
+      "wood": "pino-patula",
+      "priceFrom": null
+    },
+    {
+      "wood": "flor-morado",
+      "priceFrom": null
+    },
+    {
+      "wood": "nogal-cafetero",
+      "priceFrom": null
+    }
+  ],
+  "finishes": ["natural", "laca-mate", "entintado", "patinado"],
+  "sizes": [
+    {
+      "label": "4 puestos",
+      "widthCm": 120,
+      "depthCm": 80,
+      "heightCm": 76
+    }
+  ],
+  "customSizes": true,
+  "leadTimeWeeks": {
+    "min": 3,
+    "max": 5
+  },
+  "images": [
+    {
+      "src": "../../assets/placeholders/comedores.webp",
+      "alt": "Dibujo provisional de una mesa con dos sillas, mientras llega la foto del comedor compacto."
+    }
+  ],
+  "featured": false
+}

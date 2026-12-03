@@ -1,0 +1,47 @@
+{
+  "name": "Comedor de tablón",
+  "category": "comedores",
+  "summary": "Mesa larga de tablón para 8 o 10 puestos, de 240 o 280 cm. Para fincas y casas donde la mesa es el centro de todo.",
+  "description": "Una mesa larga de tablón, pensada para fincas y casas campestres con comedores amplios, donde la mesa es el centro de todo. Antes de pedirla, mide tu espacio y cuéntanos: con tus medidas te confirmamos que quepa.",
+  "woods": [
+    {
+      "wood": "flor-morado",
+      "priceFrom": null
+    },
+    {
+      "wood": "nogal-cafetero",
+      "priceFrom": null
+    },
+    {
+      "wood": "cedro",
+      "priceFrom": null
+    }
+  ],
+  "finishes": ["natural", "laca-mate", "entintado", "patinado"],
+  "sizes": [
+    {
+      "label": "8 puestos",
+      "widthCm": 240,
+      "depthCm": 100,
+      "heightCm": 76
+    },
+    {
+      "label": "10 puestos",
+      "widthCm": 280,
+      "depthCm": 100,
+      "heightCm": 76
+    }
+  ],
+  "customSizes": true,
+  "leadTimeWeeks": {
+    "min": 3,
+    "max": 5
+  },
+  "images": [
+    {
+      "src": "../../assets/placeholders/comedores.webp",
+      "alt": "Dibujo provisional de una mesa con dos sillas, mientras llega la foto del comedor de tablón."
+    }
+  ],
+  "featured": true
+}

@@ -1,0 +1,47 @@
+{
+  "name": "Banca de entrada",
+  "category": "auxiliares",
+  "summary": "Banca de 120 o 150 cm para la entrada, a la altura de una silla. Para sentarse a quitarse los zapatos al llegar.",
+  "description": "Una banca sencilla para la entrada, a la altura de una silla: para sentarse a quitarse los zapatos y dejar el bolso al llegar. También sirve al pie de la cama o en el corredor de la finca.",
+  "woods": [
+    {
+      "wood": "pino-patula",
+      "priceFrom": null
+    },
+    {
+      "wood": "flor-morado",
+      "priceFrom": null
+    },
+    {
+      "wood": "nogal-cafetero",
+      "priceFrom": null
+    }
+  ],
+  "finishes": ["natural", "laca-mate", "entintado", "patinado"],
+  "sizes": [
+    {
+      "label": "120 cm",
+      "widthCm": 120,
+      "depthCm": 40,
+      "heightCm": 45
+    },
+    {
+      "label": "150 cm",
+      "widthCm": 150,
+      "depthCm": 40,
+      "heightCm": 45
+    }
+  ],
+  "customSizes": true,
+  "leadTimeWeeks": {
+    "min": 2,
+    "max": 3
+  },
+  "images": [
+    {
+      "src": "../../assets/placeholders/auxiliares.webp",
+      "alt": "Dibujo provisional de una banca, mientras llega la foto de la banca de entrada."
+    }
+  ],
+  "featured": false
+}

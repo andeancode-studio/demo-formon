@@ -1,0 +1,47 @@
+{
+  "name": "Biblioteca abierta",
+  "category": "auxiliares",
+  "summary": "Biblioteca abierta de 190 cm de alto y 90 o 120 cm de ancho. Para libros y objetos. En pino, flor morado o nogal.",
+  "description": "Una biblioteca sin puertas, para los libros y lo que quieras tener a la vista. Elige el ancho según tu pared; si necesitas que llegue al techo o cubra una pared entera, la hacemos a tu medida.",
+  "woods": [
+    {
+      "wood": "pino-patula",
+      "priceFrom": null
+    },
+    {
+      "wood": "flor-morado",
+      "priceFrom": null
+    },
+    {
+      "wood": "nogal-cafetero",
+      "priceFrom": null
+    }
+  ],
+  "finishes": ["natural", "laca-mate", "entintado", "patinado"],
+  "sizes": [
+    {
+      "label": "90 cm",
+      "widthCm": 90,
+      "depthCm": 35,
+      "heightCm": 190
+    },
+    {
+      "label": "120 cm",
+      "widthCm": 120,
+      "depthCm": 35,
+      "heightCm": 190
+    }
+  ],
+  "customSizes": true,
+  "leadTimeWeeks": {
+    "min": 2,
+    "max": 3
+  },
+  "images": [
+    {
+      "src": "../../assets/placeholders/auxiliares.webp",
+      "alt": "Dibujo provisional de una banca, mientras llega la foto de la biblioteca abierta."
+    }
+  ],
+  "featured": false
+}

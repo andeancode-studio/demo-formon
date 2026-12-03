@@ -1,0 +1,51 @@
+{
+  "name": "Mesa de centro",
+  "category": "salas",
+  "summary": "Mesa de centro rectangular de 110 × 60 cm o cuadrada de 90 × 90 cm, a 42 cm del piso. En las cuatro maderas del taller.",
+  "description": "La mesa baja que completa la sala: para el café, los libros y lo que quieras tener a mano. Elige la forma según cómo se sientan en tu sala, frente a un sofá largo o entre poltronas.",
+  "woods": [
+    {
+      "wood": "pino-patula",
+      "priceFrom": null
+    },
+    {
+      "wood": "flor-morado",
+      "priceFrom": null
+    },
+    {
+      "wood": "nogal-cafetero",
+      "priceFrom": null
+    },
+    {
+      "wood": "cedro",
+      "priceFrom": null
+    }
+  ],
+  "finishes": ["natural", "laca-mate", "entintado", "patinado"],
+  "sizes": [
+    {
+      "label": "Rectangular",
+      "widthCm": 110,
+      "depthCm": 60,
+      "heightCm": 42
+    },
+    {
+      "label": "Cuadrada",
+      "widthCm": 90,
+      "depthCm": 90,
+      "heightCm": 42
+    }
+  ],
+  "customSizes": true,
+  "leadTimeWeeks": {
+    "min": 4,
+    "max": 6
+  },
+  "images": [
+    {
+      "src": "../../assets/placeholders/salas.webp",
+      "alt": "Dibujo provisional de un sofá, mientras llega la foto de la mesa de centro."
+    }
+  ],
+  "featured": false
+}

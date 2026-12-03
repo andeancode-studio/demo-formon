@@ -1,0 +1,41 @@
+{
+  "name": "Poltrona de descanso",
+  "category": "salas",
+  "summary": "Poltrona de 80 cm de ancho para leer o descansar, con estructura en madera maciza. Acompaña al sofá o va sola en un rincón.",
+  "description": "Una silla amplia para leer, tomarse un café o descansar sin afán. Acompaña al sofá de madera o va sola en un rincón de la sala o de la alcoba.",
+  "woods": [
+    {
+      "wood": "flor-morado",
+      "priceFrom": null
+    },
+    {
+      "wood": "nogal-cafetero",
+      "priceFrom": null
+    },
+    {
+      "wood": "cedro",
+      "priceFrom": null
+    }
+  ],
+  "finishes": ["natural", "laca-mate", "entintado", "patinado"],
+  "sizes": [
+    {
+      "label": "Estándar",
+      "widthCm": 80,
+      "depthCm": 85,
+      "heightCm": 90
+    }
+  ],
+  "customSizes": true,
+  "leadTimeWeeks": {
+    "min": 4,
+    "max": 6
+  },
+  "images": [
+    {
+      "src": "../../assets/placeholders/salas.webp",
+      "alt": "Dibujo provisional de un sofá, mientras llega la foto de la poltrona de descanso."
+    }
+  ],
+  "featured": false
+}

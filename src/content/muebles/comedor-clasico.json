@@ -1,0 +1,47 @@
+{
+  "name": "Comedor clásico",
+  "category": "comedores",
+  "summary": "Mesa rectangular de 6 u 8 puestos con sus sillas, en madera maciza. El comedor de siempre, hecho a mano en El Retiro.",
+  "description": "El comedor para la familia que se reúne completa: el almuerzo del domingo, la novena, las visitas. Una mesa rectangular de líneas sencillas, con sus sillas, que no pasa de moda. Si tu comedor tiene una medida especial, la ajustamos a tu espacio.",
+  "woods": [
+    {
+      "wood": "flor-morado",
+      "priceFrom": null
+    },
+    {
+      "wood": "nogal-cafetero",
+      "priceFrom": null
+    },
+    {
+      "wood": "cedro",
+      "priceFrom": null
+    }
+  ],
+  "finishes": ["natural", "laca-mate", "entintado", "patinado"],
+  "sizes": [
+    {
+      "label": "6 puestos",
+      "widthCm": 180,
+      "depthCm": 90,
+      "heightCm": 76
+    },
+    {
+      "label": "8 puestos",
+      "widthCm": 220,
+      "depthCm": 100,
+      "heightCm": 76
+    }
+  ],
+  "customSizes": true,
+  "leadTimeWeeks": {
+    "min": 3,
+    "max": 5
+  },
+  "images": [
+    {
+      "src": "../../assets/placeholders/comedores.webp",
+      "alt": "Dibujo provisional de una mesa con dos sillas, mientras llega la foto del comedor clásico."
+    }
+  ],
+  "featured": true
+}

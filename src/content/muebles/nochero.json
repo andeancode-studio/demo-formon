@@ -1,0 +1,45 @@
+{
+  "name": "Nochero de dos cajones",
+  "category": "alcobas",
+  "summary": "Nochero de dos cajones, de 50 × 40 cm y 55 de alto. Se hace en las cuatro maderas para acompañar tu cama.",
+  "description": "Dos cajones para lo que va junto a la cama: el libro, los lentes, el cargador. Pídelo en la misma madera y con el mismo acabado de la cama para que la alcoba quede pareja.",
+  "woods": [
+    {
+      "wood": "pino-patula",
+      "priceFrom": null
+    },
+    {
+      "wood": "flor-morado",
+      "priceFrom": null
+    },
+    {
+      "wood": "nogal-cafetero",
+      "priceFrom": null
+    },
+    {
+      "wood": "cedro",
+      "priceFrom": null
+    }
+  ],
+  "finishes": ["natural", "laca-mate", "entintado", "patinado"],
+  "sizes": [
+    {
+      "label": "Estándar",
+      "widthCm": 50,
+      "depthCm": 40,
+      "heightCm": 55
+    }
+  ],
+  "customSizes": true,
+  "leadTimeWeeks": {
+    "min": 3,
+    "max": 5
+  },
+  "images": [
+    {
+      "src": "../../assets/placeholders/alcobas.webp",
+      "alt": "Dibujo provisional de una cama con cabecero de listones, mientras llega la foto del nochero."
+    }
+  ],
+  "featured": false
+}
