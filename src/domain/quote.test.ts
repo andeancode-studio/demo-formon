@@ -1,0 +1,448 @@
+import { describe, expect, it } from 'vitest';
+import {
+  validateQuote,
+  type QuotableFurniture,
+  type QuoteDraft,
+  type QuoteResult,
+} from './quote';
+
+const comedorClasico: QuotableFurniture = {
+  slug: 'comedor-clasico',
+  name: 'Comedor clásico',
+  category: 'comedores',
+  woods: [
+    { wood: 'flor-morado', priceFrom: 2_400_000 },
+    { wood: 'nogal-cafetero', priceFrom: null },
+    { wood: 'cedro', priceFrom: null },
+  ],
+  finishes: ['natural', 'laca-mate', 'entintado', 'patinado'],
+  sizes: [
+    { label: '6 puestos', widthCm: 180, depthCm: 90, heightCm: 76 },
+    { label: '8 puestos', widthCm: 220, depthCm: 100, heightCm: 76 },
+  ],
+  customSizes: true,
+};
+
+const fixedSizesOnly: QuotableFurniture = {
+  ...comedorClasico,
+  slug: 'solo-estandar',
+  name: 'Mesa de prueba',
+  finishes: ['natural'],
+  customSizes: false,
+};
+
+const CATALOG = [comedorClasico, fixedSizesOnly];
+
+const catalogDraft: QuoteDraft = {
+  itemKind: 'catalog',
+  furnitureSlug: 'comedor-clasico',
+  description: '',
+  wood: 'flor-morado',
+  finish: 'laca-mate',
+  sizeKind: 'standard',
+  sizeLabel: '6 puestos',
+  widthCm: '',
+  depthCm: '',
+  heightCm: '',
+  quantity: '1',
+  delivery: 'llanogrande',
+  deliveryPlace: '',
+  name: 'Laura Restrepo',
+  comments: '',
+};
+
+const customDraft: QuoteDraft = {
+  ...catalogDraft,
+  itemKind: 'custom',
+  furnitureSlug: '',
+  description: 'Clóset de tres cuerpos con puertas corredizas.',
+  wood: '',
+  finish: '',
+  sizeLabel: '',
+};
+
+function errorsOf(result: QuoteResult) {
+  if (result.ok) throw new Error('Expected validation errors');
+  return result.errors;
+}
+
+function quoteOf(result: QuoteResult) {
+  if (!result.ok)
+    throw new Error(`Unexpected errors: ${JSON.stringify(result.errors)}`);
+  return result.quote;
+}
+
+describe('validateQuote: catalog piece', () => {
+  it('accepts a complete draft and returns a typed quote', () => {
+    expect(quoteOf(validateQuote(catalogDraft, CATALOG))).toEqual({
+      kind: 'catalog',
+      furniture: {
+        slug: 'comedor-clasico',
+        name: 'Comedor clásico',
+        category: 'comedores',
+      },
+      wood: 'flor-morado',
+      finish: 'laca-mate',
+      size: {
+        kind: 'standard',
+        label: '6 puestos',
+        dimensions: { widthCm: 180, depthCm: 90, heightCm: 76 },
+      },
+      priceFrom: 2_400_000,
+      quantity: 1,
+      delivery: { option: 'llanogrande', place: null },
+      name: 'Laura Restrepo',
+      comments: null,
+    });
+  });
+
+  it('keeps a null price when the wood has no price', () => {
+    const quote = quoteOf(
+      validateQuote({ ...catalogDraft, wood: 'cedro' }, CATALOG),
+    );
+    expect(quote.kind === 'catalog' && quote.priceFrom).toBeNull();
+  });
+
+  it('accepts custom measures and trims every text', () => {
+    const quote = quoteOf(
+      validateQuote(
+        {
+          ...catalogDraft,
+          sizeKind: 'custom',
+          widthCm: ' 200 ',
+          depthCm: '95',
+          heightCm: '76',
+          name: '  Ñeco Muñoz  ',
+          comments: '  Para la finca.\nSin afán.  ',
+        },
+        CATALOG,
+      ),
+    );
+    expect(quote).toMatchObject({
+      size: {
+        kind: 'custom',
+        dimensions: { widthCm: 200, depthCm: 95, heightCm: 76 },
+      },
+      name: 'Ñeco Muñoz',
+      comments: 'Para la finca.\nSin afán.',
+    });
+  });
+
+  it('reports a missing or unknown piece', () => {
+    expect(
+      errorsOf(validateQuote({ ...catalogDraft, furnitureSlug: '' }, CATALOG)),
+    ).toEqual({
+      furnitureSlug: 'Elige un mueble del catálogo.',
+    });
+    expect(
+      errorsOf(
+        validateQuote(
+          {
+            ...catalogDraft,
+            furnitureSlug: 'no-existe',
+            wood: 'roble',
+            finish: 'brillante',
+          },
+          CATALOG,
+        ),
+      ),
+    ).toEqual({
+      furnitureSlug: 'Elige un mueble del catálogo.',
+      wood: 'Elige una madera de la lista.',
+      finish: 'Elige un acabado de la lista.',
+    });
+  });
+
+  it.each([
+    ['', 'Elige una madera.'],
+    ['roble', 'Elige una madera de la lista.'],
+    [
+      'pino-patula',
+      'Comedor clásico no se hace en Pino pátula inmunizado. Elige otra madera.',
+    ],
+  ])('rejects the wood "%s"', (wood, message) => {
+    expect(errorsOf(validateQuote({ ...catalogDraft, wood }, CATALOG))).toEqual(
+      {
+        wood: message,
+      },
+    );
+  });
+
+  it.each([
+    ['', 'Elige un acabado.'],
+    ['brillante', 'Elige un acabado de la lista.'],
+  ])('rejects the finish "%s"', (finish, message) => {
+    expect(
+      errorsOf(validateQuote({ ...catalogDraft, finish }, CATALOG)),
+    ).toEqual({
+      finish: message,
+    });
+  });
+
+  it('rejects a finish the piece does not offer', () => {
+    const draft = {
+      ...catalogDraft,
+      furnitureSlug: 'solo-estandar',
+      finish: 'patinado',
+    };
+    expect(errorsOf(validateQuote(draft, CATALOG))).toEqual({
+      finish:
+        'Mesa de prueba no se hace con el acabado Patinado blanco hueso. Elige otro acabado.',
+    });
+  });
+
+  it.each([
+    ['', 'Elige un tamaño.'],
+    ['12 puestos', 'Elige uno de los tamaños de la lista.'],
+  ])('rejects the size "%s"', (sizeLabel, message) => {
+    expect(
+      errorsOf(validateQuote({ ...catalogDraft, sizeLabel }, CATALOG)),
+    ).toEqual({
+      sizeLabel: message,
+    });
+  });
+
+  it('rejects custom measures when the piece only has standard sizes', () => {
+    const draft = {
+      ...catalogDraft,
+      furnitureSlug: 'solo-estandar',
+      finish: 'natural',
+      sizeKind: 'custom' as const,
+      widthCm: '200',
+      depthCm: '90',
+      heightCm: '76',
+    };
+    expect(errorsOf(validateQuote(draft, CATALOG))).toEqual({
+      sizeLabel: 'Mesa de prueba solo se hace en los tamaños de la lista.',
+    });
+  });
+});
+
+describe('validateQuote: custom measures', () => {
+  const withMeasures = (widthCm: string, depthCm: string, heightCm: string) =>
+    validateQuote(
+      { ...catalogDraft, sizeKind: 'custom', widthCm, depthCm, heightCm },
+      CATALOG,
+    );
+
+  it('accepts the limits 20 and 400 cm', () => {
+    expect(withMeasures('20', '400', '20').ok).toBe(true);
+  });
+
+  it('reports every measure out of range, empty or not whole', () => {
+    expect(errorsOf(withMeasures('19', '401', ''))).toEqual({
+      widthCm: 'El ancho debe estar entre 20 y 400 cm.',
+      depthCm: 'El fondo debe estar entre 20 y 400 cm.',
+      heightCm: 'Escribe el alto en centímetros.',
+    });
+    expect(errorsOf(withMeasures('180.5', '90,5', '-76'))).toEqual({
+      widthCm: 'Escribe el ancho en centímetros enteros, sin puntos ni comas.',
+      depthCm: 'Escribe el fondo en centímetros enteros, sin puntos ni comas.',
+      heightCm: 'Escribe el alto en centímetros enteros, sin puntos ni comas.',
+    });
+  });
+});
+
+describe('validateQuote: fields of every quote', () => {
+  it.each([
+    ['', 'Escribe cuántas unidades necesitas.'],
+    ['0', 'La cantidad debe ser un número entero entre 1 y 20.'],
+    ['21', 'La cantidad debe ser un número entero entre 1 y 20.'],
+    ['1.5', 'La cantidad debe ser un número entero entre 1 y 20.'],
+    ['dos', 'La cantidad debe ser un número entero entre 1 y 20.'],
+  ])('rejects the quantity "%s"', (quantity, message) => {
+    expect(
+      errorsOf(validateQuote({ ...catalogDraft, quantity }, CATALOG)),
+    ).toEqual({
+      quantity: message,
+    });
+  });
+
+  it('accepts the maximum quantity, 20 (the base draft uses 1)', () => {
+    expect(validateQuote({ ...catalogDraft, quantity: '20' }, CATALOG).ok).toBe(
+      true,
+    );
+  });
+
+  it.each([
+    ['', 'Escribe tu nombre (entre 2 y 60 caracteres).'],
+    ['  A  ', 'Escribe tu nombre (entre 2 y 60 caracteres).'],
+    ['A'.repeat(61), 'Escribe tu nombre en 60 caracteres o menos.'],
+  ])('rejects the name "%s"', (name, message) => {
+    expect(errorsOf(validateQuote({ ...catalogDraft, name }, CATALOG))).toEqual(
+      {
+        name: message,
+      },
+    );
+  });
+
+  it('accepts names of 2 and 60 characters', () => {
+    expect(validateQuote({ ...catalogDraft, name: 'Jo' }, CATALOG).ok).toBe(
+      true,
+    );
+    expect(
+      validateQuote({ ...catalogDraft, name: 'A'.repeat(60) }, CATALOG).ok,
+    ).toBe(true);
+  });
+
+  it('limits comments to 500 characters', () => {
+    expect(
+      validateQuote({ ...catalogDraft, comments: 'a'.repeat(500) }, CATALOG).ok,
+    ).toBe(true);
+    expect(
+      errorsOf(
+        validateQuote({ ...catalogDraft, comments: 'a'.repeat(501) }, CATALOG),
+      ),
+    ).toEqual({
+      comments: 'Resume los comentarios en 500 caracteres o menos.',
+    });
+  });
+
+  it('requires a known delivery option', () => {
+    expect(
+      errorsOf(validateQuote({ ...catalogDraft, delivery: '' }, CATALOG)),
+    ).toEqual({
+      delivery: 'Elige dónde entregamos el pedido.',
+    });
+  });
+
+  it('requires the town in the "otro" options and keeps it', () => {
+    expect(
+      errorsOf(
+        validateQuote({ ...catalogDraft, delivery: 'oriente' }, CATALOG),
+      ),
+    ).toEqual({ deliveryPlace: 'Escribe el nombre del municipio.' });
+    expect(
+      errorsOf(
+        validateQuote(
+          { ...catalogDraft, delivery: 'otro', deliveryPlace: 'x'.repeat(61) },
+          CATALOG,
+        ),
+      ),
+    ).toEqual({
+      deliveryPlace: 'Escribe el municipio en 60 caracteres o menos.',
+    });
+
+    const quote = quoteOf(
+      validateQuote(
+        { ...catalogDraft, delivery: 'oriente', deliveryPlace: ' Guarne ' },
+        CATALOG,
+      ),
+    );
+    expect(quote.delivery).toEqual({ option: 'oriente', place: 'Guarne' });
+  });
+
+  it('ignores the town for options that do not ask for it', () => {
+    const quote = quoteOf(
+      validateQuote(
+        { ...catalogDraft, delivery: 'recoger', deliveryPlace: 'Guarne' },
+        CATALOG,
+      ),
+    );
+    expect(quote.delivery).toEqual({ option: 'recoger', place: null });
+  });
+
+  it('reports every error in one run', () => {
+    const errors = errorsOf(
+      validateQuote(
+        { ...catalogDraft, wood: '', quantity: '0', delivery: '', name: '' },
+        CATALOG,
+      ),
+    );
+    expect(Object.keys(errors).sort()).toEqual([
+      'delivery',
+      'name',
+      'quantity',
+      'wood',
+    ]);
+  });
+});
+
+describe('validateQuote: custom project', () => {
+  it('leaves wood, finish and measures "Por definir" (null) when empty', () => {
+    expect(quoteOf(validateQuote(customDraft, CATALOG))).toEqual({
+      kind: 'custom',
+      description: 'Clóset de tres cuerpos con puertas corredizas.',
+      wood: null,
+      finish: null,
+      dimensions: null,
+      quantity: 1,
+      delivery: { option: 'llanogrande', place: null },
+      name: 'Laura Restrepo',
+      comments: null,
+    });
+  });
+
+  it('keeps wood, finish and measures when given (any wood is allowed)', () => {
+    const quote = quoteOf(
+      validateQuote(
+        {
+          ...customDraft,
+          wood: 'pino-patula',
+          finish: 'natural',
+          widthCm: '240',
+          depthCm: '60',
+          heightCm: '230',
+        },
+        CATALOG,
+      ),
+    );
+    expect(quote).toMatchObject({
+      wood: 'pino-patula',
+      finish: 'natural',
+      dimensions: { widthCm: 240, depthCm: 60, heightCm: 230 },
+    });
+  });
+
+  it('asks for the other measures when only some are typed', () => {
+    expect(
+      errorsOf(validateQuote({ ...customDraft, widthCm: '240' }, CATALOG)),
+    ).toEqual({
+      depthCm: 'Escribe el fondo en centímetros.',
+      heightCm: 'Escribe el alto en centímetros.',
+    });
+  });
+
+  it('rejects unknown wood and finish', () => {
+    expect(
+      errorsOf(
+        validateQuote(
+          { ...customDraft, wood: 'roble', finish: 'brillante' },
+          CATALOG,
+        ),
+      ),
+    ).toEqual({
+      wood: 'Elige una madera de la lista.',
+      finish: 'Elige un acabado de la lista.',
+    });
+  });
+
+  it.each([
+    [
+      '',
+      'Cuéntanos qué necesitas: qué mueble, para qué espacio y cualquier detalle (mínimo 10 caracteres).',
+    ],
+    [
+      '  Clóset  ',
+      'Cuéntanos qué necesitas: qué mueble, para qué espacio y cualquier detalle (mínimo 10 caracteres).',
+    ],
+    ['a'.repeat(501), 'Resume la descripción en 500 caracteres o menos.'],
+  ])(
+    'requires a description of 10 to 500 characters ("%s")',
+    (description, message) => {
+      expect(
+        errorsOf(validateQuote({ ...customDraft, description }, CATALOG)),
+      ).toEqual({
+        description: message,
+      });
+    },
+  );
+
+  it('still reports the common fields', () => {
+    expect(
+      errorsOf(
+        validateQuote({ ...customDraft, description: '', name: '' }, CATALOG),
+      ),
+    ).toHaveProperty('name');
+  });
+});
