@@ -1,0 +1,100 @@
+/**
+ * Content collections (Astro 7: loaders + Zod 4 from astro/zod).
+ * https://docs.astro.build/en/guides/content-collections/
+ *
+ * One JSON file per piece in src/content/muebles/. The file name is the slug
+ * (CONTENIDO.md §1). A file that breaks this schema fails `pnpm build`, so it
+ * never reaches production (D-05). The allowed ids and limits come from
+ * domain/catalog.ts: they are not copied here.
+ */
+
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+import {
+  CATEGORY_IDS,
+  FINISH_IDS,
+  MAX_DIMENSION_CM,
+  MAX_IMAGES,
+  MIN_DIMENSION_CM,
+  SUMMARY_MAX_LENGTH,
+  WOOD_IDS,
+  slugFromFileName,
+} from './domain/catalog';
+
+const hasNoRepeats = (values: readonly string[]) =>
+  new Set(values).size === values.length;
+
+const centimeters = z
+  .number()
+  .int()
+  .min(MIN_DIMENSION_CM)
+  .max(MAX_DIMENSION_CM);
+
+const weeks = z.number().int().min(1);
+
+const muebles = defineCollection({
+  loader: glob({
+    pattern: '*.json',
+    base: './src/content/muebles',
+    // The id (slug) is the file name; a name that is not kebab-case fails
+    // the build. Two files cannot share a name, so slugs are always unique.
+    generateId: ({ entry }) => slugFromFileName(entry),
+  }),
+  schema: ({ image }) =>
+    // strictObject: unknown keys fail, including a "slug" key (the slug is
+    // the file name, see generateId above).
+    z.strictObject({
+      name: z.string().trim().min(1),
+      category: z.enum(CATEGORY_IDS),
+      summary: z.string().trim().min(1).max(SUMMARY_MAX_LENGTH),
+      description: z.string().trim().min(1),
+      woods: z
+        .array(
+          z.strictObject({
+            wood: z.enum(WOOD_IDS),
+            // Whole pesos, or null = "A cotizar" (D-14).
+            priceFrom: z.number().int().positive().nullable(),
+          }),
+        )
+        .min(1)
+        .refine((woods) => hasNoRepeats(woods.map((option) => option.wood)), {
+          message: 'Una madera está repetida en "woods".',
+        }),
+      finishes: z
+        .array(z.enum(FINISH_IDS))
+        .min(1)
+        .refine(hasNoRepeats, { message: 'Un acabado está repetido.' }),
+      sizes: z
+        .array(
+          z.strictObject({
+            label: z.string().trim().min(1),
+            widthCm: centimeters,
+            depthCm: centimeters,
+            heightCm: centimeters,
+          }),
+        )
+        .min(1)
+        .refine((sizes) => hasNoRepeats(sizes.map((size) => size.label)), {
+          message: 'Dos tamaños tienen la misma etiqueta.',
+        }),
+      customSizes: z.boolean(),
+      leadTimeWeeks: z
+        .strictObject({ min: weeks, max: weeks })
+        .refine((lead) => lead.min <= lead.max, {
+          message: 'leadTimeWeeks.min no puede ser mayor que max.',
+        }),
+      images: z
+        .array(
+          z.strictObject({
+            src: image(),
+            alt: z.string().trim().min(1),
+          }),
+        )
+        .min(1)
+        .max(MAX_IMAGES),
+      featured: z.boolean().default(false),
+    }),
+});
+
+export const collections = { muebles };
