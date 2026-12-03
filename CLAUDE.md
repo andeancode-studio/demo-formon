@@ -14,14 +14,15 @@ Samuel es estudiante de Ingeniería de Sistemas (conoce TypeScript, NestJS, Angu
 - Al terminar, resume qué cambió, por qué, y qué debería revisar él.
 - **No agregues dependencias** sin mostrar la lista con la razón de cada una y recibir su OK.
 - **No hagas commit, push ni merge** sin que él lo pida. Propón el mensaje.
+- **Los prompts traen propuestas, no decisiones finales (D-28).** Vienen del chat de decisiones de Samuel con otro Claude: revísalas con criterio propio. Si ves algo mal o una forma mejor (medidas, nombres, modelo de datos, reglas de validación, diseño, cualquier cosa), dilo en tu plan con argumentos **antes** de implementar y espera su aprobación. No cambies nada por tu cuenta sin aprobación.
 
 ## Stack (no cambiar sin una decisión en DECISIONES.md)
-Node 24.22.3 LTS (`nvm use 24.22.3`) · pnpm 11 · **Astro 7** (D-25) · Preact (islas) · TypeScript strict · Tailwind CSS 4 (`@tailwindcss/vite`) · Zod (de Astro) · Vitest · Playwright + axe · ESLint + Prettier · Cloudflare Workers (archivos estáticos).
+Node 24.22.3 LTS (`nvm use 24.22.3`) · pnpm 11 · **Astro 7** (D-25) · Preact (islas) · TypeScript strict · Tailwind CSS 4 (`@tailwindcss/vite`) · Zod (de Astro, solo en el esquema del catálogo; D-31) · Vitest · Playwright + axe · ESLint + Prettier · Cloudflare Workers (archivos estáticos).
 
 **Astro 7:** colecciones en `src/content.config.ts` con loaders (`glob`); imágenes con `astro:assets` y el helper `image()` del esquema; fuentes con la Fonts API. Si dudas de una API, consulta la documentación oficial (<https://docs.astro.build>) en vez de suponer; no uses patrones de Astro 2–5. Ojo en Astro 7: el compilador (Rust) da error con HTML mal anidado o sin cerrar, y `compressHTML` vale `'jsx'` (los espacios entre etiquetas en líneas distintas se eliminan; usa `{" "}` si hace falta).
 
 ## Herramientas de diseño (ver `claude/herramientas-diseno-web.md` en el proyecto de Claude)
-- **frontend-design:** úsala en todo trabajo de interfaz, **siguiendo `docs/DISENO.md`**. Si el documento y la skill chocan, gana el documento; si crees que el documento está mal, dilo antes de desviarte.
+- **frontend-design:** úsala en todo trabajo de interfaz. **`docs/DISENO.md` es el punto de partida, no un techo (D-30).** La meta es que el cliente sienta que la demo se hizo con cuidado y le den ganas reales de comprar, y que no se parezca a los sitios genéricos hechos con IA. Si con frontend-design ves una forma de que el diseño se vea claramente mejor, aunque `DISENO.md` no la contemple, propónla con argumentos (y una muestra o captura si se puede) antes de construirla; no te abstengas. Si Samuel la aprueba, primero actualiza `DISENO.md` y luego constrúyela. No se negocian: accesibilidad AA, rendimiento en celular (Lighthouse en verde) y honestidad del contenido.
 - **Playwright MCP** (tu navegador para mirar la página): úsalo **una vez al final** de un bloque con interfaz, en 390 px y 1440 px, con capturas. No lo uses tras cada cambio pequeño: consume mucho del plan compartido. No lo confundas con Playwright Test, que son las pruebas e2e del repo.
 - **web-design-guidelines:** audita los archivos del bloque antes de proponer el PR (B4, B5, B6) y todo `src/` en B9. Reporta los hallazgos como `archivo:línea` y corrige los importantes.
 - **GSAP:** no se usa en esta demo (D-22). Movimiento solo con CSS y SVG, según `DISENO.md` §6.
