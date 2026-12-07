@@ -1,0 +1,78 @@
+---
+/**
+ * Buttons (DISENO.md §7). `primary`: nogal, for the action of the page.
+ * `secondary`: a tiza link. With `href` it renders a link; without, a button.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  variant?: 'primary' | 'secondary';
+  /** `wide` fills its container (e.g. the bottom bar on mobile). */
+  wide?: boolean;
+  class?: string;
+} & (
+  | ({ href: string } & Omit<HTMLAttributes<'a'>, 'class'>)
+  | ({ href?: never } & Omit<HTMLAttributes<'button'>, 'class'>)
+);
+
+const {
+  variant = 'primary',
+  wide = false,
+  class: className,
+  ...rest
+} = Astro.props;
+const classes = ['btn', variant, wide && 'wide', className];
+---
+
+{'href' in rest && rest.href !== undefined ? (
+  <a class:list={classes} {...rest}>
+    <slot />
+  </a>
+) : (
+  <button type="button" class:list={classes} {...rest}>
+    <slot />
+  </button>
+)}
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .primary {
+    min-height: 3rem;
+    padding-inline: 1.375rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--color-nogal);
+    color: #fff;
+  }
+
+  .primary:hover {
+    background: color-mix(in srgb, var(--color-nogal) 85%, black);
+  }
+
+  .secondary {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-tiza);
+  }
+
+  .secondary:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .wide {
+    width: 100%;
+  }
+</style>
