@@ -2,6 +2,27 @@ import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, envField, fontProviders } from 'astro/config';
+import type { AstroIntegration } from 'astro';
+
+/**
+ * Pages that exist only in `pnpm dev` (never in dist/): the design lab with
+ * the measure plan of every piece and the base components.
+ */
+function devOnlyPages(): AstroIntegration {
+  return {
+    name: 'formon:dev-only-pages',
+    hooks: {
+      'astro:config:setup': ({ command, injectRoute }) => {
+        if (command !== 'dev') return;
+        injectRoute({
+          pattern: '/_lab',
+          entrypoint: './src/dev/lab.astro',
+          prerender: true,
+        });
+      },
+    },
+  };
+}
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
@@ -12,7 +33,7 @@ export default defineConfig({
   // Two pages with the same URL (or two catalog entries with the same id)
   // fail the build instead of only logging a warning.
   prerenderConflictBehavior: 'error',
-  integrations: [preact(), sitemap()],
+  integrations: [preact(), sitemap(), devOnlyPages()],
   // Archivo is downloaded at build time and served from this site: visitors
   // never contact Google (RNF-05). Only the width and weight ranges the design
   // uses are requested, so the file is smaller (DISENO.md §4).
