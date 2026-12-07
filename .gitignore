@@ -12,6 +12,9 @@ playwright-report/
 blob-report/
 .lighthouseci/
 
+# Capturas del navegador de Claude Code (Playwright MCP)
+.playwright-mcp/
+
 # Cloudflare (Wrangler)
 .wrangler/
 .dev.vars*
