@@ -2,7 +2,7 @@
 
 > Bloques en orden, cada uno con su objetivo, las herramientas que usa y su criterio de terminado. Un bloque = una rama = un issue = un PR.
 > **Los prompts para Claude Code no van aquí:** se preparan en el chat de decisiones al empezar cada bloque, según cómo vaya el proyecto.
-> Versión 1.2 · 2-dic-2026 · Meta: **v1.0.0 publicada el 13-dic** · Sesiones: lunes, miércoles y viernes, 5–10 p. m.
+> Versión 1.3 · 6-dic-2026 · Meta: **v1.0.0 publicada el 13-dic** · Sesiones: lunes, miércoles y viernes, 5–10 p. m.
 
 ## Calendario
 
@@ -65,13 +65,13 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 
 ## B3 · Diseño base y layout — `feat/base-layout`
 **Herramientas:** frontend-design (con `DISENO.md`) → Playwright MCP al final.
-**Incluye:** variables de diseño en Tailwind, Archivo con la Fonts API (anchos expandido, normal y condensado), logo de Formón en SVG y favicon; `BaseLayout`, `Header` (menú accesible), `Footer`, `WhatsAppFab`, `Seo`; componentes base (botones, muestra de madera, nota "De ejemplo"); **`MeasurePlan`**; páginas 404 y privacidad.
-**Terminado cuando:** layout correcto a 390 y 1440 px, 0 errores de axe, menú usable con teclado y `MeasurePlan` dibujando bien varias medidas. ☐
+**Incluye:** variables de diseño en Tailwind, Archivo con la Fonts API (anchos expandido, normal y condensado), logo "La medida" en SVG y favicon; `BaseLayout`, `Header` (sin hamburguesa), `Footer` (cajetín), `WhatsAppFab`, `Seo`; componentes base (botones, muestra de madera con textura o color, nota "De ejemplo", galería con miniaturas sin lógica, pie de foto según el origen); **`MeasurePlan`** como lámina técnica con **siluetas por tipo** (campo `shape`, D-34), escala gráfica y puerta opcional; campo `source` de las imágenes (D-35); páginas 404 y privacidad (aviso provisional); rutas en construcción temporales; Cloudflare Web Analytics solo en `main`; página `/_lab` solo en desarrollo; perfil Pixel 7 en Playwright. Diseño según `DISENO.md` v2.1 (D-36).
+**Terminado cuando:** layout correcto a 390 y 1440 px, 0 errores de axe, menú usable con teclado, nada fijo tapa contenido y `MeasurePlan` dibujando bien las siluetas de los 16 muebles y medidas extremas. ☐
 
 ## B4 · Catálogo y ficha — `feat/catalog-pages`
 **Herramientas:** frontend-design → Playwright MCP → web-design-guidelines (archivos del bloque).
-**Incluye:** `/catalogo`, `/catalogo/[categoria]`, ficha; isla `WoodFilter`; galería; muestras de madera que cambian el precio "desde"; selector de tamaño que **redibuja el plano**; botón a `/cotizar?mueble=slug`; JSON-LD `Product`; e2e del filtro y de la navegación.
-**Terminado cuando:** RF-01 a RF-04 cumplen su criterio. ☐
+**Incluye:** `/catalogo`, `/catalogo/[categoria]`, ficha; isla `WoodFilter`; galería; muestras de madera que cambian el precio "desde"; selector de tamaño que **redibuja el plano**; botón a `/cotizar?mueble=slug`; JSON-LD `Product`; e2e del filtro y de la navegación. Requisito nuevo (D-37): **"¿Me cabe?"** (RF-13, con su lógica en `domain/` y pruebas, y las holguras de `CONTENIDO.md` §10). La tablilla de madera (RF-14) y el zoom de fotos (RF-15) pasan al B8 (D-38).
+**Terminado cuando:** RF-01 a RF-04 y RF-13 cumplen su criterio. ☐
 
 ## B5 · Cotizador — `feat/quote-form`
 **Herramientas:** frontend-design → Playwright MCP → web-design-guidelines.
@@ -90,8 +90,8 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 
 ## B8 · Fotos reales y créditos — `feat/real-photos`
 **Antes, tú:** tener las ~35 imágenes (P-08): de las fotos, la URL de origen; de las generadas con IA (D-33), la herramienta y la fecha.
-**Incluye:** reemplazar todos los rellenos, `alt` descriptivos, `CREDITOS.md` completo, mapa estático de OpenStreetMap con atribución, imágenes Open Graph; ninguna imagen de más de 200 KB en móvil. Playwright MCP al final para revisar el conjunto.
-**Terminado cuando:** no queda ningún relleno, `CREDITOS.md` está completo y el sitio dice en un lugar visible qué imágenes son generadas con IA. ☐
+**Incluye:** reemplazar todos los rellenos, `alt` descriptivos, `CREDITOS.md` completo, mapa estático de OpenStreetMap con atribución, imágenes Open Graph; ninguna imagen de más de 200 KB en móvil. Con las texturas y las fotos grandes ya en el repositorio: **tablilla de madera** (RF-14) y **zoom de fotos** (RF-15) (D-38). Playwright MCP al final para revisar el conjunto.
+**Terminado cuando:** no queda ningún relleno, `CREDITOS.md` está completo, el sitio dice en un lugar visible qué imágenes son generadas con IA y RF-14 y RF-15 cumplen su criterio. ☐
 
 ## B9 · Pulido, auditoría y lanzamiento — `chore/release-v1`
 **Herramientas:** web-design-guidelines (auditoría completa de `src/`) → Playwright MCP (recorrido final en móvil y escritorio).

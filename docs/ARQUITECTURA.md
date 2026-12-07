@@ -1,7 +1,7 @@
 # Arquitectura — Demo Formón
 
 > Cómo está construido el sitio y por qué. Si cambias algo de aquí, registra la decisión en `DECISIONES.md`.
-> Versión 1.2 · 2-dic-2026
+> Versión 1.3 · 6-dic-2026
 
 ## 1. Vista general
 
@@ -57,6 +57,7 @@ demo-formon/
 │   │   ├── whatsapp.ts             #    buildQuoteMessage(), buildWhatsAppUrl()
 │   │   ├── money.ts                #    formatCop()
 │   │   ├── measure-plan.ts         #    geometría del plano de medidas (proyección de gabinete + cotas)
+│   │   ├── furniture-shape.ts      #    siluetas por tipo de mueble: piezas en cm (D-34)
 │   │   └── *.test.ts               #    pruebas unitarias al lado del código
 │   ├── content/
 │   │   └── muebles/*.json          # ② DATOS: un archivo por mueble
@@ -124,7 +125,7 @@ pages ──► components ──► domain
 
 - **Fotos:** en `src/assets/` y referenciadas desde el JSON con el helper `image()` del esquema, para que Astro las convierta a AVIF/WebP con tamaños adaptables. `alt` obligatorio en el esquema. Las fotos de portada se cargan con prioridad; las demás, en diferido.
 - **Fuentes:** Archivo (variable, con eje de ancho) con la **Fonts API de Astro**, servida desde el mismo sitio (sin Google Fonts en tiempo de ejecución). Ver `DISENO.md` §4.
-- **Plano de medidas:** `domain/measure-plan.ts` recibe ancho, fondo y alto y devuelve las aristas visibles de la caja y las tres cotas con sus líneas de referencia y etiquetas (función pura, con pruebas). Usa **proyección de gabinete**: el frente en verdadera forma (ancho y alto exactos) y el fondo a 30° y reducido a la mitad. Con la opción `fitTo` (la caja más grande del mueble) todos los tamaños comparten escala y la esquina frontal inferior izquierda queda fija, así el dibujo crece y se encoge al cambiar de tamaño. `MeasurePlan.astro` lo dibuja como SVG en las páginas estáticas, y las islas usan la misma función para redibujarlo en vivo. `describeDimensions()` da el texto accesible.
+- **Plano de medidas:** `domain/measure-plan.ts` recibe ancho, fondo y alto y devuelve las aristas visibles de la caja y las tres cotas con sus líneas de referencia y etiquetas (función pura, con pruebas). Usa **proyección de gabinete**: el frente en verdadera forma (ancho y alto exactos) y el fondo a 30° y reducido a la mitad. Con la opción `fitTo` (la caja más grande del mueble) todos los tamaños comparten escala y la esquina frontal inferior izquierda queda fija, así el dibujo crece y se encoge al cambiar de tamaño. Con la opción `shape` (D-34), `furniture-shape.ts` arma la silueta del tipo de mueble con piezas (cajas en cm) y `measure-plan.ts` las proyecta en orden de atrás hacia adelante, para que las de delante tapen a las de atrás; la envolvente queda como referencia de las cotas. La función también calcula la escala gráfica y, si se pide, la puerta de referencia. `MeasurePlan.astro` lo dibuja como SVG en las páginas estáticas, y las islas usan la misma función para redibujarlo en vivo. `describeDimensions()` da el texto accesible.
 - **SEO:** componente `Seo.astro` con título, descripción, canonical, Open Graph y Twitter Card; JSON-LD `FurnitureStore` en el layout y `Product` (con `offers` solo si hay precio) en cada ficha; `@astrojs/sitemap`; `robots.txt`.
 
 ## 7. Calidad, CI y despliegue

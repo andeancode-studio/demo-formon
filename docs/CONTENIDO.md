@@ -1,7 +1,7 @@
 # Contenido — Demo Formón
 
 > El modelo de datos del catálogo y el contenido de la demo. Claude Code **no inventa** contenido que no esté aquí: si falta algo, se agrega primero en este documento.
-> Versión 1.1 · 2-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07).
+> Versión 1.2 · 6-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07).
 
 ## 1. Modelo de datos: un mueble (`src/content/muebles/<slug>.json`)
 
@@ -10,6 +10,7 @@
 | `slug` | string | Sí: **es el nombre del archivo**, no se escribe dentro del JSON | `comedor-clasico` (de `comedor-clasico.json`). Solo minúsculas, números y guiones simples: sin tildes, espacios ni mayúsculas |
 | `name` | string | Sí | "Comedor clásico" |
 | `category` | `"comedores" \| "salas" \| "alcobas" \| "auxiliares"` | Sí | Debe existir en §2 |
+| `shape` | `"table" \| "cabinet" \| "drawers" \| "bed" \| "sofa" \| "bench" \| "shelf"` | Sí | El tipo de silueta que dibuja el plano de medidas (D-34; tabla en §6) |
 | `summary` | string (≤ 140 caracteres) | Sí | Para tarjetas, meta descripción y Open Graph |
 | `description` | string | Sí | 2–4 frases sobre el carácter, el uso y el contexto del mueble (ver la regla de abajo) |
 | `woods` | `{ wood, priceFrom }[]` (mínimo 1) | Sí | `wood` existe en §3; `priceFrom`: entero en COP o `null` ("A cotizar") |
@@ -17,7 +18,7 @@
 | `sizes` | `{ label, widthCm, depthCm, heightCm }[]` | Sí (mínimo 1) | `{ "label": "6 puestos", "widthCm": 180, "depthCm": 90, "heightCm": 76 }` |
 | `customSizes` | boolean | Sí | Si acepta medidas a pedido |
 | `leadTimeWeeks` | `{ min, max }` | Sí | Ver §5 |
-| `images` | `{ src: image(), alt }[]` (1–3) | Sí | La primera es la portada; `alt` describe la foto, no el producto en abstracto |
+| `images` | `{ src: image(), alt, source }[]` (1–3) | Sí | La primera es la portada; `alt` describe la imagen, no el producto en abstracto. `source`: `"photo"`, `"generated"` (IA, D-33) o `"placeholder"`; define el pie de foto (D-35). En las generadas, el `alt` describe el mueble sin llamarlo foto |
 | `featured` | boolean | No (por defecto `false`) | Aparece en Inicio |
 
 Validaciones extra: `slug` único: el nombre del archivo es el slug y el build falla si no está en minúsculas con guiones (`slugFromFileName()` en `src/domain/catalog.ts`, usado como `generateId` del loader), así que dos muebles no pueden compartirlo; `priceFrom` entero > 0 o `null`; `widthCm`, `depthCm` y `heightCm` enteros entre 20 y 400; `leadTimeWeeks` enteros ≥ 1 y `min ≤ max`; sin maderas, acabados ni etiquetas de tamaño repetidas dentro de un mueble. Los valores permitidos de `category`, `wood` y `finish` salen de `src/domain/catalog.ts` (el esquema no los copia).
@@ -63,6 +64,18 @@ Comedores y alcobas: 3–5 semanas · Salas: 4–6 semanas · Auxiliares: 2–3 
 ## 6. Los 16 muebles
 
 Nombres descriptivos, como los usa un taller del pueblo y como los busca la gente (D-29). Precios: **pendientes (P-01)**; mientras tanto, `null` ("A cotizar"). **Todos** los muebles: los 4 acabados de §4, `customSizes: true` y `leadTimeWeeks` según su categoría (§5).
+
+**Siluetas (`shape`, D-34):** `table` = tablero sobre patas (mesas y consola) · `cabinet` = cuerpo con puertas (una puerta por cada ~50 cm de ancho) · `drawers` = cuerpo con cajones (uno por cada ~20 cm de alto) · `bed` = cama con cabecero de listones · `sofa` = asiento, espaldar y brazos · `bench` = asiento sobre patas con travesaño (bancas y butacos) · `shelf` = biblioteca abierta con entrepaños.
+
+| Slug | `shape` |
+|---|---|
+| `comedor-compacto`, `comedor-clasico`, `comedor-tablon`, `mesa-centro`, `consola` | `table` |
+| `aparador`, `mueble-tv`, `escaparate` | `cabinet` |
+| `nochero`, `comoda` | `drawers` |
+| `cama-cabecero-listones` | `bed` |
+| `sofa-madera`, `poltrona` | `sofa` |
+| `banca-entrada`, `butacos-barra` | `bench` |
+| `biblioteca` | `shelf` |
 
 | # | Slug | Nombre | Categoría | Maderas | Destacado |
 |---|---|---|---|---|---|
@@ -213,3 +226,19 @@ Entrega en: Guarne (Oriente)
 
 Nombre: Andrés
 ```
+
+## 10. Holguras para "¿Me cabe?" (RF-13)
+
+El espacio libre que conviene dejar alrededor del mueble para usarlo, por tipo de silueta. **Confirmadas por Samuel (6-dic).** Donde ninguna fuente da el número exacto del mueble, el valor se tomó del caso más parecido y la columna lo dice.
+
+| `shape` | A cada lado | Al frente | Fuente |
+|---|---|---|---|
+| `table` (comedor) | 90 cm para correr las sillas y pasar (mínimo 75) | 90 cm | Idealista: 80–90 cm del borde a la pared, 1,20 m ideal; Pia Capdevila (interiorista): 75–80 cm, 90 cm si es zona de paso; Room & Board: 36 in (91 cm) |
+| `table` (mesa de centro, consola) | — | 45 cm al sofá (mesa de centro); 60 cm (consola) | Mesa de centro: Idealista y ¡Hola!: 40–50 cm entre el sofá y la mesa de centro. Consola: valor propio, igual al frente de puertas y cajones |
+| `bed` | 60 cm (mínimo 56) | 60 cm al pie | Arquitecto en El Cronista: 60–75 cm en cada lateral; ¡Hola!: 60–80 cm; BoConcept: ~56 cm a los lados y al pie |
+| `cabinet` (puertas) | — | 60 cm para abrir las puertas y acceder | ¡Hola!: 60 cm delante del armario |
+| `drawers` | — | 60 cm para abrir los cajones | Idílica (diseño de muebles de dormitorio): frente a cajones y puertas, paso libre; se usan los 60 cm del armario |
+| `sofa` | — | 45 cm a la mesa de centro; 90 cm si es zona de paso | Idealista y ¡Hola!: 40–50 cm a la mesa de centro; Idealista: 80–90 cm en las zonas de paso |
+| `bench`, `shelf` | — | 60 cm | Valor propio, igual al frente de puertas y cajones (Idílica: paso libre) |
+
+Fuentes: <https://www.idealista.com/news/node/884072> · <https://www.compradiccion.com/decoracion-y-muebles/pia-capdevila-interiorista-mesa-comedor-redonda-funciona-bien-espacios-pequenos-rectangular-mejor-para-plantas-alargadas-estrechas> · <https://www.roomandboard.com/ideas-advice/design-your-space/dining-kitchen/how-to-measure-your-dining-space> · <https://www.cronista.com/espana/actualidad-es/arquitecto-lo-confirma-esta-es-la-unica-ubicacion-correcta-para-colocar-la-cama-en-una-habitacion-pequena-que-gana-espacio-y-comodidad/> · <https://www.hola.com/decoracion/20260227882956/ideas-arquitecto-distribuir-decorar-dormitorio-segun-metros-am/> · <https://www.boconcept.com/es-ar/inspiracion/orientacion/ideas-para-el-dormitorio> · <https://www.hola.com/decoracion/20230307227316/medidas-minimas-habitacion-mueble-basicos-am/> · <https://www.hola.com/decoracion/20260327887644/guia-medidas-clave-distancias-decoracion-casa-am/> · <https://idilicadeco.com/wp-content/uploads/2026/01/2.-Diseno-de-muebles-de-dormitorio.pdf>
