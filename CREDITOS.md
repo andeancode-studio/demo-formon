@@ -26,4 +26,4 @@ Licencias permitidas: Unsplash License (no Unsplash+), Pexels License, CC0, CC B
 
 | Recurso | Autor | Licencia | URL |
 |---|---|---|---|
-| | | | |
+| Ícono de WhatsApp (`src/assets/icons/whatsapp.svg`) | Simple Icons (la marca es de WhatsApp LLC; se usa solo para enlazar a WhatsApp) | CC0 1.0 | https://simpleicons.org/?q=whatsapp |

@@ -1,1 +1,114 @@
 @import 'tailwindcss';
+
+/*
+ * Design tokens (DISENO.md v2.1). Each variable in @theme becomes Tailwind
+ * classes (--color-tiza → text-tiza, bg-tiza, border-tiza…) and stays a plain
+ * CSS variable too (var(--color-tiza)), for SVG and custom CSS.
+ */
+@theme {
+  /* Palette (§3). Contrast ratios are in DISENO.md. */
+  --color-plano: #f7f7f4;
+  --color-papel: #fcfcfa;
+  --color-grafito: #24272b;
+  --color-grafito-suave: #585e64;
+  --color-tiza: #2b5a8c;
+  --color-aserrin: #ece3d4;
+  --color-nogal: #4b2f1d;
+  --color-linea: #d5d6d0;
+  /* Light blue for the dimension marks on nogal (logo in the footer). */
+  --color-tiza-clara: #8db3e2;
+  --color-whatsapp: #128c7e;
+
+  /* Washes of the plan faces: tiza over papel at 3 %, 9 % and 17 %, opaque
+     so near parts cover far ones. */
+  --color-lavado-frente: #f6f7f7;
+  --color-lavado-arriba: #e9edf0;
+  --color-lavado-lado: #d8e0e7;
+
+  /* One family: Archivo, loaded by the Fonts API as --font-archivo. */
+  --font-sans: var(--font-archivo);
+
+  /* Type scale (§4): mobile first; the -lg sizes are for desktop. */
+  --text-body: 1.0625rem; /* 17 */
+  --text-body--line-height: 1.55;
+  --text-body-lg: 1.125rem; /* 18 */
+  --text-body-lg--line-height: 1.55;
+  --text-lead: 1.125rem; /* 18 */
+  --text-lead--line-height: 1.45;
+  --text-lead-lg: 1.3125rem; /* 21 */
+  --text-lead-lg--line-height: 1.45;
+  --text-h2: 2rem; /* 32 */
+  --text-h2--line-height: 1.05;
+  --text-h2-lg: 3rem; /* 48 */
+  --text-h2-lg--line-height: 1.05;
+  --text-h1: 2.75rem; /* 44 */
+  --text-h1--line-height: 1;
+  --text-h1-lg: 4.5rem; /* 72 */
+  --text-h1-lg--line-height: 1;
+}
+
+/* Type roles (§4). Width is Archivo's wdth axis, set with font-stretch. */
+@utility font-heading {
+  font-stretch: 118%;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility font-figures {
+  font-stretch: 72%;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Side padding that keeps content in a 1200 px column while backgrounds and
+   photos can still reach the edge of the screen (§5). */
+@utility px-page {
+  padding-inline: max(1.25rem, calc((100% - 75rem) / 2));
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background-color: var(--color-plano);
+  }
+
+  body {
+    background-color: var(--color-plano);
+    color: var(--color-grafito);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-kerning: normal;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (width >= 48rem) {
+    body {
+      font-size: var(--text-body-lg);
+    }
+  }
+
+  a {
+    color: var(--color-tiza);
+    text-underline-offset: 0.2em;
+  }
+
+  /* Visible keyboard focus on every interactive element (§7). */
+  :focus-visible {
+    outline: 2px solid var(--color-tiza);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-tiza) 22%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
