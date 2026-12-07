@@ -75,7 +75,7 @@ Carrito y pagos · inventario · **panel para editar el catálogo** · cálculo 
 
 ## 7. Contenido mínimo
 
-4 categorías × 4 muebles = **16 muebles** (detalle en `CONTENIDO.md`) · unas **35 fotos** con licencia libre · 4 maderas · 4 acabados.
+4 categorías × 4 muebles = **16 muebles** (detalle en `CONTENIDO.md`) · unas **35 imágenes** (fotos con licencia libre y, para tomas específicas, imágenes generadas con IA; D-33) · 4 maderas · 4 acabados.
 
 ## 8. Criterio de terminado (versión `v1.0.0`)
 

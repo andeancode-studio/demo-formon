@@ -143,8 +143,8 @@ Cinco colores con nombre de taller. Contrastes verificados con la fórmula WCAG;
 ## 8. Fotos
 
 **Estilo:** luz natural cálida; madera maciza de tono medio; casas de finca y ambientes campestres; fondos claros y ordenados; el mueble ocupa la mayor parte del cuadro. Mismo tono en todas (si hace falta, una corrección suave igual para todas).
-**Prohibido:** personas reconocibles, marcas o logos visibles, fotos de mueblerías reales, Unsplash+.
-**Fuentes:** Unsplash, Pexels y Wikimedia Commons (el pueblo de El Retiro, con su crédito). Todo se registra en `CREDITOS.md`.
+**Prohibido:** personas reconocibles, marcas o logos visibles, fotos de mueblerías reales, Unsplash+, marcas de agua.
+**Fuentes (D-33):** imágenes **generadas con IA** para las tomas muy específicas (la portada y las vistas de un mismo mueble, para que sean coherentes entre sí) con una herramienta que permita el uso comercial; fotos de Unsplash y Pexels para lo demás; Wikimedia Commons para El Retiro. **Lo real no se genera:** el pueblo y el mapa son reales. Las imágenes generadas se revisan a tamaño completo (~2000 px), sus `alt` describen el mueble sin llamarlo foto y el sitio dice en un lugar visible que algunas imágenes son generadas con IA. Todo se registra en `CREDITOS.md` (las generadas, con la herramienta y la fecha).
 
 | Uso | Cantidad |
 |---|---|

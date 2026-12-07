@@ -89,9 +89,9 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 **Terminado cuando:** RF-10 a RF-12 cumplen su criterio. ☐
 
 ## B8 · Fotos reales y créditos — `feat/real-photos`
-**Antes, tú:** tener las ~35 fotos (P-08) con la URL de origen de cada una.
+**Antes, tú:** tener las ~35 imágenes (P-08): de las fotos, la URL de origen; de las generadas con IA (D-33), la herramienta y la fecha.
 **Incluye:** reemplazar todos los rellenos, `alt` descriptivos, `CREDITOS.md` completo, mapa estático de OpenStreetMap con atribución, imágenes Open Graph; ninguna imagen de más de 200 KB en móvil. Playwright MCP al final para revisar el conjunto.
-**Terminado cuando:** no queda ningún relleno y `CREDITOS.md` está completo. ☐
+**Terminado cuando:** no queda ningún relleno, `CREDITOS.md` está completo y el sitio dice en un lugar visible qué imágenes son generadas con IA. ☐
 
 ## B9 · Pulido, auditoría y lanzamiento — `chore/release-v1`
 **Herramientas:** web-design-guidelines (auditoría completa de `src/`) → Playwright MCP (recorrido final en móvil y escritorio).
