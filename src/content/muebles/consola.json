@@ -1,6 +1,7 @@
 {
   "name": "Consola de pasillo",
   "category": "auxiliares",
+  "shape": "table",
   "summary": "Consola angosta para pasillos y recibidores, donde otro mueble estorbaría. En flor morado, nogal cafetero o cedro.",
   "description": "Un mueble angosto que cabe en pasillos y recibidores donde otro estorbaría. Sirve para dejar las llaves, una lámpara o unas plantas al entrar a la casa.",
   "woods": [
@@ -34,7 +35,8 @@
   "images": [
     {
       "src": "../../assets/placeholders/auxiliares.webp",
-      "alt": "Dibujo provisional de una banca, mientras llega la foto de la consola de pasillo."
+      "alt": "Dibujo provisional de una banca, mientras llega la foto de la consola de pasillo.",
+      "source": "placeholder"
     }
   ],
   "featured": false

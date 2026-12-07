@@ -1,6 +1,7 @@
 {
   "name": "Biblioteca abierta",
   "category": "auxiliares",
+  "shape": "shelf",
   "summary": "Biblioteca abierta, sin puertas, para libros y objetos a la vista. En pino pátula, flor morado o nogal cafetero, o a tu medida.",
   "description": "Una biblioteca sin puertas, para los libros y lo que quieras tener a la vista. Elige el ancho según tu pared; si necesitas que llegue al techo o cubra una pared entera, la hacemos a tu medida.",
   "woods": [
@@ -40,7 +41,8 @@
   "images": [
     {
       "src": "../../assets/placeholders/auxiliares.webp",
-      "alt": "Dibujo provisional de una banca, mientras llega la foto de la biblioteca abierta."
+      "alt": "Dibujo provisional de una banca, mientras llega la foto de la biblioteca abierta.",
+      "source": "placeholder"
     }
   ],
   "featured": false

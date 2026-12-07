@@ -1,6 +1,7 @@
 {
   "name": "Mueble de TV",
   "category": "salas",
+  "shape": "cabinet",
   "summary": "Mueble bajo para el televisor, en dos largos o a la medida de tu pared. En pino pátula, flor morado o nogal cafetero.",
   "description": "Un mueble bajo para el televisor y lo que va alrededor: el decodificador, los controles, algunos libros. Elige el largo según tu pared; si tu sala tiene una medida especial, lo ajustamos al centímetro.",
   "woods": [
@@ -40,7 +41,8 @@
   "images": [
     {
       "src": "../../assets/placeholders/salas.webp",
-      "alt": "Dibujo provisional de un sofá, mientras llega la foto del mueble de TV."
+      "alt": "Dibujo provisional de un sofá, mientras llega la foto del mueble de TV.",
+      "source": "placeholder"
     }
   ],
   "featured": false

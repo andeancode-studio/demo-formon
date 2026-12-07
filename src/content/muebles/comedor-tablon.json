@@ -1,6 +1,7 @@
 {
   "name": "Comedor de tablón",
   "category": "comedores",
+  "shape": "table",
   "summary": "Mesa larga de tablón para 8 o 10 puestos, para fincas y casas donde la mesa es el centro de todo. En flor morado, nogal o cedro.",
   "description": "Una mesa larga de tablón, pensada para fincas y casas campestres con comedores amplios, donde la mesa es el centro de todo. Antes de pedirla, mide tu espacio y cuéntanos: con tus medidas te confirmamos que quepa.",
   "woods": [
@@ -40,7 +41,8 @@
   "images": [
     {
       "src": "../../assets/placeholders/comedores.webp",
-      "alt": "Dibujo provisional de una mesa con dos sillas, mientras llega la foto del comedor de tablón."
+      "alt": "Dibujo provisional de una mesa con dos sillas, mientras llega la foto del comedor de tablón.",
+      "source": "placeholder"
     }
   ],
   "featured": true

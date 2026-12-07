@@ -1,6 +1,7 @@
 {
   "name": "Mesa de centro",
   "category": "salas",
+  "shape": "table",
   "summary": "Mesa de centro rectangular o cuadrada, la pieza que completa la sala. En las cuatro maderas del taller, del pino pátula al cedro.",
   "description": "La mesa baja que completa la sala: para el café, los libros y lo que quieras tener a mano. Elige la forma según cómo se sientan en tu sala, frente a un sofá largo o entre poltronas.",
   "woods": [
@@ -44,7 +45,8 @@
   "images": [
     {
       "src": "../../assets/placeholders/salas.webp",
-      "alt": "Dibujo provisional de un sofá, mientras llega la foto de la mesa de centro."
+      "alt": "Dibujo provisional de un sofá, mientras llega la foto de la mesa de centro.",
+      "source": "placeholder"
     }
   ],
   "featured": false

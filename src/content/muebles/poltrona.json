@@ -1,6 +1,7 @@
 {
   "name": "Poltrona de descanso",
   "category": "salas",
+  "shape": "sofa",
   "summary": "Poltrona amplia para leer o descansar, con estructura en madera maciza. En flor morado, nogal cafetero o cedro.",
   "description": "Una silla amplia para leer, tomarse un café o descansar sin afán. Acompaña al sofá de madera o va sola en un rincón de la sala o de la alcoba.",
   "woods": [
@@ -34,7 +35,8 @@
   "images": [
     {
       "src": "../../assets/placeholders/salas.webp",
-      "alt": "Dibujo provisional de un sofá, mientras llega la foto de la poltrona de descanso."
+      "alt": "Dibujo provisional de un sofá, mientras llega la foto de la poltrona de descanso.",
+      "source": "placeholder"
     }
   ],
   "featured": false
