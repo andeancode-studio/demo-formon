@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+---
+
+<BaseLayout
+  title="Página no encontrada | Formón"
+  description="Esta página no existe. Vuelve al inicio o mira el catálogo de muebles."
+>
+  <section class="px-page py-20 md:py-32">
+    <p class="font-figures m-0 text-2xl text-tiza">404</p>
+    <h1 class="font-heading mt-2 mb-6 text-h1 md:text-h1-lg">
+      Esta página no está en el plano
+    </h1>
+    <p class="mb-10 max-w-[48ch] text-lead md:text-lead-lg">
+      Puede que el enlace esté mal escrito o que la página ya no exista.
+    </p>
+    <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+      <Button href="/catalogo">Ver el catálogo</Button>
+      <Button href="/" variant="secondary">
+        Volver al inicio
+      </Button>
+    </div>
+  </section>
+</BaseLayout>

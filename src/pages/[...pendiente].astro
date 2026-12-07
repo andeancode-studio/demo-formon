@@ -1,0 +1,53 @@
+---
+/**
+ * TEMPORARY (B3): the sections of the menu that do not exist yet, so its
+ * links work and the link checker (lychee) passes. Each block removes its
+ * route when it builds the real page: B4 catalogo, B5 cotizar, B6 a-medida
+ * and taller. If one is forgotten, the real page and this one share a URL
+ * and the build fails (prerenderConflictBehavior: 'error').
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import type { NavId } from '../components/layout/navigation';
+
+export const getStaticPaths = (() => [
+  {
+    params: { pendiente: 'catalogo' },
+    props: { title: 'Catálogo', current: 'catalogo' },
+  },
+  { params: { pendiente: 'cotizar' }, props: { title: 'Cotizar' } },
+  {
+    params: { pendiente: 'a-medida' },
+    props: { title: 'A medida', current: 'a-medida' },
+  },
+  {
+    params: { pendiente: 'taller' },
+    props: { title: 'El taller', current: 'taller' },
+  },
+]) satisfies GetStaticPaths;
+
+interface Props {
+  title: string;
+  current?: NavId;
+}
+
+const { title, current } = Astro.props;
+---
+
+<BaseLayout
+  title={`${title} | Formón`}
+  description={`La sección ${title} de Formón está en construcción.`}
+  current={current}
+>
+  <section class="px-page py-20 md:py-32">
+    <h1 class="font-heading m-0 text-h1 md:text-h1-lg">{title}</h1>
+    <p class="mt-6 mb-10 max-w-[48ch] text-lead md:text-lead-lg">
+      Esta sección está en construcción. Formón es una demo de AndeanCode y la
+      estamos armando paso a paso.
+    </p>
+    <Button href="/" variant="secondary">
+      Volver al inicio
+    </Button>
+  </section>
+</BaseLayout>

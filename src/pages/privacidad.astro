@@ -1,0 +1,52 @@
+---
+/**
+ * Provisional privacy notice: only what exists today (B3). The final text,
+ * shared by the agency's demos, arrives in B7 (ARQUITECTURA.md §8.1).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Privacidad | Formón"
+  description="Qué datos recoge este sitio de demostración: ninguno personal. Analítica sin cookies."
+>
+  <article class="px-page py-20 md:py-28">
+    <h1 class="font-heading m-0 text-h1 md:text-h1-lg">Privacidad</h1>
+    <div class="prose-formon mt-8 max-w-[68ch]">
+      <p class="text-lead md:text-lead-lg">
+        Este sitio es una demostración de AndeanCode: Formón es un taller
+        ficticio. Aquí te contamos qué pasa con tus datos mientras lo visitas.
+      </p>
+      <h2 class="font-heading text-h2 md:text-h2-lg">Lo que guardamos</h2>
+      <p>
+        Nada personal. El sitio no tiene formularios que guarden datos, ni
+        cuentas, ni cookies.
+      </p>
+      <h2 class="font-heading text-h2 md:text-h2-lg">Visitas</h2>
+      <p>
+        Contamos las visitas con Cloudflare Web Analytics, que no usa cookies ni
+        guarda tu dirección IP. Solo vemos datos generales, como cuántas
+        personas visitaron cada página y desde qué tipo de dispositivo.
+      </p>
+      <h2 class="font-heading text-h2 md:text-h2-lg">WhatsApp</h2>
+      <p>
+        El botón de WhatsApp abre WhatsApp (un servicio de Meta) solo si lo
+        tocas. Lo que escribas allí se rige por las condiciones de WhatsApp.
+      </p>
+      <p class="text-sm text-grafito-suave">
+        Aviso provisional. El texto completo llega pronto, con la Ley 1581 de
+        2012 de protección de datos personales de Colombia.
+      </p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .prose-formon h2 {
+    margin: 3rem 0 1rem;
+  }
+
+  .prose-formon p {
+    margin: 0 0 1rem;
+  }
+</style>
