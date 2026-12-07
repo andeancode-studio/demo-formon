@@ -1,0 +1,64 @@
+---
+/**
+ * Floating WhatsApp button (RF-09, DISENO.md §7). wa.me without a number
+ * (D-12): the visitor picks the chat. The footer keeps 7rem free at the end,
+ * so the button never hides the last content. It sits in an <aside> so screen
+ * readers that jump between page regions still find it.
+ */
+import WhatsAppIcon from '../../assets/icons/whatsapp.svg';
+import {
+  GENERIC_WHATSAPP_MESSAGE,
+  buildWhatsAppUrl,
+} from '../../domain/whatsapp';
+
+interface Props {
+  /** Hidden on mobile, where the page's bottom bar has WhatsApp. */
+  desktopOnly?: boolean;
+}
+
+const { desktopOnly = false } = Astro.props;
+const href = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
+---
+
+<aside
+  aria-label="Contacto por WhatsApp"
+  class:list={[{ 'desktop-only': desktopOnly }]}
+>
+  <a href={href} class="fab" aria-label="Escribir por WhatsApp">
+    <WhatsAppIcon aria-hidden="true" focusable="false" width="28" height="28" />
+  </a>
+</aside>
+
+<style>
+  .fab {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--color-whatsapp);
+    color: #fff;
+    box-shadow: 0 2px 6px rgb(36 39 43 / 0.25);
+  }
+
+  .fab:hover {
+    background: color-mix(in srgb, var(--color-whatsapp) 85%, black);
+  }
+
+  @media (width < 64rem) {
+    .desktop-only {
+      display: none;
+    }
+  }
+
+  @media (width >= 48rem) {
+    .fab {
+      right: 1.5rem;
+      bottom: 1.5rem;
+    }
+  }
+</style>

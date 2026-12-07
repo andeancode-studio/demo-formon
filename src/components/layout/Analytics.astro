@@ -1,0 +1,20 @@
+---
+/**
+ * Cloudflare Web Analytics (D-17): no cookies, no personal data. Only in the
+ * build of `main`, the one Workers Builds publishes to production, so CI,
+ * previews and local builds are never counted. The token is public.
+ */
+import { WORKERS_CI_BRANCH } from 'astro:env/server';
+
+const isProduction = WORKERS_CI_BRANCH === 'main';
+const beacon = JSON.stringify({ token: '4d9d22e7e53b4c67bb3bbcd7e402b399' });
+---
+
+{isProduction && (
+  <script
+    is:inline
+    type="module"
+    src="https://static.cloudflareinsights.com/beacon.min.js"
+    data-cf-beacon={beacon}
+  />
+)}
