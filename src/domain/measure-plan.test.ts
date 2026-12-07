@@ -4,6 +4,7 @@ import {
   DEPTH_ANGLE_DEG,
   DEPTH_RATIO,
   computeMeasurePlan,
+  paintersOrder,
   type CanvasOptions,
   type MeasurePlan,
   type PlanDimension,
@@ -247,5 +248,173 @@ describe('computeMeasurePlan: invalid input', () => {
     expect(() =>
       computeMeasurePlan(SIX_SEATS, { width: 80, height: 60 }),
     ).toThrow(/too small/);
+  });
+});
+
+describe('computeMeasurePlan: silhouette (D-34)', () => {
+  const TABLE = { ...SIX_SEATS };
+
+  it('has no parts without a shape, and the same envelope with one', () => {
+    const plain = computeMeasurePlan(TABLE, CANVAS);
+    const shaped = computeMeasurePlan(TABLE, CANVAS, { shape: 'table' });
+    expect(plain.parts).toEqual([]);
+    expect(shaped.edges).toEqual(plain.edges);
+    expect(shaped.dimensions).toEqual(plain.dimensions);
+  });
+
+  it('projects every part of the shape, with three faces of four corners', () => {
+    const plan = computeMeasurePlan(TABLE, CANVAS, { shape: 'table' });
+    // 4 legs, 2 apron boards and the top.
+    expect(plan.parts).toHaveLength(7);
+    for (const part of plan.parts) {
+      expect(part.front).toHaveLength(4);
+      expect(part.top).toHaveLength(4);
+      expect(part.side).toHaveLength(4);
+    }
+  });
+
+  it('keeps the silhouette inside the envelope', () => {
+    const plan = computeMeasurePlan(TABLE, CANVAS, { shape: 'table' });
+    const xs = plan.edges.flatMap((e) => [e.x1, e.x2]);
+    const ys = plan.edges.flatMap((e) => [e.y1, e.y2]);
+    for (const part of plan.parts) {
+      for (const p of [...part.front, ...part.top, ...part.side]) {
+        expect(p.x).toBeGreaterThanOrEqual(Math.min(...xs) - TOLERANCE);
+        expect(p.x).toBeLessThanOrEqual(Math.max(...xs) + TOLERANCE);
+        expect(p.y).toBeGreaterThanOrEqual(Math.min(...ys) - TOLERANCE);
+        expect(p.y).toBeLessThanOrEqual(Math.max(...ys) + TOLERANCE);
+      }
+    }
+  });
+
+  it('draws the table from back to front: back legs first, the top last', () => {
+    const plan = computeMeasurePlan(TABLE, CANVAS, { shape: 'table' });
+    const lowestY = (points: readonly { y: number }[]) =>
+      Math.max(...points.map((p) => p.y));
+    const floorY = frontFace(plan).bottom;
+    // Back legs stand on the floor further back, so higher on the drawing.
+    for (const backLeg of plan.parts.slice(0, 2)) {
+      expect(lowestY(backLeg.front)).toBeLessThan(floorY - TOLERANCE);
+    }
+    // The top is last and its upper face reaches the top of the envelope.
+    const top = plan.parts.at(-1);
+    if (!top) throw new Error('missing top');
+    const envelopeTop = Math.min(...plan.edges.flatMap((e) => [e.y1, e.y2]));
+    expect(Math.min(...top.top.map((p) => p.y))).toBeCloseTo(envelopeTop, 1);
+  });
+
+  it('marks the mattress of a bed as a reference', () => {
+    const plan = computeMeasurePlan(
+      { widthCm: 150, depthCm: 205, heightCm: 110 },
+      CANVAS,
+      { shape: 'bed' },
+    );
+    expect(plan.parts.filter((part) => part.reference)).toHaveLength(1);
+  });
+});
+
+describe('paintersOrder', () => {
+  const part = (x: number, y: number, z: number) => ({
+    x,
+    y,
+    z,
+    width: 10,
+    depth: 10,
+    height: 10,
+  });
+
+  it('draws parts behind, to the left of and below the others first', () => {
+    const front = part(0, 0, 0);
+    const behind = part(0, 20, 0);
+    const right = part(20, 0, 0);
+    const above = part(0, 0, 20);
+    const order = paintersOrder([above, right, front, behind]);
+    const position = (p: typeof front) => order.indexOf(p);
+    expect(position(behind)).toBe(0);
+    expect(position(front)).toBeLessThan(position(right));
+    expect(position(front)).toBeLessThan(position(above));
+  });
+
+  it('still returns every part when two of them overlap', () => {
+    const a = part(0, 0, 0);
+    const b = part(5, 5, 5);
+    expect(paintersOrder([a, b])).toHaveLength(2);
+  });
+});
+
+describe('computeMeasurePlan: human scale', () => {
+  it('reserves the bottom-left corner for a graphic scale of a round length', () => {
+    const plan = computeMeasurePlan(SIX_SEATS, CANVAS, {
+      scaleBar: true,
+      fitTo: EIGHT_SEATS,
+    });
+    const bar = plan.scaleBar;
+    expect(bar).not.toBeNull();
+    if (!bar) return;
+    expect([200, 100, 50, 20, 10]).toContain(bar.lengthCm);
+    expect(bar.length).toBeCloseTo(bar.lengthCm * plan.scale, 1);
+    expect(bar.length).toBeLessThanOrEqual(CANVAS.width * 0.4);
+    expect(bar.y).toBeLessThanOrEqual(CANVAS.height - PADDING);
+    // The width label stays above the bar and its labels.
+    expect(plan.dimensions.width.label.y + 8).toBeLessThan(bar.y - 16);
+    expectInsideCanvas(plan);
+  });
+
+  it('uses the shortest scale for a tiny piece', () => {
+    const plan = computeMeasurePlan(
+      { widthCm: 20, depthCm: 20, heightCm: 20 },
+      CANVAS,
+      { scaleBar: true },
+    );
+    expect(plan.scaleBar?.lengthCm).toBe(10);
+  });
+
+  it('draws a door of 80 × 210 cm on the floor, left of the height label', () => {
+    const plan = computeMeasurePlan(SIX_SEATS, CANVAS, { door: true });
+    const door = plan.door;
+    expect(door).not.toBeNull();
+    if (!door) return;
+    const [bottomLeft, topLeft, topRight] = door.outline;
+    if (!bottomLeft || !topLeft || !topRight)
+      throw new Error('missing corners');
+    expect(bottomLeft.y - topLeft.y).toBeCloseTo(210 * plan.scale, 1);
+    expect(topRight.x - topLeft.x).toBeCloseTo(80 * plan.scale, 1);
+    expect(bottomLeft.y).toBe(frontFace(plan).bottom);
+    expect(topRight.x).toBeLessThan(plan.dimensions.height.label.x - 48);
+    expect(door.label.y).toBeLessThan(topLeft.y);
+    expect(door.label.y).toBeGreaterThanOrEqual(PADDING);
+    expect(door.outline.every((p) => p.x >= PADDING - TOLERANCE)).toBe(true);
+  });
+
+  it('makes the drawing smaller to fit the door', () => {
+    const plain = computeMeasurePlan(SIX_SEATS, CANVAS);
+    const withDoor = computeMeasurePlan(SIX_SEATS, CANVAS, { door: true });
+    expect(withDoor.scale).toBeLessThan(plain.scale);
+    expect(plain.door).toBeNull();
+    expect(plain.scaleBar).toBeNull();
+  });
+});
+
+describe('computeMeasurePlan: dimension terminators', () => {
+  it('crosses both ends of every dimension line with a 45° tick', () => {
+    const plan = computeMeasurePlan(SIX_SEATS, CANVAS);
+    for (const dimension of dimensionsOf(plan)) {
+      const { line, ticks } = dimension;
+      const ends = [
+        { x: line.x1, y: line.y1 },
+        { x: line.x2, y: line.y2 },
+      ];
+      ticks.forEach((tick, index) => {
+        const end = ends[index];
+        if (!end) throw new Error('missing end');
+        // Centered on the end of the line.
+        expect((tick.x1 + tick.x2) / 2).toBeCloseTo(end.x, 1);
+        expect((tick.y1 + tick.y2) / 2).toBeCloseTo(end.y, 1);
+        // At 45° from the line.
+        const lineAngle = Math.atan2(line.y2 - line.y1, line.x2 - line.x1);
+        const tickAngle = Math.atan2(tick.y2 - tick.y1, tick.x2 - tick.x1);
+        expect(Math.abs(tickAngle - lineAngle)).toBeCloseTo(Math.PI / 4, 2);
+      });
+    }
   });
 });
