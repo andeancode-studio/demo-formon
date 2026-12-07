@@ -1,7 +1,28 @@
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField, fontProviders } from 'astro/config';
+import type { AstroIntegration } from 'astro';
+
+/**
+ * Pages that exist only in `pnpm dev` (never in dist/): the design lab with
+ * the measure plan of every piece and the base components.
+ */
+function devOnlyPages(): AstroIntegration {
+  return {
+    name: 'formon:dev-only-pages',
+    hooks: {
+      'astro:config:setup': ({ command, injectRoute }) => {
+        if (command !== 'dev') return;
+        injectRoute({
+          pattern: '/_lab',
+          entrypoint: './src/dev/lab.astro',
+          prerender: true,
+        });
+      },
+    },
+  };
+}
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
@@ -12,7 +33,36 @@ export default defineConfig({
   // Two pages with the same URL (or two catalog entries with the same id)
   // fail the build instead of only logging a warning.
   prerenderConflictBehavior: 'error',
-  integrations: [preact(), sitemap()],
+  integrations: [preact(), sitemap(), devOnlyPages()],
+  // Archivo is downloaded at build time and served from this site: visitors
+  // never contact Google (RNF-05). Only the width and weight ranges the design
+  // uses are requested, so the file is smaller (DISENO.md §4).
+  fonts: [
+    {
+      provider: fontProviders.google(),
+      name: 'Archivo',
+      cssVariable: '--font-archivo',
+      weights: ['400 700'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['system-ui', 'sans-serif'],
+      options: {
+        experimental: { variableAxis: { wdth: [[72, 125]] } },
+      },
+    },
+  ],
+  env: {
+    schema: {
+      // Set by Cloudflare Workers Builds to the branch being built. The
+      // analytics beacon is only added to the build of `main` (production),
+      // not to previews, CI or local builds.
+      WORKERS_CI_BRANCH: envField.string({
+        context: 'server',
+        access: 'public',
+        optional: true,
+      }),
+    },
+  },
   vite: {
     plugins: [tailwindcss()],
   },

@@ -1,0 +1,185 @@
+---
+/**
+ * The measure plan as a technical sheet (DISENO.md §7): paper with a double
+ * frame, the drawing, and its title block with the piece, the measures in
+ * large figures and the table of sizes. The measures are also text (RF-03b).
+ * Controls (size, the door) go in the `controls` slot: the B4 island.
+ */
+import {
+  formatDimensions,
+  getLargestDimensions,
+  type Size,
+} from '../../domain/catalog';
+import type { ShapeId } from '../../domain/furniture-shape';
+import MeasurePlan from './MeasurePlan.astro';
+
+interface Props {
+  name: string;
+  shape: ShapeId;
+  sizes: readonly Size[];
+  /** Index of the size drawn. */
+  current?: number;
+  door?: boolean;
+}
+
+const { name, shape, sizes, current = 0, door = false } = Astro.props;
+const size = sizes[current] ?? sizes[0];
+if (!size) throw new Error(`${name}: needs at least one size`);
+const fitTo = getLargestDimensions(sizes);
+const figures = formatDimensions(size).replace(' cm', '');
+---
+
+<div class="sheet">
+  <div class="drawing">
+    <MeasurePlan
+      dimensions={size}
+      fitTo={fitTo}
+      shape={shape}
+      door={door}
+      name={name}
+    />
+  </div>
+  <div class="title-block">
+    <div class="cell">
+      <span class="key">Mueble</span>
+      <span class="font-heading block text-2xl leading-tight">{name}</span>
+    </div>
+    <div class="cell">
+      <span class="key">Medidas en centímetros</span>
+      <span class="measures font-figures">{figures}</span>
+      <span class="block text-sm text-grafito-suave">ancho × fondo × alto</span>
+    </div>
+    <slot name="controls" />
+    {sizes.length > 1 && (
+      <div class="cell">
+        <table class="sizes">
+          <caption class="key">Tamaños</caption>
+          <tbody>
+            {sizes.map((option, index) => (
+              <tr class:list={{ current: index === current }}>
+                <th scope="row">{option.label}</th>
+                <td class="font-figures">
+                  {formatDimensions(option).replace(' cm', '')}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+    <p class="cell note">
+      El frente se dibuja a escala real y el fondo a la mitad, como en los
+      planos de ebanistería. La línea punteada es el espacio total que ocupa.
+    </p>
+  </div>
+</div>
+
+<style>
+  .sheet {
+    position: relative;
+    display: grid;
+    border: 1.5px solid var(--color-grafito);
+    background: var(--color-papel);
+  }
+
+  /* The inner frame of a drawing sheet. */
+  .sheet::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgb(36 39 43 / 0.18);
+    pointer-events: none;
+  }
+
+  .drawing {
+    display: flex;
+    align-items: center;
+    padding: 1.5rem 0.875rem 0.75rem;
+  }
+
+  .title-block {
+    display: grid;
+    align-content: start;
+    border-top: 1.5px solid var(--color-grafito);
+  }
+
+  .cell {
+    margin: 0;
+    padding: 0.875rem 1.125rem;
+    border-bottom: 1px solid rgb(36 39 43 / 0.25);
+  }
+
+  .key {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--color-grafito-suave);
+    font-size: 0.8125rem;
+    font-stretch: 80%;
+  }
+
+  .measures {
+    display: block;
+    color: var(--color-tiza);
+    font-size: 2.125rem;
+    font-weight: 600;
+    line-height: 1.05;
+  }
+
+  .sizes caption {
+    text-align: left;
+  }
+
+  .sizes {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .sizes th,
+  .sizes td {
+    padding: 0.375rem 0;
+    border-top: 1px solid rgb(36 39 43 / 0.12);
+    font-weight: 400;
+    text-align: left;
+  }
+
+  .sizes tr:first-child :is(th, td) {
+    border-top: 0;
+  }
+
+  .sizes td {
+    font-size: 1rem;
+    text-align: right;
+  }
+
+  .sizes .current :is(th, td) {
+    color: var(--color-tiza);
+    font-weight: 600;
+  }
+
+  .note {
+    border-bottom: 0;
+    color: var(--color-grafito-suave);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  @media (width >= 64rem) {
+    .sheet {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+
+    .drawing {
+      padding: 2rem;
+    }
+
+    .title-block {
+      border-top: 0;
+      border-left: 1.5px solid var(--color-grafito);
+    }
+
+    .note {
+      align-self: end;
+    }
+  }
+</style>

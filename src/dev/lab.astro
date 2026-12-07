@@ -1,0 +1,235 @@
+---
+/**
+ * Design lab: only in `pnpm dev` (injected by astro.config.ts, never in dist/).
+ * It shows the base components and the measure plan of every size of every
+ * piece, plus extreme measures, to check them by eye without publishing test
+ * pages. The automatic checks live in tests/unit/measure-plan-catalog.test.ts.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Logo from '../components/layout/Logo.astro';
+import MobileActionBar from '../components/layout/MobileActionBar.astro';
+import Button from '../components/ui/Button.astro';
+import ExampleNote from '../components/ui/ExampleNote.astro';
+import MeasurePlan from '../components/ui/MeasurePlan.astro';
+import PlanSheet from '../components/ui/PlanSheet.astro';
+import WoodSwatch from '../components/ui/WoodSwatch.astro';
+import FurnitureGallery from '../components/catalog/FurnitureGallery.astro';
+import { getAllFurniture } from '../data/catalog-repository';
+import { WOODS, getWood, type Dimensions } from '../domain/catalog';
+import { SHAPE_IDS } from '../domain/furniture-shape';
+
+const furniture = await getAllFurniture();
+const classic = furniture.find((piece) => piece.slug === 'comedor-clasico');
+if (!classic) throw new Error('comedor-clasico is missing');
+
+const EXTREMES: Dimensions[] = [
+  { widthCm: 20, depthCm: 20, heightCm: 20 },
+  { widthCm: 400, depthCm: 400, heightCm: 400 },
+  { widthCm: 400, depthCm: 20, heightCm: 20 },
+  { widthCm: 20, depthCm: 20, heightCm: 400 },
+];
+const COLORS = [
+  'plano',
+  'papel',
+  'grafito',
+  'grafito-suave',
+  'tiza',
+  'aserrin',
+  'nogal',
+  'linea',
+  'whatsapp',
+];
+---
+
+<BaseLayout
+  title="Laboratorio | Formón"
+  description="Laboratorio de diseño (solo en desarrollo)."
+  current="catalogo"
+  whatsappFab="desktop"
+  noindex
+>
+  <div class="px-page py-16">
+    <h1 class="font-heading m-0 text-h1 md:text-h1-lg">Laboratorio</h1>
+    <p class="mt-4 max-w-[60ch] text-grafito-suave">
+      Solo existe en <code>pnpm dev</code>. Componentes base y el plano de
+      medidas de los 16 muebles.
+    </p>
+
+    <h2 class="font-heading mt-20 mb-6 text-h2 md:text-h2-lg">Marca</h2>
+    <div class="flex flex-wrap items-end gap-10">
+      <Logo class="w-45" />
+      <Logo class="w-[320px]" />
+      <div class="bg-nogal p-6">
+        <Logo tone="light" class="w-55" />
+      </div>
+      <img src="/favicon.svg" width="64" height="64" alt="Favicon" />
+      <img src="/favicon.svg" width="16" height="16" alt="Favicon a 16 px" />
+      <img
+        src="/apple-touch-icon.png"
+        width="90"
+        height="90"
+        alt="Ícono de iPhone"
+      />
+    </div>
+
+    <h2 class="font-heading mt-20 mb-6 text-h2 md:text-h2-lg">
+      Color y tipografía
+    </h2>
+    <ul class="m-0 grid list-none grid-cols-3 gap-3 p-0 md:grid-cols-9">
+      {COLORS.map((name) => (
+        <li class="text-sm">
+          <span
+            class="block h-12 border border-linea"
+            style={`background: var(--color-${name})`}
+          />
+          {name}
+        </li>
+      ))}
+    </ul>
+    <p class="font-heading mt-10 mb-2 text-h1 md:text-h1-lg">Comedor clásico</p>
+    <p class="font-heading mt-0 text-h2 md:text-h2-lg">Plano de medidas</p>
+    <p class="text-lead md:text-lead-lg">
+      Entradilla: el comedor de siempre, hecho a mano.
+    </p>
+    <p class="max-w-[70ch]">
+      Texto: una mesa rectangular de líneas sencillas, con sus sillas, que no
+      pasa de moda.
+    </p>
+    <p class="font-figures text-3xl font-semibold text-tiza">180 × 90 × 76</p>
+
+    <h2 class="font-heading mt-20 mb-6 text-h2 md:text-h2-lg">Componentes</h2>
+    <div class="flex flex-wrap items-center gap-8">
+      <Button href="/cotizar">Cotizar este mueble</Button>
+      <Button href="/catalogo" variant="secondary">
+        Ver catálogo
+      </Button>
+      <Button>Botón</Button>
+    </div>
+    <div class="mt-8 max-w-sm">
+      <ExampleNote />
+    </div>
+    <ul class="mt-8 grid max-w-md list-none gap-3 p-0">
+      {WOODS.map((wood, index) => (
+        <li class="flex items-start gap-3.5">
+          <WoodSwatch wood={wood} selected={index === 1} />
+          <span>
+            <span
+              class:list={['block', index === 1 ? 'font-[650]' : 'font-medium']}
+            >
+              {wood.name}
+            </span>
+            <span class="block text-sm text-grafito-suave">
+              {wood.description}
+            </span>
+          </span>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-6 flex items-center gap-2">
+      {WOODS.map((wood) => (
+        <WoodSwatch wood={wood} size="sm" />
+      ))}
+      <span class="text-sm text-grafito-suave">Compactas (catálogo)</span>
+    </p>
+  </div>
+
+  <h2 class="font-heading px-page mt-8 mb-6 text-h2 md:text-h2-lg">
+    Ficha: el conjunto
+  </h2>
+  {/* The photo bleeds to the left edge; the info column keeps the page
+      margin on the right (DISENO.md §5). cqw = 1 % of this section. */}
+  <section class="@container lg:grid lg:grid-cols-[minmax(0,1fr)_calc(27.5rem+max(1.25rem,(100%-75rem)/2))] lg:items-start">
+    <FurnitureGallery images={classic.images} name={classic.name} tall />
+    <div class="px-page pt-8 lg:sticky lg:top-0 lg:pr-[max(1.25rem,(100cqw-75rem)/2)] lg:pl-14">
+      <p class="m-0 text-[0.9375rem] text-grafito-suave">
+        Catálogo / Comedores
+      </p>
+      <p class="font-heading mt-4 mb-4 text-h1 md:text-h1-lg">{classic.name}</p>
+      <p class="text-lead md:text-lead-lg">{classic.summary}</p>
+      <p class="font-figures mt-6 text-3xl">A cotizar</p>
+      <ul class="mt-6 grid list-none gap-3 p-0">
+        {classic.woods.map((option, index) => (
+          <li class="flex items-center gap-3.5">
+            <WoodSwatch wood={getWood(option.wood)} selected={index === 0} />
+            {getWood(option.wood).name}
+          </li>
+        ))}
+      </ul>
+      <div class="mt-8 hidden lg:block">
+        <Button href="/cotizar?mueble=comedor-clasico" wide>
+          Cotizar este mueble
+        </Button>
+      </div>
+    </div>
+  </section>
+  <div class="px-page mt-16">
+    <PlanSheet
+      name={classic.name}
+      shape={classic.shape}
+      sizes={classic.sizes}
+    />
+  </div>
+
+  <div class="px-page py-16">
+    <h2 class="font-heading mt-12 mb-6 text-h2 md:text-h2-lg">
+      Los 16 muebles
+    </h2>
+    <div class="grid gap-10">
+      {furniture.map((piece) =>
+        piece.sizes.map((_, index) => (
+          <figure class="m-0">
+            <figcaption class="mb-2 text-sm">
+              <b>{piece.name}</b> {piece.sizes[index]?.label}{' '}
+              <code>{piece.shape}</code>
+            </figcaption>
+            <PlanSheet
+              name={piece.name}
+              shape={piece.shape}
+              sizes={piece.sizes}
+              current={index}
+            />
+          </figure>
+        )),
+      )}
+    </div>
+
+    <h2 class="font-heading mt-20 mb-6 text-h2 md:text-h2-lg">Con la puerta</h2>
+    <div class="grid gap-10">
+      {['escaparate', 'nochero', 'comedor-tablon'].map((slug) => {
+        const piece = furniture.find((item) => item.slug === slug);
+        return (
+          piece && (
+            <PlanSheet
+              name={piece.name}
+              shape={piece.shape}
+              sizes={piece.sizes}
+              door
+            />
+          )
+        );
+      })}
+    </div>
+
+    <h2 class="font-heading mt-20 mb-6 text-h2 md:text-h2-lg">
+      Medidas extremas
+    </h2>
+    <div class="grid gap-6 md:grid-cols-4">
+      {SHAPE_IDS.map((shape) =>
+        EXTREMES.map((dims) => (
+          <figure class="m-0 border border-linea bg-papel p-2">
+            <figcaption class="text-xs">
+              {shape} {dims.widthCm}×{dims.depthCm}×{dims.heightCm}
+            </figcaption>
+            <MeasurePlan dimensions={dims} shape={shape} name={shape} />
+          </figure>
+        )),
+      )}
+    </div>
+  </div>
+
+  <MobileActionBar
+    slot="bottom-bar"
+    href="/cotizar?mueble=comedor-clasico"
+    label="Cotizar este mueble"
+  />
+</BaseLayout>

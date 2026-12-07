@@ -16,9 +16,14 @@ import {
 } from './catalog';
 import { formatPriceFrom } from './money';
 import type { CatalogQuote, CustomQuote, Quote, QuoteDelivery } from './quote';
+import { SHOP } from './shop';
 
 /** The fictitious workshop the message is addressed to (CONTENIDO.md §8). */
-export const SHOP_NAME = 'Formón';
+export const SHOP_NAME = SHOP.name;
+
+/** Message of the floating WhatsApp button (RF-09). */
+export const GENERIC_WHATSAPP_MESSAGE =
+  'Hola, vi su página y quiero información';
 
 const TO_BE_DEFINED = 'Por definir';
 const AXES = '(ancho × fondo × alto)';

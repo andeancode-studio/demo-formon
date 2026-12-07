@@ -1,0 +1,252 @@
+---
+/**
+ * The measure plan drawing (DISENO.md §2 and §7). All geometry comes from
+ * domain/measure-plan.ts; this component only turns it into SVG. Strokes keep
+ * their width in screen pixels (non-scaling-stroke) while the drawing and its
+ * figures grow with the screen.
+ */
+import { describeDimensions, type Dimensions } from '../../domain/catalog';
+import type { ShapeId } from '../../domain/furniture-shape';
+import {
+  PLAN_SHEET_CANVAS,
+  computeMeasurePlan,
+  type Point,
+  type Segment,
+} from '../../domain/measure-plan';
+
+interface Props {
+  dimensions: Dimensions;
+  shape: ShapeId;
+  /** Largest size of the piece: every size shares one scale. */
+  fitTo?: Dimensions | undefined;
+  door?: boolean;
+  /** Name of the piece, for the accessible description. */
+  name: string;
+  class?: string;
+}
+
+const {
+  dimensions,
+  shape,
+  fitTo,
+  door = false,
+  name,
+  class: className,
+} = Astro.props;
+
+const plan = computeMeasurePlan(dimensions, PLAN_SHEET_CANVAS, {
+  fitTo,
+  shape,
+  door,
+  scaleBar: true,
+});
+const dims = [
+  plan.dimensions.width,
+  plan.dimensions.depth,
+  plan.dimensions.height,
+];
+const bar = plan.scaleBar;
+const quarter = bar ? bar.length / 4 : 0;
+
+const points = (list: readonly Point[]) =>
+  list.map((p) => `${p.x},${p.y}`).join(' ');
+const pathOf = (list: readonly Point[]) =>
+  list.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ');
+const label = `Plano de ${name}: ${describeDimensions(dimensions)}${
+  door ? ', junto a una puerta de 2,10 m' : ''
+}.`;
+---
+
+<svg
+  viewBox={`0 0 ${plan.width} ${plan.height}`}
+  role="img"
+  aria-label={label}
+  class:list={['plan', className]}
+>
+  {plan.door && (
+    <g class="door">
+      <path d={pathOf(plan.door.outline)} />
+      <line class="floor" {...plan.door.floor} />
+      <text
+        x={plan.door.label.x}
+        y={plan.door.label.y}
+        text-anchor="middle"
+        dominant-baseline="middle"
+      >
+        Puerta de 2,10 m
+      </text>
+    </g>
+  )}
+
+  {plan.parts.map((part) => (
+    <g class:list={['part', { reference: part.reference }]}>
+      <polygon class="front" points={points(part.front)} />
+      <polygon class="top" points={points(part.top)} />
+      <polygon class="side" points={points(part.side)} />
+      {part.lines.map((line: Segment) => (
+        <line class="detail" {...line} />
+      ))}
+    </g>
+  ))}
+
+  <g class="envelope">
+    {plan.edges.map((edge) => (
+      <line {...edge} />
+    ))}
+  </g>
+
+  {dims.map((dim) => (
+    <g class="dimension">
+      <line class="dim-line" {...dim.line} />
+      {dim.extensions.map((line) => (
+        <line class="extension" {...line} />
+      ))}
+      {dim.ticks.map((line) => (
+        <line class="tick" {...line} />
+      ))}
+      <text
+        x={dim.label.x}
+        y={dim.label.y}
+        text-anchor={dim.label.anchor}
+        dominant-baseline="middle"
+      >
+        <tspan class="figure">{dim.label.text.replace(' cm', '')}</tspan>
+        <tspan class="unit"> cm</tspan>
+      </text>
+    </g>
+  ))}
+
+  {bar && (
+    <g class="scale-bar">
+      {[0, 1, 2, 3].map((i) => (
+        <rect
+          class={i % 2 === 0 ? 'dark' : 'light'}
+          x={bar.x + i * quarter}
+          y={bar.y}
+          width={quarter}
+          height="4"
+        />
+      ))}
+      <text x={bar.x} y={bar.y - 5}>
+        0
+      </text>
+      <text x={bar.x + 2 * quarter} y={bar.y - 5} text-anchor="middle">
+        {bar.lengthCm / 2}
+      </text>
+      <text x={bar.x + 4 * quarter} y={bar.y - 5} text-anchor="middle">
+        {bar.lengthCm}
+      </text>
+      <text x={bar.x + 4 * quarter + 8} y={bar.y + 4}>
+        cm
+      </text>
+    </g>
+  )}
+</svg>
+
+<style>
+  .plan {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .plan :is(line, polygon, path, rect) {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .part polygon {
+    stroke: var(--color-grafito);
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+  }
+
+  .front {
+    fill: var(--color-lavado-frente);
+  }
+  .top {
+    fill: var(--color-lavado-arriba);
+  }
+  .side {
+    fill: var(--color-lavado-lado);
+  }
+
+  .detail {
+    stroke: var(--color-grafito);
+    stroke-width: 0.9;
+  }
+
+  .reference polygon {
+    fill: var(--color-papel);
+    stroke: var(--color-grafito-suave);
+    stroke-width: 0.9;
+    stroke-dasharray: 3 3;
+  }
+
+  .envelope line {
+    stroke: var(--color-grafito-suave);
+    stroke-width: 0.75;
+    stroke-dasharray: 2 3;
+    opacity: 0.8;
+  }
+
+  .dim-line {
+    stroke: var(--color-tiza);
+    stroke-width: 1;
+  }
+
+  .extension {
+    stroke: var(--color-tiza);
+    stroke-width: 0.75;
+  }
+
+  .tick {
+    stroke: var(--color-tiza);
+    stroke-width: 2;
+  }
+
+  .dimension text {
+    fill: var(--color-tiza);
+    font-stretch: 72%;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .figure {
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  .unit {
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .scale-bar .dark {
+    fill: var(--color-grafito);
+  }
+
+  .scale-bar .light {
+    fill: var(--color-papel);
+    stroke: var(--color-grafito);
+    stroke-width: 1;
+  }
+
+  .scale-bar text,
+  .door text {
+    fill: var(--color-grafito-suave);
+    font-size: 12px;
+    font-stretch: 75%;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .door path {
+    fill: none;
+    stroke: var(--color-grafito-suave);
+    stroke-width: 1;
+  }
+
+  .floor {
+    stroke: var(--color-grafito-suave);
+    stroke-width: 1;
+  }
+</style>

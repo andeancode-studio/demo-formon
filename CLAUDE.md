@@ -56,7 +56,7 @@ pnpm verify       # lint → check → test → build → test:e2e (debe pasar a
 - Componentes `.astro` y `.tsx` en PascalCase; el resto en kebab-case.
 - **Accesibilidad obligatoria:** HTML semántico, `alt` en todas las imágenes, etiquetas en los campos, foco visible, teclado, contraste AA, `aria-live` para errores. Botones de mínimo 44 × 44 px.
 - **Contenido:** no inventes datos (precios, maderas, textos del taller) fuera de `docs/CONTENIDO.md`. Testimonios y trabajos siempre con la etiqueta "De ejemplo".
-- **Imágenes:** solo con licencia libre, registradas en `CREDITOS.md`. Nunca de negocios reales, de personas reconocibles ni con marcas visibles.
+- **Imágenes:** con licencia libre o generadas con IA según D-33 (declaradas, con uso comercial permitido, nunca de lo real como El Retiro o el mapa), todas registradas en `CREDITOS.md`. Nunca de negocios reales, de personas reconocibles ni con marcas visibles.
 - **Privacidad:** sin cookies, sin scripts de terceros (salvo Cloudflare Web Analytics), sin Google Maps ni Google Fonts en tiempo de ejecución.
 - **Secretos:** nunca en el código. El repositorio es **público**.
 

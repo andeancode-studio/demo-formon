@@ -2,7 +2,7 @@
 
 Sitio de un taller de muebles **ficticio** de El Retiro (Antioquia): catálogo en madera maciza y un **cotizador que arma el pedido por WhatsApp**. Es una demo de [AndeanCode](#) — *Estudio digital del Oriente* — para mostrarles a mueblerías reales cómo se vería su negocio en internet.
 
-> ⚠️ **Formón no existe.** El nombre, los productos, los testimonios y la dirección son de ejemplo. Las fotos tienen licencia libre (ver [`CREDITOS.md`](CREDITOS.md)).
+> ⚠️ **Formón no existe.** El nombre, los productos, los testimonios y la dirección son de ejemplo. Las fotos tienen licencia libre y algunas imágenes de los muebles son generadas con IA (ver [`CREDITOS.md`](CREDITOS.md)).
 
 **Demo:** _pendiente_ · **Estado:** en construcción (meta: `v1.0.0`, 13-dic-2026)
 

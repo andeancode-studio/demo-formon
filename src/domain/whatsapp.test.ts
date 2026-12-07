@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { CatalogQuote, CustomQuote } from './quote';
-import { buildQuoteMessage, buildWhatsAppUrl } from './whatsapp';
+import {
+  GENERIC_WHATSAPP_MESSAGE,
+  buildQuoteMessage,
+  buildWhatsAppUrl,
+} from './whatsapp';
 
 const SITE = 'https://demo-formon.andeancode.workers.dev';
 
@@ -175,5 +179,16 @@ describe('buildWhatsAppUrl', () => {
     const url = new URL(buildWhatsAppUrl(message, '573001234567'));
     expect(url.origin + url.pathname).toBe('https://wa.me/573001234567');
     expect(url.searchParams.get('text')).toBe(message);
+  });
+});
+
+describe('GENERIC_WHATSAPP_MESSAGE', () => {
+  it('is the message of the floating button, encoded in the link (RF-09)', () => {
+    expect(GENERIC_WHATSAPP_MESSAGE).toBe(
+      'Hola, vi su página y quiero información',
+    );
+    expect(buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE)).toBe(
+      'https://wa.me/?text=Hola%2C%20vi%20su%20p%C3%A1gina%20y%20quiero%20informaci%C3%B3n',
+    );
   });
 });

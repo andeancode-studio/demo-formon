@@ -1,0 +1,86 @@
+---
+/**
+ * Fixed bottom bar on mobile (DISENO.md §5): the main action of the page and
+ * WhatsApp side by side, so no button floats over the text. A spacer of the
+ * same height ends the page, so the bar never hides the last content.
+ * Pages that use it turn off the floating button (BaseLayout whatsappFab).
+ */
+import WhatsAppIcon from '../../assets/icons/whatsapp.svg';
+import {
+  GENERIC_WHATSAPP_MESSAGE,
+  buildWhatsAppUrl,
+} from '../../domain/whatsapp';
+
+interface Props {
+  href: string;
+  /** What happens, e.g. "Cotizar este mueble". */
+  label: string;
+  /** WhatsApp message; the generic one by default (RF-09). */
+  whatsappMessage?: string;
+}
+
+const { href, label, whatsappMessage = GENERIC_WHATSAPP_MESSAGE } = Astro.props;
+---
+
+<div class="spacer" aria-hidden="true"></div>
+<aside class="bar" aria-label="Acciones rápidas">
+  <a href={href} class="action">
+    {label}
+  </a>
+  <a
+    href={buildWhatsAppUrl(whatsappMessage)}
+    class="whatsapp"
+    aria-label="Escribir por WhatsApp"
+  >
+    <WhatsAppIcon aria-hidden="true" focusable="false" width="26" height="26" />
+  </a>
+</aside>
+
+<style>
+  .bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.625rem 1.25rem calc(0.625rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-linea);
+    background: var(--color-plano);
+  }
+
+  .spacer {
+    height: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+
+  .action {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.25rem;
+    border-radius: 6px;
+    background: var(--color-nogal);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .whatsapp {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: var(--color-whatsapp);
+    color: #fff;
+  }
+
+  @media (width >= 64rem) {
+    .bar,
+    .spacer {
+      display: none;
+    }
+  }
+</style>

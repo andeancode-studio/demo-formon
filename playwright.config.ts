@@ -14,7 +14,11 @@ export default defineConfig({
     baseURL,
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Desktop and a phone (both Chromium, so CI installs one browser).
+  projects: [
+    { name: 'escritorio', use: { ...devices['Desktop Chrome'] } },
+    { name: 'celular', use: { ...devices['Pixel 7'] } },
+  ],
   // Tests run against the real build (dist/), served by `astro preview`.
   webServer: {
     command: 'pnpm preview',

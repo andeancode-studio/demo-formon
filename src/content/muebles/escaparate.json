@@ -1,6 +1,7 @@
 {
   "name": "Escaparate",
   "category": "alcobas",
+  "shape": "cabinet",
   "summary": "Escaparate de 2 o 3 puertas para guardar la ropa de toda la alcoba. En flor morado o cedro, hecho a mano en El Retiro.",
   "description": "Un escaparate de piso para guardar la ropa de toda la alcoba, como los de las casas de antes, pero de líneas sencillas. Si lo que buscas es un clóset empotrado, ese lo hacemos a medida.",
   "woods": [
@@ -36,7 +37,8 @@
   "images": [
     {
       "src": "../../assets/placeholders/alcobas.webp",
-      "alt": "Dibujo provisional de una cama con cabecero de listones, mientras llega la foto del escaparate."
+      "alt": "Dibujo provisional de una cama con cabecero de listones, mientras llega la foto del escaparate.",
+      "source": "placeholder"
     }
   ],
   "featured": false

@@ -1,6 +1,7 @@
 {
   "name": "Sofá de madera con cojines",
   "category": "salas",
+  "shape": "sofa",
   "summary": "Sofá de 2 o 3 puestos con estructura en madera maciza y cojines en tela. Para la sala de la casa o de la finca.",
   "description": "La estructura es de madera maciza a la vista y los cojines, de tela: así la madera sigue siendo la protagonista de la sala. Va bien en la casa y en la finca. Si necesitas otro largo, lo hacemos a tu medida.",
   "woods": [
@@ -36,7 +37,8 @@
   "images": [
     {
       "src": "../../assets/placeholders/salas.webp",
-      "alt": "Dibujo provisional de un sofá, mientras llega la foto del sofá de madera."
+      "alt": "Dibujo provisional de un sofá, mientras llega la foto del sofá de madera.",
+      "source": "placeholder"
     }
   ],
   "featured": true

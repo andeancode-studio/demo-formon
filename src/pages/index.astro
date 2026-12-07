@@ -1,26 +1,21 @@
 ---
-// Temporary page (block B1). It is replaced by the real home page in B6.
-import '../styles/global.css';
+// Temporary home page: the real one arrives in B6 (DISENO.md §5).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
 ---
 
-<!doctype html>
-<html lang="es-CO">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Formón — en construcción</title>
-    <meta
-      name="description"
-      content="Formón es un taller de muebles ficticio de El Retiro (Antioquia): una demo de AndeanCode que está en construcción."
-    />
-  </head>
-  <body class="bg-white text-neutral-900">
-    <main class="mx-auto grid min-h-dvh max-w-prose content-center gap-4 px-4">
-      <h1 class="text-3xl font-bold">Formón — en construcción</h1>
-      <p>
-        Demo de un taller de muebles ficticio de El Retiro (Antioquia), hecha
-        por AndeanCode.
-      </p>
-    </main>
-  </body>
-</html>
+<BaseLayout
+  title="Formón — en construcción"
+  description="Formón es un taller de muebles ficticio de El Retiro (Antioquia): una demo de AndeanCode que está en construcción."
+>
+  <section class="px-page py-20 md:py-32">
+    <h1 class="font-heading m-0 text-h1 md:text-h1-lg">
+      Formón — en construcción
+    </h1>
+    <p class="mt-6 mb-10 max-w-[40ch] text-lead md:text-lead-lg">
+      Demo de un taller de muebles ficticio de El Retiro (Antioquia), hecha por
+      AndeanCode.
+    </p>
+    <Button href="/cotizar">Cotizar mi mueble</Button>
+  </section>
+</BaseLayout>

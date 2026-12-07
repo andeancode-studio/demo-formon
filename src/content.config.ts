@@ -14,6 +14,7 @@ import { z } from 'astro/zod';
 import {
   CATEGORY_IDS,
   FINISH_IDS,
+  IMAGE_SOURCE_IDS,
   MAX_DIMENSION_CM,
   MAX_IMAGES,
   MIN_DIMENSION_CM,
@@ -21,6 +22,7 @@ import {
   WOOD_IDS,
   slugFromFileName,
 } from './domain/catalog';
+import { SHAPE_IDS } from './domain/furniture-shape';
 
 const hasNoRepeats = (values: readonly string[]) =>
   new Set(values).size === values.length;
@@ -64,6 +66,7 @@ const muebles = defineCollection({
     z.strictObject({
       name: z.string().trim().min(1),
       category: z.enum(CATEGORY_IDS),
+      shape: z.enum(SHAPE_IDS),
       summary,
       description: z.string().trim().min(1),
       woods: z
@@ -106,6 +109,7 @@ const muebles = defineCollection({
           z.strictObject({
             src: image(),
             alt: z.string().trim().min(1),
+            source: z.enum(IMAGE_SOURCE_IDS),
           }),
         )
         .min(1)

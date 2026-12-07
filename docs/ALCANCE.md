@@ -1,7 +1,7 @@
 # Alcance — Demo Formón
 
 > Qué hace la demo, qué no hace y cuándo está terminada. Si algo cambia, primero se cambia aquí (y se registra en `DECISIONES.md`) y después en el código.
-> Versión 1.1 · 30-nov-2026 · Responsable: Samuel Giraldo Villada
+> Versión 1.2 · 6-dic-2026 · Responsable: Samuel Giraldo Villada
 
 ## 1. Objetivo
 
@@ -44,6 +44,7 @@ En todas las páginas: encabezado con menú, **botón flotante de WhatsApp**, pi
 | RF-02 | Filtro por madera | Al elegir una madera se ocultan los muebles que no la ofrecen; sin JavaScript, se ven todos |
 | RF-03 | Ficha del mueble | Muestra todos los datos de `CONTENIDO.md`; si el precio es `null` dice "A cotizar" |
 | RF-03b | Plano de medidas | En la ficha y en el paso de medidas del cotizador se ve un dibujo con el ancho, el fondo y el alto, en proporción real, que cambia al elegir un tamaño o escribir medidas propias. Las medidas también están en texto |
+| RF-03c | Silueta del mueble | El plano dibuja la silueta del tipo de mueble (mesa, gabinete, cajonera, cama, sofá, banca o biblioteca) con su envolvente punteada, para cualquier medida entre 20 y 400 cm (D-34) |
 | RF-04 | Cotizar desde la ficha | El botón lleva a `/cotizar?mueble=slug` con ese mueble ya elegido |
 | RF-05 | Cotizador | Pide: mueble o "proyecto a medida" (con descripción), madera, acabado, medidas (estándar o propias), cantidad, municipio de entrega, nombre y comentarios. Valida lo obligatorio con mensajes claros |
 | RF-06 | Vista previa del mensaje | Antes de enviar, muestra el texto exacto que llegará por WhatsApp |
@@ -53,6 +54,9 @@ En todas las páginas: encabezado con menú, **botón flotante de WhatsApp**, pi
 | RF-10 | Franja AndeanCode | Visible en todas las páginas, con enlace a AndeanCode que conserva el `?r=` |
 | RF-11 | Panel "Qué tiene este sitio" | Se abre desde la franja; explica lo que incluye la demo, cómo se administra el catálogo y el paquete; se cierra con botón y con `Esc` |
 | RF-12 | Código de prospecto | Si la URL trae `?r=CODIGO`, se guarda durante la visita y se reporta con los 4 eventos de `ARQUITECTURA.md` §8 |
+| RF-13 | "¿Me cabe?" | En la ficha, el cliente escribe el ancho (y, si quiere, el fondo) de su espacio en cm. El plano dibuja el espacio, el mueble dentro y el espacio libre recomendado alrededor (`CONTENIDO.md` §10). Dice en texto si cabe con holgura, si cabe justo o si no cabe, y por cuántos centímetros. Con valores fuera de 50–1000 cm muestra un error claro. Sin JavaScript, la ficha funciona igual sin esta herramienta |
+| RF-14 | Tablilla de madera | Al tocar una madera se ve su textura real en grande y se puede ampliar en un diálogo que se cierra con botón y con `Esc`. Si la madera aún no tiene textura, se muestra su color |
+| RF-15 | Zoom de fotos | Las fotos del mueble se pueden ampliar sin perder nitidez. La versión grande se descarga **solo al ampliar** (el rendimiento en el celular no cambia); se cierra con botón y con `Esc` |
 
 ## 5. Requisitos no funcionales
 
@@ -75,7 +79,7 @@ Carrito y pagos · inventario · **panel para editar el catálogo** · cálculo 
 
 ## 7. Contenido mínimo
 
-4 categorías × 4 muebles = **16 muebles** (detalle en `CONTENIDO.md`) · unas **35 fotos** con licencia libre · 4 maderas · 4 acabados.
+4 categorías × 4 muebles = **16 muebles** (detalle en `CONTENIDO.md`) · unas **35 imágenes** (fotos con licencia libre y, para tomas específicas, imágenes generadas con IA; D-33) · 4 maderas · 4 acabados.
 
 ## 8. Criterio de terminado (versión `v1.0.0`)
 

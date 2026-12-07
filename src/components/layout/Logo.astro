@@ -1,0 +1,37 @@
+---
+/**
+ * Logo "La medida" (DISENO.md §7): the word sits inside a dimension line,
+ * where a drawing writes the measure. The SVG is imported as a component, so
+ * it is inlined: the word takes `currentColor` and the marks `--logo-mark`.
+ */
+import LogoSvg from '../../assets/brand/logo.svg';
+
+interface Props {
+  /** `light` for dark backgrounds (the footer). */
+  tone?: 'dark' | 'light';
+  class?: string;
+}
+
+const { tone = 'dark', class: className } = Astro.props;
+---
+
+<LogoSvg
+  aria-hidden="true"
+  focusable="false"
+  class:list={['logo', tone, className]}
+/>
+
+<style>
+  .logo {
+    display: block;
+    height: auto;
+  }
+  .dark {
+    color: var(--color-grafito);
+    --logo-mark: var(--color-tiza);
+  }
+  .light {
+    color: #fff;
+    --logo-mark: var(--color-tiza-clara);
+  }
+</style>

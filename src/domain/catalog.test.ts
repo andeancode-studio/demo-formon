@@ -24,6 +24,7 @@ import {
   isWoodId,
   offersWood,
   slugFromFileName,
+  imageCaption,
 } from './catalog';
 
 describe('fixed lists', () => {
@@ -172,5 +173,15 @@ describe('dimensions', () => {
 
   it('getLargestDimensions rejects an empty list', () => {
     expect(() => getLargestDimensions([])).toThrow(RangeError);
+  });
+});
+
+describe('imageCaption', () => {
+  it('says where each image comes from (D-35)', () => {
+    expect(imageCaption('photo')).toBe('Foto de ejemplo');
+    expect(imageCaption('generated')).toBe(
+      'Imagen ilustrativa generada con IA',
+    );
+    expect(imageCaption('placeholder')).toBe('Ilustración provisional');
   });
 });

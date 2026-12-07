@@ -1,0 +1,106 @@
+---
+/**
+ * The frame of every page: head, header, main, footer and the floating
+ * WhatsApp button. Pages pass their title, description and current section.
+ */
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import Analytics from '../components/layout/Analytics.astro';
+import Footer from '../components/layout/Footer.astro';
+import Header from '../components/layout/Header.astro';
+import Seo from '../components/layout/Seo.astro';
+import WhatsAppFab from '../components/layout/WhatsAppFab.astro';
+import type { NavId } from '../components/layout/navigation';
+import { buildStoreJsonLd, serializeJsonLd } from '../domain/structured-data';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Section of the header to mark as current. */
+  current?: NavId;
+  image?: string;
+  noindex?: boolean;
+  /**
+   * Where the floating WhatsApp button shows. Pages with a MobileActionBar
+   * use `desktop`: on mobile, WhatsApp lives inside that bar.
+   */
+  whatsappFab?: 'always' | 'desktop';
+}
+
+const {
+  title,
+  description,
+  current,
+  image,
+  noindex = false,
+  whatsappFab = 'always',
+} = Astro.props;
+
+const storeJsonLd = serializeJsonLd(buildStoreJsonLd(Astro.site?.href ?? ''));
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Font cssVariable="--font-archivo" preload />
+    <Seo
+      title={title}
+      description={description}
+      image={image}
+      noindex={noindex}
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f7f7f4" />
+    <script type="application/ld+json" set:html={storeJsonLd} />
+  </head>
+  <body>
+    <a href="#contenido" class="skip-link">
+      Saltar al contenido
+    </a>
+    {/*
+     * B7: the AndeanCode banner goes here, above the header. Closing it is
+     * a layout shift caused by the visitor (it does not count as CLS); to
+     * keep it closed on the next page without a jump, a tiny script in
+     * <head> marks <html> before the first paint and CSS hides it.
+     */}
+    <slot name="agency-banner" />
+    <Header current={current} />
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <Footer>
+      <slot name="agency-card" slot="agency" />
+    </Footer>
+    {/* MobileActionBar on pages that have one (the piece, B4). */}
+    <slot name="bottom-bar" />
+    <WhatsAppFab desktopOnly={whatsappFab === 'desktop'} />
+    <Analytics />
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 30;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    background: var(--color-grafito);
+    color: #fff;
+    font-weight: 600;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

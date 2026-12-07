@@ -1,6 +1,7 @@
 {
   "name": "Nochero de dos cajones",
   "category": "alcobas",
+  "shape": "drawers",
   "summary": "Nochero de dos cajones para acompañar tu cama. Se hace en las cuatro maderas del taller, a juego con el resto de la alcoba.",
   "description": "Dos cajones para lo que va junto a la cama: el libro, los lentes, el cargador. Pídelo en la misma madera y con el mismo acabado de la cama para que la alcoba quede pareja.",
   "woods": [
@@ -38,7 +39,8 @@
   "images": [
     {
       "src": "../../assets/placeholders/alcobas.webp",
-      "alt": "Dibujo provisional de una cama con cabecero de listones, mientras llega la foto del nochero."
+      "alt": "Dibujo provisional de una cama con cabecero de listones, mientras llega la foto del nochero.",
+      "source": "placeholder"
     }
   ],
   "featured": false

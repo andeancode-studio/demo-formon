@@ -7,6 +7,8 @@
  * tuples, so the allowed values exist in one place only.
  */
 
+import type { ShapeId } from './furniture-shape';
+
 // ── Limits shared with the content schema and the quote validation ──────────
 
 export const MIN_DIMENSION_CM = 20;
@@ -228,9 +230,26 @@ export interface WoodOption {
   readonly priceFrom: number | null;
 }
 
+// ── Image origin (D-33, D-35) ────────────────────────────────────────────────
+
+export const IMAGE_SOURCE_IDS = ['photo', 'generated', 'placeholder'] as const;
+export type ImageSource = (typeof IMAGE_SOURCE_IDS)[number];
+
+const IMAGE_CAPTIONS: Readonly<Record<ImageSource, string>> = {
+  photo: 'Foto de ejemplo',
+  generated: 'Imagen ilustrativa generada con IA',
+  placeholder: 'Ilustración provisional',
+};
+
+/** The caption that says where an image comes from (D-35). */
+export function imageCaption(source: ImageSource): string {
+  return IMAGE_CAPTIONS[source];
+}
+
 export interface FurnitureImage<TImage> {
   readonly src: TImage;
   readonly alt: string;
+  readonly source: ImageSource;
 }
 
 /**
@@ -242,6 +261,8 @@ export interface Furniture<TImage = unknown> {
   readonly slug: string;
   readonly name: string;
   readonly category: CategoryId;
+  /** Kind of silhouette drawn by the measure plan (D-34). */
+  readonly shape: ShapeId;
   readonly summary: string;
   readonly description: string;
   readonly woods: readonly WoodOption[];

@@ -6,11 +6,15 @@
  * true shape, so width and height are drawn at real proportion, and the depth
  * recedes at 30° at half length so it does not look deeper than it is.
  *
+ * The dimensions measure the envelope (the box that contains the piece). With
+ * a `shape`, the silhouette of the piece is drawn inside it (D-34).
+ *
  * Only numbers and strings: the SVG is drawn by MeasurePlan.astro and the
  * islands. Coordinates are SVG user units, with y growing downwards.
  */
 
 import type { Dimensions } from './catalog';
+import { buildShape, type ShapeId, type ShapePart } from './furniture-shape';
 
 export const DEPTH_ANGLE_DEG = 30;
 export const DEPTH_RATIO = 0.5;
@@ -44,7 +48,39 @@ export interface DimensionLabel {
 export interface PlanDimension {
   readonly line: Segment;
   readonly extensions: readonly [Segment, Segment];
+  /** Oblique terminators at both ends of the line, as in architectural drawings. */
+  readonly ticks: readonly [Segment, Segment];
   readonly label: DimensionLabel;
+}
+
+/** One part of the silhouette: its three visible faces and its front lines. */
+export interface PlanPart {
+  readonly front: readonly Point[];
+  readonly top: readonly Point[];
+  readonly side: readonly Point[];
+  /** Doors, drawers, slats… on the front face. */
+  readonly lines: readonly Segment[];
+  /** A reference that is not part of the piece (e.g. the mattress). */
+  readonly reference: boolean;
+}
+
+/** A standard door (80 × 210 cm) next to the piece, for human scale. */
+export interface PlanDoor {
+  /** Bottom-left, top-left, top-right and bottom-right corners. */
+  readonly outline: readonly Point[];
+  /** The floor line under the door and the piece. */
+  readonly floor: Segment;
+  /** Where to write "Puerta de 2,10 m" (centered, above the door). */
+  readonly label: Point;
+}
+
+/** Graphic scale (0 – half – full) at the bottom-left corner. */
+export interface PlanScaleBar {
+  readonly x: number;
+  /** Top of the bar; its labels go above it. */
+  readonly y: number;
+  readonly length: number;
+  readonly lengthCm: number;
 }
 
 export interface MeasurePlan {
@@ -52,8 +88,12 @@ export interface MeasurePlan {
   readonly height: number;
   /** Drawing units per centimeter. */
   readonly scale: number;
-  /** The 9 visible edges of the box. */
+  /** The 9 visible edges of the envelope. */
   readonly edges: readonly Segment[];
+  /** The silhouette, from back to front (empty without a `shape`). */
+  readonly parts: readonly PlanPart[];
+  readonly door: PlanDoor | null;
+  readonly scaleBar: PlanScaleBar | null;
   readonly dimensions: {
     readonly width: PlanDimension;
     readonly depth: PlanDimension;
@@ -82,12 +122,41 @@ export interface PlanOptions {
    * drawing grows and shrinks when the visitor changes the size.
    */
   readonly fitTo?: Dimensions;
+  /** Kind of piece: draws its silhouette inside the envelope (D-34). */
+  readonly shape?: ShapeId;
+  /** Draws a standard door next to the piece, for human scale. */
+  readonly door?: boolean;
+  /** Reserves the bottom-left corner for a graphic scale. */
+  readonly scaleBar?: boolean;
 }
+
+/**
+ * The canvas of the plan sheet drawn by MeasurePlan.astro (DISENO.md §7).
+ * Its tests check every piece of the catalog against it.
+ */
+export const PLAN_SHEET_CANVAS: CanvasOptions = {
+  width: 400,
+  height: 260,
+  padding: 6,
+  offset: 20,
+  labelGap: 8,
+  labelWidth: 58,
+  labelHeight: 20,
+};
+
+/** A standard interior door in Colombia, in cm. */
+export const DOOR = { widthCm: 80, heightCm: 210, gapCm: 30 } as const;
+/** Round lengths offered for the graphic scale, in cm. */
+const SCALE_BAR_LENGTHS_CM = [200, 100, 50, 20, 10] as const;
+/** The graphic scale takes at most this share of the canvas width. */
+const SCALE_BAR_MAX_SHARE = 0.4;
 
 /** Gap between the box and the start of an extension line. */
 const EXTENSION_GAP = 3;
 /** How far an extension line passes its dimension line. */
 const EXTENSION_OVERSHOOT = 4;
+/** Half the length of an oblique terminator. */
+const TICK_HALF = 5;
 
 /** Unit vector perpendicular to the depth edge, pointing down-right. */
 const DEPTH_NORMAL: Point = { x: SIN, y: COS };
@@ -98,7 +167,7 @@ export function computeMeasurePlan(
   options: PlanOptions = {},
 ): MeasurePlan {
   assertPositive(dimensions);
-  const layout = resolveLayout(canvas);
+  const layout = resolveLayout(canvas, options);
 
   // The reference box: the piece itself, or a larger one to share a scale.
   const reference = options.fitTo
@@ -108,25 +177,36 @@ export function computeMeasurePlan(
   const scale = fitScale(reference, layout);
   const origin = anchor(reference, scale, layout);
   const box = projectBox(dimensions, scale, origin);
+  const project = projector(origin, scale);
 
   return {
     width: canvas.width,
     height: canvas.height,
     scale,
     edges: boxEdges(box),
+    parts: options.shape
+      ? paintersOrder(buildShape(options.shape, dimensions)).map((part) =>
+          projectPart(part, project),
+        )
+      : [],
+    door: options.door ? doorAt(box, scale, layout) : null,
+    scaleBar: options.scaleBar ? scaleBarFor(scale, layout) : null,
     dimensions: {
-      width: widthDimension(box, dimensions.widthCm, layout),
-      depth: depthDimension(box, dimensions.depthCm, layout),
-      height: heightDimension(box, dimensions.heightCm, layout),
+      width: withTicks(widthDimension(box, dimensions.widthCm, layout)),
+      depth: withTicks(depthDimension(box, dimensions.depthCm, layout)),
+      height: withTicks(heightDimension(box, dimensions.heightCm, layout)),
     },
   };
 }
 
 // ── Layout and scale ─────────────────────────────────────────────────────────
 
-type Layout = Required<CanvasOptions>;
+type Layout = Required<CanvasOptions> & {
+  readonly door: boolean;
+  readonly scaleBar: boolean;
+};
 
-function resolveLayout(canvas: CanvasOptions): Layout {
+function resolveLayout(canvas: CanvasOptions, options: PlanOptions): Layout {
   return {
     padding: 8,
     offset: 16,
@@ -134,7 +214,14 @@ function resolveLayout(canvas: CanvasOptions): Layout {
     labelWidth: 48,
     labelHeight: 16,
     ...canvas,
+    door: options.door ?? false,
+    scaleBar: options.scaleBar ?? false,
   };
+}
+
+/** Height reserved at the bottom for the graphic scale and its labels. */
+function scaleBarSpace(layout: Layout): number {
+  return layout.scaleBar ? layout.labelHeight + 14 : 0;
 }
 
 /**
@@ -146,8 +233,11 @@ function extentTerms(dims: Dimensions, layout: Layout) {
   const depth = dims.depthCm * DEPTH_RATIO;
   const { offset, labelGap, labelWidth, labelHeight } = layout;
   return {
-    // Left: height dimension line and its label.
-    left: { a: 0, b: offset + labelGap + labelWidth },
+    // Left: height dimension line and its label, and the door if any.
+    left: {
+      a: layout.door ? DOOR.widthCm + DOOR.gapCm : 0,
+      b: offset + labelGap + labelWidth,
+    },
     // Right: the box (with the depth extension lines) or the depth label.
     right: [
       {
@@ -163,9 +253,14 @@ function extentTerms(dims: Dimensions, layout: Layout) {
     top: [
       { a: dims.heightCm + depth * SIN, b: 0 },
       { a: dims.heightCm / 2, b: labelHeight / 2 },
+      // The door and its label.
+      ...(layout.door ? [{ a: DOOR.heightCm, b: labelGap + labelHeight }] : []),
     ],
-    // Bottom: width dimension line and its label.
-    bottom: { a: 0, b: offset + labelGap + labelHeight },
+    // Bottom: width dimension line and its label, and the graphic scale.
+    bottom: {
+      a: 0,
+      b: offset + labelGap + labelHeight + scaleBarSpace(layout),
+    },
   };
 }
 
@@ -175,7 +270,9 @@ function fitScale(dims: Dimensions, layout: Layout): number {
   const availableHeight = layout.height - 2 * layout.padding - terms.bottom.b;
 
   const scale = Math.min(
-    ...terms.right.map((term) => (availableWidth - term.b) / term.a),
+    ...terms.right.map(
+      (term) => (availableWidth - term.b) / (term.a + terms.left.a),
+    ),
     ...terms.top.map((term) => (availableHeight - term.b) / term.a),
   );
   if (!(scale > 0)) {
@@ -189,12 +286,13 @@ function fitScale(dims: Dimensions, layout: Layout): number {
 /** Front-bottom-left corner, placed so the reference drawing is centered. */
 function anchor(dims: Dimensions, scale: number, layout: Layout): Point {
   const terms = extentTerms(dims, layout);
+  const left = terms.left.a * scale + terms.left.b;
   const right = Math.max(...terms.right.map((term) => term.a * scale + term.b));
   const top = Math.max(...terms.top.map((term) => term.a * scale + term.b));
-  const drawingWidth = terms.left.b + right;
+  const drawingWidth = left + right;
   const drawingHeight = top + terms.bottom.b;
   return {
-    x: (layout.width - drawingWidth) / 2 + terms.left.b,
+    x: (layout.width - drawingWidth) / 2 + left,
     y: (layout.height - drawingHeight) / 2 + top,
   };
 }
@@ -251,9 +349,129 @@ function boxEdges(box: Box): Segment[] {
   ];
 }
 
+// ── The silhouette ───────────────────────────────────────────────────────────
+
+type Projector = (x: number, y: number, z: number) => Point;
+
+/** A point in cm (x right, y back, z up) to drawing units. */
+function projector(origin: Point, scale: number): Projector {
+  return (x, y, z) => {
+    const depth = y * DEPTH_RATIO;
+    return {
+      x: round(origin.x + (x + depth * COS) * scale),
+      y: round(origin.y - (z + depth * SIN) * scale),
+    };
+  };
+}
+
+function projectPart(part: ShapePart, project: Projector): PlanPart {
+  const { x, y, z, width: w, depth: d, height: h } = part;
+  const x2 = x + w;
+  const y2 = y + d;
+  const z2 = z + h;
+  return {
+    front: [
+      project(x, y, z),
+      project(x2, y, z),
+      project(x2, y, z2),
+      project(x, y, z2),
+    ],
+    top: [
+      project(x, y, z2),
+      project(x2, y, z2),
+      project(x2, y2, z2),
+      project(x, y2, z2),
+    ],
+    side: [
+      project(x2, y, z),
+      project(x2, y2, z),
+      project(x2, y2, z2),
+      project(x2, y, z2),
+    ],
+    lines: (part.lines ?? []).map((line) =>
+      segment(
+        project(x + line.x1, y, z + line.z1),
+        project(x + line.x2, y, z + line.z2),
+      ),
+    ),
+    reference: part.reference ?? false,
+  };
+}
+
+/**
+ * Painter's algorithm: parts are drawn from back to front, so the near ones
+ * cover the far ones. The viewer looks from the front, the right and above,
+ * so a part that is behind, to the left of or below another one (with no
+ * overlap on that axis) is drawn first. Ties keep the depth of the centers.
+ */
+export function paintersOrder(parts: readonly ShapePart[]): ShapePart[] {
+  const farther = (a: ShapePart, b: ShapePart) =>
+    a.y >= b.y + b.depth || a.x + a.width <= b.x || a.z + a.height <= b.z;
+
+  const remaining = [...parts].sort((a, b) => depthOf(b) - depthOf(a));
+  const ordered: ShapePart[] = [];
+  while (remaining.length > 0) {
+    // The farthest part that no remaining part must precede.
+    const index = remaining.findIndex((candidate) =>
+      remaining.every(
+        (other) =>
+          other === candidate ||
+          !farther(other, candidate) ||
+          farther(candidate, other),
+      ),
+    );
+    ordered.push(...remaining.splice(Math.max(index, 0), 1));
+  }
+  return ordered;
+}
+
+/** Distance of a part's center along the viewing direction (larger = farther). */
+function depthOf(part: ShapePart): number {
+  const cx = part.x + part.width / 2;
+  const cy = part.y + part.depth / 2;
+  const cz = part.z + part.height / 2;
+  return cy - (cx * COS + cz * SIN) * DEPTH_RATIO;
+}
+
+// ── Human scale: the door and the graphic scale ──────────────────────────────
+
+function doorAt(box: Box, scale: number, layout: Layout): PlanDoor {
+  const { offset, labelGap, labelWidth, labelHeight } = layout;
+  const right = box.a.x - offset - labelGap - labelWidth - DOOR.gapCm * scale;
+  const left = right - DOOR.widthCm * scale;
+  const floorY = box.a.y;
+  const topY = floorY - DOOR.heightCm * scale;
+  return {
+    outline: [
+      point(left, floorY),
+      point(left, topY),
+      point(right, topY),
+      point(right, floorY),
+    ],
+    floor: segment(
+      { x: left - offset / 2, y: floorY },
+      { x: box.b.x, y: floorY },
+    ),
+    label: point((left + right) / 2, topY - labelGap - labelHeight / 2),
+  };
+}
+
+function scaleBarFor(scale: number, layout: Layout): PlanScaleBar {
+  const maxLength = layout.width * SCALE_BAR_MAX_SHARE;
+  const lengthCm =
+    SCALE_BAR_LENGTHS_CM.find((cm) => cm * scale <= maxLength) ??
+    SCALE_BAR_LENGTHS_CM[SCALE_BAR_LENGTHS_CM.length - 1];
+  return {
+    x: layout.padding,
+    y: round(layout.height - layout.padding - 4),
+    length: round(lengthCm * scale),
+    lengthCm,
+  };
+}
+
 // ── The three dimensions ─────────────────────────────────────────────────────
 
-function widthDimension(box: Box, cm: number, layout: Layout): PlanDimension {
+function widthDimension(box: Box, cm: number, layout: Layout): BareDimension {
   const { offset, labelGap, labelHeight } = layout;
   const y = box.a.y + offset;
   return {
@@ -267,7 +485,7 @@ function widthDimension(box: Box, cm: number, layout: Layout): PlanDimension {
   };
 }
 
-function heightDimension(box: Box, cm: number, layout: Layout): PlanDimension {
+function heightDimension(box: Box, cm: number, layout: Layout): BareDimension {
   const { offset, labelGap } = layout;
   const x = box.a.x - offset;
   return {
@@ -287,7 +505,7 @@ function heightDimension(box: Box, cm: number, layout: Layout): PlanDimension {
 }
 
 /** Along the bottom edge of the right face, pushed down-right. */
-function depthDimension(box: Box, cm: number, layout: Layout): PlanDimension {
+function depthDimension(box: Box, cm: number, layout: Layout): BareDimension {
   const { offset, labelGap } = layout;
   const start = along(box.b, DEPTH_NORMAL, offset);
   const end = along(box.bBack, DEPTH_NORMAL, offset);
@@ -306,6 +524,22 @@ function depthDimension(box: Box, cm: number, layout: Layout): PlanDimension {
     ],
     label: label(along(middle, DEPTH_NORMAL, labelGap), cm, 'start'),
   };
+}
+
+type BareDimension = Omit<PlanDimension, 'ticks'>;
+
+/** Adds a 45° terminator, centered on each end of the dimension line. */
+function withTicks(dimension: BareDimension): PlanDimension {
+  const { x1, y1, x2, y2 } = dimension.line;
+  const length = Math.hypot(x2 - x1, y2 - y1);
+  // The line's direction turned 45°, then scaled to half the tick.
+  const ux = (x2 - x1) / length;
+  const uy = (y2 - y1) / length;
+  const tx = (ux - uy) * Math.SQRT1_2 * TICK_HALF;
+  const ty = (ux + uy) * Math.SQRT1_2 * TICK_HALF;
+  const tick = (x: number, y: number) =>
+    segment({ x: x - tx, y: y - ty }, { x: x + tx, y: y + ty });
+  return { ...dimension, ticks: [tick(x1, y1), tick(x2, y2)] };
 }
 
 function verticalExtension(from: Point, lineY: number): Segment {
@@ -347,6 +581,10 @@ function add(p: Point, q: Point): Point {
 
 function along(p: Point, direction: Point, distance: number): Point {
   return { x: p.x + direction.x * distance, y: p.y + direction.y * distance };
+}
+
+function point(x: number, y: number): Point {
+  return { x: round(x), y: round(y) };
 }
 
 function segment(from: Point, to: Point): Segment {

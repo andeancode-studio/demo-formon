@@ -1,6 +1,7 @@
 {
   "name": "Banca de entrada",
   "category": "auxiliares",
+  "shape": "bench",
   "summary": "Banca de entrada a la altura de una silla, para sentarse a quitarse los zapatos al llegar. En pino pátula, flor morado o nogal cafetero.",
   "description": "Una banca sencilla para la entrada, a la altura de una silla: para sentarse a quitarse los zapatos y dejar el bolso al llegar. También sirve al pie de la cama o en el corredor de la finca.",
   "woods": [
@@ -40,7 +41,8 @@
   "images": [
     {
       "src": "../../assets/placeholders/auxiliares.webp",
-      "alt": "Dibujo provisional de una banca, mientras llega la foto de la banca de entrada."
+      "alt": "Dibujo provisional de una banca, mientras llega la foto de la banca de entrada.",
+      "source": "placeholder"
     }
   ],
   "featured": false
