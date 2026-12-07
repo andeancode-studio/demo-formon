@@ -1,0 +1,51 @@
+/**
+ * The fictitious workshop (CONTENIDO.md §8): the data shown in the footer,
+ * the privacy page and the structured data. One place, so they never differ.
+ */
+
+export interface OpeningHours {
+  /** Visible text, e.g. "Lunes a viernes, 8:00 a. m. a 5:30 p. m.". */
+  readonly label: string;
+  /** schema.org days, e.g. ["Monday", …]. */
+  readonly days: readonly string[];
+  readonly opens: string;
+  readonly closes: string;
+}
+
+export const SHOP = {
+  name: 'Formón',
+  fullName: 'Formón · Taller de muebles',
+  tagline: 'Taller de muebles en madera maciza',
+  foundedYear: 1988,
+  town: 'El Retiro',
+  region: 'Antioquia',
+  /** D-20: no exact address, so it cannot be a real house or business. */
+  addressNote: 'dirección de ejemplo',
+  deliveryArea: 'Medellín, el Valle de Aburrá y el Oriente antioqueño',
+  deliveryTowns: [
+    'Medellín',
+    'Valle de Aburrá',
+    'El Retiro',
+    'La Ceja',
+    'Rionegro',
+    'Llanogrande',
+    'Oriente antioqueño',
+  ],
+  hours: [
+    {
+      label: 'Lunes a viernes, 8:00 a. m. a 5:30 p. m.',
+      days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '08:00',
+      closes: '17:30',
+    },
+    {
+      label: 'Sábados, 8:00 a. m. a 1:00 p. m.',
+      days: ['Saturday'],
+      opens: '08:00',
+      closes: '13:00',
+    },
+  ] satisfies readonly OpeningHours[],
+  /** RNF-08: always visible, in the footer. */
+  fictionNotice:
+    'Formón es un taller ficticio: una demo de AndeanCode. Las imágenes son de ejemplo.',
+} as const;
