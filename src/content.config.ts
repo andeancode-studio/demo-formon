@@ -49,7 +49,7 @@ const summary = z
   .max(SUMMARY_MAX_LENGTH)
   .refine((text) => !MEASURE_IN_TEXT.test(text), {
     message:
-      'El summary no puede tener medidas (números con "cm" o "m", ni el signo "×"). Es el texto de Google y de la vista previa de WhatsApp: puede nombrar la capacidad y las maderas, pero las medidas se muestran desde "sizes" (excepción de CONTENIDO.md §1).',
+      'El summary no puede tener medidas (números con "cm" o "m", ni el signo "×"). Es el texto de Google y de la vista previa de WhatsApp: puede nombrar la capacidad, pero las medidas se muestran desde "sizes" (excepción de CONTENIDO.md §1).',
   });
 
 const muebles = defineCollection({

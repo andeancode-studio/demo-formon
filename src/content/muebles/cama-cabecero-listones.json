@@ -2,8 +2,8 @@
   "name": "Cama con cabecero de listones",
   "category": "alcobas",
   "shape": "bed",
-  "summary": "Cama doble, queen o king con cabecero de listones en madera maciza. Para colchones de medida colombiana.",
-  "description": "El cabecero de listones verticales le da a la alcoba un aire campestre sin recargarla. Está pensada para colchones de medida colombiana: doble de 140 × 190 cm, queen de 160 × 190 cm y king de 200 × 200 cm. Si tu colchón tiene otra medida, la ajustamos.",
+  "summary": "Cama semidoble, doble, queen o king con cabecero de listones dentro de un marco. Para colchones de medida colombiana.",
+  "description": "El cabecero de listones verticales, dentro de un marco, le da a la alcoba un aire campestre sin recargarla. Está pensada para colchones de medida colombiana: semidoble de 120 × 190 cm, doble de 140 × 190 cm, queen de 160 × 190 cm y king de 200 × 200 cm. Si tu colchón tiene otra medida, la ajustamos.",
   "woods": [
     {
       "wood": "pino-patula",
@@ -24,6 +24,12 @@
   ],
   "finishes": ["natural", "laca-mate", "entintado", "patinado"],
   "sizes": [
+    {
+      "label": "Semidoble",
+      "widthCm": 130,
+      "depthCm": 205,
+      "heightCm": 110
+    },
     {
       "label": "Doble",
       "widthCm": 150,

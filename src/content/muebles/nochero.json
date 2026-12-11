@@ -2,7 +2,7 @@
   "name": "Nochero de dos cajones",
   "category": "alcobas",
   "shape": "drawers",
-  "summary": "Nochero de dos cajones para acompañar tu cama. Se hace en las cuatro maderas del taller, a juego con el resto de la alcoba.",
+  "summary": "Nochero de dos cajones con tiradores de madera, sobre patas cortas. Hace juego con la cama.",
   "description": "Dos cajones para lo que va junto a la cama: el libro, los lentes, el cargador. Pídelo en la misma madera y con el mismo acabado de la cama para que la alcoba quede pareja.",
   "woods": [
     {
@@ -33,8 +33,8 @@
   ],
   "customSizes": true,
   "leadTimeWeeks": {
-    "min": 3,
-    "max": 5
+    "min": 2,
+    "max": 3
   },
   "images": [
     {

@@ -2,8 +2,8 @@
   "name": "Consola de pasillo",
   "category": "auxiliares",
   "shape": "table",
-  "summary": "Consola angosta para pasillos y recibidores, donde otro mueble estorbaría. En flor morado, nogal cafetero o cedro.",
-  "description": "Un mueble angosto que cabe en pasillos y recibidores donde otro estorbaría. Sirve para dejar las llaves, una lámpara o unas plantas al entrar a la casa.",
+  "summary": "Consola angosta de patas delgadas para el pasillo o el recibidor, donde un mueble más ancho no cabe.",
+  "description": "Un tablero angosto sobre cuatro patas delgadas, que cabe en pasillos y recibidores donde otro mueble estorbaría. Sirve para dejar las llaves, una lámpara o unas matas al entrar a la casa, y como deja ver el piso y la pared, no recarga el espacio.",
   "woods": [
     {
       "wood": "flor-morado",
