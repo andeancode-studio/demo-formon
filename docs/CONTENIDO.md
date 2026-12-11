@@ -25,7 +25,7 @@ Validaciones extra: `slug` único: el nombre del archivo es el slug y el build f
 
 **Un solo lugar para cada dato:** `description` no repite medidas, maderas ni acabados: la página los muestra desde `sizes`, `woods` y `finishes`, y así un cambio en los datos nunca deja un texto desactualizado. Habla del carácter, el uso y el contexto del mueble. Se permite contexto que no está en los datos, como los colchones que admite la cama o la altura de la barra para la que sirve un butaco.
 
-**Excepción: `summary`.** Es el texto que aparece en Google (meta descripción) y en la vista previa al compartir por WhatsApp, donde no se ven los datos del mueble. Por eso puede nombrar la capacidad (puestos, puertas, "par") y las maderas, pero **nunca medidas en cm** (ni en metros). Si cambian las maderas de un mueble, se revisa su `summary`.
+**Excepción: `summary`.** Es el texto que aparece en Google (meta descripción) y en la vista previa al compartir por WhatsApp, donde no se ven los datos del mueble. Por eso puede nombrar la capacidad (puestos, puertas, "par"), pero **nunca medidas en cm** (ni en metros). **Tampoco nombra las maderas:** la tarjeta y la ficha muestran las muestras desde `woods`, y la misma frase de maderas al final de cada `summary` se ve como plantilla en la cuadrícula del catálogo. Ese espacio se usa para algo propio del mueble.
 
 ## 2. Categorías
 
