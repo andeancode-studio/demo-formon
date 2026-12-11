@@ -44,6 +44,7 @@ describe('fixed lists', () => {
       swatch: '#B88A5E',
       priceTier: 2,
     });
+    expect(getWood('cedro').priceTier).toBe(2); // D-40
   });
 
   it('look up names with accents and ñ intact', () => {
