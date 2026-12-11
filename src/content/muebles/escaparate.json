@@ -6,7 +6,15 @@
   "description": "Un escaparate de piso para guardar la ropa de toda la alcoba, como los de las casas de antes, pero de líneas sencillas. Si lo que buscas es un clóset empotrado, ese lo hacemos a medida.",
   "woods": [
     {
+      "wood": "pino-patula",
+      "priceFrom": null
+    },
+    {
       "wood": "flor-morado",
+      "priceFrom": null
+    },
+    {
+      "wood": "nogal-cafetero",
       "priceFrom": null
     },
     {

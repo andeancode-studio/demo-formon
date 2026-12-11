@@ -12,6 +12,10 @@
     {
       "wood": "nogal-cafetero",
       "priceFrom": null
+    },
+    {
+      "wood": "cedro",
+      "priceFrom": null
     }
   ],
   "finishes": ["natural", "laca-mate", "entintado", "patinado"],
