@@ -2,8 +2,8 @@
   "name": "Banca de entrada",
   "category": "auxiliares",
   "shape": "bench",
-  "summary": "Banca de entrada a la altura de una silla, para sentarse a quitarse los zapatos al llegar. En pino pátula, flor morado o nogal cafetero.",
-  "description": "Una banca sencilla para la entrada, a la altura de una silla: para sentarse a quitarse los zapatos y dejar el bolso al llegar. También sirve al pie de la cama o en el corredor de la finca.",
+  "summary": "Banca sin espaldar para la entrada, para sentarte a quitarte los zapatos al llegar. En pino pátula, flor morado o nogal cafetero.",
+  "description": "Un asiento de tablas sobre cuatro patas, unidas abajo por un travesaño que la hace firme. Queda a la altura de una silla, para sentarte a quitarte las botas y dejar el bolso al llegar. También sirve al pie de la cama o en el corredor de la finca.",
   "woods": [
     {
       "wood": "pino-patula",

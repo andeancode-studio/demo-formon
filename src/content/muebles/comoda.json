@@ -2,8 +2,8 @@
   "name": "Cómoda de cuatro cajones",
   "category": "alcobas",
   "shape": "drawers",
-  "summary": "Cómoda de cuatro cajones para la ropa doblada, que también sirve de tocador. En pino pátula, flor morado o nogal cafetero.",
-  "description": "Cajones amplios para la ropa doblada, en un mueble que también sirve de tocador si le pones un espejo encima. Combínala con la cama y el nochero en la misma madera y con el mismo acabado.",
+  "summary": "Cómoda de cuatro cajones para la ropa doblada, que también sirve de tocador. En pino pátula, flor morado, nogal cafetero o cedro.",
+  "description": "Cuatro cajones amplios, del mismo alto, para la ropa doblada; encima, con un espejo, te sirve de tocador. Combínala con la cama, el nochero y el escaparate en la misma madera y con el mismo acabado.",
   "woods": [
     {
       "wood": "pino-patula",

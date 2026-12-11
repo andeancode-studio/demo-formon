@@ -2,8 +2,8 @@
   "name": "Comedor compacto 4 puestos",
   "category": "comedores",
   "shape": "table",
-  "summary": "Comedor de 4 puestos para apartamentos y cocinas abiertas. En pino pátula, flor morado o nogal cafetero, hecho a mano en El Retiro.",
-  "description": "Un comedor para cuatro que cabe en apartamentos y cocinas abiertas. Es la mesa del día a día: el desayuno, las tareas, la comida de entre semana. Lo hacemos con madera seca e inmunizada para que no se tuerza ni se pique.",
+  "summary": "Mesa de 4 puestos con sus cuatro sillas de escalera, para el apartamento o la cocina abierta. En pino pátula, flor morado o nogal cafetero.",
+  "description": "La mesa del día a día: el desayuno, las tareas de los niños, la comida de entre semana. Viene con sus cuatro sillas de espaldar de escalera, livianas para correrlas y meterlas debajo de la mesa. Cabe en apartamentos y cocinas abiertas donde un comedor grande no deja pasar.",
   "woods": [
     {
       "wood": "pino-patula",
