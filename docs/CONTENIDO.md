@@ -1,7 +1,7 @@
 # Contenido — Demo Formón
 
 > El modelo de datos del catálogo y el contenido de la demo. Claude Code **no inventa** contenido que no esté aquí: si falta algo, se agrega primero en este documento.
-> Versión 1.2 · 6-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07).
+> Versión 1.3 · 11-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trae la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble.
 
 ## 1. Modelo de datos: un mueble (`src/content/muebles/<slug>.json`)
 
@@ -45,7 +45,7 @@ Validaciones extra: `slug` único: el nombre del archivo es el slug y el build f
 | `pino-patula` | Pino pátula inmunizado | `#D9B98C` | Clara y liviana; la opción más económica. Inmunizada contra insectos y humedad | $ |
 | `flor-morado` | Flor morado (roble) | `#B88A5E` | Veta marcada y tono cálido; muy usada en comedores y alcobas | $$ |
 | `nogal-cafetero` | Nogal cafetero | `#8B6243` | Tono medio y veta fina; elegante y resistente | $$ |
-| `cedro` | Cedro | `#9C5B3C` | Aromática, estable y fácil de tallar; tono rojizo | $$$ |
+| `cedro` | Cedro | `#9C5B3C` | Aromática, estable y fácil de tallar; tono rojizo | $$ (D-40) |
 
 > En Colombia, "roble" y "flor morado" a menudo son la misma madera. Por eso se muestra como "Flor morado (roble)".
 
@@ -59,11 +59,23 @@ Validaciones extra: `slug` único: el nombre del archivo es el slug y el build f
 | `patinado` | Patinado blanco hueso | Envejecido suave, estilo campestre |
 
 ## 5. Tiempos de fabricación (provisional, P-07)
-Comedores y alcobas: 3–5 semanas · Salas: 4–6 semanas · Auxiliares: 2–3 semanas · A medida: según el proyecto (2–8 semanas).
+
+Por mueble, según cuánto trabajo lleva (D-39). Se cuentan desde que el cliente aprueba el diseño y paga el anticipo.
+
+| Semanas | Muebles | Por qué |
+|---|---|---|
+| 2–3 | `banca-entrada`, `consola`, `biblioteca`, `butacos-barra`, `mesa-centro`, `nochero` | Piezas sencillas, de pocas partes |
+| 3–4 | `mueble-tv`, `comoda` | Una sola pieza, con puertas o cajones |
+| 3–5 | `comedor-compacto`, `aparador`, `cama-cabecero-listones`, `poltrona` | Mesa y 4 sillas; mueble con puertas y cajones; cama; una pieza tapizada |
+| 4–6 | `comedor-clasico`, `comedor-tablon`, `escaparate`, `sofa-madera` | De 6 a 10 asientos (las sillas son lo más lento), un mueble de 2 m de alto o estructura más tapicería |
+
+A medida: según el proyecto (2–8 semanas).
+
+Referencias (talleres que fabrican sobre pedido; ninguno de El Retiro publica tiempos): Comfort Design (Medellín), "hasta 15 días hábiles" para consolas, bancas y mesas de centro · Kanna Taller de Madera (Medellín), 25 días hábiles por un comedor · Don Castor (Medellín), 40–60 días hábiles a medida "desde la aprobación del diseño". Los valores por mueble son estimados dentro de esos rangos.
 
 ## 6. Los 16 muebles
 
-Nombres descriptivos, como los usa un taller del pueblo y como los busca la gente (D-29). Precios: **pendientes (P-01)**; mientras tanto, `null` ("A cotizar"). **Todos** los muebles: los 4 acabados de §4, `customSizes: true` y `leadTimeWeeks` según su categoría (§5).
+Nombres descriptivos, como los usa un taller del pueblo y como los busca la gente (D-29). Precios: **pendientes (P-01)**; mientras tanto, `null` ("A cotizar"). **Todos** los muebles: los 4 acabados de §4, `customSizes: true` y `leadTimeWeeks` según la tabla de §5. Los muebles que se combinan en un juego comparten maderas: la alcoba completa sale en las 4 maderas, el sofá y la poltrona en las mismas tres, y el aparador en las del comedor clásico y el de tablón.
 
 **Siluetas (`shape`, D-34):** `table` = tablero sobre patas (mesas y consola) · `cabinet` = cuerpo con puertas (una puerta por cada ~50 cm de ancho) · `drawers` = cuerpo con cajones (uno por cada ~20 cm de alto) · `bed` = cama con cabecero de listones · `sofa` = asiento, espaldar y brazos · `bench` = asiento sobre patas con travesaño (bancas y butacos) · `shelf` = biblioteca abierta con entrepaños.
 
@@ -81,16 +93,16 @@ Nombres descriptivos, como los usa un taller del pueblo y como los busca la gent
 |---|---|---|---|---|---|
 | 1 | `comedor-compacto` | Comedor compacto 4 puestos | comedores | pino, flor morado, nogal | |
 | 2 | `comedor-clasico` | Comedor clásico | comedores | flor morado, nogal, cedro | ✅ |
-| 3 | `comedor-tablon` | Comedor de tablón | comedores | flor morado, nogal, cedro | ✅ |
+| 3 | `comedor-tablon` | Comedor de tablón con bancas | comedores | flor morado, nogal, cedro | ✅ |
 | 4 | `aparador` | Aparador | comedores | flor morado, nogal, cedro | |
-| 5 | `sofa-madera` | Sofá de madera con cojines | salas | flor morado, nogal | ✅ |
+| 5 | `sofa-madera` | Sofá de madera con cojines | salas | flor morado, nogal, cedro | ✅ |
 | 6 | `poltrona` | Poltrona de descanso | salas | flor morado, nogal, cedro | |
 | 7 | `mesa-centro` | Mesa de centro | salas | pino, flor morado, nogal, cedro | |
 | 8 | `mueble-tv` | Mueble de TV | salas | pino, flor morado, nogal | |
 | 9 | `cama-cabecero-listones` | Cama con cabecero de listones | alcobas | pino, flor morado, nogal, cedro | ✅ |
 | 10 | `nochero` | Nochero de dos cajones | alcobas | pino, flor morado, nogal, cedro | |
-| 11 | `escaparate` | Escaparate | alcobas | flor morado, cedro | |
-| 12 | `comoda` | Cómoda de cuatro cajones | alcobas | pino, flor morado, nogal | |
+| 11 | `escaparate` | Escaparate | alcobas | pino, flor morado, nogal, cedro | |
+| 12 | `comoda` | Cómoda de cuatro cajones | alcobas | pino, flor morado, nogal, cedro | |
 | 13 | `banca-entrada` | Banca de entrada | auxiliares | pino, flor morado, nogal | |
 | 14 | `consola` | Consola de pasillo | auxiliares | flor morado, nogal, cedro | |
 | 15 | `biblioteca` | Biblioteca abierta | auxiliares | pino, flor morado, nogal | |
@@ -108,7 +120,7 @@ Nombres descriptivos, como los usa un taller del pueblo y como los busca la gent
 | `poltrona` | Estándar: 80 × 85 × 90 |
 | `mesa-centro` | Rectangular: 110 × 60 × 42 · Cuadrada: 90 × 90 × 42 |
 | `mueble-tv` | 160 cm: 160 × 45 × 55 · 200 cm: 200 × 45 × 55 |
-| `cama-cabecero-listones` | Doble: 150 × 205 × 110 · Queen: 170 × 205 × 110 · King: 210 × 215 × 110 |
+| `cama-cabecero-listones` | Semidoble: 130 × 205 × 110 · Doble: 150 × 205 × 110 · Queen: 170 × 205 × 110 · King: 210 × 215 × 110 |
 | `nochero` | Estándar: 50 × 40 × 55 |
 | `escaparate` | 2 puertas: 100 × 60 × 200 · 3 puertas: 150 × 60 × 200 |
 | `comoda` | Estándar: 100 × 45 × 90 |
@@ -117,7 +129,7 @@ Nombres descriptivos, como los usa un taller del pueblo y como los busca la gent
 | `biblioteca` | 90 cm: 90 × 35 × 190 · 120 cm: 120 × 35 × 190 |
 | `butacos-barra` | Barra: 40 × 40 × 75 · Mesón: 40 × 40 × 65 (medidas de **un** butaco; se venden en par) |
 
-Notas: las camas suponen colchones colombianos (doble 140 × 190, queen 160 × 190, king 200 × 200). Los butacos "Barra" son para barras de 105–110 cm y los "Mesón" para mesones de cocina de 90 cm.
+Notas: las camas suponen colchones colombianos (semidoble 120 × 190, doble 140 × 190, queen 160 × 190, king 200 × 200). Los butacos "Barra" son para barras de 105–110 cm y los "Mesón" para mesones de cocina de 90 cm.
 
 Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §2, y Samuel los revisa en el PR. Hasta B8, cada mueble usa la ilustración provisional de su categoría (`src/assets/placeholders/`), hecha para este proyecto.
 
