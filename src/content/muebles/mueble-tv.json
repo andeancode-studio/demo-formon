@@ -35,8 +35,8 @@
   ],
   "customSizes": true,
   "leadTimeWeeks": {
-    "min": 4,
-    "max": 6
+    "min": 3,
+    "max": 4
   },
   "images": [
     {
