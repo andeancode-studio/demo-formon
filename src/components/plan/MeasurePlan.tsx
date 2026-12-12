@@ -20,9 +20,9 @@ interface Props {
   dimensions: Dimensions;
   shape: ShapeId;
   /** Front of a cabinet, lower shelf of a table (D-42). */
-  details?: ShapeDetails | undefined;
+  details?: ShapeDetails;
   /** Largest size of the piece: every size shares one scale. */
-  fitTo?: Dimensions | undefined;
+  fitTo?: Dimensions;
   door?: boolean;
   /** Name of the piece, for the accessible description. */
   name: string;
@@ -95,7 +95,7 @@ export function MeasurePlan({
 
       {plan.parts.map((part, index) => (
         <g
-          key={index}
+          key={`${index}:${part.front[0]?.x},${part.front[0]?.y}`}
           class={part.reference ? 'plan-part plan-reference' : 'plan-part'}
         >
           <polygon class="plan-front" points={points(part.front)} />
@@ -108,8 +108,8 @@ export function MeasurePlan({
       ))}
 
       <g class="plan-envelope">
-        {plan.edges.map((edge, index) => (
-          <line key={index} {...edge} />
+        {plan.edges.map((edge) => (
+          <line key={`${edge.x1},${edge.y1},${edge.x2},${edge.y2}`} {...edge} />
         ))}
       </g>
 
@@ -130,7 +130,7 @@ export function MeasurePlan({
 
       {dims.map((dim, index) => (
         <g
-          key={index}
+          key={`${dim.line.x1},${dim.line.y1},${dim.line.x2},${dim.line.y2}`}
           class={index > 2 ? 'plan-dimension plan-chain' : 'plan-dimension'}
         >
           <line class="plan-dim-line" {...dim.line} />

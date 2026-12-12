@@ -141,9 +141,9 @@ export interface PlanOptions {
    */
   readonly fitTo?: Dimensions;
   /** Kind of piece: draws its silhouette inside the envelope (D-34). */
-  readonly shape?: ShapeId | undefined;
+  readonly shape?: ShapeId;
   /** Front of a cabinet, lower shelf of a table (D-42). */
-  readonly details?: ShapeDetails | undefined;
+  readonly details?: ShapeDetails;
   /** Draws a standard door next to the piece, for human scale. */
   readonly door?: boolean;
   /** Reserves the bottom-left corner for a graphic scale. */

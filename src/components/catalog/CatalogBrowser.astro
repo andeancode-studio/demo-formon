@@ -21,7 +21,7 @@ interface Props {
   all: readonly CatalogFurniture[];
   groups: readonly Group[];
   /** The category of the page, or none on /catalogo. */
-  current?: Category['id'] | undefined;
+  current?: Category['id'];
 }
 
 const { categories, all, groups, current } = Astro.props;

@@ -19,7 +19,7 @@ import { computeMeasurePlan, type Point } from '../../domain/measure-plan';
 interface Props {
   categories: readonly Category[];
   all: readonly CatalogFurniture[];
-  current?: CategoryId | undefined;
+  current?: CategoryId;
 }
 
 const { categories, all, current } = Astro.props;

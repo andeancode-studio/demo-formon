@@ -31,8 +31,8 @@ interface Props {
   name: string;
   shape: ShapeId;
   category: CategoryId;
-  front?: readonly FrontColumn[] | undefined;
-  lowerShelf?: boolean | undefined;
+  front?: readonly FrontColumn[];
+  lowerShelf?: boolean;
   sizes: readonly Size[];
   /** The floor plan "Espacio que necesitas" (the piece page). */
   spaceView?: boolean;
@@ -231,8 +231,8 @@ interface SpaceNeededProps {
   shape: ShapeId;
   category: CategoryId;
   details: {
-    front?: readonly FrontColumn[] | undefined;
-    lowerShelf?: boolean | undefined;
+    front?: readonly FrontColumn[];
+    lowerShelf?: boolean;
   };
   size: Size;
 }

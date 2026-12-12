@@ -66,7 +66,7 @@ export interface FitPlan {
 export interface FitPlanInput {
   readonly piece: Dimensions;
   readonly shape: ShapeId;
-  readonly details?: ShapeDetails | undefined;
+  readonly details?: ShapeDetails;
   readonly clearance: Clearance;
   /** `null` before the customer types the space. */
   readonly space: Space | null;

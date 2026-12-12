@@ -265,9 +265,9 @@ export interface Furniture<TImage = unknown> {
   /** Kind of silhouette drawn by the measure plan (D-34). */
   readonly shape: ShapeId;
   /** Columns of a cabinet's front, left to right (D-42). */
-  readonly front?: readonly FrontColumn[] | undefined;
+  readonly front?: readonly FrontColumn[];
   /** A table with a shelf between its legs (D-42). */
-  readonly lowerShelf?: boolean | undefined;
+  readonly lowerShelf?: boolean;
   readonly summary: string;
   readonly description: string;
   readonly woods: readonly WoodOption[];

@@ -37,7 +37,7 @@ export interface Clearance {
 export interface FitPiece {
   readonly shape: ShapeId;
   readonly category: CategoryId;
-  readonly front?: readonly FrontColumn[] | undefined;
+  readonly front?: readonly FrontColumn[];
 }
 
 const atWall = (

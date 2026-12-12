@@ -59,9 +59,9 @@ export const MAX_DRAWERS_PER_COLUMN = 8;
  */
 export interface ShapeDetails {
   /** Columns of a cabinet's front, left to right, all the same width. */
-  readonly front?: readonly FrontColumn[] | undefined;
+  readonly front?: readonly FrontColumn[];
   /** A table with a shelf between its legs (e.g. the coffee table). */
-  readonly lowerShelf?: boolean | undefined;
+  readonly lowerShelf?: boolean;
 }
 
 type ShapeBuilder = (dims: Dimensions, details: ShapeDetails) => ShapePart[];

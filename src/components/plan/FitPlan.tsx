@@ -52,9 +52,9 @@ export function FitPlan({ label, ...input }: Props) {
 
       {plan.needed && <rect class="fit-needed" {...plan.needed} />}
 
-      {plan.zones.map((zone, index) => (
+      {plan.zones.map((zone) => (
         <rect
-          key={index}
+          key={`${zone.x},${zone.y}`}
           class="fit-zone"
           x={zone.x}
           y={zone.y}
@@ -64,13 +64,13 @@ export function FitPlan({ label, ...input }: Props) {
         />
       ))}
 
-      {plan.walls.map((wall, index) => (
-        <rect key={index} class="fit-wall" {...wall} />
+      {plan.walls.map((wall) => (
+        <rect key={`${wall.x},${wall.y}`} class="fit-wall" {...wall} />
       ))}
 
-      {plan.breaks.map((point, index) => (
+      {plan.breaks.map((point) => (
         <path
-          key={index}
+          key={`${point.x},${point.y}`}
           class="fit-break"
           d={`M${point.x - 7} ${point.y + 3} l5 -4 l-2 7 l5 -4`}
         />
@@ -78,7 +78,7 @@ export function FitPlan({ label, ...input }: Props) {
 
       {plan.parts.map((part, index) => (
         <rect
-          key={index}
+          key={`${index}:${part.x},${part.y}`}
           class={part.reference ? 'fit-part fit-reference' : 'fit-part'}
           x={part.x}
           y={part.y}
@@ -87,9 +87,9 @@ export function FitPlan({ label, ...input }: Props) {
         />
       ))}
 
-      {plan.overflow.map((rect, index) => (
+      {plan.overflow.map((rect) => (
         <rect
-          key={index}
+          key={`${rect.x},${rect.y}`}
           class="fit-overflow"
           {...rect}
           fill={`url(#${crossHatch})`}
@@ -97,9 +97,9 @@ export function FitPlan({ label, ...input }: Props) {
       ))}
 
       {plan.zones.map(
-        (zone, index) =>
+        (zone) =>
           zone.label && (
-            <g key={index}>
+            <g key={`${zone.x},${zone.y}`}>
               <text
                 class="fit-zone-label"
                 x={zone.label.x}
@@ -125,8 +125,11 @@ export function FitPlan({ label, ...input }: Props) {
           ),
       )}
 
-      {plan.dimensions.map((dim, index) => (
-        <g key={index} class={`fit-dimension fit-dimension-${dim.kind}`}>
+      {plan.dimensions.map((dim) => (
+        <g
+          key={`${dim.line.x1},${dim.line.y1},${dim.line.x2},${dim.line.y2}`}
+          class={`fit-dimension fit-dimension-${dim.kind}`}
+        >
           <line {...dim.line} />
           {dim.ticks.map((tick, tickIndex) => (
             <line key={tickIndex} class="plan-tick" {...tick} />
