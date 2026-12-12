@@ -25,6 +25,7 @@ import {
   offersWood,
   slugFromFileName,
   imageCaption,
+  formatLeadTime,
 } from './catalog';
 
 describe('fixed lists', () => {
@@ -146,6 +147,17 @@ describe('getFurniturePath', () => {
     expect(
       getFurniturePath({ category: 'comedores', slug: 'comedor-clasico' }),
     ).toBe('/catalogo/comedores/comedor-clasico');
+  });
+});
+
+describe('formatLeadTime', () => {
+  it('writes the range of weeks', () => {
+    expect(formatLeadTime({ min: 3, max: 5 })).toBe('De 3 a 5 semanas');
+  });
+
+  it('writes a single number when both ends match', () => {
+    expect(formatLeadTime({ min: 2, max: 2 })).toBe('2 semanas');
+    expect(formatLeadTime({ min: 1, max: 1 })).toBe('1 semana');
   });
 });
 

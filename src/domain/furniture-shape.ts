@@ -45,7 +45,26 @@ export interface ShapePart {
   readonly reference?: boolean;
 }
 
-type ShapeBuilder = (dims: Dimensions) => ShapePart[];
+// ── Composition from the data (D-42) ─────────────────────────────────────────
+
+/** A column of a cabinet's front: a door, an open niche or a stack of drawers. */
+export type FrontColumn = 'door' | 'open' | { readonly drawers: number };
+
+export const MAX_FRONT_COLUMNS = 6;
+export const MAX_DRAWERS_PER_COLUMN = 8;
+
+/**
+ * Optional details of a piece that the kind alone does not tell, so the plan
+ * matches the images: the front of a cabinet and the lower shelf of a table.
+ */
+export interface ShapeDetails {
+  /** Columns of a cabinet's front, left to right, all the same width. */
+  readonly front?: readonly FrontColumn[] | undefined;
+  /** A table with a shelf between its legs (e.g. the coffee table). */
+  readonly lowerShelf?: boolean | undefined;
+}
+
+type ShapeBuilder = (dims: Dimensions, details: ShapeDetails) => ShapePart[];
 
 const BUILDERS: Readonly<Record<ShapeId, ShapeBuilder>> = {
   table,
@@ -58,22 +77,46 @@ const BUILDERS: Readonly<Record<ShapeId, ShapeBuilder>> = {
 };
 
 /** The parts of a piece of the given kind and size. */
-export function buildShape(shape: ShapeId, dims: Dimensions): ShapePart[] {
-  return BUILDERS[shape](dims);
+export function buildShape(
+  shape: ShapeId,
+  dims: Dimensions,
+  details: ShapeDetails = {},
+): ShapePart[] {
+  return BUILDERS[shape](dims, details);
 }
 
 // ── The seven kinds ──────────────────────────────────────────────────────────
 
-/** A top on four legs, with an apron under the top (tables, console). */
-function table({ widthCm: w, depthCm: d, heightCm: h }: Dimensions) {
+/**
+ * A top on four legs, with an apron under the top (tables, console) and,
+ * if the piece has one, a shelf between the legs near the floor.
+ */
+function table(
+  { widthCm: w, depthCm: d, heightCm: h }: Dimensions,
+  { lowerShelf = false }: ShapeDetails,
+) {
   const top = Math.min(4, h * 0.15);
   const leg = Math.min(7, w * 0.12, d * 0.12);
   const inset = Math.min(3, w * 0.04, d * 0.04);
   const legHeight = h - top;
   const apron = Math.min(8, legHeight * 0.18);
+  const shelf = Math.min(2.5, legHeight * 0.05);
   return [
     ...fourLegs(w, d, leg, inset, legHeight),
     ...betweenLegs(w, d, leg, inset, legHeight - apron, apron, 2),
+    // Between the legs (it touches them, never overlaps them).
+    ...(lowerShelf
+      ? [
+          box(
+            inset + leg,
+            inset,
+            legHeight * 0.18,
+            w - 2 * (inset + leg),
+            d - 2 * inset,
+            shelf,
+          ),
+        ]
+      : []),
     box(0, 0, legHeight, w, d, top),
   ];
 }
@@ -93,33 +136,138 @@ function bench({ widthCm: w, depthCm: d, heightCm: h }: Dimensions) {
   ];
 }
 
-/** A body on short legs, with one door per ~50 cm of width. */
-function cabinet({ widthCm: w, depthCm: d, heightCm: h }: Dimensions) {
+/**
+ * A body on short legs whose front is made of columns of the same width
+ * (D-42): doors, open niches or stacks of drawers. Without a `front`, one
+ * door per ~50 cm of width.
+ */
+function cabinet(
+  { widthCm: w, depthCm: d, heightCm: h }: Dimensions,
+  { front }: ShapeDetails,
+) {
   const legHeight = Math.min(10, h * 0.12);
   const top = Math.min(3, h * 0.05);
   const bodyHeight = h - legHeight - top;
-  const doors = Math.max(1, Math.round(w / 50));
-  const margin = Math.min(2, w * 0.03);
-  const doorWidth = (w - 2 * margin) / doors;
-  const lines: FrontLine[] = [];
-  for (let i = 1; i < doors; i++) {
-    const x = margin + i * doorWidth;
-    lines.push({ x1: x, z1: margin, x2: x, z2: bodyHeight - margin });
-  }
-  // One knob per door, next to the edge where it opens.
-  const knob = Math.min(8, bodyHeight * 0.15);
-  const knobZ = bodyHeight * 0.55;
-  for (let i = 0; i < doors; i++) {
-    const opensRight = doors === 1 || i % 2 === 0;
-    const x = opensRight
-      ? margin + (i + 1) * doorWidth - Math.min(4, doorWidth * 0.15)
-      : margin + i * doorWidth + Math.min(4, doorWidth * 0.15);
-    lines.push({ x1: x, z1: knobZ - knob / 2, x2: x, z2: knobZ + knob / 2 });
-  }
+  const columns: readonly FrontColumn[] =
+    front && front.length > 0
+      ? front
+      : Array.from({ length: Math.max(1, Math.round(w / 50)) }, () => 'door');
+  const columnWidth = w / columns.length;
+  const knobSides = doorKnobSides(columns);
+
+  const body = columns.flatMap((column, index) => {
+    const x = index * columnWidth;
+    if (column === 'open') {
+      return openNiche(x, legHeight, columnWidth, d, bodyHeight);
+    }
+    const lines =
+      column === 'door'
+        ? doorLines(columnWidth, bodyHeight, knobSides[index] ?? 'right')
+        : drawerLines(columnWidth, bodyHeight, column.drawers);
+    return [box(x, 0, legHeight, columnWidth, d, bodyHeight, lines)];
+  });
+
   return [
     ...shortLegs(w, d, legHeight),
-    box(0, 0, legHeight, w, d, bodyHeight, frame(w, bodyHeight, margin), lines),
+    ...body,
     box(0, 0, h - top, w, d, top),
+  ];
+}
+
+/**
+ * Where each door has its knob: two doors side by side open from the middle
+ * (their knobs meet); a door on its own has the knob on the side nearer the
+ * center of the piece.
+ */
+function doorKnobSides(columns: readonly FrontColumn[]): ('left' | 'right')[] {
+  const sides: ('left' | 'right')[] = columns.map((_, index) =>
+    (index + 0.5) / columns.length <= 0.5 ? 'right' : 'left',
+  );
+  for (let i = 0; i < columns.length - 1; i++) {
+    if (columns[i] === 'door' && columns[i + 1] === 'door') {
+      sides[i] = 'right';
+      sides[i + 1] = 'left';
+      i++;
+    }
+  }
+  return sides;
+}
+
+/** A door: its outline inset from the edge and a knob where it opens. */
+function doorLines(
+  width: number,
+  height: number,
+  knobSide: 'left' | 'right',
+): FrontLine[] {
+  const margin = Math.min(2, width * 0.04);
+  const knob = Math.min(8, height * 0.15);
+  const knobZ = height * 0.55;
+  const fromEdge = margin + Math.min(4, width * 0.12);
+  const x = knobSide === 'right' ? width - fromEdge : fromEdge;
+  return [
+    ...frame(width, height, margin),
+    { x1: x, z1: knobZ - knob / 2, x2: x, z2: knobZ + knob / 2 },
+  ];
+}
+
+/** A stack of drawers: their outline, the dividers and a handle each. */
+function drawerLines(
+  width: number,
+  height: number,
+  count: number,
+): FrontLine[] {
+  const margin = Math.min(2, width * 0.03);
+  const drawerHeight = (height - 2 * margin) / count;
+  const lines = frame(width, height, margin);
+  for (let i = 1; i < count; i++) {
+    const z = margin + i * drawerHeight;
+    lines.push({ x1: margin, z1: z, x2: width - margin, z2: z });
+  }
+  lines.push(...drawerHandles(width, margin, drawerHeight, count));
+  return lines;
+}
+
+/** Two handles on wide drawers, one on narrow ones. */
+function drawerHandles(
+  width: number,
+  margin: number,
+  drawerHeight: number,
+  count: number,
+): FrontLine[] {
+  const handle = Math.min(10, width * 0.12);
+  const xs = width > 70 ? [width * 0.25, width * 0.75] : [width / 2];
+  const lines: FrontLine[] = [];
+  for (let i = 0; i < count; i++) {
+    const z = margin + (i + 0.5) * drawerHeight;
+    for (const x of xs) {
+      lines.push({ x1: x - handle / 2, z1: z, x2: x + handle / 2, z2: z });
+    }
+  }
+  return lines;
+}
+
+/**
+ * An open niche: its two sides, the back, the bottom and a shelf at mid
+ * height. Seen from the front-right, its inside shows its depth.
+ */
+function openNiche(
+  x: number,
+  z: number,
+  width: number,
+  depth: number,
+  height: number,
+): ShapePart[] {
+  const side = Math.min(2, width * 0.05);
+  const board = Math.min(2, height * 0.05);
+  const back = Math.min(1.5, depth * 0.05);
+  const inner = width - 2 * side;
+  const shelfDepth = depth - back;
+  return [
+    box(x + side, depth - back, z, inner, back, height),
+    box(x, 0, z, side, depth, height),
+    box(x + side, 0, z, inner, shelfDepth, board),
+    box(x + side, 0, z + (height - board) / 2, inner, shelfDepth, board),
+    box(x + width - side, 0, z, side, depth, height),
   ];
 }
 
@@ -129,25 +277,9 @@ function drawers({ widthCm: w, depthCm: d, heightCm: h }: Dimensions) {
   const top = Math.min(3, h * 0.05);
   const bodyHeight = h - legHeight - top;
   const count = Math.max(1, Math.round(bodyHeight / 20));
-  const margin = Math.min(2, w * 0.03);
-  const drawerHeight = (bodyHeight - 2 * margin) / count;
-  const lines: FrontLine[] = [];
-  for (let i = 1; i < count; i++) {
-    const z = margin + i * drawerHeight;
-    lines.push({ x1: margin, z1: z, x2: w - margin, z2: z });
-  }
-  // Two handles on wide drawers, one on narrow ones.
-  const handle = Math.min(10, w * 0.12);
-  const handleXs = w > 70 ? [w * 0.25, w * 0.75] : [w / 2];
-  for (let i = 0; i < count; i++) {
-    const z = margin + (i + 0.5) * drawerHeight;
-    for (const x of handleXs) {
-      lines.push({ x1: x - handle / 2, z1: z, x2: x + handle / 2, z2: z });
-    }
-  }
   return [
     ...shortLegs(w, d, legHeight),
-    box(0, 0, legHeight, w, d, bodyHeight, frame(w, bodyHeight, margin), lines),
+    box(0, 0, legHeight, w, d, bodyHeight, drawerLines(w, bodyHeight, count)),
     box(0, 0, h - top, w, d, top),
   ];
 }

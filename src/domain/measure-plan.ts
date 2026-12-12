@@ -14,7 +14,12 @@
  */
 
 import type { Dimensions } from './catalog';
-import { buildShape, type ShapeId, type ShapePart } from './furniture-shape';
+import {
+  buildShape,
+  type ShapeDetails,
+  type ShapeId,
+  type ShapePart,
+} from './furniture-shape';
 
 export const DEPTH_ANGLE_DEG = 30;
 export const DEPTH_RATIO = 0.5;
@@ -123,7 +128,9 @@ export interface PlanOptions {
    */
   readonly fitTo?: Dimensions;
   /** Kind of piece: draws its silhouette inside the envelope (D-34). */
-  readonly shape?: ShapeId;
+  readonly shape?: ShapeId | undefined;
+  /** Front of a cabinet, lower shelf of a table (D-42). */
+  readonly details?: ShapeDetails | undefined;
   /** Draws a standard door next to the piece, for human scale. */
   readonly door?: boolean;
   /** Reserves the bottom-left corner for a graphic scale. */
@@ -185,9 +192,9 @@ export function computeMeasurePlan(
     scale,
     edges: boxEdges(box),
     parts: options.shape
-      ? paintersOrder(buildShape(options.shape, dimensions)).map((part) =>
-          projectPart(part, project),
-        )
+      ? paintersOrder(
+          buildShape(options.shape, dimensions, options.details),
+        ).map((part) => projectPart(part, project))
       : [],
     door: options.door ? doorAt(box, scale, layout) : null,
     scaleBar: options.scaleBar ? scaleBarFor(scale, layout) : null,

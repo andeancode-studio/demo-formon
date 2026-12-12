@@ -22,7 +22,11 @@ import {
   WOOD_IDS,
   slugFromFileName,
 } from './domain/catalog';
-import { SHAPE_IDS } from './domain/furniture-shape';
+import {
+  MAX_DRAWERS_PER_COLUMN,
+  MAX_FRONT_COLUMNS,
+  SHAPE_IDS,
+} from './domain/furniture-shape';
 
 const hasNoRepeats = (values: readonly string[]) =>
   new Set(values).size === values.length;
@@ -52,6 +56,14 @@ const summary = z
       'El summary no puede tener medidas (números con "cm" o "m", ni el signo "×"). Es el texto de Google y de la vista previa de WhatsApp: puede nombrar la capacidad, pero las medidas se muestran desde "sizes" (excepción de CONTENIDO.md §1).',
   });
 
+/** A column of a cabinet's front (D-42): "door", "open" or { "drawers": n }. */
+const frontColumn = z.union([
+  z.enum(['door', 'open']),
+  z.strictObject({
+    drawers: z.number().int().min(1).max(MAX_DRAWERS_PER_COLUMN),
+  }),
+]);
+
 const muebles = defineCollection({
   loader: glob({
     pattern: '*.json',
@@ -63,59 +75,77 @@ const muebles = defineCollection({
   schema: ({ image }) =>
     // strictObject: unknown keys fail, including a "slug" key (the slug is
     // the file name, see generateId above).
-    z.strictObject({
-      name: z.string().trim().min(1),
-      category: z.enum(CATEGORY_IDS),
-      shape: z.enum(SHAPE_IDS),
-      summary,
-      description: z.string().trim().min(1),
-      woods: z
-        .array(
-          z.strictObject({
-            wood: z.enum(WOOD_IDS),
-            // Whole pesos, or null = "A cotizar" (D-14).
-            priceFrom: z.number().int().positive().nullable(),
+    z
+      .strictObject({
+        name: z.string().trim().min(1),
+        category: z.enum(CATEGORY_IDS),
+        shape: z.enum(SHAPE_IDS),
+        front: z.array(frontColumn).min(1).max(MAX_FRONT_COLUMNS).optional(),
+        lowerShelf: z.boolean().optional(),
+        summary,
+        description: z.string().trim().min(1),
+        woods: z
+          .array(
+            z.strictObject({
+              wood: z.enum(WOOD_IDS),
+              // Whole pesos, or null = "A cotizar" (D-14).
+              priceFrom: z.number().int().positive().nullable(),
+            }),
+          )
+          .min(1)
+          .refine((woods) => hasNoRepeats(woods.map((option) => option.wood)), {
+            message: 'Una madera está repetida en "woods".',
           }),
-        )
-        .min(1)
-        .refine((woods) => hasNoRepeats(woods.map((option) => option.wood)), {
-          message: 'Una madera está repetida en "woods".',
-        }),
-      finishes: z
-        .array(z.enum(FINISH_IDS))
-        .min(1)
-        .refine(hasNoRepeats, { message: 'Un acabado está repetido.' }),
-      sizes: z
-        .array(
-          z.strictObject({
-            label: z.string().trim().min(1),
-            widthCm: centimeters,
-            depthCm: centimeters,
-            heightCm: centimeters,
+        finishes: z
+          .array(z.enum(FINISH_IDS))
+          .min(1)
+          .refine(hasNoRepeats, { message: 'Un acabado está repetido.' }),
+        sizes: z
+          .array(
+            z.strictObject({
+              label: z.string().trim().min(1),
+              widthCm: centimeters,
+              depthCm: centimeters,
+              heightCm: centimeters,
+            }),
+          )
+          .min(1)
+          .refine((sizes) => hasNoRepeats(sizes.map((size) => size.label)), {
+            message: 'Dos tamaños tienen la misma etiqueta.',
           }),
-        )
-        .min(1)
-        .refine((sizes) => hasNoRepeats(sizes.map((size) => size.label)), {
-          message: 'Dos tamaños tienen la misma etiqueta.',
-        }),
-      customSizes: z.boolean(),
-      leadTimeWeeks: z
-        .strictObject({ min: weeks, max: weeks })
-        .refine((lead) => lead.min <= lead.max, {
-          message: 'leadTimeWeeks.min no puede ser mayor que max.',
-        }),
-      images: z
-        .array(
-          z.strictObject({
-            src: image(),
-            alt: z.string().trim().min(1),
-            source: z.enum(IMAGE_SOURCE_IDS),
+        customSizes: z.boolean(),
+        leadTimeWeeks: z
+          .strictObject({ min: weeks, max: weeks })
+          .refine((lead) => lead.min <= lead.max, {
+            message: 'leadTimeWeeks.min no puede ser mayor que max.',
           }),
-        )
-        .min(1)
-        .max(MAX_IMAGES),
-      featured: z.boolean().default(false),
-    }),
+        images: z
+          .array(
+            z.strictObject({
+              src: image(),
+              alt: z.string().trim().min(1),
+              source: z.enum(IMAGE_SOURCE_IDS),
+            }),
+          )
+          .min(1)
+          .max(MAX_IMAGES),
+        featured: z.boolean().default(false),
+      })
+      // Each detail of the silhouette belongs to one kind of piece (D-42).
+      .refine(
+        (piece) => piece.front === undefined || piece.shape === 'cabinet',
+        {
+          message: '"front" solo se usa con shape "cabinet".',
+          path: ['front'],
+        },
+      )
+      .refine(
+        (piece) => piece.lowerShelf === undefined || piece.shape === 'table',
+        {
+          message: '"lowerShelf" solo se usa con shape "table".',
+          path: ['lowerShelf'],
+        },
+      ),
 });
 
 export const collections = { muebles };
