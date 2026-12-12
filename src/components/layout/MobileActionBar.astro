@@ -77,6 +77,14 @@ const { href, label, whatsappMessage = GENERIC_WHATSAPP_MESSAGE } = Astro.props;
     color: #fff;
   }
 
+  .action:hover {
+    background: color-mix(in srgb, var(--color-nogal) 85%, black);
+  }
+
+  .whatsapp:hover {
+    background: color-mix(in srgb, var(--color-whatsapp) 85%, black);
+  }
+
   @media (width >= 64rem) {
     .bar,
     .spacer {
