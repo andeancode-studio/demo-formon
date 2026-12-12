@@ -1,7 +1,9 @@
 /**
- * The "¿Me cabe?" drawing (RF-13, DISENO.md §7): the space seen from above,
- * with its walls, the piece, the recommended free space (hatched) and the
- * dimensions. The geometry comes from domain/fit-plan.ts. Styles: plan.css.
+ * The floor plan of a piece (DISENO.md §7): the space seen from above, with
+ * its walls, the piece, the recommended free space (hatched, with its
+ * centimeters and what it is for written on it) and the dimensions. The
+ * piece page uses it for "Espacio que necesitas"; A medida (B6) will use it
+ * with the customer's space. The geometry comes from domain/fit-plan.ts. Styles: plan.css.
  */
 import { useId } from 'preact/hooks';
 import { computeFitPlan, type FitPlanInput } from '../../domain/fit-plan';
@@ -97,16 +99,29 @@ export function FitPlan({ label, ...input }: Props) {
       {plan.zones.map(
         (zone, index) =>
           zone.label && (
-            <text
-              key={index}
-              class="fit-zone-label"
-              x={zone.label.x}
-              y={zone.label.y}
-              text-anchor="middle"
-              dominant-baseline="middle"
-            >
-              {zone.label.text}
-            </text>
+            <g key={index}>
+              <text
+                class="fit-zone-label"
+                x={zone.label.x}
+                y={zone.label.y}
+                text-anchor="middle"
+                dominant-baseline="middle"
+              >
+                <tspan class="fit-zone-figure">{zone.label.text}</tspan>
+                <tspan class="plan-unit"> cm</tspan>
+              </text>
+              {zone.note && (
+                <text
+                  class="fit-zone-note"
+                  x={zone.note.x}
+                  y={zone.note.y}
+                  text-anchor="middle"
+                  dominant-baseline="middle"
+                >
+                  {zone.note.text}
+                </text>
+              )}
+            </g>
           ),
       )}
 

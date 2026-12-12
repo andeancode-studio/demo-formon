@@ -112,6 +112,40 @@ describe('computeFitPlan', () => {
     expect(top).toBeCloseTo((back?.y ?? 0) + WALL, 1);
   });
 
+  it('before the space is typed, writes what the free space is for', () => {
+    const fit = plan(null);
+    const notes = fit.zones.flatMap((zone) => (zone.note ? [zone.note] : []));
+    // Only the zone in front of the table, under its figure.
+    expect(notes.map((note) => note.text)).toEqual([dining.purpose]);
+    const front = fit.zones.find((zone) => zone.note);
+    expect(front?.label?.y).toBeLessThan(front?.note?.y ?? 0);
+    // Once the space is typed, the result explains it instead.
+    expect(
+      plan({ widthCm: 400, depthCm: 300 }).zones.some((zone) => zone.note),
+    ).toBe(false);
+  });
+
+  it('leaves the note out when it does not fit in its zone', () => {
+    const narrow = { widthCm: 40, depthCm: 35, heightCm: 50 };
+    const fit = computeFitPlan({
+      piece: narrow,
+      shape: 'drawers',
+      clearance: getClearance({ shape: 'drawers', category: 'alcobas' }),
+      space: null,
+    });
+    expect(fit.zones.some((zone) => zone.note)).toBe(false);
+  });
+
+  it('before the space is typed, shows the wall behind a piece against it', () => {
+    const fit = plan(null, sideboard, sideboardClearance);
+    expect(fit.walls).toHaveLength(1);
+    const [wall] = fit.walls;
+    const top = Math.min(...fit.parts.map((part) => part.y));
+    expect(top).toBeCloseTo((wall?.y ?? 0) + WALL, 1);
+    // The width dimension stays above the wall.
+    expect(fit.dimensions[0]?.line.y1).toBeLessThan(wall?.y ?? 0);
+  });
+
   it('rejects a canvas too small for the labels', () => {
     expect(() =>
       computeFitPlan(

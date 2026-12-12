@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 /** The cards on screen (the filter hides the others with CSS). */
@@ -172,94 +171,36 @@ test.describe('ficha del mueble (RF-03, RF-04)', () => {
   });
 });
 
-test.describe('¿Me cabe? (RF-13)', () => {
+test.describe('espacio que necesitas (RF-13)', () => {
   const URL = '/catalogo/comedores/comedor-clasico';
 
-  test('con el teclado: escribe el espacio, Enter y lee el resultado', async ({
-    page,
-  }) => {
+  test('dice el espacio total y cambia con el tamaño', async ({ page }) => {
     await openPlan(page, URL);
-    const tool = page.getByRole('region', { name: '¿Me cabe?' });
+    const block = page.getByRole('region', { name: 'Espacio que necesitas' });
 
-    await tool.getByLabel('Ancho del espacio').fill('400');
-    await tool.getByLabel('Fondo del espacio').fill('300');
-    await tool.getByLabel('Fondo del espacio').press('Enter');
+    await expect(block).toContainText(
+      'Para usarlo cómodo necesitas un espacio de 360 × 270 cm',
+    );
+    await expect(
+      block.getByRole('img', { name: /^Vista desde arriba/ }),
+    ).toHaveAttribute('aria-label', /360 × 270 cm/);
 
-    await expect(tool.getByText('Cabe con holgura')).toBeVisible();
-  });
-
-  test('si no cabe, dice cuánto falta y sugiere otro tamaño', async ({
-    page,
-  }) => {
-    await openPlan(page, URL);
-    const tool = page.getByRole('region', { name: '¿Me cabe?' });
+    // 8 puestos: 220 × 100 cm, with 90 cm all around.
     await page
       .locator('#plano')
       .getByRole('radio', { name: /^8 puestos/ })
       .check();
-
-    // 8 puestos is 220 cm wide: it does not go in; 6 puestos (180) does,
-    // with less free space than recommended.
-    await tool.getByLabel('Ancho del espacio').fill('200');
-    await tool.getByRole('button', { name: 'Comprobar' }).click();
-
-    await expect(tool.getByText('No cabe', { exact: true })).toBeVisible();
-    await expect(tool.getByText('Al espacio le faltan 20 cm')).toBeVisible();
-    await expect(
-      tool.getByText('El tamaño «6 puestos» cabe justo.'),
-    ).toBeVisible();
-    await expect(
-      tool.getByRole('link', { name: 'Cotizar a la medida' }),
-    ).toHaveAttribute('href', '/cotizar?mueble=comedor-clasico');
-
-    await tool.getByRole('button', { name: 'Ver ese tamaño' }).click();
-    await expect(
-      page.locator('#plano').getByRole('radio', { name: /^6 puestos/ }),
-    ).toBeChecked();
-  });
-
-  test('un ancho fuera de rango muestra el error y lleva el foco al campo', async ({
-    page,
-  }) => {
-    await openPlan(page, URL);
-    const tool = page.getByRole('region', { name: '¿Me cabe?' });
-    const width = tool.getByLabel('Ancho del espacio');
-
-    await width.fill('30');
-    await tool.getByRole('button', { name: 'Comprobar' }).click();
-
-    await expect(width).toHaveAttribute('aria-invalid', 'true');
-    await expect(width).toBeFocused();
-    await expect(
-      tool.getByText('un número entero entre 50 y 1000', { exact: false }),
-    ).toBeVisible();
-  });
-
-  test('el resultado no tiene errores de accesibilidad (axe)', async ({
-    page,
-  }) => {
-    await openPlan(page, URL);
-    const tool = page.getByRole('region', { name: '¿Me cabe?' });
-    await tool.getByLabel('Ancho del espacio').fill('150');
-    await tool.getByRole('button', { name: 'Comprobar' }).click();
-    await expect(tool.getByText('No cabe', { exact: true })).toBeVisible();
-
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations).toEqual([]);
+    await expect(block).toContainText('400 × 280 cm');
   });
 
   test.describe('sin JavaScript', () => {
     test.use({ javaScriptEnabled: false });
 
-    test('se oculta la herramienta y queda el plano', async ({ page }) => {
+    test('se ve igual, con el tamaño de entrada', async ({ page }) => {
       await page.goto(URL);
-
       await expect(
-        page.getByRole('region', { name: '¿Me cabe?' }),
-      ).toBeHidden();
-      await expect(
-        page.locator('#plano').getByRole('img', { name: /^Plano de/ }),
-      ).toBeVisible();
+        page.getByRole('region', { name: 'Espacio que necesitas' }),
+      ).toContainText('360 × 270 cm');
     });
   });
 });

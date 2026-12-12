@@ -1,5 +1,5 @@
 /*
- * The measure plan and "¿Me cabe?" (DISENO.md §7). Plain CSS because the
+ * The measure plan and the floor plan "Espacio que necesitas" (DISENO.md §7). Plain CSS because the
  * Preact components cannot use Astro's scoped <style>; every class starts
  * with "plan-" or "fit-" so it cannot clash with the rest of the site.
  */
@@ -129,7 +129,7 @@
   }
 }
 
-/* "¿Me cabe?": the space seen from above. */
+/* The floor plan: the space seen from above. */
 .fit-hatch-line {
   stroke: var(--color-tiza);
   stroke-width: 1;
@@ -197,18 +197,12 @@
 
 /* ── The sheet: paper, double frame and title block ───────────────────────── */
 
-.plan-tools {
+.plan-sheet {
+  position: relative;
   display: grid;
   /* minmax(0, 1fr), not the default auto: an auto column grows to its
      widest content, and with large text on a phone the sheet went past the
      edge of the screen. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2rem;
-}
-
-.plan-sheet {
-  position: relative;
-  display: grid;
   grid-template-columns: minmax(0, 1fr);
   border: 1.5px solid var(--color-grafito);
   background: var(--color-papel);
@@ -221,13 +215,6 @@
   inset: 8px;
   border: 1px solid rgb(36 39 43 / 0.18);
   pointer-events: none;
-}
-
-.plan-sheet-drawing {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 1.5rem 0.875rem 0.75rem;
 }
 
 .plan-sheet-block {
@@ -335,6 +322,40 @@
   font-weight: 600;
 }
 
+/* The woods: more labels of the radios above the page (WoodPicker), so the
+   visitor sees the drawing change. The chosen one is styled from there. */
+.plan-wood-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-top: 0.25rem;
+}
+
+.plan-wood {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.plan-wood:hover {
+  color: var(--color-tiza);
+}
+
+.plan-wood-swatch {
+  flex: none;
+  width: 1.75rem;
+  height: 1.125rem;
+  border-radius: 2px;
+  background-position: center;
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px rgb(36 39 43 / 0.35);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
 /* A switch (a checkbox with role="switch"). */
 .plan-switch {
   display: flex;
@@ -380,21 +401,23 @@
   transform: translateX(1.125rem);
 }
 
-/* ── "¿Me cabe?" ──────────────────────────────────────────────────────────── */
+/* ── Two views on one sheet ───────────────────────────────────────────────── */
 
-/* On the phone, the form and the result come before the drawing. */
-.fit-drawing {
-  order: 2;
+/* Phone: the front view, the title block (with the sizes) and the floor
+   plan, one under the other. */
+.plan-view {
+  min-width: 0;
+  padding: 1.5rem 0.875rem 0.75rem;
+}
+
+.plan-view-space {
+  padding-top: 1.25rem;
   border-top: 1.5px solid var(--color-grafito);
 }
 
-.fit-sheet .plan-sheet-block {
-  order: 1;
-  border-top: 0;
-}
-
-.fit-title {
+.space-title {
   margin: 0 0 0.375rem;
+  padding-inline: 0.25rem;
   font-size: 1.5rem;
   font-stretch: 118%;
   font-weight: 650;
@@ -402,248 +425,139 @@
   line-height: 1.1;
 }
 
-.fit-form {
-  display: grid;
-  gap: 0.875rem;
-}
-
-.fit-label {
-  display: block;
-  font-weight: 600;
-}
-
-.fit-optional {
-  color: var(--color-grafito-suave);
-  font-weight: 400;
-}
-
-.fit-input {
-  display: flex;
-  align-items: center;
-  height: 3rem;
-  margin-top: 0.375rem;
-  padding-right: 0.75rem;
-  border: 1.5px solid var(--color-grafito);
-  border-radius: 6px;
-  background: #fff;
-  color: var(--color-grafito-suave);
-  font-size: 0.9375rem;
-}
-
-.fit-input:focus-within {
-  outline: 2px solid var(--color-tiza);
-  outline-offset: 2px;
-}
-
-.fit-input-error {
-  border-width: 2.5px;
-}
-
-.fit-input input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding: 0 0.75rem;
-  border: 0;
-  background: none;
-  color: var(--color-grafito);
-  font: inherit;
-  font-size: 1.375rem;
-  font-stretch: 72%;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-/* The frame of the field shows the focus. */
-.fit-input input:focus-visible {
-  outline: none;
-}
-
-.fit-error {
-  margin: 0.375rem 0 0;
-  padding-left: 0.625rem;
-  border-left: 2px solid var(--color-grafito);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.fit-button {
-  min-height: 3rem;
-  border: 1.5px solid var(--color-grafito);
-  border-radius: 6px;
-  background: var(--color-papel);
-  color: var(--color-grafito);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.fit-button:hover {
-  background: var(--color-plano);
-}
-
-.fit-result:empty {
-  display: none;
-}
-
-.fit-result p {
-  margin: 0;
-}
-
-.fit-result p + p {
-  margin-top: 0.5rem;
-}
-
-.fit-status {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  font-size: 1.5rem;
-  font-stretch: 118%;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-.fit-icon {
-  flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
-}
-
-.fit-icon path {
-  fill: none;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.fit-icon-roomy circle {
-  fill: var(--color-tiza);
-}
-
-.fit-icon-roomy path {
-  stroke: #fff;
-}
-
-.fit-icon-tight circle {
-  fill: none;
-  stroke: var(--color-tiza);
-  stroke-width: 2;
-}
-
-.fit-icon-tight path {
-  stroke: var(--color-tiza);
-}
-
-.fit-icon-too-small rect {
-  fill: var(--color-grafito);
-}
-
-.fit-icon-too-small path {
-  stroke: #fff;
-}
-
-.fit-extra {
+.space-sentence {
+  max-width: 44ch;
+  margin: 0 0 1rem;
+  padding-inline: 0.25rem;
   color: var(--color-grafito-suave);
   font-size: 0.9375rem;
   line-height: 1.45;
 }
 
-/* A link inside a sentence is underlined, not told only by its color
-   (WCAG 1.4.1). */
-.fit-extra a {
-  text-decoration: underline;
-}
-
-.fit-link {
-  display: inline;
-  min-height: 2.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
+.space-figures {
   color: var(--color-tiza);
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
-.fit-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.375rem 1rem;
-  margin: 0.75rem 0 0;
-  color: var(--color-grafito-suave);
-  font-size: 0.8125rem;
-}
-
-/* Each swatch stays on the same line as its words. */
-.fit-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+  font-size: 1.1875rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-.fit-legend-swatch {
-  width: 1.375rem;
-  height: 0.75rem;
+.fit-zone-figure {
+  font-size: 15px;
+  font-weight: 600;
 }
 
-.fit-legend-zone {
-  border: 1px solid rgb(43 90 140 / 0.45);
-  background: repeating-linear-gradient(
-    -45deg,
-    rgb(43 90 140 / 0.5) 0 1px,
-    transparent 1px 4px
-  );
+.fit-zone-note {
+  fill: var(--color-tiza);
+  font-size: 10px;
+  font-weight: 500;
 }
 
-.fit-legend-swatch.fit-legend-wall {
-  height: 0.375rem;
-  background: var(--color-grafito);
+/* On a narrow drawing the notes would be too small to read: the sentence
+   above already says what the free space is for. */
+.plan-view {
+  container-type: inline-size;
 }
 
-.fit-legend-over {
-  border: 1px solid var(--color-grafito);
-  background:
-    repeating-linear-gradient(
-      45deg,
-      var(--color-grafito) 0 1px,
-      transparent 1px 4px
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      var(--color-grafito) 0 1px,
-      transparent 1px 4px
-    );
+@container (width < 26rem) {
+  .fit-zone-note {
+    display: none;
+  }
+
+  .fit-zone-figure {
+    font-size: 19px;
+  }
 }
 
 @media (width >= 64rem) {
-  .plan-sheet {
+  .plan-sheet,
+  .plan-sheet-views {
     grid-template-columns: minmax(0, 1fr) 20rem;
   }
 
-  .plan-sheet-drawing {
+  .plan-sheet-views {
+    grid-template-areas:
+      'front block'
+      'space block';
+  }
+
+  .plan-view {
     padding: 2rem;
   }
 
-  .plan-sheet-block,
-  .fit-sheet .plan-sheet-block {
-    order: 2;
+  .plan-view-front {
+    grid-area: front;
+  }
+
+  .plan-view-space {
+    grid-area: space;
+  }
+
+  .plan-sheet-block {
+    grid-area: block;
     border-top: 0;
     border-left: 1.5px solid var(--color-grafito);
   }
 
-  .fit-drawing {
-    order: 1;
-    border-top: 0;
-  }
-
   .plan-note {
     align-self: end;
+  }
+}
+
+/* Wide screens: both views side by side and the title block along the
+   bottom of the sheet, as on a real drawing sheet. */
+@media (width >= 80rem) {
+  .plan-sheet-views {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'front space'
+      'block block';
+  }
+
+  .plan-sheet-views .plan-view-space {
+    border-top: 0;
+    border-left: 1px solid rgb(36 39 43 / 0.25);
+  }
+
+  /* One row of cells; the note runs along the bottom. */
+  .plan-sheet-views .plan-sheet-block {
+    display: flex;
+    flex-wrap: wrap;
+    border-top: 1.5px solid var(--color-grafito);
+    border-left: 0;
+  }
+
+  .plan-sheet-views .plan-cell {
+    flex: 1 1 auto;
+    border-right: 1px solid rgb(36 39 43 / 0.25);
+    border-bottom: 0;
+  }
+
+  .plan-sheet-views .plan-woods,
+  .plan-sheet-views .plan-sizes {
+    flex-basis: 15rem;
+    flex-grow: 2;
+  }
+
+  /* The front view sits in the middle of its half, like the floor plan. */
+  .plan-sheet-views .plan-view-front {
+    display: grid;
+    align-content: center;
+  }
+
+  /* Bottom row: the door switch and the note. */
+  .plan-sheet-views .plan-cell:has(.plan-switch) {
+    flex: 0 0 auto;
+    order: 1;
+    padding-block: 0;
+    border-top: 1px solid rgb(36 39 43 / 0.25);
+  }
+
+  .plan-sheet-views .plan-note {
+    flex: 1 1 0;
+    order: 2;
+    align-self: stretch;
+    padding-block: 0.75rem;
+    border-top: 1px solid rgb(36 39 43 / 0.25);
+    border-right: 0;
   }
 }

@@ -40,6 +40,8 @@ export interface FitPlanDimension {
 export interface FitPlanZone extends Rect {
   /** The free centimeters in this zone, where they fit. */
   readonly label: FitPlanLabel | null;
+  /** What the free space is for, under the figure, where it fits. */
+  readonly note: FitPlanLabel | null;
 }
 
 export interface FitPlan {
@@ -90,6 +92,10 @@ const TICK_HALF = 4;
 const OPEN_DEPTH_CM = 30;
 /** A zone label needs this many drawing units in each direction. */
 const MIN_ZONE_LABEL = 16;
+/** A zone note needs this height; its width is guessed from its length. */
+const MIN_ZONE_NOTE_HEIGHT = 34;
+const NOTE_CHAR_WIDTH = 4.6;
+const NOTE_GAP = 8;
 
 export function computeFitPlan(
   input: FitPlanInput,
@@ -123,8 +129,11 @@ export function computeFitPlan(
   const overWidth = space !== null && piece.widthCm > space.widthCm;
   const overDepth = space?.depthCm != null && piece.depthCm > space.depthCm;
   const walls = space === null ? 0 : WALL;
+  // Before the space is known, a piece that stands against a wall still
+  // shows that wall, so the drawing reads as a floor plan.
+  const backWall = space === null && clearance.placement === 'wall';
   const margin = {
-    top: walls + OFFSET + LABEL_GAP + LABEL_HEIGHT,
+    top: (backWall ? WALL : walls) + OFFSET + LABEL_GAP + LABEL_HEIGHT,
     right:
       walls +
       (space === null || space.depthCm !== null
@@ -180,16 +189,37 @@ export function computeFitPlan(
       );
       const fits =
         drawn.width >= MIN_ZONE_LABEL && drawn.height >= MIN_ZONE_LABEL;
+      const noteText =
+        space === null && zone.side === 'front' && zone.y >= py
+          ? clearance.purpose
+          : null;
+      const withNote =
+        fits &&
+        zone.labelled &&
+        noteText !== null &&
+        drawn.height >= MIN_ZONE_NOTE_HEIGHT &&
+        noteText.length * NOTE_CHAR_WIDTH <= drawn.width - 8;
+      const centerX = round(drawn.x + drawn.width / 2);
+      const centerY = drawn.y + drawn.height / 2;
       const label: FitPlanLabel | null =
         fits && zone.labelled
           ? {
-              x: round(drawn.x + drawn.width / 2),
-              y: round(drawn.y + drawn.height / 2),
+              x: centerX,
+              y: round(withNote ? centerY - NOTE_GAP / 2 - 2 : centerY),
               text: String(freeCm),
               anchor: 'middle',
             }
           : null;
-      return { ...drawn, label };
+      const note: FitPlanLabel | null =
+        withNote && noteText !== null
+          ? {
+              x: centerX,
+              y: round(centerY + NOTE_GAP),
+              text: noteText,
+              anchor: 'middle',
+            }
+          : null;
+      return { ...drawn, label, note };
     });
 
   // The piece from above: its parts from the lowest top to the highest, so
@@ -224,6 +254,16 @@ export function computeFitPlan(
   // Walls: back, left and right, and the front one when the depth is known.
   const wallRects: Rect[] = [];
   const breaks: Point[] = [];
+  if (backWall) {
+    const left = X(px - clearance.sides);
+    const right = X(px + piece.widthCm + clearance.sides);
+    wallRects.push({
+      x: left,
+      y: Y(0) - WALL,
+      width: right - left,
+      height: WALL,
+    });
+  }
   if (space) {
     const left = X(0);
     const right = X(space.widthCm);
@@ -262,7 +302,8 @@ export function computeFitPlan(
     : X(px + piece.widthCm + clearance.sides);
   const boxTop = Y(space ? 0 : py - clearance.back);
   // Above everything, even a piece that goes through the back wall.
-  const widthY = Math.min(boxTop, Y(cm.top)) - walls - OFFSET;
+  const widthY =
+    Math.min(boxTop, Y(cm.top)) - (backWall ? WALL : walls) - OFFSET;
   dimensions.push(
     horizontal('space', boxLeft, boxRight, widthY, room.widthCm, -1),
   );

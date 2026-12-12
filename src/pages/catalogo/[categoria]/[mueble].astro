@@ -2,7 +2,8 @@
 /**
  * The piece (RF-03, RF-03b, RF-04, RF-13). DISENO.md §5: the photos bleed
  * to the left with the data column on the right (sticky on desktop); below,
- * the measure plan with "¿Me cabe?", the description and the details.
+ * the sheet with the measure plan and "Espacio que necesitas" (D-44), the
+ * description and the details.
  */
 import type { GetStaticPaths } from 'astro';
 import { getImage } from 'astro:assets';
@@ -132,17 +133,8 @@ const productJsonLd = serializeJsonLd(
     aria-labelledby="plano-titulo"
   >
     <h2 id="plano-titulo" class="font-heading mt-0 mb-8 text-h2 md:text-h2-lg">
-      Plano de medidas
+      Medidas y espacio
     </h2>
-    {/* "¿Me cabe?" needs JavaScript; without it, the page works without the
-        tool (RF-13). */}
-    <noscript>
-      <style>
-        .fit-sheet {
-          display: none;
-        }
-      </style>
-    </noscript>
     <PlanSheet
       client:visible
       slug={furniture.slug}
@@ -152,9 +144,7 @@ const productJsonLd = serializeJsonLd(
       front={furniture.front}
       lowerShelf={furniture.lowerShelf}
       sizes={furniture.sizes}
-      customSizes={furniture.customSizes}
-      quoteHref={quoteHref}
-      fitTool
+      spaceView
     />
   </section>
 
