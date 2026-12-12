@@ -1,0 +1,158 @@
+/**
+ * The measure plan drawing (DISENO.md §2 and §7). All geometry comes from
+ * domain/measure-plan.ts; this component only turns it into SVG. One
+ * component for both uses (D-41): Astro renders it as static HTML, and the
+ * PlanSheet island redraws it when the visitor picks another size.
+ *
+ * Strokes keep their width in screen pixels (non-scaling-stroke) while the
+ * drawing and its figures grow with the screen. Styles: plan.css.
+ */
+import { describeDimensions, type Dimensions } from '../../domain/catalog';
+import type { ShapeDetails, ShapeId } from '../../domain/furniture-shape';
+import {
+  PLAN_SHEET_CANVAS,
+  computeMeasurePlan,
+  type Point,
+} from '../../domain/measure-plan';
+import './plan.css';
+
+interface Props {
+  dimensions: Dimensions;
+  shape: ShapeId;
+  /** Front of a cabinet, lower shelf of a table (D-42). */
+  details?: ShapeDetails | undefined;
+  /** Largest size of the piece: every size shares one scale. */
+  fitTo?: Dimensions | undefined;
+  door?: boolean;
+  /** Name of the piece, for the accessible description. */
+  name: string;
+  class?: string;
+}
+
+const points = (list: readonly Point[]) =>
+  list.map((p) => `${p.x},${p.y}`).join(' ');
+
+const pathOf = (list: readonly Point[]) =>
+  list.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ');
+
+export function MeasurePlan({
+  dimensions,
+  shape,
+  details,
+  fitTo,
+  door = false,
+  name,
+  class: className,
+}: Props) {
+  const plan = computeMeasurePlan(dimensions, PLAN_SHEET_CANVAS, {
+    fitTo,
+    shape,
+    details,
+    door,
+    scaleBar: true,
+  });
+  const dims = [
+    plan.dimensions.width,
+    plan.dimensions.depth,
+    plan.dimensions.height,
+  ];
+  const bar = plan.scaleBar;
+  const quarter = bar ? bar.length / 4 : 0;
+  const label = `Plano de ${name}: ${describeDimensions(dimensions)}${
+    door ? ', junto a una puerta de 2,10 m' : ''
+  }.`;
+
+  return (
+    <svg
+      viewBox={`0 0 ${plan.width} ${plan.height}`}
+      role="img"
+      aria-label={label}
+      class={['plan-svg', className].filter(Boolean).join(' ')}
+    >
+      {plan.door && (
+        <g class="plan-door">
+          <path d={pathOf(plan.door.outline)} />
+          <line class="plan-floor" {...plan.door.floor} />
+          <text
+            x={plan.door.label.x}
+            y={plan.door.label.y}
+            text-anchor="middle"
+            dominant-baseline="middle"
+          >
+            Puerta de 2,10 m
+          </text>
+        </g>
+      )}
+
+      {plan.parts.map((part, index) => (
+        <g
+          key={index}
+          class={part.reference ? 'plan-part plan-reference' : 'plan-part'}
+        >
+          <polygon class="plan-front" points={points(part.front)} />
+          <polygon class="plan-top" points={points(part.top)} />
+          <polygon class="plan-side" points={points(part.side)} />
+          {part.lines.map((line, lineIndex) => (
+            <line key={lineIndex} class="plan-detail" {...line} />
+          ))}
+        </g>
+      ))}
+
+      <g class="plan-envelope">
+        {plan.edges.map((edge, index) => (
+          <line key={index} {...edge} />
+        ))}
+      </g>
+
+      {dims.map((dim, index) => (
+        <g key={index} class="plan-dimension">
+          <line class="plan-dim-line" {...dim.line} />
+          {dim.extensions.map((line, lineIndex) => (
+            <line key={lineIndex} class="plan-extension" {...line} />
+          ))}
+          {dim.ticks.map((line, lineIndex) => (
+            <line key={lineIndex} class="plan-tick" {...line} />
+          ))}
+          <text
+            x={dim.label.x}
+            y={dim.label.y}
+            text-anchor={dim.label.anchor}
+            dominant-baseline="middle"
+          >
+            <tspan class="plan-figure">
+              {dim.label.text.replace(' cm', '')}
+            </tspan>
+            <tspan class="plan-unit"> cm</tspan>
+          </text>
+        </g>
+      ))}
+
+      {bar && (
+        <g class="plan-scale-bar">
+          {[0, 1, 2, 3].map((i) => (
+            <rect
+              key={i}
+              class={i % 2 === 0 ? 'plan-dark' : 'plan-light'}
+              x={bar.x + i * quarter}
+              y={bar.y}
+              width={quarter}
+              height={4}
+            />
+          ))}
+          <text x={bar.x} y={bar.y - 5}>
+            0
+          </text>
+          <text x={bar.x + 2 * quarter} y={bar.y - 5} text-anchor="middle">
+            {bar.lengthCm / 2}
+          </text>
+          <text x={bar.x + 4 * quarter} y={bar.y - 5} text-anchor="middle">
+            {bar.lengthCm}
+          </text>
+          <text x={bar.x + 4 * quarter + 8} y={bar.y + 4}>
+            cm
+          </text>
+        </g>
+      )}
+    </svg>
+  );
+}

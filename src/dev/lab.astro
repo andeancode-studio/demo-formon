@@ -10,8 +10,8 @@ import Logo from '../components/layout/Logo.astro';
 import MobileActionBar from '../components/layout/MobileActionBar.astro';
 import Button from '../components/ui/Button.astro';
 import ExampleNote from '../components/ui/ExampleNote.astro';
-import MeasurePlan from '../components/ui/MeasurePlan.astro';
-import PlanSheet from '../components/ui/PlanSheet.astro';
+import PlanSheet from '../components/islands/PlanSheet';
+import { MeasurePlan } from '../components/plan/MeasurePlan';
 import WoodSwatch from '../components/ui/WoodSwatch.astro';
 import FurnitureGallery from '../components/catalog/FurnitureGallery.astro';
 import { getAllFurniture } from '../data/catalog-repository';
@@ -164,9 +164,13 @@ const COLORS = [
   </section>
   <div class="px-page mt-16">
     <PlanSheet
+      slug={classic.slug}
       name={classic.name}
       shape={classic.shape}
+      category={classic.category}
       sizes={classic.sizes}
+      customSizes={classic.customSizes}
+      fitTool
     />
   </div>
 
@@ -183,10 +187,15 @@ const COLORS = [
               <code>{piece.shape}</code>
             </figcaption>
             <PlanSheet
+              slug={piece.slug}
               name={piece.name}
               shape={piece.shape}
+              category={piece.category}
+              front={piece.front}
+              lowerShelf={piece.lowerShelf}
               sizes={piece.sizes}
-              current={index}
+              customSizes={piece.customSizes}
+              initialSize={index}
             />
           </figure>
         )),
@@ -200,10 +209,15 @@ const COLORS = [
         return (
           piece && (
             <PlanSheet
+              slug={piece.slug}
               name={piece.name}
               shape={piece.shape}
+              category={piece.category}
+              front={piece.front}
+              lowerShelf={piece.lowerShelf}
               sizes={piece.sizes}
-              door
+              customSizes={piece.customSizes}
+              initialDoor
             />
           )
         );
