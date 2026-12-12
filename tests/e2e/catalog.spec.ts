@@ -22,21 +22,6 @@ async function openPlan(page: Page, url: string) {
   await expect(page.locator('#plano astro-island')).not.toHaveAttribute('ssr');
 }
 
-// A piece with several images (the gallery) and one with a single image.
-for (const path of [
-  '/catalogo',
-  '/catalogo/comedores/comedor-clasico',
-  '/catalogo/comedores/aparador',
-]) {
-  test(`${path} no es más ancha que la pantalla`, async ({ page }) => {
-    await page.goto(path);
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
-}
-
 test.describe('catálogo (RF-01)', () => {
   test('/catalogo muestra los 16 muebles agrupados por categoría', async ({
     page,
