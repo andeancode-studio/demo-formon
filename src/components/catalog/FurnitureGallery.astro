@@ -7,8 +7,8 @@
  * without jumping the page and keeps the thumbnail and the counter in line
  * (D-41).
  *
- * On desktop (`tall`), the photo takes almost the whole height of the
- * screen, with a gentle crop instead of an empty band below it.
+ * On desktop (`tall`, the piece page), the photo is cropped to 4:3 so it
+ * has more presence next to the data column.
  */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
@@ -44,12 +44,12 @@ const many = images.length > 1;
           src={image.src}
           alt={image.alt}
           widths={[480, 800, 1200, 1600, 2000]}
-          sizes="(min-width: 64rem) 66vw, 100vw"
+          sizes="(min-width: 75rem) 47rem, (min-width: 64rem) 60vw, 100vw"
           loading={index === 0 ? 'eager' : 'lazy'}
           fetchpriority={index === 0 ? 'high' : undefined}
           class="main"
         />
-        <figcaption class="px-page pt-2.5 text-sm text-grafito-suave lg:pr-0">
+        <figcaption class="px-page pt-2.5 text-sm text-grafito-suave lg:px-0">
           {imageCaption(image.source)}
           {many && (
             <span class="sr-only">
@@ -61,7 +61,7 @@ const many = images.length > 1;
     ))}
   </div>
   {many && (
-    <div class="thumbs px-page lg:pr-0">
+    <div class="thumbs px-page lg:px-0">
       <ul class="thumb-list">
         {images.map((image, index) => (
           <li>
@@ -223,10 +223,10 @@ const many = images.length > 1;
   }
 
   @media (width >= 64rem) {
-    /* Almost the whole screen, minus the header and the thumbnails. */
+    /* The piece page: the photos share the page's column with the data,
+       so a taller 4:3 crop gives them more presence. */
     .tall .main {
-      aspect-ratio: auto;
-      height: max(32rem, calc(100svh - 12rem));
+      aspect-ratio: 4 / 3;
     }
 
     .thumb {

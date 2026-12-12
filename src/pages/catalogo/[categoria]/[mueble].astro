@@ -1,9 +1,10 @@
 ---
 /**
  * The piece (RF-03, RF-03b, RF-04, RF-13). DISENO.md §5: the photos bleed
- * to the left with the data column on the right (sticky on desktop); below,
- * the sheet with the measure plan and "Espacio que necesitas" (D-44), the
- * description and the details.
+ * to the left with the data column on the right (sticky on desktop). Then,
+ * in the order that sells: what the piece is (description and details), the
+ * sheet with its measures and the space it needs, the questions, and more
+ * pieces of the category.
  */
 import type { GetStaticPaths } from 'astro';
 import { getImage } from 'astro:assets';
@@ -12,6 +13,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import FurnitureCard from '../../../components/catalog/FurnitureCard.astro';
 import FurnitureGallery from '../../../components/catalog/FurnitureGallery.astro';
 import WoodPicker from '../../../components/catalog/WoodPicker.astro';
+import FurnitureFaq from '../../../components/catalog/FurnitureFaq.astro';
 import PlanSheet from '../../../components/islands/PlanSheet';
 import WoodPatterns from '../../../components/plan/WoodPatterns.astro';
 import MobileActionBar from '../../../components/layout/MobileActionBar.astro';
@@ -105,11 +107,15 @@ const productJsonLd = serializeJsonLd(
   whatsappFab="desktop"
 >
   <script slot="head" type="application/ld+json" set:html={productJsonLd} />
-  {/* The photo bleeds to the left edge; the data column keeps the page
-      margin on the right (DISENO.md §5). cqw = 1 % of this section. */}
-  <section class="@container lg:grid lg:grid-cols-[minmax(0,1fr)_calc(27.5rem+max(1.25rem,(100%-75rem)/2))] lg:items-start">
-    <FurnitureGallery images={furniture.images} name={furniture.name} tall />
-    <div class="px-page pt-8 lg:sticky lg:top-0 lg:pt-10 lg:pr-[max(1.25rem,(100cqw-75rem)/2)] lg:pl-14">
+  {/* Phone: photos (edge to edge), data, then the piece. Desktop: two
+      columns down to the plan, in the page's 1200 px column, so the photos,
+      "El mueble" and the sections below start at the same edge; on the
+      right the data, fixed only when it fits the screen (DISENO.md §5). */}
+  <section class="hero lg:px-page">
+    <div class="hero-gallery">
+      <FurnitureGallery images={furniture.images} name={furniture.name} tall />
+    </div>
+    <div class="hero-data px-page pt-8 lg:px-0 lg:pt-6">
       <nav aria-label="Ruta" class="text-[0.9375rem]">
         <ol class="crumbs">
           <li>
@@ -120,13 +126,22 @@ const productJsonLd = serializeJsonLd(
           </li>
         </ol>
       </nav>
-      <h1 class="font-heading mt-4 mb-4 text-h1 md:text-h1-lg">
+      {/* 60 px on desktop: the title sits in a narrow column. */}
+      <h1 class="font-heading mt-4 mb-4 text-h1 md:text-h1-lg lg:text-[3.75rem]">
         {furniture.name}
       </h1>
       <p class="m-0 text-lead md:text-lead-lg">{furniture.summary}</p>
 
       <div class="mt-8">
-        <WoodPicker woods={furniture.woods} />
+        <WoodPicker woods={furniture.woods}>
+          {/* Desktop: right under the price, so it shows without scrolling
+              even on a 1366 × 768 laptop. The phone has the fixed bar. */}
+          <div slot="after-price" class="mt-5 hidden lg:block">
+            <Button href={quoteHref} wide>
+              Cotizar este mueble
+            </Button>
+          </div>
+        </WoodPicker>
       </div>
 
       <div class="mt-6">
@@ -142,16 +157,61 @@ const productJsonLd = serializeJsonLd(
           ))}
         </ul>
         <a href="#plano" class="mt-1 inline-flex min-h-11 items-center">
-          Ver el plano de medidas
+          Ver el plano y el espacio que necesita
         </a>
       </div>
-
-      <div class="mt-6 hidden lg:block">
-        <Button href={quoteHref} wide>
-          Cotizar este mueble
-        </Button>
-      </div>
     </div>
+    <section
+      class="hero-about px-page mt-20 md:mt-32 lg:mt-14 lg:px-0"
+      aria-labelledby="detalles-titulo"
+    >
+      <div>
+        <h2
+          id="detalles-titulo"
+          class="font-heading mt-0 mb-6 text-h2 md:text-h2-lg"
+        >
+          El mueble
+        </h2>
+        <p class="description">{furniture.description}</p>
+      </div>
+      <dl class="details">
+        <div>
+          <dt>Acabados</dt>
+          <dd>
+            <ul class="finishes">
+              {furniture.finishes.map((id) => {
+                const finish = getFinish(id);
+                return (
+                  <li>
+                    <span class="font-semibold">{finish.name}.</span>{' '}
+                    <span class="text-grafito-suave">
+                      {finish.description}.
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </dd>
+        </div>
+        <div>
+          <dt>Fabricación</dt>
+          <dd>
+            {formatLeadTime(furniture.leadTimeWeeks)}, desde que apruebas el
+            diseño y pagas el anticipo.
+          </dd>
+        </div>
+        {furniture.customSizes && (
+          <div>
+            <dt>Medidas propias</dt>
+            <dd>También lo hacemos a la medida de tu espacio.</dd>
+          </div>
+        )}
+        <div>
+          <dt>Entrega</dt>
+          <dd>Llevamos e instalamos en {SHOP.deliveryArea}.</dd>
+        </div>
+      </dl>
+    </section>
   </section>
 
   <section
@@ -177,54 +237,11 @@ const productJsonLd = serializeJsonLd(
     />
   </section>
 
-  <section
-    class="px-page mt-20 grid gap-12 md:mt-32 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-20"
-    aria-labelledby="detalles-titulo"
-  >
-    <div>
-      <h2
-        id="detalles-titulo"
-        class="font-heading mt-0 mb-6 text-h2 md:text-h2-lg"
-      >
-        El mueble
-      </h2>
-      <p class="description">{furniture.description}</p>
-    </div>
-    <dl class="details">
-      <div>
-        <dt>Acabados</dt>
-        <dd>
-          <ul class="finishes">
-            {furniture.finishes.map((id) => {
-              const finish = getFinish(id);
-              return (
-                <li>
-                  <span class="font-semibold">{finish.name}.</span>{' '}
-                  <span class="text-grafito-suave">{finish.description}.</span>
-                </li>
-              );
-            })}
-          </ul>
-        </dd>
-      </div>
-      <div>
-        <dt>Fabricación</dt>
-        <dd>
-          {formatLeadTime(furniture.leadTimeWeeks)}, desde que apruebas el
-          diseño y pagas el anticipo.
-        </dd>
-      </div>
-      {furniture.customSizes && (
-        <div>
-          <dt>Medidas propias</dt>
-          <dd>También lo hacemos a la medida de tu espacio.</dd>
-        </div>
-      )}
-      <div>
-        <dt>Entrega</dt>
-        <dd>Llevamos e instalamos en {SHOP.deliveryArea}.</dd>
-      </div>
-    </dl>
+  <section class="px-page mt-20 md:mt-32" aria-labelledby="preguntas">
+    <h2 id="preguntas" class="font-heading mt-0 mb-8 text-h2 md:text-h2-lg">
+      Preguntas sobre este mueble
+    </h2>
+    <FurnitureFaq furniture={furniture} />
   </section>
 
   {related.length > 0 && (
@@ -298,7 +315,7 @@ const productJsonLd = serializeJsonLd(
   .details {
     display: grid;
     gap: 1.5rem;
-    margin: 0;
+    margin: 3rem 0 0;
   }
 
   .details > div {
@@ -340,6 +357,92 @@ const productJsonLd = serializeJsonLd(
     .related {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 2.5rem 1.5rem;
+    }
+  }
+
+  /* After the phone rules, so it wins at the same specificity. */
+  /* Desktop: the photos and the piece on the left, the data on the right
+     across both rows. */
+  @media (width >= 64rem) {
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 26rem;
+      grid-template-areas:
+        'gallery data'
+        'about data';
+      column-gap: 3.5rem;
+      align-items: start;
+      padding-top: 2rem;
+    }
+
+    .hero-gallery {
+      grid-area: gallery;
+    }
+
+    .hero-data {
+      grid-area: data;
+    }
+
+    /* Fixed while the left side scrolls, only when the whole column fits
+       the height of the screen; otherwise it scrolls with the page (a fixed
+       column taller than the screen would hide its end). */
+    @media (height >= 66rem) {
+      .hero-data {
+        position: sticky;
+        top: 0;
+      }
+    }
+
+    .hero-about {
+      grid-area: about;
+    }
+
+    /* The details as the cells of a title block, two by two. */
+    .details {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      margin-top: 2.5rem;
+      border: 1.5px solid var(--color-grafito);
+      background: var(--color-papel);
+    }
+
+    .details > div {
+      padding: 0.875rem 1.125rem 1rem;
+      border-top: 0;
+      border-bottom: 1px solid rgb(36 39 43 / 0.25);
+    }
+
+    /* Acabados takes the first row, so the left cells are the even ones. */
+    .details > div:nth-child(even) {
+      border-right: 1px solid rgb(36 39 43 / 0.25);
+    }
+
+    .details > div:first-child,
+    .details > div:last-child:nth-child(even) {
+      grid-column: 1 / -1;
+      border-right: 0;
+    }
+
+    .details > div:last-child {
+      border-bottom: 0;
+    }
+
+    .details dt {
+      color: var(--color-grafito-suave);
+      font-size: 0.8125rem;
+      font-stretch: 80%;
+      font-weight: 400;
+    }
+
+    .details dd {
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    .finishes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem 1.5rem;
+      font-size: 0.9375rem;
     }
   }
 </style>

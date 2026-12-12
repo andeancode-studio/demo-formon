@@ -1,0 +1,86 @@
+---
+/**
+ * The questions at the end of a piece page (domain/furniture-faq.ts), as
+ * <details>: they open and close without JavaScript.
+ */
+import type { CatalogFurniture } from '../../data/catalog-repository';
+import { buildFurnitureFaq } from '../../domain/furniture-faq';
+
+interface Props {
+  furniture: CatalogFurniture;
+}
+
+const { furniture } = Astro.props;
+const entries = buildFurnitureFaq({
+  category: furniture.category,
+  leadTimeWeeks: furniture.leadTimeWeeks,
+  customSizes: furniture.customSizes,
+  woods: furniture.woods.map((option) => option.wood),
+  finishes: furniture.finishes,
+});
+---
+
+<div class="faq">
+  {entries.map((entry) => (
+    <details>
+      <summary>
+        <span>{entry.question}</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M2 8h12M8 2v12" />
+        </svg>
+      </summary>
+      <p>{entry.answer}</p>
+    </details>
+  ))}
+</div>
+
+<style>
+  .faq {
+    max-width: 50rem;
+    border-top: 1.5px solid var(--color-grafito);
+  }
+
+  details {
+    border-bottom: 1px solid var(--color-linea);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding: 0.75rem 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    color: var(--color-tiza);
+  }
+
+  svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    stroke: var(--color-tiza);
+    stroke-width: 2;
+    transition: transform 150ms ease-out;
+  }
+
+  details[open] svg {
+    transform: rotate(45deg);
+  }
+
+  p {
+    max-width: 62ch;
+    margin: 0 0 1.25rem;
+    color: var(--color-grafito-suave);
+  }
+</style>

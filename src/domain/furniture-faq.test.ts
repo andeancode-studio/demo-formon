@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { FINISH_IDS } from './catalog';
+import { FINISH_CARE, buildFurnitureFaq, type FaqPiece } from './furniture-faq';
+import { SHOP } from './shop';
+
+const table: FaqPiece = {
+  category: 'comedores',
+  leadTimeWeeks: { min: 4, max: 6 },
+  customSizes: true,
+  woods: ['flor-morado', 'cedro'],
+  finishes: ['natural', 'laca-mate'],
+};
+
+const answer = (piece: FaqPiece, question: string) =>
+  buildFurnitureFaq(piece).find((entry) => entry.question === question)
+    ?.answer ?? '';
+
+describe('buildFurnitureFaq', () => {
+  it('asks the same six questions for every piece', () => {
+    expect(buildFurnitureFaq(table).map((entry) => entry.question)).toEqual([
+      '¿Cuánto tarda en estar listo?',
+      '¿Qué incluye el precio?',
+      '¿Lo hacen a otra medida?',
+      '¿Cómo cuido la madera?',
+      '¿Cómo se paga?',
+      '¿Tiene garantía?',
+    ]);
+  });
+
+  it('takes the lead time from the piece', () => {
+    expect(answer(table, '¿Cuánto tarda en estar listo?')).toMatch(
+      /^De 4 a 6 semanas, desde que apruebas el diseño/,
+    );
+    expect(
+      answer(
+        { ...table, leadTimeWeeks: { min: 2, max: 2 } },
+        '¿Cuánto tarda en estar listo?',
+      ),
+    ).toMatch(/^2 semanas,/);
+  });
+
+  it('names the delivery area of the workshop', () => {
+    expect(answer(table, '¿Qué incluye el precio?')).toContain(
+      SHOP.deliveryArea,
+    );
+  });
+
+  it('offers custom sizes only when the piece takes them', () => {
+    expect(answer(table, '¿Lo hacen a otra medida?')).toMatch(
+      /^Sí\. .*de 20 a 400 cm/,
+    );
+    expect(
+      answer({ ...table, customSizes: false }, '¿Lo hacen a otra medida?'),
+    ).toMatch(/^Este mueble se hace en los tamaños de esta página/);
+  });
+
+  it('explains the care of each finish of the piece, and only those', () => {
+    const care = answer(table, '¿Cómo cuido la madera?');
+    expect(care).toContain(`Natural al aceite: ${FINISH_CARE.natural}.`);
+    expect(care).toContain(FINISH_CARE['laca-mate']);
+    expect(care).not.toContain(FINISH_CARE.patinado);
+    // Dining tables add their own advice; pine is already treated.
+    expect(care).toContain('individuales');
+    expect(care).not.toContain('pino');
+  });
+
+  it('says pine is treated, and leaves out the dining advice elsewhere', () => {
+    const bench: FaqPiece = {
+      ...table,
+      category: 'auxiliares',
+      woods: ['pino-patula'],
+    };
+    const care = answer(bench, '¿Cómo cuido la madera?');
+    expect(care).toContain('El pino ya viene inmunizado');
+    expect(care).not.toContain('individuales');
+  });
+
+  it('has care advice for every finish', () => {
+    for (const id of FINISH_IDS) expect(FINISH_CARE[id]).not.toBe('');
+  });
+});

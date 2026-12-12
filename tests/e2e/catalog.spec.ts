@@ -171,6 +171,50 @@ test.describe('ficha del mueble (RF-03, RF-04)', () => {
   });
 });
 
+test.describe('madera y preguntas de la ficha', () => {
+  const URL = '/catalogo/comedores/comedor-clasico';
+
+  test('las muestras del rótulo eligen la madera sin mover la página', async ({
+    page,
+  }) => {
+    await openPlan(page, URL);
+    const sample = page.locator('#plano').getByText('Cedro', { exact: true });
+    await sample.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => window.scrollY);
+
+    await sample.click();
+
+    await expect(page.getByRole('radio', { name: 'Cedro' })).toBeChecked();
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
+  test('las preguntas se abren y responden con los datos del mueble', async ({
+    page,
+  }) => {
+    await page.goto(URL);
+    const faq = page.getByRole('region', {
+      name: 'Preguntas sobre este mueble',
+    });
+    const question = faq.getByText('¿Cuánto tarda en estar listo?');
+
+    await question.click();
+
+    await expect(faq.getByText(/^De 4 a 6 semanas, desde que/)).toBeVisible();
+  });
+
+  test.describe('en un portátil de 1366 × 768', () => {
+    test.use({ viewport: { width: 1366, height: 768 } });
+    test.skip(({ isMobile }) => isMobile, 'Solo escritorio');
+
+    test('"Cotizar este mueble" se ve sin desplazarse', async ({ page }) => {
+      await page.goto(URL);
+      await expect(
+        page.getByRole('link', { name: 'Cotizar este mueble' }),
+      ).toBeInViewport({ ratio: 1 });
+    });
+  });
+});
+
 test.describe('espacio que necesitas (RF-13)', () => {
   const URL = '/catalogo/comedores/comedor-clasico';
 

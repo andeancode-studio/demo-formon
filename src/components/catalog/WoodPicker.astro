@@ -78,6 +78,9 @@ const rules = [
     </span>
   </p>
 
+  {/* Right under the price: "Cotizar" on desktop (the page fills it). */}
+  <slot name="after-price" />
+
   <div class="board" aria-hidden="true">
     {boards.map(({ wood, src }) => (
       <span

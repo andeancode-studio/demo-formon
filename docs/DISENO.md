@@ -93,16 +93,16 @@ Seis colores con nombre de taller, más dos de apoyo. Contrastes verificados con
 └──────────────────────────────┘
 ```
 
-**Ficha** (v2.3, D-44). Escritorio: dos columnas hasta la lámina, con ancho máximo de 1440 px centrado (la foto ya no se estira en pantallas grandes). La izquierda se desplaza: la galería y, justo debajo y en el mismo borde, "El mueble" con la descripción y los detalles en celdas de rótulo. La derecha queda fija mientras la izquierda se desplaza **solo si cabe completa en la altura de la pantalla** (consulta de altura); si no, se desplaza con la página, y en ella "Cotizar este mueble" va justo después de las maderas, para verse en un portátil de 1366 × 768. Después, a todo el ancho: la lámina "Medidas y espacio", las preguntas y "Más …". Celular: fotos, datos, "El mueble", lámina, preguntas y más muebles, uno debajo del otro.
+**Ficha** (v2.3, D-44). Escritorio: dos columnas hasta la lámina, **dentro de la columna de 1200 px** de la página, centrada: la galería, "El mueble", la lámina y el logo empiezan en el mismo borde, y en pantallas grandes la foto ya no se estira (en el escritorio deja de ir a sangre; en el celular sigue de borde a borde, en 4:3 en el escritorio). La izquierda se desplaza: la galería y, justo debajo, "El mueble" con la descripción y los detalles en celdas de rótulo. La derecha (26 rem, título de 60 px porque la columna es estrecha) queda fija mientras la izquierda se desplaza **solo si cabe completa en la altura de la pantalla** (consulta de altura, ≥ 66 rem); si no, se desplaza con la página. "Cotizar este mueble" va justo debajo del precio, para verse sin desplazarse en un portátil de 1366 × 768. Después, a todo el ancho: la lámina "Medidas y espacio", las preguntas y "Más …". Celular: fotos, datos, "El mueble", lámina, preguntas y más muebles, uno debajo del otro.
 ```
 ESCRITORIO (1440, v2.3)
 ┌──────────────────────────────────┬──────────────────┐
-│ galería (foto a sangre)          │ Catálogo / …     │ ← fija si cabe
-│ [▭][▭][▭] 1 de 3                 │ Nombre (72)      │
+│ galería 4:3                      │ Catálogo / …     │ ← fija si cabe
+│ [▭][▭][▭] 1 de 3                 │ Nombre (60)      │
 │ El mueble (48)                   │ entradilla       │
-│ descripción grande               │ Precio · tablilla│
-│ ┌ Acabados ───────────────────┐  │ Madera (filas)   │
-│ ├ Fabricación ─┬ Medidas prop.┤  │ [Cotizar este…]  │
+│ descripción grande               │ Precio           │
+│ ┌ Acabados ───────────────────┐  │ [Cotizar este…]  │
+│ ├ Fabricación ─┬ Medidas prop.┤  │ tablilla, madera │
 │ └ Entrega ─────┴──────────────┘  │ Medidas (texto)  │
 └──────────────────────────────────┴──────────────────┘
  Medidas y espacio (48)
@@ -255,7 +255,7 @@ La skill frontend-design advierte que los diseños hechos por IA tienden a repet
 | Muestras de madera de color liso | No vendían la madera | Tablilla y muestras con la veta real; el plano se pinta con la madera elegida |
 | "¿Me cabe?" con campos en la ficha | Aporta poco con tamaños fijos | "Espacio que necesitas" fijo, con las medidas sobre el dibujo; la herramienta pasa a A medida, al revés |
 | Descripción después del plano; hueco bajo la galería en el PC | No vendía en orden y se veía desordenado | Dos columnas: galería y "El mueble" a la izquierda, datos fijos (si caben) a la derecha; luego lámina y preguntas |
-| Sin ancho máximo en la ficha | En pantallas grandes la foto se estiraba | Ficha centrada con ancho máximo de 1440 px |
+| Sin ancho máximo en la ficha; "El mueble" no alineado con la galería | En pantallas grandes la foto se estiraba y el contenido se descuadraba | Ficha en la columna de 1200 px, centrada; todo empieza en el mismo borde |
 
 **v2.1 (6-dic, segunda ronda; D-36).** La muestra de la ficha completa mostró que el diseño era correcto pero tímido:
 
