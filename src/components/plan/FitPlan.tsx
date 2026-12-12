@@ -1,0 +1,152 @@
+/**
+ * The floor plan of a piece (DISENO.md §7): the space seen from above, with
+ * its walls, the piece, the recommended free space (hatched, with its
+ * centimeters and what it is for written on it) and the dimensions. The
+ * piece page uses it for "Espacio que necesitas"; A medida (B6) will use it
+ * with the customer's space. The geometry comes from domain/fit-plan.ts. Styles: plan.css.
+ */
+import { useId } from 'preact/hooks';
+import { computeFitPlan, type FitPlanInput } from '../../domain/fit-plan';
+import './plan.css';
+
+interface Props extends FitPlanInput {
+  /** Accessible description of the drawing. */
+  label: string;
+}
+
+export function FitPlan({ label, ...input }: Props) {
+  const plan = computeFitPlan(input);
+  // Two drawings on one page must not share pattern ids.
+  const id = useId();
+  const hatch = `${id}-hatch`;
+  const crossHatch = `${id}-cross`;
+
+  return (
+    <svg
+      viewBox={`0 0 ${plan.width} ${plan.height}`}
+      role="img"
+      aria-label={label}
+      class="plan-svg fit-svg"
+    >
+      <defs>
+        <pattern
+          id={hatch}
+          width="6"
+          height="6"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <line class="fit-hatch-line" x1="0" y1="0" x2="0" y2="6" />
+        </pattern>
+        <pattern
+          id={crossHatch}
+          width="5"
+          height="5"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <line class="fit-cross-line" x1="0" y1="0" x2="0" y2="5" />
+          <line class="fit-cross-line" x1="0" y1="0" x2="5" y2="0" />
+        </pattern>
+      </defs>
+
+      {plan.needed && <rect class="fit-needed" {...plan.needed} />}
+
+      {plan.zones.map((zone) => (
+        <rect
+          key={`${zone.x},${zone.y}`}
+          class="fit-zone"
+          x={zone.x}
+          y={zone.y}
+          width={zone.width}
+          height={zone.height}
+          fill={`url(#${hatch})`}
+        />
+      ))}
+
+      {plan.walls.map((wall) => (
+        <rect key={`${wall.x},${wall.y}`} class="fit-wall" {...wall} />
+      ))}
+
+      {plan.breaks.map((point) => (
+        <path
+          key={`${point.x},${point.y}`}
+          class="fit-break"
+          d={`M${point.x - 7} ${point.y + 3} l5 -4 l-2 7 l5 -4`}
+        />
+      ))}
+
+      {plan.parts.map((part, index) => (
+        <rect
+          key={`${index}:${part.x},${part.y}`}
+          class={part.reference ? 'fit-part fit-reference' : 'fit-part'}
+          x={part.x}
+          y={part.y}
+          width={part.width}
+          height={part.height}
+        />
+      ))}
+
+      {plan.overflow.map((rect) => (
+        <rect
+          key={`${rect.x},${rect.y}`}
+          class="fit-overflow"
+          {...rect}
+          fill={`url(#${crossHatch})`}
+        />
+      ))}
+
+      {plan.zones.map(
+        (zone) =>
+          zone.label && (
+            <g key={`${zone.x},${zone.y}`}>
+              <text
+                class="fit-zone-label"
+                x={zone.label.x}
+                y={zone.label.y}
+                text-anchor="middle"
+                dominant-baseline="middle"
+              >
+                <tspan class="fit-zone-figure">{zone.label.text}</tspan>
+                <tspan class="plan-unit"> cm</tspan>
+              </text>
+              {zone.note && (
+                <text
+                  class="fit-zone-note"
+                  x={zone.note.x}
+                  y={zone.note.y}
+                  text-anchor="middle"
+                  dominant-baseline="middle"
+                >
+                  {zone.note.text}
+                </text>
+              )}
+            </g>
+          ),
+      )}
+
+      {plan.dimensions.map((dim) => (
+        <g
+          key={`${dim.line.x1},${dim.line.y1},${dim.line.x2},${dim.line.y2}`}
+          class={`fit-dimension fit-dimension-${dim.kind}`}
+        >
+          <line {...dim.line} />
+          {dim.ticks.map((tick, tickIndex) => (
+            <line key={tickIndex} class="plan-tick" {...tick} />
+          ))}
+          <text
+            x={dim.label.x}
+            y={dim.label.y}
+            text-anchor={dim.label.anchor}
+            dominant-baseline="middle"
+          >
+            <tspan class="plan-figure">
+              {dim.label.text.replace(' cm', '')}
+            </tspan>
+            <tspan class="plan-unit"> cm</tspan>
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}

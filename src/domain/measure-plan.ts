@@ -14,7 +14,14 @@
  */
 
 import type { Dimensions } from './catalog';
-import { buildShape, type ShapeId, type ShapePart } from './furniture-shape';
+import {
+  buildShape,
+  describeFront,
+  type FrontAnnotations,
+  type ShapeDetails,
+  type ShapeId,
+  type ShapePart,
+} from './furniture-shape';
 
 export const DEPTH_ANGLE_DEG = 30;
 export const DEPTH_RATIO = 0.5;
@@ -83,6 +90,14 @@ export interface PlanScaleBar {
   readonly lengthCm: number;
 }
 
+/** A callout: a dot on the piece, a leader line and the name of the part. */
+export interface PlanNote {
+  readonly anchor: Point;
+  /** Leader line from the dot to the text, as a polyline. */
+  readonly leader: readonly Point[];
+  readonly label: DimensionLabel;
+}
+
 export interface MeasurePlan {
   readonly width: number;
   readonly height: number;
@@ -99,6 +114,9 @@ export interface MeasurePlan {
     readonly depth: PlanDimension;
     readonly height: PlanDimension;
   };
+  /** Chained widths of the front (one per column), between the piece and the total width. */
+  readonly chain: readonly PlanDimension[];
+  readonly notes: readonly PlanNote[];
 }
 
 export interface CanvasOptions {
@@ -124,10 +142,17 @@ export interface PlanOptions {
   readonly fitTo?: Dimensions;
   /** Kind of piece: draws its silhouette inside the envelope (D-34). */
   readonly shape?: ShapeId;
+  /** Front of a cabinet, lower shelf of a table (D-42). */
+  readonly details?: ShapeDetails;
   /** Draws a standard door next to the piece, for human scale. */
   readonly door?: boolean;
   /** Reserves the bottom-left corner for a graphic scale. */
   readonly scaleBar?: boolean;
+  /**
+   * Chained dimensions of the front and callouts with leader lines
+   * (DISENO.md §7, v2.3): for drawings wide enough to read them.
+   */
+  readonly annotations?: boolean;
 }
 
 /**
@@ -158,6 +183,19 @@ const EXTENSION_OVERSHOOT = 4;
 /** Half the length of an oblique terminator. */
 const TICK_HALF = 5;
 
+/** Gap between the chained dimensions and the total width below them. */
+const CHAIN_GAP = 8;
+/** Room above the drawing for the callouts. */
+const NOTE_SPACE = 26;
+/** Leader line: rise and shoulder, and the gap before the text. */
+const LEADER_RISE = 14;
+const LEADER_SHOULDER = 8;
+const NOTE_TEXT_GAP = 3;
+/** Rough width of a character of a note, to keep notes apart. */
+const NOTE_CHAR_WIDTH = 5.6;
+/** A chained segment narrower than this has no room for its figure. */
+const MIN_CHAIN_SEGMENT = 34;
+
 /** Unit vector perpendicular to the depth edge, pointing down-right. */
 const DEPTH_NORMAL: Point = { x: SIN, y: COS };
 
@@ -167,7 +205,11 @@ export function computeMeasurePlan(
   options: PlanOptions = {},
 ): MeasurePlan {
   assertPositive(dimensions);
-  const layout = resolveLayout(canvas, options);
+  const front =
+    options.annotations && options.shape
+      ? describeFront(options.shape, dimensions, options.details)
+      : null;
+  const layout = resolveLayout(canvas, options, front);
 
   // The reference box: the piece itself, or a larger one to share a scale.
   const reference = options.fitTo
@@ -185,9 +227,9 @@ export function computeMeasurePlan(
     scale,
     edges: boxEdges(box),
     parts: options.shape
-      ? paintersOrder(buildShape(options.shape, dimensions)).map((part) =>
-          projectPart(part, project),
-        )
+      ? paintersOrder(
+          buildShape(options.shape, dimensions, options.details),
+        ).map((part) => projectPart(part, project))
       : [],
     door: options.door ? doorAt(box, scale, layout) : null,
     scaleBar: options.scaleBar ? scaleBarFor(scale, layout) : null,
@@ -196,6 +238,17 @@ export function computeMeasurePlan(
       depth: withTicks(depthDimension(box, dimensions.depthCm, layout)),
       height: withTicks(heightDimension(box, dimensions.heightCm, layout)),
     },
+    chain: front ? chainDimensions(box, front.segments, scale, layout) : [],
+    notes: front
+      ? placeNotes(
+          front.notes.map((note) => ({
+            at: project(note.x, note.y, note.z),
+            text: note.text,
+          })),
+          Math.min(box.dBack.y, box.d.y),
+          layout,
+        )
+      : [],
   };
 }
 
@@ -204,18 +257,34 @@ export function computeMeasurePlan(
 type Layout = Required<CanvasOptions> & {
   readonly door: boolean;
   readonly scaleBar: boolean;
+  /** Room for a row of chained dimensions above the total width. */
+  readonly chainSpace: number;
+  /** Room above the drawing for the callouts. */
+  readonly noteSpace: number;
 };
 
-function resolveLayout(canvas: CanvasOptions, options: PlanOptions): Layout {
-  return {
+function resolveLayout(
+  canvas: CanvasOptions,
+  options: PlanOptions,
+  front: FrontAnnotations | null,
+): Layout {
+  const base = {
     padding: 8,
     offset: 16,
     labelGap: 6,
     labelWidth: 48,
     labelHeight: 16,
     ...canvas,
+  };
+  return {
+    ...base,
     door: options.door ?? false,
     scaleBar: options.scaleBar ?? false,
+    chainSpace:
+      front && front.segments.length > 1
+        ? base.labelGap + base.labelHeight + CHAIN_GAP
+        : 0,
+    noteSpace: front && front.notes.length > 0 ? NOTE_SPACE : 0,
   };
 }
 
@@ -251,7 +320,7 @@ function extentTerms(dims: Dimensions, layout: Layout) {
     ],
     // Top: the back edge of the box, or the height label of a very low box.
     top: [
-      { a: dims.heightCm + depth * SIN, b: 0 },
+      { a: dims.heightCm + depth * SIN, b: layout.noteSpace },
       { a: dims.heightCm / 2, b: labelHeight / 2 },
       // The door and its label.
       ...(layout.door ? [{ a: DOOR.heightCm, b: labelGap + labelHeight }] : []),
@@ -259,7 +328,12 @@ function extentTerms(dims: Dimensions, layout: Layout) {
     // Bottom: width dimension line and its label, and the graphic scale.
     bottom: {
       a: 0,
-      b: offset + labelGap + labelHeight + scaleBarSpace(layout),
+      b:
+        offset +
+        labelGap +
+        labelHeight +
+        layout.chainSpace +
+        scaleBarSpace(layout),
     },
   };
 }
@@ -473,7 +547,8 @@ function scaleBarFor(scale: number, layout: Layout): PlanScaleBar {
 
 function widthDimension(box: Box, cm: number, layout: Layout): BareDimension {
   const { offset, labelGap, labelHeight } = layout;
-  const y = box.a.y + offset;
+  // Below the chained dimensions, when there are any.
+  const y = box.a.y + offset + layout.chainSpace;
   return {
     line: segment({ x: box.a.x, y }, { x: box.b.x, y }),
     extensions: [verticalExtension(box.a, y), verticalExtension(box.b, y)],
@@ -483,6 +558,77 @@ function widthDimension(box: Box, cm: number, layout: Layout): BareDimension {
       'middle',
     ),
   };
+}
+
+/** The front's widths, chained on one line between the piece and the total. */
+function chainDimensions(
+  box: Box,
+  segments: readonly number[],
+  scale: number,
+  layout: Layout,
+): PlanDimension[] {
+  if (segments.length < 2) return [];
+  if (segments.some((cm) => cm * scale < MIN_CHAIN_SEGMENT)) return [];
+  const { offset, labelGap, labelHeight } = layout;
+  const y = box.a.y + offset;
+  let x = box.a.x;
+  return segments.map((cm) => {
+    const start = x;
+    x += cm * scale;
+    return withTicks({
+      line: segment({ x: start, y }, { x, y }),
+      extensions: [
+        verticalExtension({ x: start, y: box.a.y }, y),
+        verticalExtension({ x, y: box.a.y }, y),
+      ],
+      label: label(
+        { x: (start + x) / 2, y: y + labelGap + labelHeight / 2 },
+        cm,
+        'middle',
+      ),
+    });
+  });
+}
+
+/**
+ * Callouts above the drawing: from a dot on the part, a leader rises to the
+ * left (or to the right near the left edge) and ends in a short shoulder
+ * next to the name. A note that would overlap the previous one is left out.
+ */
+function placeNotes(
+  notes: readonly { at: Point; text: string }[],
+  drawingTop: number,
+  layout: Layout,
+): PlanNote[] {
+  const y = drawingTop - LEADER_RISE;
+  const placed: PlanNote[] = [];
+  let rightmost = -Infinity;
+  for (const note of [...notes].sort((a, b) => a.at.x - b.at.x)) {
+    const width = note.text.length * NOTE_CHAR_WIDTH;
+    const toLeft =
+      note.at.x - LEADER_RISE - LEADER_SHOULDER - NOTE_TEXT_GAP - width >=
+      Math.max(layout.padding, rightmost);
+    const dir = toLeft ? -1 : 1;
+    const elbow = { x: note.at.x + dir * LEADER_RISE, y };
+    const end = { x: elbow.x + dir * LEADER_SHOULDER, y };
+    const textX = end.x + dir * NOTE_TEXT_GAP;
+    const left = toLeft ? textX - width : textX;
+    const right = toLeft ? textX : textX + width;
+    if (left < Math.max(layout.padding, rightmost)) continue;
+    if (right > layout.width - layout.padding) continue;
+    rightmost = right + NOTE_TEXT_GAP * 2;
+    placed.push({
+      anchor: point(note.at.x, note.at.y),
+      leader: [note.at, elbow, end].map((p) => point(p.x, p.y)),
+      label: {
+        x: round(textX),
+        y: round(y),
+        text: note.text,
+        anchor: toLeft ? 'end' : 'start',
+      },
+    });
+  }
+  return placed;
 }
 
 function heightDimension(box: Box, cm: number, layout: Layout): BareDimension {

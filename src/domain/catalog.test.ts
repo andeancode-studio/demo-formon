@@ -24,7 +24,11 @@ import {
   isWoodId,
   offersWood,
   slugFromFileName,
+  coverWood,
   imageCaption,
+  imageWoodsAreOffered,
+  formatLeadTime,
+  type WoodId,
 } from './catalog';
 
 describe('fixed lists', () => {
@@ -149,6 +153,17 @@ describe('getFurniturePath', () => {
   });
 });
 
+describe('formatLeadTime', () => {
+  it('writes the range of weeks', () => {
+    expect(formatLeadTime({ min: 3, max: 5 })).toBe('De 3 a 5 semanas');
+  });
+
+  it('writes a single number when both ends match', () => {
+    expect(formatLeadTime({ min: 2, max: 2 })).toBe('2 semanas');
+    expect(formatLeadTime({ min: 1, max: 1 })).toBe('1 semana');
+  });
+});
+
 describe('dimensions', () => {
   const sixSeats = { widthCm: 180, depthCm: 90, heightCm: 76 };
 
@@ -184,5 +199,46 @@ describe('imageCaption', () => {
       'Imagen ilustrativa generada con IA',
     );
     expect(imageCaption('placeholder')).toBe('Ilustración provisional');
+  });
+});
+
+describe('the wood of the images', () => {
+  const woods = [
+    { wood: 'flor-morado', priceFrom: null },
+    { wood: 'cedro', priceFrom: null },
+  ] as const;
+  const image = (wood: WoodId) =>
+    ({ src: '', alt: 'x', source: 'generated', wood }) as const;
+
+  it('accepts images in offered woods', () => {
+    expect(
+      imageWoodsAreOffered({
+        woods,
+        images: [image('cedro'), image('flor-morado')],
+      }),
+    ).toBe(true);
+  });
+
+  it('rejects an image in a wood the piece is not offered in', () => {
+    expect(
+      imageWoodsAreOffered({
+        woods,
+        images: [image('cedro'), image('pino-patula')],
+      }),
+    ).toBe(false);
+  });
+
+  it('checks the wood of the cover, not the first offered one', () => {
+    expect(
+      coverWood({ woods, images: [image('cedro'), image('flor-morado')] }),
+    ).toBe('cedro');
+  });
+
+  it('falls back to the first offered wood', () => {
+    expect(coverWood({ woods, images: [image('pino-patula')] })).toBe(
+      'flor-morado',
+    );
+    expect(coverWood({ woods, images: [] })).toBe('flor-morado');
+    expect(coverWood({ woods: [], images: [] })).toBeUndefined();
   });
 });

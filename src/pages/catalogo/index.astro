@@ -1,0 +1,30 @@
+---
+/** /catalogo (RF-01, RF-02): every piece, grouped by category. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CatalogBrowser from '../../components/catalog/CatalogBrowser.astro';
+import { getAllFurniture } from '../../data/catalog-repository';
+import { CATEGORIES } from '../../domain/catalog';
+
+const all = await getAllFurniture();
+const groups = CATEGORIES.map((category) => ({
+  category,
+  pieces: all.filter((furniture) => furniture.category === category.id),
+}));
+---
+
+<BaseLayout
+  title="Catálogo de muebles en madera maciza | Formón"
+  description="Comedores, salas, alcobas y muebles auxiliares en madera maciza, hechos a mano en El Retiro. Filtra por madera y cotiza por WhatsApp."
+  current="catalogo"
+>
+  <div class="pt-12 pb-24 md:pt-20 md:pb-32">
+    <div class="px-page">
+      <h1 class="font-heading m-0 text-h1 md:text-h1-lg">Catálogo</h1>
+      <p class="mt-5 mb-10 max-w-[44ch] text-lead md:text-lead-lg">
+        Comedores, salas, alcobas y auxiliares en madera maciza. Elige una
+        madera para ver solo los muebles que se hacen en ella.
+      </p>
+    </div>
+    <CatalogBrowser categories={CATEGORIES} all={all} groups={groups} />
+  </div>
+</BaseLayout>

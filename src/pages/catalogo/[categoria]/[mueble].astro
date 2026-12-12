@@ -1,0 +1,449 @@
+---
+/**
+ * The piece (RF-03, RF-03b, RF-04, RF-13). DISENO.md §5: the photos bleed
+ * to the left with the data column on the right (sticky on desktop). Then,
+ * in the order that sells: what the piece is (description and details), the
+ * sheet with its measures and the space it needs, the questions, and more
+ * pieces of the category.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getImage } from 'astro:assets';
+import { getWoodTexture } from '../../../data/wood-textures';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FurnitureCard from '../../../components/catalog/FurnitureCard.astro';
+import FurnitureGallery from '../../../components/catalog/FurnitureGallery.astro';
+import WoodPicker from '../../../components/catalog/WoodPicker.astro';
+import FurnitureFaq from '../../../components/catalog/FurnitureFaq.astro';
+import PlanSheet from '../../../components/islands/PlanSheet';
+import WoodPatterns from '../../../components/plan/WoodPatterns.astro';
+import MobileActionBar from '../../../components/layout/MobileActionBar.astro';
+import Button from '../../../components/ui/Button.astro';
+import {
+  getAllFurniture,
+  type CatalogFurniture,
+} from '../../../data/catalog-repository';
+import {
+  coverWood,
+  formatDimensions,
+  formatLeadTime,
+  getCategory,
+  getWood,
+  getFinish,
+  getFurniturePath,
+} from '../../../domain/catalog';
+import { SHOP } from '../../../domain/shop';
+import {
+  buildProductJsonLd,
+  serializeJsonLd,
+} from '../../../domain/structured-data';
+
+export const getStaticPaths = (async () => {
+  const all = await getAllFurniture();
+  return all.map((furniture) => ({
+    params: { categoria: furniture.category, mueble: furniture.slug },
+    props: {
+      furniture,
+      related: all
+        .filter(
+          (other) =>
+            other.category === furniture.category &&
+            other.slug !== furniture.slug,
+        )
+        .slice(0, 3),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  furniture: CatalogFurniture;
+  related: CatalogFurniture[];
+}
+
+const { furniture, related } = Astro.props;
+const category = getCategory(furniture.category);
+const quoteHref = `/cotizar?mueble=${furniture.slug}`;
+const pageUrl = new URL(getFurniturePath(furniture), Astro.site).href;
+
+// Absolute image URLs for Open Graph and the Product data.
+const shared = await Promise.all(
+  furniture.images.map((image) =>
+    getImage({ src: image.src, width: 1200, format: 'jpg' }),
+  ),
+);
+const imageUrls = shared.map((image) => new URL(image.src, Astro.site).href);
+// The wood samples of the plan's title block (PlanSheet).
+const planWoods = await Promise.all(
+  furniture.woods.map(async (option) => {
+    const wood = getWood(option.wood);
+    const texture = getWoodTexture(wood.id);
+    const image = texture
+      ? await getImage({
+          src: texture,
+          width: 56,
+          height: 36,
+          fit: 'cover',
+          format: 'webp',
+        })
+      : undefined;
+    return {
+      id: wood.id,
+      name: wood.name,
+      background: image
+        ? `background-color: ${wood.swatch}; background-image: url("${image.src}")`
+        : `background-color: ${wood.swatch}`,
+    };
+  }),
+);
+
+const productJsonLd = serializeJsonLd(
+  buildProductJsonLd(furniture, pageUrl, imageUrls),
+);
+---
+
+<BaseLayout
+  title={`${furniture.name} en madera maciza | Formón`}
+  description={furniture.summary}
+  current="catalogo"
+  image={imageUrls[0]}
+  whatsappFab="desktop"
+>
+  <script slot="head" type="application/ld+json" set:html={productJsonLd} />
+  {/* Phone: photos (edge to edge), data, then the piece. Desktop: two
+      columns down to the plan, in the page's 1200 px column, so the photos,
+      "El mueble" and the sections below start at the same edge; on the
+      right the data, fixed only when it fits the screen (DISENO.md §5). */}
+  <section class="hero lg:px-page">
+    <div class="hero-gallery">
+      <FurnitureGallery images={furniture.images} name={furniture.name} tall />
+    </div>
+    <div class="hero-data px-page pt-8 lg:px-0 lg:pt-6">
+      <nav aria-label="Ruta" class="text-[0.9375rem]">
+        <ol class="crumbs">
+          <li>
+            <a href="/catalogo">Catálogo</a>
+          </li>
+          <li>
+            <a href={`/catalogo/${category.id}`}>{category.name}</a>
+          </li>
+        </ol>
+      </nav>
+      {/* 60 px on desktop: the title sits in a narrow column. */}
+      <h1 class="font-heading mt-4 mb-4 text-h1 md:text-h1-lg lg:text-[3.75rem]">
+        {furniture.name}
+      </h1>
+      <p class="m-0 text-lead md:text-lead-lg">{furniture.summary}</p>
+
+      <div class="mt-8">
+        <WoodPicker woods={furniture.woods} selected={coverWood(furniture)}>
+          {/* Desktop: right under the price, so it shows without scrolling
+              even on a 1366 × 768 laptop. The phone has the fixed bar. */}
+          <div slot="after-price" class="mt-5 hidden lg:block">
+            <Button href={quoteHref} wide>
+              Cotizar este mueble
+            </Button>
+          </div>
+        </WoodPicker>
+      </div>
+
+      <div class="mt-6">
+        <p class="key">Medidas</p>
+        <ul class="sizes">
+          {furniture.sizes.map((size) => (
+            <li>
+              {size.label}:{' '}
+              <span class="font-figures text-[1.0625rem]">
+                {formatDimensions(size)}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <a href="#plano" class="mt-1 inline-flex min-h-11 items-center">
+          Ver el plano y el espacio que necesitas
+        </a>
+      </div>
+    </div>
+    <section
+      class="hero-about px-page mt-20 md:mt-32 lg:mt-14 lg:px-0"
+      aria-labelledby="detalles-titulo"
+    >
+      <div>
+        <h2
+          id="detalles-titulo"
+          class="font-heading mt-0 mb-6 text-h2 md:text-h2-lg"
+        >
+          El mueble
+        </h2>
+        <p class="description">{furniture.description}</p>
+      </div>
+      <dl class="details">
+        <div>
+          <dt>Acabados</dt>
+          <dd>
+            <ul class="finishes">
+              {furniture.finishes.map((id) => {
+                const finish = getFinish(id);
+                return (
+                  <li>
+                    <span class="font-semibold">{finish.name}.</span>{' '}
+                    <span class="text-grafito-suave">
+                      {finish.description}.
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </dd>
+        </div>
+        <div>
+          <dt>Fabricación</dt>
+          <dd>
+            {formatLeadTime(furniture.leadTimeWeeks)}, desde que apruebas el
+            diseño y pagas el anticipo.
+          </dd>
+        </div>
+        {furniture.customSizes && (
+          <div>
+            <dt>Medidas propias</dt>
+            <dd>También lo hacemos a la medida de tu espacio.</dd>
+          </div>
+        )}
+        <div>
+          <dt>Entrega</dt>
+          <dd>Llevamos e instalamos en {SHOP.deliveryArea}.</dd>
+        </div>
+      </dl>
+    </section>
+  </section>
+
+  <section
+    id="plano"
+    class="px-page mt-20 md:mt-32"
+    aria-labelledby="plano-titulo"
+  >
+    <h2 id="plano-titulo" class="font-heading mt-0 mb-8 text-h2 md:text-h2-lg">
+      Medidas y espacio
+    </h2>
+    <WoodPatterns woods={furniture.woods.map((option) => option.wood)} />
+    <PlanSheet
+      client:visible
+      slug={furniture.slug}
+      name={furniture.name}
+      shape={furniture.shape}
+      category={furniture.category}
+      front={furniture.front}
+      lowerShelf={furniture.lowerShelf}
+      sizes={furniture.sizes}
+      woods={planWoods}
+      spaceView
+    />
+  </section>
+
+  <section class="px-page mt-20 md:mt-32" aria-labelledby="preguntas">
+    <h2 id="preguntas" class="font-heading mt-0 mb-8 text-h2 md:text-h2-lg">
+      Preguntas sobre este mueble
+    </h2>
+    <FurnitureFaq furniture={furniture} />
+  </section>
+
+  {related.length > 0 && (
+    <section
+      class="px-page mt-20 mb-24 md:mt-32 md:mb-32"
+      aria-labelledby="relacionados"
+    >
+      <h2
+        id="relacionados"
+        class="font-heading mt-0 mb-8 text-h2 md:text-h2-lg"
+      >
+        Más {category.name.toLowerCase()}
+      </h2>
+      <ul class="related">
+        {related.map((other) => (
+          <FurnitureCard furniture={other} />
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <MobileActionBar
+    slot="bottom-bar"
+    href={quoteHref}
+    label="Cotizar este mueble"
+  />
+</BaseLayout>
+
+<style>
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 0.5rem;
+    color: var(--color-grafito-suave);
+  }
+
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .key {
+    margin: 0 0 0.375rem;
+    color: var(--color-grafito-suave);
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+
+  .sizes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .description {
+    max-width: 38ch;
+    margin: 0;
+    font-size: 1.3125rem;
+    line-height: 1.5;
+  }
+
+  .details {
+    display: grid;
+    gap: 1.5rem;
+    margin: 3rem 0 0;
+  }
+
+  .details > div {
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-linea);
+  }
+
+  .details dt {
+    margin-bottom: 0.375rem;
+    font-weight: 650;
+  }
+
+  .details dd {
+    margin: 0;
+  }
+
+  .finishes {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .related {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (width >= 48rem) {
+    .description {
+      font-size: 1.5rem;
+    }
+
+    .related {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem 1.5rem;
+    }
+  }
+
+  /* After the phone rules, so it wins at the same specificity. */
+  /* Desktop: the photos and the piece on the left, the data on the right
+     across both rows. */
+  @media (width >= 64rem) {
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 26rem;
+      grid-template-areas:
+        'gallery data'
+        'about data';
+      column-gap: 3.5rem;
+      align-items: start;
+      padding-top: 2rem;
+    }
+
+    .hero-gallery {
+      grid-area: gallery;
+    }
+
+    .hero-data {
+      grid-area: data;
+    }
+
+    /* Fixed while the left side scrolls, only when the whole column fits
+       the height of the screen; otherwise it scrolls with the page (a fixed
+       column taller than the screen would hide its end). */
+    @media (height >= 66rem) {
+      .hero-data {
+        position: sticky;
+        top: 0;
+      }
+    }
+
+    .hero-about {
+      grid-area: about;
+    }
+
+    /* The details as the cells of a title block, two by two. */
+    .details {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      margin-top: 2.5rem;
+      border: 1.5px solid var(--color-grafito);
+      background: var(--color-papel);
+    }
+
+    .details > div {
+      padding: 0.875rem 1.125rem 1rem;
+      border-top: 0;
+      border-bottom: 1px solid rgb(36 39 43 / 0.25);
+    }
+
+    /* Acabados takes the first row, so the left cells are the even ones. */
+    .details > div:nth-child(even) {
+      border-right: 1px solid rgb(36 39 43 / 0.25);
+    }
+
+    .details > div:first-child,
+    .details > div:last-child:nth-child(even) {
+      grid-column: 1 / -1;
+      border-right: 0;
+    }
+
+    .details > div:last-child {
+      border-bottom: 0;
+    }
+
+    .details dt {
+      color: var(--color-grafito-suave);
+      font-size: 0.8125rem;
+      font-stretch: 80%;
+      font-weight: 400;
+    }
+
+    .details dd {
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    .finishes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem 1.5rem;
+      font-size: 0.9375rem;
+    }
+  }
+</style>

@@ -1,0 +1,625 @@
+/*
+ * The measure plan and the floor plan "Espacio que necesitas" (DISENO.md §7). Plain CSS because the
+ * Preact components cannot use Astro's scoped <style>; every class starts
+ * with "plan-" or "fit-" so it cannot clash with the rest of the site.
+ */
+
+/* ── The drawings ─────────────────────────────────────────────────────────── */
+
+.plan-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.plan-svg :is(line, polygon, path, rect) {
+  vector-effect: non-scaling-stroke;
+}
+
+.plan-part polygon {
+  stroke: var(--color-grafito);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+.plan-front {
+  fill: var(--color-lavado-frente);
+}
+
+.plan-top {
+  fill: var(--color-lavado-arriba);
+}
+
+.plan-side {
+  fill: var(--color-lavado-lado);
+}
+
+.plan-detail {
+  stroke: var(--color-grafito);
+  stroke-width: 0.9;
+}
+
+.plan-reference polygon {
+  fill: var(--color-papel);
+  stroke: var(--color-grafito-suave);
+  stroke-width: 0.9;
+  stroke-dasharray: 3 3;
+}
+
+.plan-envelope line {
+  stroke: var(--color-grafito-suave);
+  stroke-width: 0.75;
+  stroke-dasharray: 2 3;
+  opacity: 0.8;
+}
+
+.plan-dim-line,
+.fit-dimension line {
+  stroke: var(--color-tiza);
+  stroke-width: 1;
+}
+
+.plan-extension {
+  stroke: var(--color-tiza);
+  stroke-width: 0.75;
+}
+
+.plan-svg .plan-tick {
+  stroke: var(--color-tiza);
+  stroke-width: 2;
+}
+
+.plan-dimension text,
+.fit-dimension text,
+.fit-zone-label {
+  fill: var(--color-tiza);
+  font-stretch: 72%;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-figure {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.plan-unit {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.plan-scale-bar .plan-dark {
+  fill: var(--color-grafito);
+}
+
+.plan-scale-bar .plan-light {
+  fill: var(--color-papel);
+  stroke: var(--color-grafito);
+  stroke-width: 1;
+}
+
+.plan-scale-bar text,
+.plan-door text {
+  fill: var(--color-grafito-suave);
+  font-size: 12px;
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-door path {
+  fill: none;
+  stroke: var(--color-grafito-suave);
+  stroke-width: 1;
+}
+
+.plan-floor {
+  stroke: var(--color-grafito-suave);
+  stroke-width: 1;
+}
+
+/* Chained dimensions: thinner than the total, so the total still leads. */
+.plan-chain .plan-dim-line {
+  stroke-width: 0.75;
+}
+
+.plan-chain .plan-figure {
+  font-size: 15px;
+}
+
+/* Callouts: a dot on the part, a fine leader and the name in pencil. */
+.plan-callout polyline {
+  fill: none;
+  stroke: var(--color-grafito-suave);
+  stroke-width: 0.75;
+}
+
+.plan-callout circle {
+  fill: var(--color-grafito);
+}
+
+.plan-callout text {
+  fill: var(--color-grafito-suave);
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* Phone: only what matters, the main dimensions. From about 30rem of
+   drawing width, the annotated drawing takes its place. */
+.plan-drawing-full {
+  display: none;
+}
+
+@container (width >= 30rem) {
+  .plan-drawing-basic {
+    display: none;
+  }
+
+  .plan-drawing-full {
+    display: block;
+  }
+}
+
+/* The drawing fades in when the visitor changes the size or the door
+   (DISENO.md §6: ≈ 250 ms; reduced motion turns it off globally). */
+.plan-redraw {
+  animation: plan-redraw 250ms ease-out;
+}
+
+@keyframes plan-redraw {
+  from {
+    opacity: 0.25;
+  }
+}
+
+/* The floor plan: the space seen from above. */
+.fit-hatch-line {
+  stroke: var(--color-tiza);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.fit-zone {
+  stroke: var(--color-tiza);
+  stroke-width: 0.75;
+  stroke-opacity: 0.45;
+}
+
+.fit-needed {
+  fill: none;
+  stroke: var(--color-grafito-suave);
+  stroke-width: 0.9;
+  stroke-dasharray: 3 3;
+}
+
+.fit-wall {
+  fill: var(--color-grafito);
+}
+
+.fit-break {
+  fill: none;
+  stroke: var(--color-grafito);
+  stroke-width: 1;
+}
+
+.fit-part {
+  fill: var(--color-lavado-arriba);
+  stroke: var(--color-grafito);
+  stroke-width: 1.25;
+}
+
+.fit-reference {
+  fill: var(--color-papel);
+  stroke: var(--color-grafito-suave);
+  stroke-width: 0.9;
+  stroke-dasharray: 3 3;
+}
+
+.fit-cross-line {
+  stroke: var(--color-grafito);
+  stroke-width: 1.2;
+}
+
+.fit-overflow {
+  stroke: var(--color-grafito);
+  stroke-width: 1.25;
+}
+
+.fit-zone-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fit-svg .fit-dimension-piece line {
+  stroke: var(--color-grafito);
+}
+
+.fit-svg .fit-dimension-piece text {
+  fill: var(--color-grafito);
+}
+
+/* ── The sheet: paper, double frame and title block ───────────────────────── */
+
+.plan-sheet {
+  position: relative;
+  display: grid;
+  /* minmax(0, 1fr), not the default auto: an auto column grows to its
+     widest content, and with large text on a phone the sheet went past the
+     edge of the screen. */
+  grid-template-columns: minmax(0, 1fr);
+  border: 1.5px solid var(--color-grafito);
+  background: var(--color-papel);
+}
+
+/* The inner frame of a drawing sheet. */
+.plan-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgb(36 39 43 / 0.18);
+  pointer-events: none;
+}
+
+.plan-sheet-block {
+  display: grid;
+  align-content: start;
+  border-top: 1.5px solid var(--color-grafito);
+}
+
+.plan-cell {
+  margin: 0;
+  padding: 0.875rem 1.125rem;
+  border-bottom: 1px solid rgb(36 39 43 / 0.25);
+}
+
+.plan-cell:last-child {
+  border-bottom: 0;
+}
+
+.plan-key {
+  display: block;
+  margin-bottom: 0.25rem;
+  padding: 0;
+  color: var(--color-grafito-suave);
+  font-size: 0.8125rem;
+  font-stretch: 80%;
+}
+
+.plan-name {
+  display: block;
+  font-size: 1.5rem;
+  font-stretch: 118%;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.plan-measures {
+  display: block;
+  margin: 0;
+  color: var(--color-tiza);
+  font-size: 2.125rem;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.plan-measures-unit {
+  font-size: 1rem;
+}
+
+.plan-hint {
+  display: block;
+  margin: 0;
+  color: var(--color-grafito-suave);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.plan-note {
+  color: var(--color-grafito-suave);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* Sizes: one row per size, the whole row is the target (≥ 44 px). A
+   legend sits on the fieldset's top edge; floated, it lines up with the
+   titles of the other cells. */
+.plan-sizes {
+  min-width: 0;
+}
+
+.plan-sizes legend {
+  float: left;
+  width: 100%;
+}
+
+.plan-sizes legend + * {
+  clear: both;
+}
+
+.plan-size {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  border-top: 1px solid rgb(36 39 43 / 0.12);
+  cursor: pointer;
+}
+
+.plan-size:first-of-type {
+  border-top: 0;
+}
+
+.plan-size input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-tiza);
+}
+
+.plan-size-label {
+  flex: 1;
+}
+
+.plan-size:hover .plan-size-label,
+.plan-switch:hover span {
+  color: var(--color-tiza);
+}
+
+.plan-size-figures {
+  font-size: 1.0625rem;
+}
+
+.plan-size:has(input:checked) {
+  color: var(--color-tiza);
+  font-weight: 600;
+}
+
+/* The woods: more labels of the radios above the page (WoodPicker), so the
+   visitor sees the drawing change. The chosen one is styled from there. */
+.plan-wood-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-top: 0.25rem;
+}
+
+.plan-wood {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.plan-wood:hover {
+  color: var(--color-tiza);
+}
+
+.plan-wood-swatch {
+  flex: none;
+  width: 1.75rem;
+  height: 1.125rem;
+  border-radius: 2px;
+  background-position: center;
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px rgb(36 39 43 / 0.35);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+/* A switch (a checkbox with role="switch"). */
+.plan-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.plan-switch input {
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 1.625rem;
+  margin: 0;
+  border: 1.5px solid var(--color-grafito);
+  border-radius: 999px;
+  background: var(--color-papel);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+
+.plan-switch input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 1.0625rem;
+  height: 1.0625rem;
+  border-radius: 50%;
+  background: var(--color-grafito);
+  transition: transform 150ms;
+}
+
+.plan-switch input:checked {
+  border-color: var(--color-tiza);
+  background: var(--color-tiza);
+}
+
+.plan-switch input:checked::after {
+  background: #fff;
+  transform: translateX(1.125rem);
+}
+
+/* ── Two views on one sheet ───────────────────────────────────────────────── */
+
+/* Phone: the front view, the title block (with the sizes) and the floor
+   plan, one under the other. */
+.plan-view {
+  min-width: 0;
+  padding: 1.5rem 0.875rem 0.75rem;
+}
+
+.plan-view-space {
+  padding-top: 1.25rem;
+  border-top: 1.5px solid var(--color-grafito);
+}
+
+.space-title {
+  margin: 0 0 0.375rem;
+  padding-inline: 0.25rem;
+  font-size: 1.5rem;
+  font-stretch: 118%;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.space-sentence {
+  max-width: 44ch;
+  margin: 0 0 1rem;
+  padding-inline: 0.25rem;
+  color: var(--color-grafito-suave);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.space-figures {
+  color: var(--color-tiza);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fit-zone-figure {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.fit-zone-note {
+  fill: var(--color-tiza);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* On a narrow drawing the notes would be too small to read: the sentence
+   above already says what the free space is for. */
+.plan-view {
+  container-type: inline-size;
+}
+
+@container (width < 26rem) {
+  .fit-zone-note {
+    display: none;
+  }
+
+  .fit-zone-figure {
+    font-size: 19px;
+  }
+}
+
+@media (width >= 64rem) {
+  .plan-sheet,
+  .plan-sheet-views {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+
+  .plan-sheet-views {
+    grid-template-areas:
+      'front block'
+      'space block';
+  }
+
+  .plan-view {
+    padding: 2rem;
+  }
+
+  .plan-view-front {
+    grid-area: front;
+  }
+
+  .plan-view-space {
+    grid-area: space;
+  }
+
+  .plan-sheet-block {
+    grid-area: block;
+    border-top: 0;
+    border-left: 1.5px solid var(--color-grafito);
+  }
+
+  .plan-note {
+    align-self: end;
+  }
+}
+
+/* Wide screens: both views side by side and the title block along the
+   bottom of the sheet, as on a real drawing sheet. */
+@media (width >= 80rem) {
+  .plan-sheet-views {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'front space'
+      'block block';
+  }
+
+  .plan-sheet-views .plan-view-space {
+    border-top: 0;
+    border-left: 1px solid rgb(36 39 43 / 0.25);
+  }
+
+  /* One row of cells; the note runs along the bottom. */
+  .plan-sheet-views .plan-sheet-block {
+    display: flex;
+    flex-wrap: wrap;
+    border-top: 1.5px solid var(--color-grafito);
+    border-left: 0;
+  }
+
+  .plan-sheet-views .plan-cell {
+    flex: 1 1 auto;
+    border-right: 1px solid rgb(36 39 43 / 0.25);
+    border-bottom: 0;
+  }
+
+  .plan-sheet-views .plan-woods,
+  .plan-sheet-views .plan-sizes {
+    flex-basis: 15rem;
+    flex-grow: 2;
+  }
+
+  /* The front view sits in the middle of its half, like the floor plan,
+     with a thinner margin so the drawing is as large as it can be. */
+  .plan-sheet-views .plan-view-front {
+    display: grid;
+    align-content: center;
+    padding: 1.25rem 1rem;
+  }
+
+  /* Bottom row: the door switch and the note, always below the others
+     (the empty ::before breaks the line). */
+  .plan-sheet-views .plan-sheet-block::before {
+    content: '';
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .plan-sheet-views .plan-cell:has(.plan-switch) {
+    flex: 0 0 auto;
+    order: 2;
+    padding-block: 0;
+    border-top: 1px solid rgb(36 39 43 / 0.25);
+  }
+
+  .plan-sheet-views .plan-note {
+    flex: 1 1 0;
+    order: 3;
+    align-self: stretch;
+    padding-block: 0.75rem;
+    border-top: 1px solid rgb(36 39 43 / 0.25);
+    border-right: 0;
+  }
+}

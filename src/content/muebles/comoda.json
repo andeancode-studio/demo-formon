@@ -38,9 +38,10 @@
   },
   "images": [
     {
-      "src": "../../assets/placeholders/alcobas.webp",
-      "alt": "Dibujo provisional de una cama con cabecero de listones, mientras llega la foto de la cómoda.",
-      "source": "placeholder"
+      "src": "../../assets/muebles/comoda-1.jpg",
+      "alt": "Cómoda de madera de tono medio con cuatro cajones, contra una pared blanca, sobre un piso de baldosa de barro.",
+      "source": "generated",
+      "wood": "nogal-cafetero"
     }
   ],
   "featured": false

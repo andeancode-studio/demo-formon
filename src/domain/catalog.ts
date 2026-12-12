@@ -7,7 +7,7 @@
  * tuples, so the allowed values exist in one place only.
  */
 
-import type { ShapeId } from './furniture-shape';
+import type { FrontColumn, ShapeId } from './furniture-shape';
 
 // ── Limits shared with the content schema and the quote validation ──────────
 
@@ -251,6 +251,8 @@ export interface FurnitureImage<TImage> {
   readonly src: TImage;
   readonly alt: string;
   readonly source: ImageSource;
+  /** The wood the image shows: one of the piece's woods (CONTENIDO.md §1). */
+  readonly wood: WoodId;
 }
 
 /**
@@ -264,6 +266,10 @@ export interface Furniture<TImage = unknown> {
   readonly category: CategoryId;
   /** Kind of silhouette drawn by the measure plan (D-34). */
   readonly shape: ShapeId;
+  /** Columns of a cabinet's front, left to right (D-42). */
+  readonly front?: readonly FrontColumn[];
+  /** A table with a shelf between its legs (D-42). */
+  readonly lowerShelf?: boolean;
   readonly summary: string;
   readonly description: string;
   readonly woods: readonly WoodOption[];
@@ -273,6 +279,27 @@ export interface Furniture<TImage = unknown> {
   readonly leadTimeWeeks: LeadTime;
   readonly images: readonly FurnitureImage<TImage>[];
   readonly featured: boolean;
+}
+
+/** Every image shows one of the woods the piece is offered in. */
+export function imageWoodsAreOffered(
+  piece: Pick<Furniture, 'woods' | 'images'>,
+): boolean {
+  const offered = new Set(piece.woods.map((option) => option.wood));
+  return piece.images.every((image) => offered.has(image.wood));
+}
+
+/**
+ * The wood checked when the page opens: the one the cover image shows, so
+ * the photo and the chosen wood match. The first offered wood if the cover
+ * shows another one (the schema does not allow it).
+ */
+export function coverWood(
+  piece: Pick<Furniture, 'woods' | 'images'>,
+): WoodId | undefined {
+  const shown = piece.images[0]?.wood;
+  const offered = piece.woods.some((option) => option.wood === shown);
+  return offered ? shown : piece.woods[0]?.wood;
 }
 
 // ── Slugs ────────────────────────────────────────────────────────────────────
@@ -375,6 +402,14 @@ export function getLargestDimensions(sizes: readonly Dimensions[]): Dimensions {
     depthCm: Math.max(...sizes.map((size) => size.depthCm)),
     heightCm: Math.max(...sizes.map((size) => size.heightCm)),
   };
+}
+
+/** "De 3 a 5 semanas", or "2 semanas" when both ends match (CONTENIDO.md §5). */
+export function formatLeadTime({ min, max }: LeadTime): string {
+  const weeks = (count: number) => (count === 1 ? 'semana' : 'semanas');
+  return min === max
+    ? `${min} ${weeks(min)}`
+    : `De ${min} a ${max} ${weeks(max)}`;
 }
 
 /** "180 × 90 × 76 cm" (width × depth × height). */

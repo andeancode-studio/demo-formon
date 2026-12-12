@@ -1,0 +1,160 @@
+---
+/**
+ * The body of /catalogo and /catalogo/[categoria] (RF-01, RF-02): the
+ * category links, the wood filter, the note on the images and the grid of
+ * pieces, grouped by category when there is more than one.
+ */
+import type { CatalogFurniture } from '../../data/catalog-repository';
+import type { Category } from '../../domain/catalog';
+import CategoryNav from './CategoryNav.astro';
+import FurnitureCard from './FurnitureCard.astro';
+import WoodFilter from './WoodFilter.astro';
+
+interface Group {
+  category: Category;
+  pieces: readonly CatalogFurniture[];
+}
+
+interface Props {
+  categories: readonly Category[];
+  /** Every piece, for the drawings and counts of the categories. */
+  all: readonly CatalogFurniture[];
+  groups: readonly Group[];
+  /** The category of the page, or none on /catalogo. */
+  current?: Category['id'];
+}
+
+const { categories, all, groups, current } = Astro.props;
+const grouped = groups.length > 1;
+---
+
+<div data-catalog>
+  <CategoryNav categories={categories} all={all} current={current} />
+
+  <div class="px-page mt-8">
+    <WoodFilter />
+  </div>
+
+  {groups.map(({ category, pieces }, groupIndex) => (
+    <section
+      class="group px-page"
+      data-category={category.id}
+      aria-labelledby={grouped ? `categoria-${category.id}` : undefined}
+    >
+      {grouped && (
+        <header class="group-header">
+          <h2
+            id={`categoria-${category.id}`}
+            class="font-heading m-0 text-h2 md:text-h2-lg"
+          >
+            <a
+              href={`/catalogo/${category.id}`}
+              data-keep-wood
+              class="group-link"
+            >
+              {category.name}
+            </a>
+          </h2>
+          <p class="m-0 text-grafito-suave">{category.description}.</p>
+          <p class="group-count font-figures" data-group-count>
+            {pieces.length === 1 ? '1 mueble' : `${pieces.length} muebles`}
+          </p>
+        </header>
+      )}
+      <ul
+        class="grid"
+        aria-label={grouped ? undefined : `Muebles de ${category.name}`}
+      >
+        {pieces.map((furniture, index) => (
+          <FurnitureCard
+            furniture={furniture}
+            eager={groupIndex === 0 && index < 2}
+            headingLevel={grouped ? 'h3' : 'h2'}
+          />
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <p class="px-page note">
+    Las imágenes de los muebles son ilustrativas, generadas con IA. Formón es un
+    taller ficticio.
+  </p>
+</div>
+
+<style>
+  .group {
+    margin-top: 3rem;
+  }
+
+  .group[hidden] {
+    display: none;
+  }
+
+  /* Each category opens like the title block of a drawing sheet: a heavy
+     rule, the name, what it holds and how many pieces. */
+  .group-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1.5px solid var(--color-grafito);
+  }
+
+  .group-header h2,
+  .group-header p:not(.group-count) {
+    grid-column: 1;
+  }
+
+  .group-count {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    margin: 0.25rem 0 0;
+    color: var(--color-grafito-suave);
+    font-size: 1.0625rem;
+    white-space: nowrap;
+  }
+
+  .group-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .group-link:hover {
+    color: var(--color-tiza);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .note {
+    margin: 4rem 0 0;
+    color: var(--color-grafito-suave);
+    font-size: 0.9375rem;
+  }
+
+  @media (width >= 48rem) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem 1.5rem;
+    }
+
+    .group {
+      margin-top: 5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

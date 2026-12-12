@@ -2,6 +2,13 @@
   "name": "Aparador",
   "category": "comedores",
   "shape": "cabinet",
+  "front": [
+    "door",
+    "door",
+    {
+      "drawers": 3
+    }
+  ],
   "summary": "Aparador con puertas para la vajilla y cajones para los cubiertos y los manteles, para tener todo a mano en el comedor.",
   "description": "Detrás de las puertas cabe la vajilla de diario y la de las visitas; en los cajones, los cubiertos y los manteles. Encima queda a buena altura para servir junto a la mesa. Si lo pides en la misma madera y con el mismo acabado del comedor clásico o del de tablón, quedan de juego.",
   "woods": [
@@ -34,9 +41,10 @@
   },
   "images": [
     {
-      "src": "../../assets/placeholders/comedores.webp",
-      "alt": "Dibujo provisional de una mesa con dos sillas, mientras llega la foto del aparador.",
-      "source": "placeholder"
+      "src": "../../assets/muebles/aparador-1.jpg",
+      "alt": "Aparador de madera de tono medio con dos puertas a la izquierda y tres cajones a la derecha, contra una pared blanca, sobre un piso de baldosa de barro.",
+      "source": "generated",
+      "wood": "cedro"
     }
   ],
   "featured": false

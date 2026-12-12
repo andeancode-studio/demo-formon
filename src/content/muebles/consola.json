@@ -34,9 +34,10 @@
   },
   "images": [
     {
-      "src": "../../assets/placeholders/auxiliares.webp",
-      "alt": "Dibujo provisional de una banca, mientras llega la foto de la consola de pasillo.",
-      "source": "placeholder"
+      "src": "../../assets/muebles/consola-1.jpg",
+      "alt": "Consola de pasillo de madera, angosta y de patas rectas, con una lámpara de mesa encima, contra una pared blanca.",
+      "source": "generated",
+      "wood": "nogal-cafetero"
     }
   ],
   "featured": false

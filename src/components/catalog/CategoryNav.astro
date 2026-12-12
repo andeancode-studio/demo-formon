@@ -1,0 +1,320 @@
+---
+/**
+ * The categories of the catalog as a strip of drawings (DISENO.md §5): one
+ * piece of each category, all at the same scale on one floor line, so the
+ * strip also shows how big they are next to each other. Each drawing is the
+ * link to its category; "Todo" shows how many pieces there are.
+ *
+ * The drawing of each piece comes from domain/measure-plan.ts, like the
+ * measure plan of the piece page, without its dimensions.
+ */
+import type { CatalogFurniture } from '../../data/catalog-repository';
+import {
+  getLargestDimensions,
+  type Category,
+  type CategoryId,
+} from '../../domain/catalog';
+import { computeMeasurePlan, type Point } from '../../domain/measure-plan';
+
+interface Props {
+  categories: readonly Category[];
+  all: readonly CatalogFurniture[];
+  current?: CategoryId;
+}
+
+const { categories, all, current } = Astro.props;
+
+const CANVAS = {
+  width: 200,
+  height: 120,
+  padding: 6,
+  offset: 1,
+  labelGap: 1,
+  labelWidth: 1,
+  labelHeight: 1,
+};
+
+// One piece per category: a featured one, or else the tallest.
+const pick = (pieces: readonly CatalogFurniture[]) =>
+  pieces.find((piece) => piece.featured) ??
+  [...pieces].sort(
+    (a, b) =>
+      getLargestDimensions(b.sizes).heightCm -
+      getLargestDimensions(a.sizes).heightCm,
+  )[0];
+
+const entries = categories.map((category) => {
+  const pieces = all.filter((piece) => piece.category === category.id);
+  return { category, count: pieces.length, piece: pick(pieces) };
+});
+
+// The box that holds every drawing: one scale for all.
+const fitTo = getLargestDimensions(
+  entries.flatMap(({ piece }) =>
+    piece ? [getLargestDimensions(piece.sizes)] : [],
+  ),
+);
+
+const points = (list: readonly Point[]) =>
+  list.map((p) => `${p.x},${p.y}`).join(' ');
+
+const drawings = entries.map((entry) => {
+  if (!entry.piece) return { ...entry, plan: null, floor: 0 };
+  const plan = computeMeasurePlan(
+    getLargestDimensions(entry.piece.sizes),
+    CANVAS,
+    {
+      fitTo,
+      shape: entry.piece.shape,
+      details: { front: entry.piece.front, lowerShelf: entry.piece.lowerShelf },
+    },
+  );
+  const floor = Math.max(
+    ...plan.parts.flatMap((part) => part.front.map((p) => p.y)),
+  );
+  return { ...entry, plan, floor };
+});
+
+// Graphic scale: 1 m in drawing units, as a share of the drawing width.
+const meter = drawings.find((d) => d.plan)?.plan?.scale ?? 0;
+const meterShare = (meter * 100) / CANVAS.width;
+---
+
+<nav aria-label="Categorías" class="category-nav px-page">
+  <ul class="strip">
+    <li>
+      <a
+        href="/catalogo"
+        data-keep-wood
+        class="cell"
+        aria-current={current === undefined ? 'page' : undefined}
+      >
+        <span class="all font-figures" aria-hidden="true">
+          {all.length}
+        </span>
+        <span class="name">Todo</span>
+        <span class="count">{all.length} muebles</span>
+      </a>
+    </li>
+    {drawings.map(({ category, count, plan, floor }) => (
+      <li>
+        <a
+          href={`/catalogo/${category.id}`}
+          data-keep-wood
+          class="cell"
+          aria-current={category.id === current ? 'page' : undefined}
+        >
+          {plan && (
+            <svg
+              viewBox={`0 0 ${plan.width} ${plan.height}`}
+              aria-hidden="true"
+              focusable="false"
+              class="drawing"
+            >
+              <line
+                class="floor"
+                x1="0"
+                x2={plan.width}
+                y1={floor}
+                y2={floor}
+              />
+              {plan.parts.map((part) => (
+                <g class={part.reference ? 'part reference' : 'part'}>
+                  <polygon class="front" points={points(part.front)} />
+                  <polygon class="top" points={points(part.top)} />
+                  <polygon class="side" points={points(part.side)} />
+                  {part.lines.map((line) => (
+                    <line class="detail" {...line} />
+                  ))}
+                </g>
+              ))}
+            </svg>
+          )}
+          <span class="name">{category.name}</span>
+          <span class="count">{count} muebles</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="scale">
+    <span
+      class="bar"
+      aria-hidden="true"
+      style={`--meter: ${meterShare.toFixed(4)}`}
+    ></span>
+    Todos dibujados a la misma escala; la barra mide 1 m.
+  </p>
+</nav>
+
+<style>
+  .strip {
+    display: grid;
+    grid-auto-columns: minmax(8.5rem, 1fr);
+    grid-auto-flow: column;
+    margin: 0 -1.25rem 0 0;
+    padding: 0 1.25rem 0 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border-top: 1.5px solid var(--color-grafito);
+    border-bottom: 1.5px solid var(--color-grafito);
+    list-style: none;
+    scrollbar-width: none;
+  }
+
+  .strip li + li {
+    border-left: 1px solid rgb(36 39 43 / 0.2);
+  }
+
+  .cell {
+    display: grid;
+    grid-template-rows: auto auto auto;
+    align-content: end;
+    height: 100%;
+    padding: 0.75rem 0.75rem 0.625rem;
+    color: var(--color-grafito);
+    text-decoration: none;
+    box-shadow: inset 0 -3px 0 transparent;
+  }
+
+  .cell:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .drawing {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 0.375rem;
+    overflow: visible;
+  }
+
+  .drawing :is(line, polygon) {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .part polygon {
+    stroke: var(--color-grafito-suave);
+    stroke-width: 1;
+    stroke-linejoin: round;
+  }
+
+  .front {
+    fill: var(--color-papel);
+  }
+
+  .top {
+    fill: var(--color-lavado-arriba);
+  }
+
+  .side {
+    fill: var(--color-lavado-lado);
+  }
+
+  .detail {
+    stroke: var(--color-grafito-suave);
+    stroke-width: 0.75;
+  }
+
+  .reference polygon {
+    fill: var(--color-papel);
+    stroke-dasharray: 2 2;
+  }
+
+  .floor {
+    stroke: var(--color-grafito);
+    stroke-width: 1;
+  }
+
+  .all {
+    display: flex;
+    align-items: flex-end;
+    aspect-ratio: 200 / 120;
+    margin-bottom: 0.375rem;
+    color: var(--color-tiza);
+    font-size: 3.5rem;
+    font-weight: 600;
+    line-height: 0.8;
+  }
+
+  .name {
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .count {
+    color: var(--color-grafito-suave);
+    font-size: 0.875rem;
+  }
+
+  .cell:hover .name {
+    color: var(--color-tiza);
+  }
+
+  .cell:hover .part polygon {
+    stroke: var(--color-grafito);
+  }
+
+  /* The current category: drawn in tiza, as the line being measured. */
+  .cell[aria-current='page'] {
+    background: var(--color-papel);
+    box-shadow: inset 0 -3px 0 var(--color-tiza);
+  }
+
+  .cell[aria-current='page'] .name {
+    color: var(--color-tiza);
+    font-weight: 650;
+  }
+
+  .cell[aria-current='page'] .part polygon {
+    stroke: var(--color-tiza);
+    stroke-width: 1.25;
+  }
+
+  .cell[aria-current='page'] .front {
+    fill: var(--color-lavado-frente);
+  }
+
+  .scale {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0.625rem 0 0;
+    color: var(--color-grafito-suave);
+    font-size: 0.8125rem;
+  }
+
+  /* 1 m at the scale of the drawings: a share of the width of one drawing
+     (a fifth of the strip, at least 8.5rem, minus the cell's padding). */
+  .bar {
+    --pad: 1.5rem;
+    flex: none;
+    width: calc(var(--meter) * (max(8.5rem, 100% / 5) - var(--pad)));
+    height: 4px;
+    border: 1px solid var(--color-grafito);
+    background: linear-gradient(
+      90deg,
+      var(--color-grafito) 50%,
+      var(--color-papel) 50%
+    );
+  }
+
+  @media (width >= 48rem) {
+    .strip {
+      grid-auto-columns: minmax(0, 1fr);
+      margin-right: 0;
+      padding-right: 0;
+    }
+
+    .cell {
+      padding: 1rem 1.125rem 0.875rem;
+    }
+
+    .bar {
+      --pad: 2.25rem;
+    }
+
+    .name {
+      font-size: 1.125rem;
+    }
+  }
+</style>

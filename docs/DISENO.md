@@ -2,7 +2,7 @@
 
 > **Este documento es el punto de partida, no un techo (D-30).** Si con frontend-design se ve una forma de que el diseño quede claramente mejor, se propone con argumentos antes de construirla y, si se aprueba, primero se actualiza este archivo. No se negocian: accesibilidad AA, Lighthouse móvil en verde y contenido honesto.
 > Dirección visual del taller ficticio y cómo se ve cada página. Hecho con la skill **frontend-design** a partir del brief de `ALCANCE.md`. Claude Code debe usar esa skill **siguiendo este documento**: la skill aporta el criterio y este archivo, la marca.
-> Versión 2.1 · 6-dic-2026 (segunda ronda de diseño del B3, D-36; la 2.0 reemplazó a la 1.0: ver §9)
+> Versión 2.3 · 12-dic-2026 (ronda de diseño del B4, D-44: el plano del taller fuera del plano, tablilla con la veta real, "Espacio que necesitas", ficha en dos columnas y preguntas por mueble; la 2.2 trajo las tarjetas 4:3 y el rótulo con tamaños, D-41 a D-43; la 2.1 fue la segunda ronda del B3, D-36; la 2.0 reemplazó a la 1.0: ver §9)
 
 ## 1. Brief
 
@@ -17,7 +17,9 @@ En un taller de El Retiro, todo mueble empieza en un **plano**: un dibujo a láp
 - La foto muestra **el mueble terminado** (madera, calidez).
 - El dibujo técnico muestra **que está hecho a la medida** (precisión, oficio).
 
-**Lo memorable (solo una cosa):** el **plano de medidas**. Es una **lámina técnica**: la silueta del mueble según su tipo (mesa, gabinete, cama…; D-34) dibujada en proyección de gabinete (frente en verdadera forma, fondo a 30° y a la mitad), con su envolvente punteada y las cotas de ancho, fondo y alto en azul tiza. Detalle en §7. **Cambia en vivo** cuando el visitante elige un tamaño en la ficha o escribe sus medidas en el cotizador. Responde a algo que el cliente sí se pregunta ("¿me cabe?") y conecta la ficha con el cotizador. Todo lo demás es sobrio y le deja el protagonismo a las fotos y a ese dibujo.
+**Lo memorable (solo una cosa):** el **plano de medidas**. Es una **lámina técnica**: la silueta del mueble según su tipo (mesa, gabinete, cama…; D-34) dibujada en proyección de gabinete (frente en verdadera forma, fondo a 30° y a la mitad), con su envolvente punteada y las cotas de ancho, fondo y alto en azul tiza. Detalle en §7. **Cambia en vivo** cuando el visitante elige un tamaño o una madera en la ficha, o escribe sus medidas en el cotizador. Responde a algo que el cliente sí se pregunta ("¿cuánto espacio necesita?") y conecta la ficha con el cotizador. Todo lo demás es sobrio y le deja el protagonismo a las fotos y a ese dibujo.
+
+**El mismo lenguaje fuera del plano (v2.3).** El dibujo técnico no se queda en la lámina: las categorías del catálogo son dibujos de muebles a la misma escala, cada tarjeta lleva la cota de su ancho bajo la foto, y los grupos y los detalles se presentan como celdas de rótulo. Son recursos con información (medidas, escala, conteos), no decoración; nada de cuadrícula de papel milimetrado de fondo.
 
 ## 3. Paleta
 
@@ -37,7 +39,7 @@ Seis colores con nombre de taller, más dos de apoyo. Contrastes verificados con
 - **Lavados del plano:** caras del mueble con `tiza` sobre `papel` al 3 % (frente), 9 % (arriba) y 17 % (lado), mezclados como colores opacos para que las piezas de delante tapen a las de atrás.
 - **WhatsApp:** `#128C7E` (el verde azulado oficial) con el ícono blanco: 4,1:1 con el ícono y 3,9:1 con `plano`. El verde claro `#25D366` no llega a 3:1 con el ícono blanco.
 
-- **Muestras de madera:** la textura real de la veta cuando exista y, mientras tanto, los colores de `CONTENIDO.md` §3; en **rectángulos** como las muestras de madera de un showroom (no círculos), siempre con el nombre al lado.
+- **Muestras de madera:** la textura real de la veta (las 4 maderas la tienen desde el B4, D-44) y, si falta, los colores de `CONTENIDO.md` §3; en **rectángulos** como las muestras de madera de un showroom (no círculos), siempre con el nombre al lado.
 - **Prohibido:** degradados, sombras genéricas, más acentos. El calor lo dan las fotos y las muestras de madera, no el fondo.
 - La franja y el panel de **AndeanCode** usan los colores de la agencia (`ARQUITECTURA.md` §8.1). El verde de AndeanCode y el azul de Formón no se mezclan en un mismo componente.
 
@@ -66,7 +68,7 @@ Seis colores con nombre de taller, más dos de apoyo. Contrastes verificados con
 - **Retícula:** 4 columnas en móvil y 12 en escritorio. Margen lateral de 20 px en móvil; ancho máximo de 1200 px. Espaciado en múltiplos de 4 px.
 - **Aire:** 128 px entre secciones en escritorio y 80 px en móvil. Un separador `linea` solo entre campos de un mismo grupo.
 - **Nada tapa contenido:** lo fijo (la barra "Cotizar este mueble" y el botón de WhatsApp) deja siempre un espacio reservado al final de la página. En la ficha del celular, el botón de WhatsApp vive **dentro** de la barra fija y no flota encima del texto.
-- **Fotos protagonistas:** a sangre (de borde a borde) en móvil, **sin bordes redondeados** (la madera se corta en escuadra). Proporción 4:5 en catálogo, 3:2 en galerías.
+- **Fotos protagonistas:** a sangre (de borde a borde) en móvil, **sin bordes redondeados** (la madera se corta en escuadra). Proporción 4:3 en catálogo (las imágenes son horizontales; D-43), 3:2 en galerías.
 - **Nada de tarjetas genéricas:** el catálogo no usa cajas con sombra. Cada mueble es foto + nombre + muestras + precio, separados por espacio en blanco.
 - **Radios con jerarquía:** fotos 0 · muestras de madera 2 px · botones y campos 6 px · diálogos 10 px.
 - **Líneas de cota** como recurso estructural: separan secciones solo donde hay medidas o pasos. No son decoración.
@@ -91,9 +93,27 @@ Seis colores con nombre de taller, más dos de apoyo. Contrastes verificados con
 └──────────────────────────────┘
 ```
 
-**Ficha** (se construye en el B4; los componentes, en el B3)
+**Ficha** (v2.3, D-44). Escritorio: dos columnas hasta la lámina, **dentro de la columna de 1200 px** de la página, centrada: la galería, "El mueble", la lámina y el logo empiezan en el mismo borde, y en pantallas grandes la foto ya no se estira (en el escritorio deja de ir a sangre; en el celular sigue de borde a borde, en 4:3 en el escritorio). La izquierda se desplaza: la galería y, justo debajo, "El mueble" con la descripción y los detalles en celdas de rótulo. La derecha (26 rem, título de 60 px porque la columna es estrecha) queda fija mientras la izquierda se desplaza **solo si cabe completa en la altura de la pantalla** (consulta de altura, ≥ 66 rem); si no, se desplaza con la página. "Cotizar este mueble" va justo debajo del precio, para verse sin desplazarse en un portátil de 1366 × 768. Después, a todo el ancho: la lámina "Medidas y espacio", las preguntas y "Más …". Celular: fotos, datos, "El mueble", lámina, preguntas y más muebles, uno debajo del otro.
 ```
-ESCRITORIO (1440)
+ESCRITORIO (1440, v2.3)
+┌──────────────────────────────────┬──────────────────┐
+│ galería 4:3                      │ Catálogo / …     │ ← fija si cabe
+│ [▭][▭][▭] 1 de 3                 │ Nombre (60)      │
+│ El mueble (48)                   │ entradilla       │
+│ descripción grande               │ Precio           │
+│ ┌ Acabados ───────────────────┐  │ [Cotizar este…]  │
+│ ├ Fabricación ─┬ Medidas prop.┤  │ tablilla, madera │
+│ └ Entrega ─────┴──────────────┘  │ Medidas (texto)  │
+└──────────────────────────────────┴──────────────────┘
+ Medidas y espacio (48)
+ ┌ vista de frente ─────────┬ Espacio que necesitas ──┐
+ │ silueta pintada con la   │ frase con el total       │
+ │ madera + cotas           │ planta + holguras rotul. │
+ ├ Mueble ┬ Medidas ┬ Madera (muestras) ┬ Tamaño ─────┤
+ └ puerta ┴ nota ──────────────────────────────────────┘
+ Preguntas sobre este mueble · Más comedores
+
+ANTES (v2.2, ESCRITORIO 1440)
 ┌──────────────────────────────────────────────┬─────────────────┐
 │ foto a sangre hacia la izquierda, casi toda   │ Catálogo / Com… │  ← columna de datos
 │ la altura de la pantalla (recorte suave)      │ Comedor         │    fija al hacer scroll
@@ -101,7 +121,7 @@ ESCRITORIO (1440)
 │                                               │ entradilla      │
 │                                               │ Precio          │
 │                                               │ Madera (filas)  │
-│ [▭][▭][▭]  1 de 3   ← miniaturas              │ Tamaño (tarj.)  │
+│ [▭][▭][▭]  1 de 3   ← miniaturas              │ Medidas (texto) │
 │                                               │ [Cotizar este…] │
 └──────────────────────────────────────────────┴─────────────────┘
  Plano de medidas (48)
@@ -109,8 +129,14 @@ ESCRITORIO (1440)
  │  silueta + envolvente punteada + cotas │ Mueble          │
  │                                        │ 180 × 90 × 76   │
  │  ▬▭▬▭ 0 50 100 cm (escala gráfica)     │ ○ Comparar con… │
- │                                        │ Tamaños (tabla) │
+ │                                        │ Tamaños (elige) │
  └────────────────────────────────────────┴─────────────────┘
+ ┌─ planta: paredes, mueble, espacio libre ┬─ ¿Me cabe? ──────┐
+ │  rayado y cotas del espacio             │ Ancho [   ] cm   │
+ │                                         │ Fondo [   ] cm   │
+ │                                         │ [Comprobar]      │
+ │                                         │ ✓ Cabe con holg… │
+ └─────────────────────────────────────────┴──────────────────┘
  descripción grande (24)          Acabados · Fabricación · Entrega
 
 CELULAR (390)
@@ -118,17 +144,35 @@ CELULAR (390)
 │ Foto de ejemplo                    │  ← pie según el origen (§8)
 │ Comedor clásico (44)               │
 │ entradilla · Precio · Madera ·     │
-│ Tamaño · Plano (rótulo debajo)     │
+│ Medidas · Plano (rótulo debajo) ·  │
+│ ¿Me cabe? (formulario y planta)    │
 │▓ [Cotizar este mueble] [WhatsApp] ▓│  ← barra fija; el contenido termina antes
 ```
 
-**Catálogo**
+**Catálogo** (v2.3: las pestañas de texto se reemplazan por la franja de dibujos)
 ```
 │ Catálogo                      │
-│ Comedores  Salas  Alcobas  Aux│  ← pestañas de texto, activa subrayada en tiza
+│ ┌16──┬─mesa─┬─sofá─┬─cama─┬─… │  ← un mueble por categoría, a la misma escala,
+│ │Todo│Comed.│Salas │Alcob.│   │    sobre una línea de piso; nombre y número;
+│ └────┴──────┴──────┴──────┴─  │    la actual en tiza; se desliza en el celular
+│ ▬▭ Todos a la misma escala…   │  ← barra de 1 m
+│ ─────────────────────────────  │  ← rótulo del grupo: línea gruesa,
+│ Comedores          4 muebles  │    nombre, descripción y número
+│ ┌──────────┐ ┌──────────┐     │
+│ │ foto 4:3 │ │ foto 4:3 │     │
+│ └──────────┘ └──────────┘     │
+│ ⟋── 180 cm ──⟋ ⟋─ 120 cm ─⟋   │  ← cota del ancho bajo la foto
+│ Comedor      Comedor          │
+```
+Antes (v2.2):
+```
+│ Catálogo                      │
+│ Comedores  Salas  Alcobas  Aux│  ← pestañas de texto, activa subrayada en tiza;
+│                               │    en una sola línea que se desplaza de lado
+│                               │    en el celular (la pestaña cortada avisa)
 │ Madera: [todas][pino][flor]…  │
 │ ┌──────────┐ ┌──────────┐     │
-│ │ foto 4:5 │ │ foto 4:5 │     │  ← 2 columnas, sin cajas
+│ │ foto 4:3 │ │ foto 4:3 │     │  ← 2 columnas, sin cajas
 │ └──────────┘ └──────────┘     │
 │ Comedor      Comedor          │
 │ clásico      compacto         │
@@ -153,17 +197,26 @@ CELULAR (390)
 - **Logo "La medida":** la palabra "Formón" va **dentro** de una cota, en el hueco donde un plano escribe la medida: líneas de referencia y remates oblicuos en `tiza`, palabra en `grafito` (en el pie, blanca con remates azul claro). Texto convertido a trazos en el SVG. **Favicon:** la F clara sobre `grafito`, entre dos líneas de referencia.
 - **Encabezado:** sin menú hamburguesa. Escritorio: logo, Catálogo · A medida · El taller y el botón "Cotizar" a la derecha. Móvil: fila 1 con el logo y "Cotizar"; fila 2 con las tres secciones a la vista. La sección actual se subraya en `tiza` y lleva `aria-current`. No es fijo.
 - **Pie como cajetín de plano:** fondo `nogal`. A la izquierda, el logo grande y el menú; a la derecha (debajo en móvil), un **cajetín** con marco exterior grueso: "Desde 1988" en cifras condensadas, una celda dominante con el nombre, el taller (dirección de ejemplo) y el horario, y la celda del **aviso de taller ficticio** en `aserrin` para que se lea primero. Debajo, el espacio de la tarjeta de AndeanCode (B7) y el enlace a privacidad.
+- **Tablilla de madera (RF-14, v2.3):** en la columna de datos, entre el precio y las maderas, una tabla cortada de la madera elegida con su veta real (proporción 22:7 en el celular, 4:1 en el escritorio, radio de 2 px, borde interior y un canto más oscuro abajo). Cambia con CSS `:has()`, sin JavaScript. El zoom llega en el B8. En el escritorio, solo la madera elegida muestra su descripción, para que la columna fija quepa en la pantalla.
 - **Muestra de madera:** fila completa de 44 px o más (la muestra sola no llega al mínimo táctil): muestra de 44 × 28 px, nombre y descripción corta. Muestra con radio de 2 px y borde interior de 1 px; la seleccionada lleva un contorno `tiza` separado 3 px y el nombre en 650. **Textura:** si la madera tiene imagen de veta, se usa como fondo (imagen pequeña y optimizada); si no, el color de `CONTENIDO.md` §3. En listas compactas (catálogo) va solo la muestra de 28 × 18 con el nombre en el `title` y en texto oculto.
-- **Galería:** foto principal y miniaturas debajo (la actual con contorno `tiza`) con "1 de 3". En el B3 queda el marcado; la lógica de cambiar la foto llega en el B4.
+- **Galería:** una tira de fotos que se desliza con el dedo (`scroll-snap`), con miniaturas debajo (la actual con contorno `tiza`) y "1 de 3". Un script pequeño mueve la tira al tocar una miniatura y actualiza el contador; sin JavaScript se sigue deslizando (D-41).
 - **Pie de foto:** según el origen de la imagen (D-35): "Foto de ejemplo", "Imagen ilustrativa generada con IA" o "Ilustración provisional".
 - **Plano de medidas (`MeasurePlan`), una lámina técnica:**
-  - **Hoja:** fondo `papel`, marco exterior de 1,5 px `grafito` y marco interior fino a 8 px. A la derecha (debajo en móvil), su **rótulo**: el mueble, las medidas en cifras condensadas grandes ("ancho × fondo × alto" debajo), el interruptor "Comparar con una puerta" y la tabla de tamaños (cada fila elige el tamaño).
+  - **Hoja:** fondo `papel`, marco exterior de 1,5 px `grafito` y marco interior fino a 8 px. A la derecha (debajo en móvil), su **rótulo**: el mueble, las medidas en cifras condensadas grandes ("ancho × fondo × alto" debajo), el interruptor "Comparar con una puerta" y los tamaños como botones de radio, cada uno con su medida (es el único selector de tamaño de la ficha: en la columna de datos las medidas van en texto, con un enlace al plano; D-41).
   - **Dibujo:** la **silueta del tipo de mueble** (D-34) hecha de piezas con los tres lavados de §3; la **envolvente** (la caja que miden las cotas) en línea punteada fina.
   - **Jerarquía de trazos** (en px de pantalla, `vector-effect: non-scaling-stroke`): piezas 1,25 · cotas 1 en `tiza` · líneas auxiliares 0,75 · remates oblicuos de 2 px en los extremos de cada cota.
   - **Cifras:** condensadas en peso 600 con "cm" más pequeño; unos 16 px en móvil y hasta ~30 px en escritorio (el dibujo escala, los trazos no).
   - **Escala humana:** una **escala gráfica** (0–50–100 cm, "escala del frente") siempre visible. La **puerta de 210 cm** es opcional: un interruptor apagado al inicio, porque achica los muebles anchos.
   - Todos los tamaños de un mueble comparten escala (`fitTo`): el dibujo crece y se encoge de verdad.
   - Accesible: `role="img"` con su descripción ("180 cm de ancho, 90 de fondo y 76 de alto") y las medidas también en texto en el rótulo.
+- **La lámina en la ficha (v2.3, D-44): dos vistas en una hoja.** La vista de frente y la planta **"Espacio que necesitas"**, con un solo rótulo. En el escritorio ancho (≥ 1280 px) las vistas van lado a lado y el rótulo corre a lo largo del borde inferior, como en una lámina real (Mueble · Medidas · Madera · Tamaño; abajo, la puerta y la nota); por debajo, las vistas una sobre otra con el rótulo a la derecha; en el celular, frente, rótulo y planta. El dibujo de frente se centra en su panel y ocupa casi todo su ancho.
+  - **El mueble se pinta con la madera elegida:** la veta bajo un lavado claro, como lápiz de color sobre el papel (más claro arriba, más oscuro de lado). La elige la misma selección de madera de la página: el rótulo trae las muestras como `<label for>` de los mismos radios, con la frase "Elige una madera y mira cómo queda tu mueble.", así el visitante ve el cambio junto al dibujo. Los radios ocultos van fijos a la pantalla para que tocar una muestra del rótulo no haga saltar la página.
+  - **"Espacio que necesitas":** título (24) y la frase "Para usarlo cómodo necesitas un espacio de **360 × 270 cm** (ancho × fondo), con 90 cm alrededor para correr las sillas y pasar.". La planta muestra el mueble desde arriba, la pared del fondo (si va contra la pared), el espacio libre rayado en `tiza` con sus centímetros **escritos dentro** de cada zona y, desde cierto ancho del dibujo, para qué sirve ("para correr las sillas y pasar"); las cotas del total arriba y a la derecha. Sin leyenda aparte. Cambia con el tamaño elegido.
+  - **Estilo de dibujo técnico:** cotas encadenadas (el total y, debajo, las partes del frente, como el ancho de cada puerta) y notas con línea de llamada ("puerta", "cajón", "entrepaño"). **En el celular solo lo esencial:** las cotas principales; las cotas encadenadas y las notas aparecen desde que el dibujo mide unos 26 rem.
+- **Preguntas por mueble (v2.3):** al final de la ficha, `<details>` sin JavaScript, con una línea gruesa arriba y separadores `linea`; el "+" en `tiza` gira a "×" al abrir. Se generan desde los datos del mueble (`CONTENIDO.md` §7).
+- **Categorías como dibujos (v2.3):** franja con un mueble por categoría (el destacado, o el más alto), dibujados con el mismo `measure-plan.ts` y a una sola escala, sobre una línea de piso; nombre y número de muebles debajo. "Todo" muestra el total en cifras condensadas grandes. La actual: fondo `papel`, dibujo y nombre en `tiza` y una línea `tiza` de 3 px abajo. Debajo, una escala gráfica de 1 m.
+- **Cota de la tarjeta (v2.3):** bajo la foto, una línea `tiza` de borde a borde con remates oblicuos y el ancho del mueble en cifras condensadas ("180–220 cm" si tiene varios tamaños). Decorativa para los lectores de pantalla, que leen el ancho en texto.
+- **"¿Me cabe?" (hasta la v2.2; desde D-44 se replantea para A medida en el B6), una segunda lámina en planta:** el mismo papel y el mismo marco que el plano. El dibujo es la **vista desde arriba**: paredes como bandas gruesas `grafito` (como en un plano de arquitectura; sin fondo, las paredes laterales terminan en una línea de corte), el mueble con su silueta y el lavado de arriba, el **espacio libre recomendado** rayado en `tiza` con sus centímetros, y las cotas del espacio en `tiza`. Si no cabe, el mueble atraviesa la pared, lo que sobra va con rayado cruzado `grafito` y una cota `grafito` da la medida del mueble. El rótulo lleva el título, una frase de ayuda, los campos "Ancho del espacio" (con "De pared a pared, donde va el mueble") y "Fondo del espacio (opcional)" con "cm" dentro del campo, el botón "Comprobar" (borde `grafito`, fondo `papel`, porque la acción principal de la página sigue siendo cotizar) y el resultado. Antes de escribir, muestra el espacio que necesita el mueble en cifras grandes. **Los tres resultados se distinguen por la forma del ícono, no solo por el color:** círculo `tiza` lleno con ✓ (cabe con holgura), círculo `tiza` de contorno con una raya (cabe justo) y cuadrado `grafito` con ✕ (no cabe); no se agrega ningún color. En el celular, el formulario y el resultado van antes del dibujo.
 - **Nota "De ejemplo":** texto pequeño en `grafito-suave` con un borde izquierdo de 2 px en `tiza`, en testimonios y trabajos.
 - **WhatsApp flotante:** círculo `#128C7E` de 56 px con el ícono de Simple Icons y `aria-label`, abajo a la derecha respetando el área segura. La página reserva espacio al final para que nunca tape el último contenido. En la ficha del celular no flota: va dentro de la barra fija.
 
@@ -193,6 +246,16 @@ La skill frontend-design advierte que los diseños hechos por IA tienden a repet
 | Muestras de madera en círculos | Genérico | Rectángulos, como las muestras reales |
 | Sin un elemento propio | Nada para recordar | El **plano de medidas**, útil para comprar y único del nicho |
 | Animaciones sin definir | Riesgo de "todo aparece al hacer scroll" | Un solo momento (la cota de la portada) + movimiento solo en respuesta a acciones |
+
+**v2.3 (12-dic, ronda de diseño del B4; D-44).** La revisión en el celular y en el PC mostró que el sitio funcionaba pero "se veía muy simple y no transmitía lo que el taller es capaz de hacer":
+
+| v2.2 | Problema | v2.3 |
+|---|---|---|
+| El plano del taller solo dentro del plano | Catálogo y ficha genéricos | Categorías como dibujos a escala, cota bajo cada tarjeta, rótulos de grupo y de detalles |
+| Muestras de madera de color liso | No vendían la madera | Tablilla y muestras con la veta real; el plano se pinta con la madera elegida |
+| "¿Me cabe?" con campos en la ficha | Aporta poco con tamaños fijos | "Espacio que necesitas" fijo, con las medidas sobre el dibujo; la herramienta pasa a A medida, al revés |
+| Descripción después del plano; hueco bajo la galería en el PC | No vendía en orden y se veía desordenado | Dos columnas: galería y "El mueble" a la izquierda, datos fijos (si caben) a la derecha; luego lámina y preguntas |
+| Sin ancho máximo en la ficha; "El mueble" no alineado con la galería | En pantallas grandes la foto se estiraba y el contenido se descuadraba | Ficha en la columna de 1200 px, centrada; todo empieza en el mismo borde |
 
 **v2.1 (6-dic, segunda ronda; D-36).** La muestra de la ficha completa mostró que el diseño era correcto pero tímido:
 

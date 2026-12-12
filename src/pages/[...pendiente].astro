@@ -2,8 +2,8 @@
 /**
  * TEMPORARY (B3): the sections of the menu that do not exist yet, so its
  * links work and the link checker (lychee) passes. Each block removes its
- * route when it builds the real page: B4 catalogo, B5 cotizar, B6 a-medida
- * and taller. If one is forgotten, the real page and this one share a URL
+ * route when it builds the real page: B5 cotizar, B6 a-medida and taller
+ * (B4 already removed catalogo). If one is forgotten, the real page and this one share a URL
  * and the build fails (prerenderConflictBehavior: 'error').
  */
 import type { GetStaticPaths } from 'astro';
@@ -12,10 +12,6 @@ import Button from '../components/ui/Button.astro';
 import type { NavId } from '../components/layout/navigation';
 
 export const getStaticPaths = (() => [
-  {
-    params: { pendiente: 'catalogo' },
-    props: { title: 'Catálogo', current: 'catalogo' },
-  },
   { params: { pendiente: 'cotizar' }, props: { title: 'Cotizar' } },
   {
     params: { pendiente: 'a-medida' },

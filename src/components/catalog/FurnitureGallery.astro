@@ -1,11 +1,14 @@
 ---
 /**
- * Photos of a piece (DISENO.md §5 and §7): the main image, its caption by
- * origin (D-35) and thumbnails. In B3 it is markup only: the first image is
- * shown and the thumbnails are not interactive yet; B4 adds the switching.
+ * Photos of a piece (DISENO.md §5 and §7): a strip of images that slides
+ * with a finger (scroll-snap), each with its caption by origin (D-35), and
+ * thumbnails with "1 de 3" below. The thumbnails are links to each image,
+ * so without JavaScript they still work; a small script slides the strip
+ * without jumping the page and keeps the thumbnail and the counter in line
+ * (D-41).
  *
- * On desktop (`tall`), the photo takes almost the whole height of the
- * screen, with a gentle crop instead of an empty band below it.
+ * On desktop (`tall`, the piece page), the photo is cropped to 4:3 so it
+ * has more presence next to the data column.
  */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
@@ -13,53 +16,157 @@ import { imageCaption, type FurnitureImage } from '../../domain/catalog';
 
 interface Props {
   images: readonly FurnitureImage<ImageMetadata>[];
-  /** Name of the piece, for the label of the thumbnails. */
+  /** Name of the piece, for the labels. */
   name: string;
   tall?: boolean;
 }
 
 const { images, name, tall = false } = Astro.props;
-const [first] = images;
-if (!first) throw new Error(`${name}: needs at least one image`);
+if (images.length === 0) throw new Error(`${name}: needs at least one image`);
+const many = images.length > 1;
 ---
 
-<figure class:list={['gallery', { tall }]}>
-  <Image
-    src={first.src}
-    alt={first.alt}
-    widths={[480, 800, 1200, 1600, 2000]}
-    sizes="(min-width: 64rem) 66vw, 100vw"
-    loading="eager"
-    fetchpriority="high"
-    class="main"
-  />
-  <figcaption class="px-page pt-2.5 text-sm text-grafito-suave lg:pr-0">
-    {imageCaption(first.source)}
-  </figcaption>
-  {images.length > 1 && (
-    <ul class="thumbs px-page lg:pr-0" aria-label={`Imágenes de ${name}`}>
-      {images.map((image, index) => (
-        <li>
-          <Image
-            src={image.src}
-            alt=""
-            width={160}
-            height={107}
-            fit="cover"
-            class:list={['thumb', { current: index === 0 }]}
-          />
-        </li>
-      ))}
-      <li class="count font-figures" aria-hidden="true">
-        1 de {images.length}
-      </li>
-    </ul>
+<div class:list={['gallery', { tall }]} data-gallery>
+  {/* A region that scrolls must take the keyboard focus, so its images can
+      be slid with the arrow keys (WCAG 2.1.1; axe: scrollable-region-focusable). */}
+  {/* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex */}
+  <div
+    class="strip"
+    tabindex={many ? 0 : undefined}
+    role={many ? 'region' : undefined}
+    aria-label={many ? `Imágenes de ${name}` : undefined}
+    data-strip
+  >
+    {/* eslint-enable astro/jsx-a11y/no-noninteractive-tabindex */}
+    {images.map((image, index) => (
+      <figure class="slide" id={`imagen-${index + 1}`} data-slide>
+        <Image
+          src={image.src}
+          alt={image.alt}
+          widths={[480, 800, 1200, 1600, 2000]}
+          sizes="(min-width: 75rem) 47rem, (min-width: 64rem) 60vw, 100vw"
+          loading={index === 0 ? 'eager' : 'lazy'}
+          fetchpriority={index === 0 ? 'high' : undefined}
+          class="main"
+        />
+        <figcaption class="px-page pt-2.5 text-sm text-grafito-suave lg:px-0">
+          {imageCaption(image.source)}
+          {many && (
+            <span class="sr-only">
+              , imagen {index + 1} de {images.length}
+            </span>
+          )}
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+  {many && (
+    <div class="thumbs px-page lg:px-0">
+      <ul class="thumb-list">
+        {images.map((image, index) => (
+          <li>
+            <a
+              href={`#imagen-${index + 1}`}
+              class="thumb-link"
+              aria-label={`Ver la imagen ${index + 1} de ${images.length}`}
+              aria-current={index === 0 ? 'true' : undefined}
+              data-thumb={index}
+            >
+              <Image
+                src={image.src}
+                alt=""
+                width={160}
+                height={107}
+                fit="cover"
+                class="thumb"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="count font-figures" aria-hidden="true">
+        <span data-count>1</span> de {images.length}
+      </p>
+    </div>
   )}
-</figure>
+</div>
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const gallery of document.querySelectorAll<HTMLElement>(
+    '[data-gallery]',
+  )) {
+    const strip = gallery.querySelector<HTMLElement>('[data-strip]');
+    const slides = [...gallery.querySelectorAll<HTMLElement>('[data-slide]')];
+    const thumbs = [
+      ...gallery.querySelectorAll<HTMLAnchorElement>('[data-thumb]'),
+    ];
+    const count = gallery.querySelector<HTMLElement>('[data-count]');
+    if (!strip || slides.length < 2) continue;
+
+    const show = (index: number) => {
+      thumbs.forEach((thumb, i) => {
+        if (i === index) thumb.setAttribute('aria-current', 'true');
+        else thumb.removeAttribute('aria-current');
+      });
+      if (count) count.textContent = String(index + 1);
+    };
+
+    // Slide the strip only (no jump of the page, no change of the URL).
+    thumbs.forEach((thumb, index) => {
+      thumb.addEventListener('click', (event) => {
+        const slide = slides[index];
+        if (!slide) return;
+        event.preventDefault();
+        strip.scrollTo({
+          left: slide.offsetLeft - strip.offsetLeft,
+          behavior: reduceMotion.matches ? 'auto' : 'smooth',
+        });
+        show(index);
+      });
+    });
+
+    // The image that fills most of the strip is the current one.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            show(slides.indexOf(entry.target as HTMLElement));
+          }
+        }
+      },
+      { root: strip, threshold: 0.6 },
+    );
+    for (const slide of slides) observer.observe(slide);
+  }
+</script>
 
 <style>
-  .gallery {
+  /* `relative` keeps the hidden "imagen 2 de 3" text (sr-only is absolute)
+     inside the strip; otherwise it escapes the scroll box and makes the
+     whole page wider than a phone. */
+  .strip {
+    position: relative;
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .strip:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .slide {
+    flex: 0 0 100%;
     margin: 0;
+    scroll-snap-align: start;
   }
 
   .main {
@@ -68,41 +175,58 @@ if (!first) throw new Error(`${name}: needs at least one image`);
     height: auto;
     aspect-ratio: 3 / 2;
     object-fit: cover;
+    background: var(--color-aserrin);
   }
 
   .thumbs {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    margin: 0.75rem 0 0;
+    margin-top: 0.75rem;
+  }
+
+  .thumb-list {
+    display: flex;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
     list-style: none;
+  }
+
+  .thumb-link {
+    display: block;
+    outline-offset: 3px;
   }
 
   .thumb {
     display: block;
-    width: 5rem;
+    width: 4.5rem;
     height: auto;
     aspect-ratio: 3 / 2;
     object-fit: cover;
     outline: 1px solid var(--color-linea);
   }
 
-  .thumb.current {
+  .thumb-link:hover .thumb {
+    outline-color: var(--color-grafito-suave);
+  }
+
+  .thumb-link[aria-current='true'] .thumb {
     outline: 2px solid var(--color-tiza);
     outline-offset: 3px;
   }
 
   .count {
-    margin-left: 0.5rem;
+    margin: 0 0 0 0.5rem;
     color: var(--color-grafito-suave);
     font-size: 0.9375rem;
   }
 
   @media (width >= 64rem) {
-    /* Almost the whole screen, minus the header and the thumbnails. */
+    /* The piece page: the photos share the page's column with the data,
+       so a taller 4:3 crop gives them more presence. */
     .tall .main {
-      aspect-ratio: auto;
-      height: max(32rem, calc(100svh - 12rem));
+      aspect-ratio: 4 / 3;
     }
 
     .thumb {

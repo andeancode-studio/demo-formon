@@ -2,7 +2,15 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 // Every page that exists in this block, plus one that does not (the 404).
-const PAGES = ['/', '/privacidad', '/catalogo', '/cotizar', '/no-existe'];
+const PAGES = [
+  '/',
+  '/privacidad',
+  '/catalogo',
+  '/catalogo/comedores',
+  '/catalogo/comedores/comedor-clasico',
+  '/cotizar',
+  '/no-existe',
+];
 
 for (const path of PAGES) {
   test(`${path} no tiene errores de accesibilidad (axe)`, async ({ page }) => {

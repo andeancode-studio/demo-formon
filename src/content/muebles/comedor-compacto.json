@@ -34,9 +34,10 @@
   },
   "images": [
     {
-      "src": "../../assets/placeholders/comedores.webp",
-      "alt": "Dibujo provisional de una mesa con dos sillas, mientras llega la foto del comedor compacto.",
-      "source": "placeholder"
+      "src": "../../assets/muebles/comedor-compacto-1.jpg",
+      "alt": "Comedor de cuatro puestos en madera clara, con una mesa pequeña y sillas de respaldo de travesaños, junto a una cocina de paredes blancas.",
+      "source": "generated",
+      "wood": "pino-patula"
     }
   ],
   "featured": false

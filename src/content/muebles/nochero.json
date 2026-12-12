@@ -38,9 +38,10 @@
   },
   "images": [
     {
-      "src": "../../assets/placeholders/alcobas.webp",
-      "alt": "Dibujo provisional de una cama con cabecero de listones, mientras llega la foto del nochero.",
-      "source": "placeholder"
+      "src": "../../assets/muebles/nochero-1.jpg",
+      "alt": "Nochero de madera clara con dos cajones, junto a una cama con cabecero de listones.",
+      "source": "generated",
+      "wood": "pino-patula"
     }
   ],
   "featured": false

@@ -1,0 +1,48 @@
+---
+/** /catalogo/[categoria] (RF-01): the pieces of one category. */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CatalogBrowser from '../../../components/catalog/CatalogBrowser.astro';
+import { getAllFurniture } from '../../../data/catalog-repository';
+import { CATEGORIES, type Category } from '../../../domain/catalog';
+
+export const getStaticPaths = (() =>
+  CATEGORIES.map((category) => ({
+    params: { categoria: category.id },
+    props: { category },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  category: Category;
+}
+
+const { category } = Astro.props;
+const all = await getAllFurniture();
+const pieces = all.filter((furniture) => furniture.category === category.id);
+---
+
+<BaseLayout
+  title={`${category.name} en madera maciza | Formón`}
+  description={`${category.description}. Hechos a mano en El Retiro, en la madera y el tamaño que necesitas.`}
+  current="catalogo"
+>
+  <div class="pt-12 pb-24 md:pt-20 md:pb-32">
+    <div class="px-page">
+      <p class="m-0 text-[0.9375rem]">
+        <a href="/catalogo">Catálogo</a>
+      </p>
+      <h1 class="font-heading mt-3 mb-0 text-h1 md:text-h1-lg">
+        {category.name}
+      </h1>
+      <p class="mt-5 mb-10 max-w-[44ch] text-lead md:text-lead-lg">
+        {category.description}.
+      </p>
+    </div>
+    <CatalogBrowser
+      categories={CATEGORIES}
+      all={all}
+      groups={[{ category, pieces }]}
+      current={category.id}
+    />
+  </div>
+</BaseLayout>

@@ -40,9 +40,10 @@
   },
   "images": [
     {
-      "src": "../../assets/placeholders/auxiliares.webp",
-      "alt": "Dibujo provisional de una banca, mientras llega la foto de los butacos de barra.",
-      "source": "placeholder"
+      "src": "../../assets/muebles/butacos-barra-1.jpg",
+      "alt": "Dos butacos altos de madera clara, con travesaños entre las patas, frente a una barra de cocina blanca.",
+      "source": "generated",
+      "wood": "pino-patula"
     }
   ],
   "featured": false

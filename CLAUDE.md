@@ -48,7 +48,7 @@ pnpm verify       # lint → check → test → build → test:e2e (debe pasar a
 - `src/components/`: presentación. Las islas Preact están en `components/islands/`, reciben props serializables y usan `domain/`. Nada de `fetch`.
 - `src/pages/`: solo componen. Sin lógica de negocio.
 - Prefiere HTML y CSS sin JavaScript. Usa una isla solo si hace falta interactividad real.
-- La geometría del plano de medidas se calcula en `domain/measure-plan.ts` (pura, con pruebas) y la dibujan `MeasurePlan.astro` y las islas.
+- La geometría del plano de medidas se calcula en `domain/measure-plan.ts` (pura, con pruebas) y la dibuja `components/plan/MeasurePlan.tsx`, estático o dentro de una isla (D-41).
 
 ## Convenciones
 - **Idioma:** identificadores, archivos y comentarios de código en **inglés**. Textos visibles, rutas (`/catalogo`, `/cotizar`), commits, PR y documentación en **español**.

@@ -1,0 +1,266 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** The cards on screen (the filter hides the others with CSS). */
+const visibleCards = (page: Page) => page.locator('[data-woods]:visible');
+
+/** The wood options are radios inside labels; the label is what gets clicked. */
+const chooseWood = (page: Page, name: string) =>
+  page
+    .getByRole('group', { name: 'Madera' })
+    .getByText(name, { exact: true })
+    .click();
+
+/**
+ * Opens a piece page and waits until the plan island is awake: it loads
+ * when it scrolls into view (client:visible), and Astro removes the `ssr`
+ * attribute once Preact has taken over.
+ */
+async function openPlan(page: Page, url: string) {
+  await page.goto(url);
+  await page.locator('#plano').scrollIntoViewIfNeeded();
+  await expect(page.locator('#plano astro-island')).not.toHaveAttribute('ssr');
+}
+
+test.describe('catálogo (RF-01)', () => {
+  test('/catalogo muestra los 16 muebles agrupados por categoría', async ({
+    page,
+  }) => {
+    await page.goto('/catalogo');
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Catálogo' }),
+    ).toBeVisible();
+    await expect(visibleCards(page)).toHaveCount(16);
+    for (const name of ['Comedores', 'Salas', 'Alcobas', 'Auxiliares']) {
+      await expect(
+        page.getByRole('heading', { level: 2, name, exact: true }),
+      ).toBeVisible();
+    }
+  });
+
+  test('una categoría muestra solo sus muebles', async ({ page }) => {
+    await page.goto('/catalogo');
+    await page
+      .getByRole('navigation', { name: 'Categorías' })
+      .getByRole('link', { name: 'Comedores' })
+      .click();
+
+    await expect(page).toHaveURL('/catalogo/comedores');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Comedores' }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Categorías' })
+        .getByRole('link', { name: 'Comedores' }),
+    ).toHaveAttribute('aria-current', 'page');
+    await expect(visibleCards(page)).toHaveCount(4);
+    await expect(
+      page.getByRole('link', { name: 'Poltrona de descanso' }),
+    ).toHaveCount(0);
+  });
+});
+
+test.describe('filtro por madera (RF-02)', () => {
+  test('oculta los muebles que no se hacen en esa madera y lo anuncia', async ({
+    page,
+  }) => {
+    await page.goto('/catalogo');
+    await chooseWood(page, 'Cedro');
+
+    await expect(visibleCards(page)).toHaveCount(11);
+    await expect(
+      page.getByRole('link', { name: 'Comedor compacto 4 puestos' }),
+    ).toBeHidden();
+    await expect(page.getByText('Se ven 11 muebles en Cedro.')).toBeVisible();
+    await expect(page).toHaveURL('/catalogo?madera=cedro');
+    // The title block of each category counts what it shows.
+    await expect(
+      page.locator('[data-category="comedores"] [data-group-count]'),
+    ).toHaveText('3 muebles');
+
+    await chooseWood(page, 'Todas');
+    await expect(visibleCards(page)).toHaveCount(16);
+    await expect(page).toHaveURL('/catalogo');
+  });
+
+  test('llega elegido desde ?madera= y lo conserva al cambiar de categoría', async ({
+    page,
+  }) => {
+    await page.goto('/catalogo?madera=cedro');
+
+    await expect(
+      page.getByRole('radio', { name: 'Cedro', exact: true }),
+    ).toBeChecked();
+    await expect(visibleCards(page)).toHaveCount(11);
+
+    await page
+      .getByRole('navigation', { name: 'Categorías' })
+      .getByRole('link', { name: 'Auxiliares' })
+      .click();
+    await expect(page).toHaveURL('/catalogo/auxiliares?madera=cedro');
+    await expect(visibleCards(page)).toHaveCount(1);
+    await expect(
+      page.getByRole('link', { name: 'Consola de pasillo' }),
+    ).toBeVisible();
+  });
+
+  test.describe('sin JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('el filtro sigue funcionando con solo CSS', async ({ page }) => {
+      await page.goto('/catalogo');
+      await chooseWood(page, 'Cedro');
+
+      await expect(visibleCards(page)).toHaveCount(11);
+    });
+  });
+});
+
+test.describe('ficha del mueble (RF-03, RF-04)', () => {
+  test('de la tarjeta a la ficha, y de la ficha al cotizador', async ({
+    page,
+  }) => {
+    await page.goto('/catalogo');
+    await page.getByRole('link', { name: 'Aparador' }).click();
+
+    await expect(page).toHaveURL('/catalogo/comedores/aparador');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Aparador' }),
+    ).toBeVisible();
+    // The desktop button or the phone bar: only one of them is shown.
+    await expect(
+      page.getByRole('link', { name: 'Cotizar este mueble' }),
+    ).toHaveAttribute('href', '/cotizar?mueble=aparador');
+  });
+
+  test('publica los datos del producto en JSON-LD', async ({ page }) => {
+    await page.goto('/catalogo/comedores/aparador');
+
+    const blocks = await page
+      .locator('script[type="application/ld+json"]')
+      .allTextContents();
+    const product = blocks
+      .map((text) => JSON.parse(text) as { '@type'?: string; sku?: string })
+      .find((data) => data['@type'] === 'Product');
+    expect(product?.sku).toBe('aparador');
+  });
+
+  test('las miniaturas cambian la imagen de la galería', async ({ page }) => {
+    await page.goto('/catalogo/comedores/comedor-clasico');
+
+    const second = page.getByRole('link', { name: 'Ver la imagen 2 de 3' });
+    await second.focus();
+    await page.keyboard.press('Enter');
+
+    await expect(second).toHaveAttribute('aria-current', 'true');
+    await expect(
+      page.getByRole('link', { name: 'Ver la imagen 1 de 3' }),
+    ).not.toHaveAttribute('aria-current');
+  });
+
+  test('el selector de tamaño redibuja el plano', async ({ page }) => {
+    await openPlan(page, '/catalogo/comedores/comedor-clasico');
+    const plan = page.locator('#plano');
+
+    await expect(plan.getByRole('img', { name: /^Plano de/ })).toHaveAttribute(
+      'aria-label',
+      /180/,
+    );
+    await plan.getByRole('radio', { name: /^8 puestos/ }).check();
+    await expect(plan.getByRole('img', { name: /^Plano de/ })).toHaveAttribute(
+      'aria-label',
+      /220/,
+    );
+  });
+});
+
+test.describe('madera y preguntas de la ficha', () => {
+  const URL = '/catalogo/comedores/comedor-clasico';
+
+  test('abre con la madera que se ve en la imagen principal', async ({
+    page,
+  }) => {
+    const woods = page.getByRole('group', { name: 'Madera' });
+    await page.goto('/catalogo/comedores/aparador');
+    await expect(woods.getByRole('radio', { name: 'Cedro' })).toBeChecked();
+    await page.goto(URL);
+    await expect(
+      woods.getByRole('radio', { name: 'Nogal cafetero' }),
+    ).toBeChecked();
+  });
+
+  test('las muestras del rótulo eligen la madera sin mover la página', async ({
+    page,
+  }) => {
+    await openPlan(page, URL);
+    const sample = page.locator('#plano').getByText('Cedro', { exact: true });
+    await sample.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => window.scrollY);
+
+    await sample.click();
+
+    await expect(page.getByRole('radio', { name: 'Cedro' })).toBeChecked();
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
+  test('las preguntas se abren y responden con los datos del mueble', async ({
+    page,
+  }) => {
+    await page.goto(URL);
+    const faq = page.getByRole('region', {
+      name: 'Preguntas sobre este mueble',
+    });
+    const question = faq.getByText('¿Cuánto tarda en estar listo?');
+
+    await question.click();
+
+    await expect(faq.getByText(/^De 4 a 6 semanas, desde que/)).toBeVisible();
+  });
+
+  test.describe('en un portátil de 1366 × 768', () => {
+    test.use({ viewport: { width: 1366, height: 768 } });
+    test.skip(({ isMobile }) => isMobile, 'Solo escritorio');
+
+    test('"Cotizar este mueble" se ve sin desplazarse', async ({ page }) => {
+      await page.goto(URL);
+      await expect(
+        page.getByRole('link', { name: 'Cotizar este mueble' }),
+      ).toBeInViewport({ ratio: 1 });
+    });
+  });
+});
+
+test.describe('espacio que necesitas (RF-13)', () => {
+  const URL = '/catalogo/comedores/comedor-clasico';
+
+  test('dice el espacio total y cambia con el tamaño', async ({ page }) => {
+    await openPlan(page, URL);
+    const block = page.getByRole('region', { name: 'Espacio que necesitas' });
+
+    await expect(block).toContainText(
+      'Para usarlo cómodo necesitas un espacio de 360 × 270 cm',
+    );
+    await expect(
+      block.getByRole('img', { name: /^Vista desde arriba/ }),
+    ).toHaveAttribute('aria-label', /360 × 270 cm/);
+
+    // 8 puestos: 220 × 100 cm, with 90 cm all around.
+    await page
+      .locator('#plano')
+      .getByRole('radio', { name: /^8 puestos/ })
+      .check();
+    await expect(block).toContainText('400 × 280 cm');
+  });
+
+  test.describe('sin JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('se ve igual, con el tamaño de entrada', async ({ page }) => {
+      await page.goto(URL);
+      await expect(
+        page.getByRole('region', { name: 'Espacio que necesitas' }),
+      ).toContainText('360 × 270 cm');
+    });
+  });
+});

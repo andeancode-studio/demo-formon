@@ -1,0 +1,163 @@
+---
+/**
+ * A piece in the catalog grid (DISENO.md §5): photo, name, wood samples and
+ * price, separated by white space. No boxes, no shadows. `data-woods` lets
+ * the wood filter hide the pieces that are not made in the chosen wood.
+ */
+import { Image } from 'astro:assets';
+import type { CatalogFurniture } from '../../data/catalog-repository';
+import {
+  getFurniturePath,
+  getLowestPriceFrom,
+  getWood,
+} from '../../domain/catalog';
+import { PRICE_ON_REQUEST, formatCop } from '../../domain/money';
+import WoodSwatch from '../ui/WoodSwatch.astro';
+
+interface Props {
+  furniture: CatalogFurniture;
+  /** The first cards of the page load first (above the fold). */
+  eager?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { furniture, eager = false, headingLevel = 'h3' } = Astro.props;
+const [cover] = furniture.images;
+if (!cover) throw new Error(`${furniture.slug}: needs an image`);
+const price = getLowestPriceFrom(furniture);
+const woods = furniture.woods.map((option) => getWood(option.wood));
+const Heading = headingLevel;
+// The dimension line under the photo: the width of the piece, or the range
+// of widths when it comes in several sizes.
+const widths = furniture.sizes.map((size) => size.widthCm);
+const narrowest = Math.min(...widths);
+const widest = Math.max(...widths);
+const widthText =
+  narrowest === widest ? `${widest} cm` : `${narrowest}–${widest} cm`;
+const widthLabel =
+  narrowest === widest
+    ? `${widest} cm de ancho`
+    : `De ${narrowest} a ${widest} cm de ancho`;
+---
+
+<li class="card" data-woods={woods.map((wood) => wood.id).join(' ')}>
+  <a href={getFurniturePath(furniture)} class="link">
+    <Image
+      src={cover.src}
+      alt=""
+      widths={[320, 480, 640, 800]}
+      sizes="(min-width: 64rem) 18rem, (min-width: 48rem) 30vw, 46vw"
+      loading={eager ? 'eager' : 'lazy'}
+      class="photo"
+    />
+    <span class="cota" aria-hidden="true">
+      <span class="cota-figure font-figures">{widthText}</span>
+    </span>
+    <Heading class="name">{furniture.name}</Heading>
+  </a>
+  <p class="woods">
+    <span class="sr-only">
+      {widthLabel}. Maderas: {woods.map((wood) => wood.name).join(', ')}.
+    </span>
+    {woods.map((wood) => (
+      <WoodSwatch wood={wood} size="sm" />
+    ))}
+  </p>
+  <p class="price font-figures">
+    {price === null ? PRICE_ON_REQUEST : `Desde ${formatCop(price)}`}
+  </p>
+</li>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--color-aserrin);
+  }
+
+  /* A dimension line across the photo, as on a drawing: tiza line, oblique
+     ticks at both ends and the figure in a gap in the middle. */
+  .cota {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin-top: 0.375rem;
+    background:
+      linear-gradient(var(--color-tiza), var(--color-tiza)) center / 100% 1px
+        no-repeat,
+      linear-gradient(
+          135deg,
+          transparent 45%,
+          var(--color-tiza) 45% 55%,
+          transparent 55%
+        )
+        left center / 9px 9px no-repeat,
+      linear-gradient(
+          135deg,
+          transparent 45%,
+          var(--color-tiza) 45% 55%,
+          transparent 55%
+        )
+        right center / 9px 9px no-repeat;
+  }
+
+  .cota-figure {
+    padding: 0 0.375rem;
+    background: var(--color-plano);
+    color: var(--color-tiza);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .name {
+    margin: 0.375rem 0 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .link:hover .name {
+    color: var(--color-tiza);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .link:focus-visible {
+    outline-offset: 4px;
+  }
+
+  .woods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0.5rem 0 0;
+  }
+
+  .price {
+    margin: 0.375rem 0 0;
+    color: var(--color-grafito-suave);
+    font-size: 1.0625rem;
+  }
+
+  @media (width >= 48rem) {
+    .name {
+      font-size: 1.1875rem;
+    }
+  }
+</style>

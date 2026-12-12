@@ -3,6 +3,7 @@ import type { Dimensions } from './catalog';
 import {
   SHAPE_IDS,
   buildShape,
+  describeFront,
   isShapeId,
   type ShapeId,
   type ShapePart,
@@ -80,19 +81,106 @@ describe('buildShape', () => {
   });
 
   it('gives a cabinet one door per ~50 cm of width', () => {
-    // 3 doors: 2 dividers, a frame of 4 lines and 3 knobs.
+    // Each door: its outline (4 lines) and a knob.
     const threeDoors = buildShape('cabinet', {
       widthCm: 150,
       depthCm: 60,
       heightCm: 200,
     });
-    expect(lineCount(threeDoors)).toBe(2 + 4 + 3);
+    expect(lineCount(threeDoors)).toBe(3 * (4 + 1));
     const twoDoors = buildShape('cabinet', {
       widthCm: 100,
       depthCm: 60,
       heightCm: 200,
     });
-    expect(lineCount(twoDoors)).toBe(1 + 4 + 2);
+    expect(lineCount(twoDoors)).toBe(2 * (4 + 1));
+  });
+
+  describe('front of a cabinet (D-42)', () => {
+    const sideboard = { widthCm: 160, depthCm: 45, heightCm: 85 };
+    const tvUnit = { widthCm: 160, depthCm: 45, heightCm: 55 };
+    // The knob is the last line of a door (after its outline).
+    const knobX = (part: ShapePart) => {
+      const knob = part.lines?.at(-1);
+      if (!knob) throw new Error('no knob');
+      return knob.x1;
+    };
+    const bodyColumns = (parts: readonly ShapePart[], height: number) =>
+      parts.filter((part) => part.z > 0 && part.height > height * 0.5);
+
+    it('draws two doors and a column of three drawers (the sideboard)', () => {
+      const parts = buildShape('cabinet', sideboard, {
+        front: ['door', 'door', { drawers: 3 }],
+      });
+      const [left, right, drawers] = bodyColumns(parts, 85);
+      if (!left || !right || !drawers) throw new Error('missing columns');
+      // Three columns of the same width.
+      expect(left.width).toBeCloseTo(160 / 3);
+      expect(drawers.x).toBeCloseTo((160 * 2) / 3);
+      // The pair of doors opens from the middle: the knobs meet.
+      expect(knobX(left)).toBeGreaterThan(left.width / 2);
+      expect(knobX(right)).toBeLessThan(right.width / 2);
+      // Drawers: outline, 2 dividers and one handle each (narrow column).
+      expect(drawers.lines).toHaveLength(4 + 2 + 3);
+    });
+
+    it('draws an open niche between two doors (the TV unit)', () => {
+      const parts = buildShape('cabinet', tvUnit, {
+        front: ['door', 'open', 'door'],
+      });
+      const doors = parts.filter((part) => (part.lines?.length ?? 0) > 0);
+      expect(doors).toHaveLength(2);
+      const [left, right] = doors;
+      if (!left || !right) throw new Error('missing doors');
+      // Single doors have the knob on the side nearer the center.
+      expect(knobX(left)).toBeGreaterThan(left.width / 2);
+      expect(knobX(right)).toBeLessThan(right.width / 2);
+      // The niche has a back panel at the back and a shelf at mid height.
+      const niche = parts.filter(
+        (part) => part.x > left.x + left.width - 1e-9 && part.x < right.x,
+      );
+      expect(niche.some((part) => part.y + part.depth === 45)).toBe(true);
+      const shelf = niche.find(
+        (part) => part.width > part.height && part.z > 20,
+      );
+      expect(shelf).toBeDefined();
+    });
+
+    it('keeps every column inside the envelope at extreme sizes', () => {
+      const front = [
+        'open',
+        { drawers: 8 },
+        'door',
+        'open',
+        'door',
+        'door',
+      ] as const;
+      for (const dims of EXTREMES) {
+        for (const part of buildShape('cabinet', dims, { front })) {
+          expectInsideEnvelope(part, dims);
+        }
+      }
+    });
+
+    it('ignores an empty front and uses the doors per width', () => {
+      expect(buildShape('cabinet', sideboard, { front: [] })).toEqual(
+        buildShape('cabinet', sideboard),
+      );
+    });
+  });
+
+  it('adds a lower shelf between the legs of a table that has one', () => {
+    const coffee = { widthCm: 110, depthCm: 60, heightCm: 42 };
+    const plain = buildShape('table', coffee);
+    const withShelf = buildShape('table', coffee, { lowerShelf: true });
+    expect(withShelf).toHaveLength(plain.length + 1);
+    const shelf = withShelf.find((part) => !plain.includes(part));
+    for (const part of withShelf) expectInsideEnvelope(part, coffee);
+    const extra = withShelf.filter(
+      (part) => part.z > 0 && part.z < 15 && part.width > 50,
+    );
+    expect(extra).toHaveLength(1);
+    expect(shelf).toBeDefined();
   });
 
   it('gives a chest one drawer per ~20 cm of height, with two handles when wide', () => {
@@ -156,5 +244,57 @@ describe('isShapeId', () => {
     for (const shape of SHAPE_IDS) expect(isShapeId(shape)).toBe(true);
     expect(isShapeId('chair')).toBe(false);
     expect(isShapeId('')).toBe(false);
+  });
+});
+
+describe('describeFront', () => {
+  const size = { widthCm: 160, depthCm: 45, heightCm: 85 };
+
+  it('splits a cabinet front in whole cm that add up to the width', () => {
+    const { segments } = describeFront('cabinet', size, {
+      front: ['door', 'door', { drawers: 3 }],
+    });
+    expect(segments).toEqual([53, 53, 54]);
+    expect(segments.reduce((a, b) => a + b, 0)).toBe(160);
+  });
+
+  it('names the first door, niche and drawers of a cabinet', () => {
+    const { notes } = describeFront('cabinet', size, {
+      front: ['door', 'open', 'door', { drawers: 2 }],
+    });
+    expect(notes.map((note) => note.text)).toEqual([
+      'puerta',
+      'nicho',
+      'cajones',
+    ]);
+  });
+
+  it('a cabinet without a front has one door per ~50 cm', () => {
+    expect(describeFront('cabinet', size).segments).toHaveLength(3);
+    expect(describeFront('cabinet', { ...size, widthCm: 50 }).segments).toEqual(
+      [],
+    );
+  });
+
+  it('names one part of the other kinds, and none of a sofa or bench', () => {
+    const name = (shape: ShapeId) =>
+      describeFront(shape, size).notes.map((note) => note.text);
+    expect(name('drawers')).toEqual(['cajones']);
+    expect(name('shelf')).toEqual(['entrepaño']);
+    expect(name('table')).toEqual(['tablero']);
+    expect(name('bed')).toEqual(['cabecero']);
+    expect(name('sofa')).toEqual([]);
+    expect(name('bench')).toEqual([]);
+  });
+
+  it('puts every note on the piece', () => {
+    for (const shape of SHAPE_IDS) {
+      for (const note of describeFront(shape, size).notes) {
+        expect(note.x).toBeGreaterThanOrEqual(0);
+        expect(note.x).toBeLessThanOrEqual(size.widthCm);
+        expect(note.z).toBeGreaterThan(0);
+        expect(note.z).toBeLessThanOrEqual(size.heightCm);
+      }
+    }
   });
 });

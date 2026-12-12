@@ -70,6 +70,9 @@
   html {
     -webkit-text-size-adjust: 100%;
     background-color: var(--color-plano);
+    /* Tabbing scrolls the focused element clear of the fixed bottom bar and
+       the WhatsApp button, so they never cover it (WCAG 2.4.11). */
+    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
 
   body {
