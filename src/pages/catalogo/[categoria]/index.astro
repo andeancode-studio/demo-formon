@@ -3,7 +3,7 @@
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import CatalogBrowser from '../../../components/catalog/CatalogBrowser.astro';
-import { getFurnitureByCategory } from '../../../data/catalog-repository';
+import { getAllFurniture } from '../../../data/catalog-repository';
 import { CATEGORIES, type Category } from '../../../domain/catalog';
 
 export const getStaticPaths = (() =>
@@ -17,7 +17,8 @@ interface Props {
 }
 
 const { category } = Astro.props;
-const pieces = await getFurnitureByCategory(category.id);
+const all = await getAllFurniture();
+const pieces = all.filter((furniture) => furniture.category === category.id);
 ---
 
 <BaseLayout
@@ -39,6 +40,7 @@ const pieces = await getFurnitureByCategory(category.id);
     </div>
     <CatalogBrowser
       categories={CATEGORIES}
+      all={all}
       groups={[{ category, pieces }]}
       current={category.id}
     />

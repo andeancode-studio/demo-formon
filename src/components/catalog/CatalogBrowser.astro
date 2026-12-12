@@ -6,6 +6,7 @@
  */
 import type { CatalogFurniture } from '../../data/catalog-repository';
 import type { Category } from '../../domain/catalog';
+import CategoryNav from './CategoryNav.astro';
 import FurnitureCard from './FurnitureCard.astro';
 import WoodFilter from './WoodFilter.astro';
 
@@ -16,39 +17,19 @@ interface Group {
 
 interface Props {
   categories: readonly Category[];
+  /** Every piece, for the drawings and counts of the categories. */
+  all: readonly CatalogFurniture[];
   groups: readonly Group[];
   /** The category of the page, or none on /catalogo. */
   current?: Category['id'] | undefined;
 }
 
-const { categories, groups, current } = Astro.props;
+const { categories, all, groups, current } = Astro.props;
 const grouped = groups.length > 1;
-const links = [
-  { href: '/catalogo', label: 'Todo', id: undefined },
-  ...categories.map((category) => ({
-    href: `/catalogo/${category.id}`,
-    label: category.name,
-    id: category.id,
-  })),
-];
 ---
 
 <div data-catalog>
-  <nav aria-label="Categorías" class="px-page">
-    <ul class="tabs">
-      {links.map((link) => (
-        <li>
-          <a
-            href={link.href}
-            data-keep-wood
-            aria-current={link.id === current ? 'page' : undefined}
-          >
-            {link.label}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
+  <CategoryNav categories={categories} all={all} current={current} />
 
   <div class="px-page mt-8">
     <WoodFilter />
@@ -75,6 +56,9 @@ const links = [
             </a>
           </h2>
           <p class="m-0 text-grafito-suave">{category.description}.</p>
+          <p class="group-count font-figures" data-group-count>
+            {pieces.length === 1 ? '1 mueble' : `${pieces.length} muebles`}
+          </p>
         </header>
       )}
       <ul
@@ -99,53 +83,6 @@ const links = [
 </div>
 
 <style>
-  /* One line that scrolls sideways when it does not fit (390 px): on a phone
-     it runs to the edge of the screen, so the cut-off tab hints at the rest. */
-  .tabs {
-    display: flex;
-    gap: 0 1.5rem;
-    margin: 0 -1.25rem 0 0;
-    padding: 0 1.25rem 0 0;
-    overflow-x: auto;
-    /* A shadow, not a border, so the current tab's line can cover it. */
-    box-shadow: inset 0 -1px 0 var(--color-linea);
-    list-style: none;
-    white-space: nowrap;
-    scrollbar-width: none;
-  }
-
-  .tabs a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    border-bottom: 2px solid transparent;
-    color: var(--color-grafito);
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  /* The scroll box clips anything outside it, so the focus ring goes inside. */
-  .tabs a:focus-visible {
-    outline-offset: -2px;
-  }
-
-  @media (width >= 48rem) {
-    .tabs {
-      margin-right: 0;
-      padding-right: 0;
-    }
-  }
-
-  .tabs a:hover {
-    color: var(--color-tiza);
-  }
-
-  .tabs a[aria-current='page'] {
-    border-bottom-color: var(--color-tiza);
-    color: var(--color-tiza);
-    font-weight: 650;
-  }
-
   .group {
     margin-top: 3rem;
   }
@@ -154,10 +91,30 @@ const links = [
     display: none;
   }
 
+  /* Each category opens like the title block of a drawing sheet: a heavy
+     rule, the name, what it holds and how many pieces. */
   .group-header {
     display: grid;
-    gap: 0.5rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem 1.5rem;
     margin-bottom: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1.5px solid var(--color-grafito);
+  }
+
+  .group-header h2,
+  .group-header p:not(.group-count) {
+    grid-column: 1;
+  }
+
+  .group-count {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    margin: 0.25rem 0 0;
+    color: var(--color-grafito-suave);
+    font-size: 1.0625rem;
+    white-space: nowrap;
   }
 
   .group-link {

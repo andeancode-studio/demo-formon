@@ -27,6 +27,17 @@ if (!cover) throw new Error(`${furniture.slug}: needs an image`);
 const price = getLowestPriceFrom(furniture);
 const woods = furniture.woods.map((option) => getWood(option.wood));
 const Heading = headingLevel;
+// The dimension line under the photo: the width of the piece, or the range
+// of widths when it comes in several sizes.
+const widths = furniture.sizes.map((size) => size.widthCm);
+const narrowest = Math.min(...widths);
+const widest = Math.max(...widths);
+const widthText =
+  narrowest === widest ? `${widest} cm` : `${narrowest}–${widest} cm`;
+const widthLabel =
+  narrowest === widest
+    ? `${widest} cm de ancho`
+    : `De ${narrowest} a ${widest} cm de ancho`;
 ---
 
 <li class="card" data-woods={woods.map((wood) => wood.id).join(' ')}>
@@ -39,11 +50,14 @@ const Heading = headingLevel;
       loading={eager ? 'eager' : 'lazy'}
       class="photo"
     />
+    <span class="cota" aria-hidden="true">
+      <span class="cota-figure font-figures">{widthText}</span>
+    </span>
     <Heading class="name">{furniture.name}</Heading>
   </a>
   <p class="woods">
     <span class="sr-only">
-      Maderas: {woods.map((wood) => wood.name).join(', ')}.
+      {widthLabel}. Maderas: {woods.map((wood) => wood.name).join(', ')}.
     </span>
     {woods.map((wood) => (
       <WoodSwatch wood={wood} size="sm" />
@@ -75,8 +89,43 @@ const Heading = headingLevel;
     background: var(--color-aserrin);
   }
 
+  /* A dimension line across the photo, as on a drawing: tiza line, oblique
+     ticks at both ends and the figure in a gap in the middle. */
+  .cota {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin-top: 0.375rem;
+    background:
+      linear-gradient(var(--color-tiza), var(--color-tiza)) center / 100% 1px
+        no-repeat,
+      linear-gradient(
+          135deg,
+          transparent 45%,
+          var(--color-tiza) 45% 55%,
+          transparent 55%
+        )
+        left center / 9px 9px no-repeat,
+      linear-gradient(
+          135deg,
+          transparent 45%,
+          var(--color-tiza) 45% 55%,
+          transparent 55%
+        )
+        right center / 9px 9px no-repeat;
+  }
+
+  .cota-figure {
+    padding: 0 0.375rem;
+    background: var(--color-plano);
+    color: var(--color-tiza);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
   .name {
-    margin: 0.75rem 0 0;
+    margin: 0.375rem 0 0;
     font-size: 1.0625rem;
     font-weight: 600;
     line-height: 1.3;

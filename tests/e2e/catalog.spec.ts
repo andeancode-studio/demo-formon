@@ -74,6 +74,10 @@ test.describe('filtro por madera (RF-02)', () => {
     ).toBeHidden();
     await expect(page.getByText('Se ven 11 muebles en Cedro.')).toBeVisible();
     await expect(page).toHaveURL('/catalogo?madera=cedro');
+    // The title block of each category counts what it shows.
+    await expect(
+      page.locator('[data-category="comedores"] [data-group-count]'),
+    ).toHaveText('3 muebles');
 
     await chooseWood(page, 'Todas');
     await expect(visibleCards(page)).toHaveCount(16);

@@ -4,7 +4,8 @@
  * hides the pieces that are not made in the chosen wood, so it works even
  * without JavaScript. A small script adds what CSS cannot do: it keeps the
  * choice in the URL (?madera=cedro, also in the category links), announces
- * how many pieces are left and hides the categories left empty.
+ * how many pieces are left, updates the count of each category and hides
+ * the categories left empty.
  *
  * It must sit inside the element marked `data-catalog`, next to the cards.
  */
@@ -47,6 +48,9 @@ const rules = WOODS.map(
     ...document.querySelectorAll<HTMLInputElement>('input[name="madera"]'),
   ];
 
+  const piecesText = (count: number) =>
+    count === 1 ? '1 mueble' : `${count} muebles`;
+
   /** Visible pieces once CSS has hidden the others. */
   function visibleCards(root: ParentNode) {
     return [...root.querySelectorAll<HTMLElement>('[data-woods]')].filter(
@@ -56,11 +60,15 @@ const rules = WOODS.map(
 
   function apply(wood: string, announce: boolean) {
     if (!catalog || !status) return;
-    // Categories left empty disappear with their title.
+    // Each category says how many pieces it shows; the empty ones
+    // disappear with their title.
     for (const group of catalog.querySelectorAll<HTMLElement>(
       '[data-category]',
     )) {
-      group.hidden = visibleCards(group).length === 0;
+      const shown = visibleCards(group).length;
+      group.hidden = shown === 0;
+      const count = group.querySelector<HTMLElement>('[data-group-count]');
+      if (count) count.textContent = piecesText(shown);
     }
     // The category links keep the chosen wood.
     for (const link of document.querySelectorAll<HTMLAnchorElement>(
@@ -82,7 +90,7 @@ const rules = WOODS.map(
     status.textContent =
       count === 0
         ? 'Ningún mueble de esta sección se hace en esa madera. Elige otra o mira todas.'
-        : `${count === 1 ? 'Se ve 1 mueble' : `Se ven ${count} muebles`}${
+        : `${count === 1 ? 'Se ve' : 'Se ven'} ${piecesText(count)}${
             name ? ` en ${name}` : ''
           }.`;
   }
