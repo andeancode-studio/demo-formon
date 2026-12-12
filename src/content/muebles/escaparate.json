@@ -46,7 +46,8 @@
     {
       "src": "../../assets/muebles/escaparate-1.jpg",
       "alt": "Escaparate alto de madera de tono medio con dos puertas de tableros, junto a una ventana con postigos de madera.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "cedro"
     }
   ],
   "featured": false

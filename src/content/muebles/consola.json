@@ -36,7 +36,8 @@
     {
       "src": "../../assets/muebles/consola-1.jpg",
       "alt": "Consola de pasillo de madera, angosta y de patas rectas, con una lámpara de mesa encima, contra una pared blanca.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "nogal-cafetero"
     }
   ],
   "featured": false

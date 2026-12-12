@@ -36,7 +36,8 @@
     {
       "src": "../../assets/muebles/poltrona-1.jpg",
       "alt": "Poltrona de madera con brazos y cojines de tela clara, junto a una ventana que da a las montañas.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "nogal-cafetero"
     }
   ],
   "featured": false

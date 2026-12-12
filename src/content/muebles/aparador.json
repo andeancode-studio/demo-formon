@@ -43,7 +43,8 @@
     {
       "src": "../../assets/muebles/aparador-1.jpg",
       "alt": "Aparador de madera de tono medio con dos puertas a la izquierda y tres cajones a la derecha, contra una pared blanca, sobre un piso de baldosa de barro.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "cedro"
     }
   ],
   "featured": false

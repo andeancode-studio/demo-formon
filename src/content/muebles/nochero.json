@@ -40,7 +40,8 @@
     {
       "src": "../../assets/muebles/nochero-1.jpg",
       "alt": "Nochero de madera clara con dos cajones, junto a una cama con cabecero de listones.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "pino-patula"
     }
   ],
   "featured": false

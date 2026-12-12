@@ -40,7 +40,8 @@
     {
       "src": "../../assets/muebles/comoda-1.jpg",
       "alt": "Cómoda de madera de tono medio con cuatro cajones, contra una pared blanca, sobre un piso de baldosa de barro.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "nogal-cafetero"
     }
   ],
   "featured": false

@@ -42,7 +42,8 @@
     {
       "src": "../../assets/muebles/banca-entrada-1.jpg",
       "alt": "Banca de madera clara con un travesaño bajo, junto a una puerta de madera, con un par de zapatos debajo.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "pino-patula"
     }
   ],
   "featured": false

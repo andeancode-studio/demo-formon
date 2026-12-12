@@ -43,7 +43,8 @@
     {
       "src": "../../assets/muebles/mueble-tv-1.jpg",
       "alt": "Mueble de TV bajo de madera, con una puerta a cada lado y un entrepaño abierto al centro, contra una pared de ladrillo pintado de blanco.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "flor-morado"
     }
   ],
   "featured": false

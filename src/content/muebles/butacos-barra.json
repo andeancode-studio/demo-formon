@@ -42,7 +42,8 @@
     {
       "src": "../../assets/muebles/butacos-barra-1.jpg",
       "alt": "Dos butacos altos de madera clara, con travesaños entre las patas, frente a una barra de cocina blanca.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "pino-patula"
     }
   ],
   "featured": false

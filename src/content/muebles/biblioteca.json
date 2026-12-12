@@ -41,8 +41,9 @@
   "images": [
     {
       "src": "../../assets/muebles/biblioteca-1.jpg",
-      "alt": "Biblioteca abierta de madera clara, con entrepaños vacíos y un zócalo abajo, contra una pared blanca.",
-      "source": "generated"
+      "alt": "Biblioteca abierta de madera de tono medio, con entrepaños vacíos y un zócalo abajo, contra una pared blanca.",
+      "source": "generated",
+      "wood": "nogal-cafetero"
     }
   ],
   "featured": false

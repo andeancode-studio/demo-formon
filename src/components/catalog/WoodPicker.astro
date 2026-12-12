@@ -15,9 +15,11 @@ import WoodSwatch from '../ui/WoodSwatch.astro';
 
 interface Props {
   woods: readonly WoodOption[];
+  /** Checked when the page opens: the wood of the cover image. */
+  selected?: WoodId;
 }
 
-const { woods } = Astro.props;
+const { woods, selected = woods[0]?.wood } = Astro.props;
 const options = woods.map((option) => ({
   ...option,
   wood: getWood(option.wood),
@@ -97,7 +99,7 @@ const rules = [
 
   <fieldset class="woods">
     <legend class="key">Madera</legend>
-    {options.map((option, index) => (
+    {options.map((option) => (
       <label class="row">
         {/* The plan's title block has more labels for these radios
             (PlanSheet); the name comes from here only. */}
@@ -106,7 +108,7 @@ const rules = [
           name="madera"
           id={`madera-${option.wood.id}`}
           value={option.wood.id}
-          checked={index === 0}
+          checked={option.wood.id === selected}
           aria-labelledby={`madera-${option.wood.id}-nombre`}
           aria-describedby={`madera-${option.wood.id}-texto`}
           class="wood-input sr-only"

@@ -47,7 +47,8 @@
     {
       "src": "../../assets/muebles/mesa-centro-1.jpg",
       "alt": "Mesa de centro rectangular de madera de tono medio, con un entrepaño abajo, sobre un piso de baldosa de barro.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "nogal-cafetero"
     }
   ],
   "featured": false

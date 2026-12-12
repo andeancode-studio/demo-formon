@@ -24,8 +24,11 @@ import {
   isWoodId,
   offersWood,
   slugFromFileName,
+  coverWood,
   imageCaption,
+  imageWoodsAreOffered,
   formatLeadTime,
+  type WoodId,
 } from './catalog';
 
 describe('fixed lists', () => {
@@ -196,5 +199,46 @@ describe('imageCaption', () => {
       'Imagen ilustrativa generada con IA',
     );
     expect(imageCaption('placeholder')).toBe('Ilustración provisional');
+  });
+});
+
+describe('the wood of the images', () => {
+  const woods = [
+    { wood: 'flor-morado', priceFrom: null },
+    { wood: 'cedro', priceFrom: null },
+  ] as const;
+  const image = (wood: WoodId) =>
+    ({ src: '', alt: 'x', source: 'generated', wood }) as const;
+
+  it('accepts images in offered woods', () => {
+    expect(
+      imageWoodsAreOffered({
+        woods,
+        images: [image('cedro'), image('flor-morado')],
+      }),
+    ).toBe(true);
+  });
+
+  it('rejects an image in a wood the piece is not offered in', () => {
+    expect(
+      imageWoodsAreOffered({
+        woods,
+        images: [image('cedro'), image('pino-patula')],
+      }),
+    ).toBe(false);
+  });
+
+  it('checks the wood of the cover, not the first offered one', () => {
+    expect(
+      coverWood({ woods, images: [image('cedro'), image('flor-morado')] }),
+    ).toBe('cedro');
+  });
+
+  it('falls back to the first offered wood', () => {
+    expect(coverWood({ woods, images: [image('pino-patula')] })).toBe(
+      'flor-morado',
+    );
+    expect(coverWood({ woods, images: [] })).toBe('flor-morado');
+    expect(coverWood({ woods: [], images: [] })).toBeUndefined();
   });
 });

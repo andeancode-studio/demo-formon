@@ -178,6 +178,18 @@ test.describe('ficha del mueble (RF-03, RF-04)', () => {
 test.describe('madera y preguntas de la ficha', () => {
   const URL = '/catalogo/comedores/comedor-clasico';
 
+  test('abre con la madera que se ve en la imagen principal', async ({
+    page,
+  }) => {
+    const woods = page.getByRole('group', { name: 'Madera' });
+    await page.goto('/catalogo/comedores/aparador');
+    await expect(woods.getByRole('radio', { name: 'Cedro' })).toBeChecked();
+    await page.goto(URL);
+    await expect(
+      woods.getByRole('radio', { name: 'Nogal cafetero' }),
+    ).toBeChecked();
+  });
+
   test('las muestras del rótulo eligen la madera sin mover la página', async ({
     page,
   }) => {

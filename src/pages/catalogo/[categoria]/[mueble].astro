@@ -23,6 +23,7 @@ import {
   type CatalogFurniture,
 } from '../../../data/catalog-repository';
 import {
+  coverWood,
   formatDimensions,
   formatLeadTime,
   getCategory,
@@ -133,7 +134,7 @@ const productJsonLd = serializeJsonLd(
       <p class="m-0 text-lead md:text-lead-lg">{furniture.summary}</p>
 
       <div class="mt-8">
-        <WoodPicker woods={furniture.woods}>
+        <WoodPicker woods={furniture.woods} selected={coverWood(furniture)}>
           {/* Desktop: right under the price, so it shows without scrolling
               even on a 1366 × 768 laptop. The phone has the fixed bar. */}
           <div slot="after-price" class="mt-5 hidden lg:block">

@@ -42,17 +42,20 @@
     {
       "src": "../../assets/muebles/sofa-madera-1.jpg",
       "alt": "Sofá de tres puestos con estructura de madera, brazos rectos y cojines de tela clara, contra una pared blanca.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "nogal-cafetero"
     },
     {
       "src": "../../assets/muebles/sofa-madera-2.jpg",
       "alt": "El mismo sofá en una sala con ventana a las montañas, frente a una mesa de centro de madera.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "nogal-cafetero"
     },
     {
       "src": "../../assets/muebles/sofa-madera-3.jpg",
       "alt": "Detalle del brazo del sofá: la estructura de madera maciza junto a los cojines de tela.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "nogal-cafetero"
     }
   ],
   "featured": true

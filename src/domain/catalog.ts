@@ -251,6 +251,8 @@ export interface FurnitureImage<TImage> {
   readonly src: TImage;
   readonly alt: string;
   readonly source: ImageSource;
+  /** The wood the image shows: one of the piece's woods (CONTENIDO.md §1). */
+  readonly wood: WoodId;
 }
 
 /**
@@ -277,6 +279,27 @@ export interface Furniture<TImage = unknown> {
   readonly leadTimeWeeks: LeadTime;
   readonly images: readonly FurnitureImage<TImage>[];
   readonly featured: boolean;
+}
+
+/** Every image shows one of the woods the piece is offered in. */
+export function imageWoodsAreOffered(
+  piece: Pick<Furniture, 'woods' | 'images'>,
+): boolean {
+  const offered = new Set(piece.woods.map((option) => option.wood));
+  return piece.images.every((image) => offered.has(image.wood));
+}
+
+/**
+ * The wood checked when the page opens: the one the cover image shows, so
+ * the photo and the chosen wood match. The first offered wood if the cover
+ * shows another one (the schema does not allow it).
+ */
+export function coverWood(
+  piece: Pick<Furniture, 'woods' | 'images'>,
+): WoodId | undefined {
+  const shown = piece.images[0]?.wood;
+  const offered = piece.woods.some((option) => option.wood === shown);
+  return offered ? shown : piece.woods[0]?.wood;
 }
 
 // ── Slugs ────────────────────────────────────────────────────────────────────

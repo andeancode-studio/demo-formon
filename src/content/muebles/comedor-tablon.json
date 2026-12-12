@@ -42,17 +42,20 @@
     {
       "src": "../../assets/muebles/comedor-tablon-1.jpg",
       "alt": "Comedor de madera con mesa de tablón, una banca larga a un lado y sillas al otro, en un salón con techo de vigas.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "flor-morado"
     },
     {
       "src": "../../assets/muebles/comedor-tablon-2.jpg",
       "alt": "El mismo comedor visto desde el corredor de una casa de finca, a través de dos puertas de madera abiertas.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "flor-morado"
     },
     {
       "src": "../../assets/muebles/comedor-tablon-3.jpg",
       "alt": "Detalle del tablero grueso de la mesa de tablón, con la veta de la madera a la vista.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "flor-morado"
     }
   ],
   "featured": true

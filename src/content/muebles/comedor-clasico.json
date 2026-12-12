@@ -42,17 +42,20 @@
     {
       "src": "../../assets/muebles/comedor-clasico-1.jpg",
       "alt": "Comedor de madera de tono medio: mesa rectangular con sillas de respaldo de travesaños, en un comedor de paredes blancas.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "nogal-cafetero"
     },
     {
       "src": "../../assets/muebles/comedor-clasico-2.jpg",
       "alt": "El mismo comedor en el centro de un salón amplio, con una ventana que da a las montañas verdes.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "nogal-cafetero"
     },
     {
       "src": "../../assets/muebles/comedor-clasico-3.jpg",
       "alt": "Detalle de una esquina de la mesa: el tablero de madera con su veta y una pata cuadrada.",
-      "source": "generated"
+      "source": "generated",
+      "wood": "nogal-cafetero"
     }
   ],
   "featured": true

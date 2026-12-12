@@ -20,6 +20,7 @@ import {
   MIN_DIMENSION_CM,
   SUMMARY_MAX_LENGTH,
   WOOD_IDS,
+  imageWoodsAreOffered,
   slugFromFileName,
 } from './domain/catalog';
 import {
@@ -125,11 +126,18 @@ const muebles = defineCollection({
               src: image(),
               alt: z.string().trim().min(1),
               source: z.enum(IMAGE_SOURCE_IDS),
+              wood: z.enum(WOOD_IDS),
             }),
           )
           .min(1)
           .max(MAX_IMAGES),
         featured: z.boolean().default(false),
+      })
+      // The cover's wood is checked when the page opens (CONTENIDO.md §1).
+      .refine(imageWoodsAreOffered, {
+        message:
+          'La "wood" de una imagen no está en "woods": cada imagen muestra una de las maderas en que se hace el mueble.',
+        path: ['images'],
       })
       // Each detail of the silhouette belongs to one kind of piece (D-42).
       .refine(
