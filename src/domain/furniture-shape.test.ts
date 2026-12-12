@@ -3,6 +3,7 @@ import type { Dimensions } from './catalog';
 import {
   SHAPE_IDS,
   buildShape,
+  describeFront,
   isShapeId,
   type ShapeId,
   type ShapePart,
@@ -243,5 +244,57 @@ describe('isShapeId', () => {
     for (const shape of SHAPE_IDS) expect(isShapeId(shape)).toBe(true);
     expect(isShapeId('chair')).toBe(false);
     expect(isShapeId('')).toBe(false);
+  });
+});
+
+describe('describeFront', () => {
+  const size = { widthCm: 160, depthCm: 45, heightCm: 85 };
+
+  it('splits a cabinet front in whole cm that add up to the width', () => {
+    const { segments } = describeFront('cabinet', size, {
+      front: ['door', 'door', { drawers: 3 }],
+    });
+    expect(segments).toEqual([53, 53, 54]);
+    expect(segments.reduce((a, b) => a + b, 0)).toBe(160);
+  });
+
+  it('names the first door, niche and drawers of a cabinet', () => {
+    const { notes } = describeFront('cabinet', size, {
+      front: ['door', 'open', 'door', { drawers: 2 }],
+    });
+    expect(notes.map((note) => note.text)).toEqual([
+      'puerta',
+      'nicho',
+      'cajones',
+    ]);
+  });
+
+  it('a cabinet without a front has one door per ~50 cm', () => {
+    expect(describeFront('cabinet', size).segments).toHaveLength(3);
+    expect(describeFront('cabinet', { ...size, widthCm: 50 }).segments).toEqual(
+      [],
+    );
+  });
+
+  it('names one part of the other kinds, and none of a sofa or bench', () => {
+    const name = (shape: ShapeId) =>
+      describeFront(shape, size).notes.map((note) => note.text);
+    expect(name('drawers')).toEqual(['cajones']);
+    expect(name('shelf')).toEqual(['entrepaño']);
+    expect(name('table')).toEqual(['tablero']);
+    expect(name('bed')).toEqual(['cabecero']);
+    expect(name('sofa')).toEqual([]);
+    expect(name('bench')).toEqual([]);
+  });
+
+  it('puts every note on the piece', () => {
+    for (const shape of SHAPE_IDS) {
+      for (const note of describeFront(shape, size).notes) {
+        expect(note.x).toBeGreaterThanOrEqual(0);
+        expect(note.x).toBeLessThanOrEqual(size.widthCm);
+        expect(note.z).toBeGreaterThan(0);
+        expect(note.z).toBeLessThanOrEqual(size.heightCm);
+      }
+    }
   });
 });

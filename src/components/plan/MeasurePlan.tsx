@@ -26,6 +26,8 @@ interface Props {
   door?: boolean;
   /** Name of the piece, for the accessible description. */
   name: string;
+  /** Chained dimensions and callouts, for a wide drawing (v2.3). */
+  annotations?: boolean;
   class?: string;
 }
 
@@ -42,19 +44,26 @@ export function MeasurePlan({
   fitTo,
   door = false,
   name,
+  annotations = false,
   class: className,
 }: Props) {
-  const plan = computeMeasurePlan(dimensions, PLAN_SHEET_CANVAS, {
+  // The annotated drawing gets a taller sheet for its extra rows.
+  const canvas = annotations
+    ? { ...PLAN_SHEET_CANVAS, height: PLAN_SHEET_CANVAS.height + 40 }
+    : PLAN_SHEET_CANVAS;
+  const plan = computeMeasurePlan(dimensions, canvas, {
     fitTo,
     shape,
     details,
     door,
     scaleBar: true,
+    annotations,
   });
   const dims = [
     plan.dimensions.width,
     plan.dimensions.depth,
     plan.dimensions.height,
+    ...plan.chain,
   ];
   const bar = plan.scaleBar;
   const quarter = bar ? bar.length / 4 : 0;
@@ -104,8 +113,26 @@ export function MeasurePlan({
         ))}
       </g>
 
+      {plan.notes.map((note) => (
+        <g key={note.label.text} class="plan-callout">
+          <polyline points={points(note.leader)} />
+          <circle cx={note.anchor.x} cy={note.anchor.y} r="1.75" />
+          <text
+            x={note.label.x}
+            y={note.label.y}
+            text-anchor={note.label.anchor}
+            dominant-baseline="middle"
+          >
+            {note.label.text}
+          </text>
+        </g>
+      ))}
+
       {dims.map((dim, index) => (
-        <g key={index} class="plan-dimension">
+        <g
+          key={index}
+          class={index > 2 ? 'plan-dimension plan-chain' : 'plan-dimension'}
+        >
           <line class="plan-dim-line" {...dim.line} />
           {dim.extensions.map((line, lineIndex) => (
             <line key={lineIndex} class="plan-extension" {...line} />

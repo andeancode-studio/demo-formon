@@ -418,3 +418,80 @@ describe('computeMeasurePlan: dimension terminators', () => {
     }
   });
 });
+
+describe('computeMeasurePlan: chained dimensions and callouts (v2.3)', () => {
+  const sideboard: Dimensions = { widthCm: 160, depthCm: 45, heightCm: 85 };
+  const front = ['door', 'door', { drawers: 3 }] as const;
+  const annotated = computeMeasurePlan(sideboard, CANVAS, {
+    shape: 'cabinet',
+    details: { front },
+    annotations: true,
+  });
+
+  it('adds nothing unless asked', () => {
+    const plain = computeMeasurePlan(sideboard, CANVAS, {
+      shape: 'cabinet',
+      details: { front },
+    });
+    expect(plain.chain).toEqual([]);
+    expect(plain.notes).toEqual([]);
+  });
+
+  it('chains the width of each column between the piece and the total', () => {
+    expect(annotated.chain.map((dim) => dim.label.text)).toEqual([
+      '53 cm',
+      '53 cm',
+      '54 cm',
+    ]);
+    const chainY = annotated.chain[0]?.line.y1 ?? 0;
+    const totalY = annotated.dimensions.width.line.y1;
+    expect(chainY).toBeLessThan(totalY);
+    // The chain runs from the left edge to the right edge of the piece.
+    expect(annotated.chain[0]?.line.x1).toBeCloseTo(
+      annotated.dimensions.width.line.x1,
+      1,
+    );
+    expect(annotated.chain.at(-1)?.line.x2).toBeCloseTo(
+      annotated.dimensions.width.line.x2,
+      1,
+    );
+  });
+
+  it('names one column of each kind, above the drawing and inside the canvas', () => {
+    expect(annotated.notes.map((note) => note.label.text)).toEqual([
+      'puerta',
+      'cajones',
+    ]);
+    const top = Math.min(
+      ...annotated.parts.flatMap((part) => part.top.map((p) => p.y)),
+    );
+    for (const note of annotated.notes) {
+      expect(note.label.y).toBeLessThan(top);
+      expect(note.label.x).toBeGreaterThan(0);
+      expect(note.label.x).toBeLessThan(CANVAS.width);
+      expect(note.leader[0]).toEqual(note.anchor);
+    }
+  });
+
+  it('leaves the chain out when a column is too narrow for its figure', () => {
+    const narrow = computeMeasurePlan(
+      { widthCm: 120, depthCm: 40, heightCm: 180 },
+      CANVAS,
+      {
+        shape: 'cabinet',
+        details: { front: ['door', 'door', 'door', 'door', 'door', 'door'] },
+        annotations: true,
+      },
+    );
+    expect(narrow.chain).toEqual([]);
+  });
+
+  it('has no chain for a front that is not divided', () => {
+    const table = computeMeasurePlan(SIX_SEATS, CANVAS, {
+      shape: 'table',
+      annotations: true,
+    });
+    expect(table.chain).toEqual([]);
+    expect(table.notes.map((note) => note.label.text)).toEqual(['tablero']);
+  });
+});

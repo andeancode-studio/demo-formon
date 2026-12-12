@@ -85,6 +85,125 @@ export function buildShape(
   return BUILDERS[shape](dims, details);
 }
 
+// ── What the drawing writes on the front (DISENO.md §7, v2.3) ───────────────
+
+/** A callout: a point of the piece (cm, like ShapePart) and its name. */
+export interface FrontNote {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly text: string;
+}
+
+export interface FrontAnnotations {
+  /**
+   * Widths along the front, left to right, in whole cm that add up to the
+   * width: the chained dimensions (one per column of a cabinet). Empty when
+   * the front is not divided.
+   */
+  readonly segments: readonly number[];
+  readonly notes: readonly FrontNote[];
+}
+
+/** The chained widths and the callouts of a piece, for its measure plan. */
+export function describeFront(
+  shape: ShapeId,
+  dims: Dimensions,
+  details: ShapeDetails = {},
+): FrontAnnotations {
+  const { widthCm: w, depthCm: d, heightCm: h } = dims;
+  switch (shape) {
+    case 'cabinet': {
+      const columns = cabinetColumns(w, details.front);
+      const columnWidth = w / columns.length;
+      const legHeight = Math.min(10, h * 0.12);
+      const bodyHeight = h - legHeight - Math.min(3, h * 0.05);
+      const names: Readonly<Record<string, string>> = {
+        door: 'puerta',
+        open: 'nicho',
+        drawers: 'cajones',
+      };
+      // The first column of each kind gets a note.
+      const seen = new Set<string>();
+      const notes: FrontNote[] = [];
+      columns.forEach((column, index) => {
+        const kind = typeof column === 'object' ? 'drawers' : column;
+        if (seen.has(kind)) return;
+        seen.add(kind);
+        notes.push({
+          x: (index + 0.5) * columnWidth,
+          y: 0,
+          z: legHeight + bodyHeight * 0.62,
+          text: names[kind] ?? kind,
+        });
+      });
+      return {
+        segments: columns.length > 1 ? splitWhole(w, columns.length) : [],
+        notes,
+      };
+    }
+    case 'drawers':
+      return {
+        segments: [],
+        notes: [{ x: w / 2, y: 0, z: h * 0.55, text: 'cajones' }],
+      };
+    case 'shelf': {
+      const plinth = Math.min(8, h * 0.06);
+      const board = Math.min(3, h * 0.03);
+      const spaces = Math.max(1, Math.round((h - plinth - board) / 35));
+      const pitch = (h - plinth - board) / spaces;
+      return {
+        segments: [],
+        notes: [
+          {
+            x: w * 0.6,
+            y: 0,
+            z: plinth + Math.min(1, spaces - 1) * pitch + board,
+            text: 'entrepaño',
+          },
+        ],
+      };
+    }
+    case 'table':
+      return {
+        segments: [],
+        notes: [
+          {
+            x: w * 0.3,
+            y: 0,
+            z: h - Math.min(4, h * 0.15) / 2,
+            text: 'tablero',
+          },
+        ],
+      };
+    case 'bed':
+      return {
+        segments: [],
+        notes: [{ x: w * 0.25, y: d - 4, z: h * 0.85, text: 'cabecero' }],
+      };
+    case 'sofa':
+    case 'bench':
+      return { segments: [], notes: [] };
+  }
+}
+
+/** `total` split in `parts` whole numbers that add up to it. */
+function splitWhole(total: number, parts: number): number[] {
+  const base = Math.round(total / parts);
+  const list = Array.from({ length: parts }, () => base);
+  list[parts - 1] = total - base * (parts - 1);
+  return list;
+}
+
+function cabinetColumns(
+  w: number,
+  front: readonly FrontColumn[] | undefined,
+): readonly FrontColumn[] {
+  return front && front.length > 0
+    ? front
+    : Array.from({ length: Math.max(1, Math.round(w / 50)) }, () => 'door');
+}
+
 // ── The seven kinds ──────────────────────────────────────────────────────────
 
 /**
@@ -148,10 +267,7 @@ function cabinet(
   const legHeight = Math.min(10, h * 0.12);
   const top = Math.min(3, h * 0.05);
   const bodyHeight = h - legHeight - top;
-  const columns: readonly FrontColumn[] =
-    front && front.length > 0
-      ? front
-      : Array.from({ length: Math.max(1, Math.round(w / 50)) }, () => 'door');
+  const columns = cabinetColumns(w, front);
   const columnWidth = w / columns.length;
   const knobSides = doorKnobSides(columns);
 

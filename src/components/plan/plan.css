@@ -117,6 +117,48 @@
   stroke-width: 1;
 }
 
+/* Chained dimensions: thinner than the total, so the total still leads. */
+.plan-chain .plan-dim-line {
+  stroke-width: 0.75;
+}
+
+.plan-chain .plan-figure {
+  font-size: 15px;
+}
+
+/* Callouts: a dot on the part, a fine leader and the name in pencil. */
+.plan-callout polyline {
+  fill: none;
+  stroke: var(--color-grafito-suave);
+  stroke-width: 0.75;
+}
+
+.plan-callout circle {
+  fill: var(--color-grafito);
+}
+
+.plan-callout text {
+  fill: var(--color-grafito-suave);
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* Phone: only what matters, the main dimensions. From about 30rem of
+   drawing width, the annotated drawing takes its place. */
+.plan-drawing-full {
+  display: none;
+}
+
+@container (width >= 30rem) {
+  .plan-drawing-basic {
+    display: none;
+  }
+
+  .plan-drawing-full {
+    display: block;
+  }
+}
+
 /* The drawing fades in when the visitor changes the size or the door
    (DISENO.md §6: ≈ 250 ms; reduced motion turns it off globally). */
 .plan-redraw {
@@ -278,9 +320,20 @@
   line-height: 1.45;
 }
 
-/* Sizes: one row per size, the whole row is the target (≥ 44 px). */
+/* Sizes: one row per size, the whole row is the target (≥ 44 px). A
+   legend sits on the fieldset's top edge; floated, it lines up with the
+   titles of the other cells. */
 .plan-sizes {
   min-width: 0;
+}
+
+.plan-sizes legend {
+  float: left;
+  width: 100%;
+}
+
+.plan-sizes legend + * {
+  clear: both;
 }
 
 .plan-size {
@@ -538,23 +591,32 @@
     flex-grow: 2;
   }
 
-  /* The front view sits in the middle of its half, like the floor plan. */
+  /* The front view sits in the middle of its half, like the floor plan,
+     with a thinner margin so the drawing is as large as it can be. */
   .plan-sheet-views .plan-view-front {
     display: grid;
     align-content: center;
+    padding: 1.25rem 1rem;
   }
 
-  /* Bottom row: the door switch and the note. */
+  /* Bottom row: the door switch and the note, always below the others
+     (the empty ::before breaks the line). */
+  .plan-sheet-views .plan-sheet-block::before {
+    content: '';
+    flex-basis: 100%;
+    order: 1;
+  }
+
   .plan-sheet-views .plan-cell:has(.plan-switch) {
     flex: 0 0 auto;
-    order: 1;
+    order: 2;
     padding-block: 0;
     border-top: 1px solid rgb(36 39 43 / 0.25);
   }
 
   .plan-sheet-views .plan-note {
     flex: 1 1 0;
-    order: 2;
+    order: 3;
     align-self: stretch;
     padding-block: 0.75rem;
     border-top: 1px solid rgb(36 39 43 / 0.25);

@@ -103,6 +103,10 @@ export default function PlanSheet({
       class={spaceView ? 'plan-sheet plan-sheet-views' : 'plan-sheet'}
     >
       <div class="plan-view plan-view-front">
+        {/* Two drawings: the plain one for narrow screens, the annotated
+            one (chained dimensions and callouts) where it is readable.
+            CSS shows one (plan.css, container query); the other is
+            display: none, so screen readers find only one. */}
         <div key={`${sizeIndex}-${door}`} class={redraw}>
           <MeasurePlan
             dimensions={size}
@@ -111,6 +115,17 @@ export default function PlanSheet({
             details={details}
             door={door}
             name={name}
+            class="plan-drawing-basic"
+          />
+          <MeasurePlan
+            dimensions={size}
+            fitTo={getLargestDimensions(sizes)}
+            shape={shape}
+            details={details}
+            door={door}
+            name={name}
+            annotations
+            class="plan-drawing-full"
           />
         </div>
       </div>
