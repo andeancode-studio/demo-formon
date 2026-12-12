@@ -56,6 +56,8 @@ const storeJsonLd = serializeJsonLd(buildStoreJsonLd(Astro.site?.href ?? ''));
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#f7f7f4" />
     <script type="application/ld+json" set:html={storeJsonLd} />
+    {/* Page data for search engines, e.g. the Product of a piece. */}
+    <slot name="head" />
   </head>
   <body>
     <a href="#contenido" class="skip-link">
