@@ -66,11 +66,11 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 ## B3 · Diseño base y layout — `feat/base-layout`
 **Herramientas:** frontend-design (con `DISENO.md`) → Playwright MCP al final.
 **Incluye:** variables de diseño en Tailwind, Archivo con la Fonts API (anchos expandido, normal y condensado), logo "La medida" en SVG y favicon; `BaseLayout`, `Header` (sin hamburguesa), `Footer` (cajetín), `WhatsAppFab`, `Seo`; componentes base (botones, muestra de madera con textura o color, nota "De ejemplo", galería con miniaturas sin lógica, pie de foto según el origen); **`MeasurePlan`** como lámina técnica con **siluetas por tipo** (campo `shape`, D-34), escala gráfica y puerta opcional; campo `source` de las imágenes (D-35); páginas 404 y privacidad (aviso provisional); rutas en construcción temporales; Cloudflare Web Analytics solo en `main`; página `/_lab` solo en desarrollo; perfil Pixel 7 en Playwright. Diseño según `DISENO.md` v2.1 (D-36).
-**Terminado cuando:** layout correcto a 390 y 1440 px, 0 errores de axe, menú usable con teclado, nada fijo tapa contenido y `MeasurePlan` dibujando bien las siluetas de los 16 muebles y medidas extremas. ☐
+**Terminado cuando:** layout correcto a 390 y 1440 px, 0 errores de axe, menú usable con teclado, nada fijo tapa contenido y `MeasurePlan` dibujando bien las siluetas de los 16 muebles y medidas extremas. ☑ *(7-dic, PR #7: diseño v2.1 con logo "La medida", pie como cajetín y encabezado sin hamburguesa; plano como lámina con las 7 siluetas (D-34), escala gráfica y puerta opcional, probado con los 16 muebles y medidas extremas; laboratorio `/_lab` solo en desarrollo. Lighthouse local en celular: 99 / 100 / 100, CLS 0. El 11-dic, el PR #9 revisó las 16 fichas (D-39, D-40).)*
 
 ## B4 · Catálogo y ficha — `feat/catalog-pages`
 **Herramientas:** frontend-design → Playwright MCP → web-design-guidelines (archivos del bloque).
-**Incluye:** `/catalogo`, `/catalogo/[categoria]`, ficha; isla `WoodFilter`; galería; muestras de madera que cambian el precio "desde"; selector de tamaño que **redibuja el plano**; botón a `/cotizar?mueble=slug`; JSON-LD `Product`; e2e del filtro y de la navegación. Requisito nuevo (D-37): **"¿Me cabe?"** (RF-13, con su lógica en `domain/` y pruebas, y las holguras de `CONTENIDO.md` §10). La tablilla de madera (RF-14) y el zoom de fotos (RF-15) pasan al B8 (D-38).
+**Incluye:** `/catalogo`, `/catalogo/[categoria]`, ficha; filtro por madera (sin Preact, D-41); galería; muestras de madera que cambian el precio "desde"; selector de tamaño que **redibuja el plano**; botón a `/cotizar?mueble=slug`; JSON-LD `Product`; e2e del filtro y de la navegación. Requisito nuevo (D-37): **"¿Me cabe?"** (RF-13, con su lógica en `domain/` y pruebas, y las holguras de `CONTENIDO.md` §10). La tablilla de madera (RF-14) y el zoom de fotos (RF-15) pasan al B8 (D-38). Composición del frente en los datos (D-42) e imágenes de los muebles generadas con IA (D-43).
 **Terminado cuando:** RF-01 a RF-04 y RF-13 cumplen su criterio. ☐
 
 ## B5 · Cotizador — `feat/quote-form`
@@ -90,7 +90,7 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 
 ## B8 · Fotos reales y créditos — `feat/real-photos`
 **Antes, tú:** tener las ~35 imágenes (P-08): de las fotos, la URL de origen; de las generadas con IA (D-33), la herramienta y la fecha.
-**Incluye:** reemplazar todos los rellenos, `alt` descriptivos, `CREDITOS.md` completo, mapa estático de OpenStreetMap con atribución, imágenes Open Graph; ninguna imagen de más de 200 KB en móvil. Con las texturas y las fotos grandes ya en el repositorio: **tablilla de madera** (RF-14) y **zoom de fotos** (RF-15) (D-38). Playwright MCP al final para revisar el conjunto.
+**Incluye:** reemplazar los rellenos que queden (las imágenes de los 16 muebles ya entraron en el B4, D-43; la portada entra en el B6), `alt` descriptivos, `CREDITOS.md` completo, mapa estático de OpenStreetMap con atribución, imágenes Open Graph; ninguna imagen de más de 200 KB en móvil. Con las texturas y las fotos grandes ya en el repositorio: **tablilla de madera** (RF-14) y **zoom de fotos** (RF-15) (D-38). Playwright MCP al final para revisar el conjunto.
 **Terminado cuando:** no queda ningún relleno, `CREDITOS.md` está completo, el sitio dice en un lugar visible qué imágenes son generadas con IA y RF-14 y RF-15 cumplen su criterio. ☐
 
 ## B9 · Pulido, auditoría y lanzamiento — `chore/release-v1`

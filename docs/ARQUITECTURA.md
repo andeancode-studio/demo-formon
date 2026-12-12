@@ -1,7 +1,7 @@
 # Arquitectura — Demo Formón
 
 > Cómo está construido el sitio y por qué. Si cambias algo de aquí, registra la decisión en `DECISIONES.md`.
-> Versión 1.3 · 6-dic-2026
+> Versión 1.4 · 11-dic-2026
 
 ## 1. Vista general
 
@@ -18,7 +18,7 @@ Formón es un **sitio estático**: no tiene servidor, ni API, ni base de datos. 
                                                                               (HTML + muy poco JS)
 ```
 
-**Islas:** casi todo es HTML sin JavaScript. Solo dos partes son interactivas y cargan Preact: el **cotizador** y el **filtro por madera**. El panel de la agencia usa el elemento nativo `<dialog>` con un script mínimo.
+**Islas:** casi todo es HTML sin JavaScript. Solo cargan Preact las partes que **calculan en vivo** (D-41): el **plano de la ficha** (tamaños, puerta y "¿Me cabe?") y el **cotizador**. El filtro por madera, el precio por madera y la galería son HTML y CSS (`:has()`) con scripts pequeños sin Preact; el panel de la agencia usa el elemento nativo `<dialog>` con un script mínimo.
 
 ## 2. Stack
 
@@ -27,7 +27,7 @@ Formón es un **sitio estático**: no tiene servidor, ni API, ni base de datos. 
 | Entorno | Node.js | 24.22.3 LTS | Ejecutar todo |
 | Paquetes | pnpm | 11.x (fijada en `packageManager`) | Dependencias reproducibles |
 | Framework | Astro | 7.x (D-25) | Páginas, colecciones de contenido, imágenes, fuentes |
-| Islas | Preact (`@astrojs/preact`) | Preact 10.x / integración 6.x (la línea de la integración para Astro 7) | Cotizador y filtro |
+| Islas | Preact (`@astrojs/preact`) | Preact 10.x / integración 6.x (la línea de la integración para Astro 7) | Plano de la ficha y cotizador (D-41) |
 | Lenguaje | TypeScript | 6.0.x (la que aceptan `@astrojs/check` y `typescript-eslint`), modo `strict` | Tipos |
 | Estilos | Tailwind CSS (`@tailwindcss/vite`) | 4.x | Diseño |
 | Validación | Zod (incluido en Astro, `astro/zod`) | — | Esquema del catálogo. El pedido se valida con TypeScript a mano en `domain/quote.ts` (D-31) |
@@ -57,6 +57,8 @@ demo-formon/
 │   │   ├── whatsapp.ts             #    buildQuoteMessage(), buildWhatsAppUrl()
 │   │   ├── money.ts                #    formatCop()
 │   │   ├── measure-plan.ts         #    geometría del plano de medidas (proyección de gabinete + cotas)
+│   │   ├── space-fit.ts            #    "¿Me cabe?": holguras, estados y textos (RF-13)
+│   │   ├── fit-plan.ts             #    geometría de la vista en planta de "¿Me cabe?"
 │   │   ├── furniture-shape.ts      #    siluetas por tipo de mueble: piezas en cm (D-34)
 │   │   └── *.test.ts               #    pruebas unitarias al lado del código
 │   ├── content/
@@ -70,10 +72,11 @@ demo-formon/
 │   │   ├── AgencyBanner.astro
 │   │   └── SiteInfoDialog.astro
 │   ├── components/                 # ⑤ PRESENTACIÓN
-│   │   ├── ui/                     #    Button, WoodSwatch, ExampleNote, MeasurePlan…
+│   │   ├── ui/                     #    Button, WoodSwatch, ExampleNote…
+│   │   ├── plan/                   #    MeasurePlan.tsx, FitPlan.tsx: dibujan el plano (estáticos o dentro de una isla)
 │   │   ├── layout/                 #    Header, Footer, WhatsAppFab, Seo
-│   │   ├── catalog/                #    FurnitureCard, FurnitureGallery…
-│   │   └── islands/                #    QuoteForm.tsx, WoodFilter.tsx (Preact)
+│   │   ├── catalog/                #    FurnitureCard, FurnitureGallery, WoodFilter…
+│   │   └── islands/                #    PlanSheet.tsx, QuoteForm.tsx (Preact)
 │   ├── layouts/BaseLayout.astro
 │   ├── pages/                      # ⑥ PÁGINAS: solo componen; sin lógica de negocio
 │   │   ├── index.astro
@@ -113,19 +116,20 @@ pages ──► components ──► domain
 | Ruta | Archivo | Cómo se genera | Isla |
 |---|---|---|---|
 | `/` | `index.astro` | Estática | — |
-| `/catalogo` | `catalogo/index.astro` | Estática | `WoodFilter` (`client:idle`) |
-| `/catalogo/[categoria]` | `catalogo/[categoria]/index.astro` | `getStaticPaths()`: 4 páginas | `WoodFilter` (`client:idle`) |
-| `/catalogo/[categoria]/[mueble]` | `…/[mueble].astro` | `getStaticPaths()`: 16 páginas | — |
+| `/catalogo` | `catalogo/index.astro` | Estática | — (filtro con CSS y un script pequeño, D-41) |
+| `/catalogo/[categoria]` | `catalogo/[categoria]/index.astro` | `getStaticPaths()`: 4 páginas | — (ídem) |
+| `/catalogo/[categoria]/[mueble]` | `…/[mueble].astro` | `getStaticPaths()`: 16 páginas | `PlanSheet` (`client:visible`) |
 | `/cotizar` | `cotizar.astro` | Estática; lee `?mueble=` en el navegador | `QuoteForm` (`client:load`) |
 | `/a-medida`, `/taller`, `/privacidad`, `/404` | `.astro` | Estáticas | — |
 
-**Mejora progresiva:** sin JavaScript se ve todo el catálogo; el filtro y el cotizador son el único JS de la página.
+**Mejora progresiva:** sin JavaScript el filtro por madera y el precio por madera siguen funcionando (CSS), la galería se desliza y el plano muestra el primer tamaño con las medidas de todos en texto; "¿Me cabe?" y el cotizador necesitan JavaScript.
 
 ## 6. Imágenes, fuentes y SEO
 
 - **Fotos:** en `src/assets/` y referenciadas desde el JSON con el helper `image()` del esquema, para que Astro las convierta a AVIF/WebP con tamaños adaptables. `alt` obligatorio en el esquema. Las fotos de portada se cargan con prioridad; las demás, en diferido.
 - **Fuentes:** Archivo (variable, con eje de ancho) con la **Fonts API de Astro**, servida desde el mismo sitio (sin Google Fonts en tiempo de ejecución). Ver `DISENO.md` §4.
-- **Plano de medidas:** `domain/measure-plan.ts` recibe ancho, fondo y alto y devuelve las aristas visibles de la caja y las tres cotas con sus líneas de referencia y etiquetas (función pura, con pruebas). Usa **proyección de gabinete**: el frente en verdadera forma (ancho y alto exactos) y el fondo a 30° y reducido a la mitad. Con la opción `fitTo` (la caja más grande del mueble) todos los tamaños comparten escala y la esquina frontal inferior izquierda queda fija, así el dibujo crece y se encoge al cambiar de tamaño. Con la opción `shape` (D-34), `furniture-shape.ts` arma la silueta del tipo de mueble con piezas (cajas en cm) y `measure-plan.ts` las proyecta en orden de atrás hacia adelante, para que las de delante tapen a las de atrás; la envolvente queda como referencia de las cotas. La función también calcula la escala gráfica y, si se pide, la puerta de referencia. `MeasurePlan.astro` lo dibuja como SVG en las páginas estáticas, y las islas usan la misma función para redibujarlo en vivo. `describeDimensions()` da el texto accesible.
+- **Plano de medidas:** `domain/measure-plan.ts` recibe ancho, fondo y alto y devuelve las aristas visibles de la caja y las tres cotas con sus líneas de referencia y etiquetas (función pura, con pruebas). Usa **proyección de gabinete**: el frente en verdadera forma (ancho y alto exactos) y el fondo a 30° y reducido a la mitad. Con la opción `fitTo` (la caja más grande del mueble) todos los tamaños comparten escala y la esquina frontal inferior izquierda queda fija, así el dibujo crece y se encoge al cambiar de tamaño. Con la opción `shape` (D-34), `furniture-shape.ts` arma la silueta del tipo de mueble con piezas (cajas en cm) y `measure-plan.ts` las proyecta en orden de atrás hacia adelante, para que las de delante tapen a las de atrás; la envolvente queda como referencia de las cotas. La función también calcula la escala gráfica y, si se pide, la puerta de referencia. Un solo componente Preact, `components/plan/MeasurePlan.tsx`, lo dibuja como SVG: Astro lo pinta como HTML estático donde no hay interacción, y la isla `PlanSheet` lo redibuja en vivo (D-41). `describeDimensions()` da el texto accesible. La composición del frente de los gabinetes (`front`) y el entrepaño bajo de las mesas (`lowerShelf`) llegan desde los datos (D-42).
+- **"¿Me cabe?" (RF-13):** `domain/space-fit.ts` decide las holguras de cada mueble (`CONTENIDO.md` §10), lee y valida las medidas del espacio, calcula si cabe con holgura, justo o no cabe y arma los textos; `domain/fit-plan.ts` calcula la vista en planta (paredes, mueble, espacio libre y cotas). `FitPlan.tsx` la dibuja dentro de la isla `PlanSheet`.
 - **SEO:** componente `Seo.astro` con título, descripción, canonical, Open Graph y Twitter Card; JSON-LD `FurnitureStore` en el layout y `Product` (con `offers` solo si hay precio) en cada ficha; `@astrojs/sitemap`; `robots.txt`.
 
 ## 7. Calidad, CI y despliegue
