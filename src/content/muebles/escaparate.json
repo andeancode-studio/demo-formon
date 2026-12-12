@@ -44,9 +44,9 @@
   },
   "images": [
     {
-      "src": "../../assets/placeholders/alcobas.webp",
-      "alt": "Dibujo provisional de una cama con cabecero de listones, mientras llega la foto del escaparate.",
-      "source": "placeholder"
+      "src": "../../assets/muebles/escaparate-1.jpg",
+      "alt": "Escaparate alto de madera de tono medio con dos puertas de tableros, junto a una ventana con postigos de madera.",
+      "source": "generated"
     }
   ],
   "featured": false

@@ -34,9 +34,9 @@
   },
   "images": [
     {
-      "src": "../../assets/placeholders/salas.webp",
-      "alt": "Dibujo provisional de un sofá, mientras llega la foto de la poltrona de descanso.",
-      "source": "placeholder"
+      "src": "../../assets/muebles/poltrona-1.jpg",
+      "alt": "Poltrona de madera con brazos y cojines de tela clara, junto a una ventana que da a las montañas.",
+      "source": "generated"
     }
   ],
   "featured": false

@@ -40,9 +40,9 @@
   },
   "images": [
     {
-      "src": "../../assets/placeholders/auxiliares.webp",
-      "alt": "Dibujo provisional de una banca, mientras llega la foto de la banca de entrada.",
-      "source": "placeholder"
+      "src": "../../assets/muebles/banca-entrada-1.jpg",
+      "alt": "Banca de madera clara con un travesaño bajo, junto a una puerta de madera, con un par de zapatos debajo.",
+      "source": "generated"
     }
   ],
   "featured": false

@@ -56,9 +56,19 @@
   },
   "images": [
     {
-      "src": "../../assets/placeholders/alcobas.webp",
-      "alt": "Dibujo provisional de la cama con cabecero de listones, mientras llega su foto.",
-      "source": "placeholder"
+      "src": "../../assets/muebles/cama-cabecero-listones-1.jpg",
+      "alt": "Cama de madera clara con cabecero de listones verticales, tendida con ropa de cama blanca, con un nochero al lado.",
+      "source": "generated"
+    },
+    {
+      "src": "../../assets/muebles/cama-cabecero-listones-2.jpg",
+      "alt": "La misma cama vista de frente, en una alcoba de paredes blancas con una ventana que da a las montañas.",
+      "source": "generated"
+    },
+    {
+      "src": "../../assets/muebles/cama-cabecero-listones-3.jpg",
+      "alt": "Detalle del cabecero: listones verticales de madera clara unidos por un travesaño arriba.",
+      "source": "generated"
     }
   ],
   "featured": true
