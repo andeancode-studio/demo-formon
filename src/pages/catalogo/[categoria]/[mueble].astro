@@ -7,11 +7,13 @@
  */
 import type { GetStaticPaths } from 'astro';
 import { getImage } from 'astro:assets';
+import { getWoodTexture } from '../../../data/wood-textures';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import FurnitureCard from '../../../components/catalog/FurnitureCard.astro';
 import FurnitureGallery from '../../../components/catalog/FurnitureGallery.astro';
 import WoodPicker from '../../../components/catalog/WoodPicker.astro';
 import PlanSheet from '../../../components/islands/PlanSheet';
+import WoodPatterns from '../../../components/plan/WoodPatterns.astro';
 import MobileActionBar from '../../../components/layout/MobileActionBar.astro';
 import Button from '../../../components/ui/Button.astro';
 import {
@@ -22,6 +24,7 @@ import {
   formatDimensions,
   formatLeadTime,
   getCategory,
+  getWood,
   getFinish,
   getFurniturePath,
 } from '../../../domain/catalog';
@@ -65,6 +68,30 @@ const shared = await Promise.all(
   ),
 );
 const imageUrls = shared.map((image) => new URL(image.src, Astro.site).href);
+// The wood samples of the plan's title block (PlanSheet).
+const planWoods = await Promise.all(
+  furniture.woods.map(async (option) => {
+    const wood = getWood(option.wood);
+    const texture = getWoodTexture(wood.id);
+    const image = texture
+      ? await getImage({
+          src: texture,
+          width: 56,
+          height: 36,
+          fit: 'cover',
+          format: 'webp',
+        })
+      : undefined;
+    return {
+      id: wood.id,
+      name: wood.name,
+      background: image
+        ? `background-color: ${wood.swatch}; background-image: url("${image.src}")`
+        : `background-color: ${wood.swatch}`,
+    };
+  }),
+);
+
 const productJsonLd = serializeJsonLd(
   buildProductJsonLd(furniture, pageUrl, imageUrls),
 );
@@ -135,6 +162,7 @@ const productJsonLd = serializeJsonLd(
     <h2 id="plano-titulo" class="font-heading mt-0 mb-8 text-h2 md:text-h2-lg">
       Medidas y espacio
     </h2>
+    <WoodPatterns woods={furniture.woods.map((option) => option.wood)} />
     <PlanSheet
       client:visible
       slug={furniture.slug}
@@ -144,6 +172,7 @@ const productJsonLd = serializeJsonLd(
       front={furniture.front}
       lowerShelf={furniture.lowerShelf}
       sizes={furniture.sizes}
+      woods={planWoods}
       spaceView
     />
   </section>

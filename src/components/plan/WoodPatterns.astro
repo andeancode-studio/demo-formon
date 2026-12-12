@@ -1,0 +1,77 @@
+---
+/**
+ * The grain of each wood as SVG patterns, so the measure plan and the floor
+ * plan can be painted with the chosen wood (WoodPicker.astro picks one with
+ * CSS). Three per wood, one for each face of the drawing: the grain under a
+ * light wash, like colored pencil on the drawing paper, lighter on top and
+ * darker on the side. Hidden; only the patterns are used.
+ */
+import { getImage } from 'astro:assets';
+import { getWoodTexture } from '../../data/wood-textures';
+import type { WoodId } from '../../domain/catalog';
+
+interface Props {
+  woods: readonly WoodId[];
+}
+
+const { woods } = Astro.props;
+const SIZE = 160;
+const FACES = [
+  { id: 'frente', wash: '#fcfcfa', opacity: 0.42 },
+  { id: 'arriba', wash: '#fcfcfa', opacity: 0.6 },
+  { id: 'lado', wash: '#24272b', opacity: 0.12 },
+] as const;
+
+const patterns = (
+  await Promise.all(
+    woods.map(async (id) => {
+      const texture = getWoodTexture(id);
+      if (!texture) return null;
+      const image = await getImage({
+        src: texture,
+        width: 320,
+        height: 320,
+        fit: 'cover',
+        format: 'webp',
+      });
+      return { id, src: image.src };
+    }),
+  )
+).filter((pattern) => pattern !== null);
+---
+
+{patterns.length > 0 && (
+  <svg
+    width="0"
+    height="0"
+    aria-hidden="true"
+    focusable="false"
+    class="absolute"
+  >
+    <defs>
+      {patterns.map(({ id, src }) =>
+        FACES.map((face) => (
+          <pattern
+            id={`madera-${id}-${face.id}`}
+            width={SIZE}
+            height={SIZE}
+            patternUnits="userSpaceOnUse"
+          >
+            <image
+              href={src}
+              width={SIZE}
+              height={SIZE}
+              preserveAspectRatio="xMidYMid slice"
+            />
+            <rect
+              width={SIZE}
+              height={SIZE}
+              fill={face.wash}
+              opacity={face.opacity}
+            />
+          </pattern>
+        )),
+      )}
+    </defs>
+  </svg>
+)}

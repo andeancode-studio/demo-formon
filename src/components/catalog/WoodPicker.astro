@@ -1,10 +1,14 @@
 ---
 /**
- * The woods of a piece with their "from" price (RF-03, D-41). Radio buttons
- * shown as wood samples (DISENO.md §7); CSS :has() shows the price of the
- * chosen wood, so it works without JavaScript. "A cotizar" when the price
- * is null (D-14).
+ * The woods of a piece with their "from" price (RF-03, D-41) and the board
+ * of the chosen wood with its real grain (RF-14, without the zoom: B8).
+ * Radio buttons shown as wood samples (DISENO.md §7); CSS :has() shows the
+ * price and the board of the chosen wood, and paints the measure plan with
+ * it, so it works without JavaScript. "A cotizar" when the price is null
+ * (D-14).
  */
+import { getImage } from 'astro:assets';
+import { getWoodTexture } from '../../data/wood-textures';
 import { getWood, type WoodId, type WoodOption } from '../../domain/catalog';
 import { PRICE_ON_REQUEST, formatCop } from '../../domain/money';
 import WoodSwatch from '../ui/WoodSwatch.astro';
@@ -19,12 +23,43 @@ const options = woods.map((option) => ({
   wood: getWood(option.wood),
 }));
 
-// Only the price of the checked wood is shown.
-const priceRule = (id: WoodId) =>
-  `[data-wood-picker]:has(input[name="madera"][value="${id}"]:checked) [data-price="${id}"]{display:inline}`;
-const rules = `[data-wood-picker] [data-price]{display:none}${woods
-  .map((option) => priceRule(option.wood))
-  .join('')}`;
+// The board: the grain at twice its widest size (the desktop column).
+const boards = await Promise.all(
+  options.map(async ({ wood }) => {
+    const texture = getWoodTexture(wood.id);
+    const image = texture
+      ? await getImage({
+          src: texture,
+          width: 880,
+          height: 280,
+          fit: 'cover',
+          format: 'webp',
+        })
+      : undefined;
+    return { wood, src: image?.src };
+  }),
+);
+
+// Only the price and the board of the checked wood are shown, and the plan
+// (WoodPatterns.astro) is painted with it.
+const checked = (id: WoodId) =>
+  `:has(input[name="madera"][value="${id}"]:checked)`;
+const rules = [
+  '[data-wood-picker] [data-price]{display:none}',
+  ...woods.map(
+    ({ wood: id }) =>
+      `[data-wood-picker]${checked(id)} [data-price="${id}"]{display:inline}` +
+      `[data-wood-picker]${checked(id)} [data-board="${id}"]{display:block}` +
+      `:root${checked(id)} .plan-wood[for="madera-${id}"]{font-weight:650;color:var(--color-tiza)}` +
+      `:root${checked(id)} .plan-wood[for="madera-${id}"] .plan-wood-swatch{outline-color:var(--color-tiza)}` +
+      (getWoodTexture(id)
+        ? `:root${checked(id)} .plan-part:not(.plan-reference) .plan-front{fill:url(#madera-${id}-frente)}` +
+          `:root${checked(id)} .plan-part:not(.plan-reference) .plan-top{fill:url(#madera-${id}-arriba)}` +
+          `:root${checked(id)} .plan-part:not(.plan-reference) .plan-side{fill:url(#madera-${id}-lado)}` +
+          `:root${checked(id)} .fit-part:not(.fit-reference){fill:url(#madera-${id}-arriba)}`
+        : ''),
+  ),
+].join('');
 ---
 
 <style is:inline set:html={rules}></style>
@@ -43,21 +78,44 @@ const rules = `[data-wood-picker] [data-price]{display:none}${woods
     </span>
   </p>
 
+  <div class="board" aria-hidden="true">
+    {boards.map(({ wood, src }) => (
+      <span
+        data-board={wood.id}
+        class="board-face"
+        style={
+          src
+            ? `background-color: ${wood.swatch}; background-image: url("${src}")`
+            : `background-color: ${wood.swatch}`
+        }
+      />
+    ))}
+  </div>
+
   <fieldset class="woods">
     <legend class="key">Madera</legend>
     {options.map((option, index) => (
       <label class="row">
+        {/* The plan's title block has more labels for these radios
+            (PlanSheet); the name comes from here only. */}
         <input
           type="radio"
           name="madera"
+          id={`madera-${option.wood.id}`}
           value={option.wood.id}
           checked={index === 0}
-          class="sr-only"
+          aria-labelledby={`madera-${option.wood.id}-nombre`}
+          aria-describedby={`madera-${option.wood.id}-texto`}
+          class="wood-input sr-only"
         />
         <WoodSwatch wood={option.wood} />
         <span>
-          <span class="name">{option.wood.name}</span>
-          <span class="description">{option.wood.description}.</span>
+          <span class="name" id={`madera-${option.wood.id}-nombre`}>
+            {option.wood.name}
+          </span>
+          <span class="description" id={`madera-${option.wood.id}-texto`}>
+            {option.wood.description}.
+          </span>
         </span>
       </label>
     ))}
@@ -83,11 +141,37 @@ const rules = `[data-wood-picker] [data-price]{display:none}${woods
     line-height: 1.1;
   }
 
+  /* The board: a cut plank of the chosen wood, with its edge below. */
+  .board {
+    margin-top: 1.5rem;
+  }
+
+  .board-face {
+    display: none;
+    aspect-ratio: 22 / 7;
+    border-radius: 2px;
+    background-position: center;
+    background-size: cover;
+    box-shadow:
+      inset 0 0 0 1px rgb(36 39 43 / 0.3),
+      inset 0 -7px 0 rgb(36 39 43 / 0.22);
+  }
+
   .woods {
     min-width: 0;
-    margin: 1.75rem 0 0;
+    margin: 1rem 0 0;
     padding: 0;
     border: 0;
+  }
+
+  /* Hidden, and fixed to the screen: the plan's title block has labels for
+     these radios, and choosing a wood there focuses the radio. A radio that
+     scrolls with the page would make the browser jump up to it, away from
+     the drawing; a fixed one is always "in view", so the page stays put. */
+  .wood-input {
+    position: fixed;
+    top: 0;
+    left: 0;
   }
 
   .row {
@@ -131,5 +215,25 @@ const rules = `[data-wood-picker] [data-price]{display:none}${woods
     color: var(--color-grafito-suave);
     font-size: 0.9375rem;
     line-height: 1.45;
+  }
+
+  /* Desktop: the column stays fixed while the page scrolls, so it must fit
+     the screen; only the chosen wood keeps its description. */
+  @media (width >= 64rem) {
+    .row:not(:has(input:checked)) .description {
+      display: none;
+    }
+
+    .row {
+      align-items: center;
+    }
+
+    .board {
+      margin-top: 1.25rem;
+    }
+
+    .board-face {
+      aspect-ratio: 4 / 1;
+    }
   }
 </style>
