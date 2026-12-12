@@ -48,12 +48,16 @@ test.describe('sin scroll horizontal a 360 px', () => {
     test(`ninguna página del sitemap, con el texto al ${textSize}`, async ({
       page,
     }) => {
+      // Set before the first layout, as a phone does: changing it after load
+      // leaves Chromium with a stale width until something else reflows.
+      await page.addInitScript((size) => {
+        document.documentElement.style.fontSize = size;
+      }, textSize);
       const paths = await sitemapPaths(page);
       expect(paths.length).toBeGreaterThan(10);
       const wide: string[] = [];
       for (const path of paths) {
         await page.goto(path);
-        await page.addStyleTag({ content: `html { font-size: ${textSize}; }` });
         const overflow = await overflowAlongThePage(page);
         if (overflow > 0) wide.push(`${path} (+${overflow} px)`);
       }
