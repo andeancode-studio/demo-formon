@@ -53,12 +53,12 @@ Validaciones extra: `slug` único: el nombre del archivo es el slug y el build f
 
 ## 4. Acabados
 
-| Clave | Nombre visible | Descripción |
-|---|---|---|
-| `natural` | Natural al aceite | Mate, deja ver la veta; se renueva fácil |
-| `laca-mate` | Laca catalizada mate | Protege del agua y las manchas; ideal para comedores |
-| `entintado` | Entintado (miel, nogal o wengué) | Cambia el tono de la madera sin tapar la veta |
-| `patinado` | Patinado blanco hueso | Envejecido suave, estilo campestre |
+| Clave | Nombre visible | Descripción | Cuidado (preguntas de la ficha, D-44) |
+|---|---|---|---|
+| `natural` | Natural al aceite | Mate, deja ver la veta; se renueva fácil | Con un paño seco o apenas húmedo, y una capa nueva de aceite una vez al año |
+| `laca-mate` | Laca catalizada mate | Protege del agua y las manchas; ideal para comedores | Con un paño húmedo y jabón neutro; sin alcohol ni productos abrasivos |
+| `entintado` | Entintado (miel, nogal o wengué) | Cambia el tono de la madera sin tapar la veta | Con un paño seco o apenas húmedo |
+| `patinado` | Patinado blanco hueso | Envejecido suave, estilo campestre | Con un paño seco; los productos abrasivos gastan la pátina |
 
 ## 5. Tiempos de fabricación (provisional, P-07)
 
@@ -167,6 +167,13 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 - *¿Tienen garantía?* Un año en estructura y ensambles.
 - *¿Puedo ver los muebles antes?* Claro: visítanos en el taller en El Retiro.
 
+**Preguntas de cada mueble (ficha, D-44; `src/domain/furniture-faq.ts`).** Se arman desde los datos del mueble; no se escriben a mano. Aprobadas por Samuel el 12-dic:
+- *¿Cuánto tarda en estar listo?* Los tiempos del mueble (§5), "desde que apruebas el diseño y pagas el anticipo. Mientras tanto te mandamos fotos del avance."
+- *¿Qué incluye el precio?* "El mueble terminado, en la madera y el acabado que elijas, y la instalación. Llevamos a Medellín, el Valle de Aburrá y el Oriente antioqueño; el envío depende de la distancia y va en la cotización."
+- *¿Lo hacen a otra medida?* Si acepta `customSizes`: "Sí. En el cotizador escribe el ancho, el fondo y el alto que necesitas (de 20 a 400 cm) y te enviamos el diseño y el precio en 1 a 2 días hábiles." Si no: "Este mueble se hace en los tamaños de esta página. Si necesitas otra cosa, cuéntanos tu proyecto en A medida."
+- *¿Cómo cuido la madera?* "Límpiala según el acabado.", una frase por cada acabado del mueble (§4, columna Cuidado), "En todos, evita el sol directo de todo el día y el agua encharcada."; si se hace en pino: "El pino ya viene inmunizado contra insectos y humedad."; en los comedores: "En la mesa, usa individuales bajo las ollas calientes y seca lo que se riegue."
+- *¿Cómo se paga?* y *¿Tiene garantía?*: las respuestas de las preguntas de A medida.
+
 **Testimonios (marcados "de ejemplo"):** 2, cortos, con nombre de pila y municipio (por ejemplo "Laura · Llanogrande"). Claude Code los redacta y Samuel los aprueba.
 
 ## 8. Datos del taller (ficticios)
@@ -250,7 +257,7 @@ Entrega en: Guarne (Oriente)
 Nombre: Andrés
 ```
 
-## 10. Holguras para "¿Me cabe?" (RF-13)
+## 10. Holguras: "Espacio que necesitas" y "¿Qué tamaño me cabe?" (RF-13, D-44)
 
 El espacio libre que conviene dejar alrededor del mueble para usarlo, por tipo de silueta. **Confirmadas por Samuel (6-dic).** Donde ninguna fuente da el número exacto del mueble, el valor se tomó del caso más parecido y la columna lo dice.
 
@@ -268,12 +275,13 @@ El espacio libre que conviene dejar alrededor del mueble para usarlo, por tipo d
 
 - **Perfil de holgura** según la silueta y, en las mesas, la categoría: una `table` de `comedores` es **mesa de comedor** (90 cm en los **4 lados**, porque hay sillas alrededor; mínimo 75), de `salas` es **mesa de centro** (45 cm al frente) y de `auxiliares` es **consola** (60 cm al frente). La cama lleva 60 cm a cada lado (mínimo 56) y al pie; el sofá, 45 cm al frente.
 - **Dónde va el mueble:** contra la pared del fondo, centrado de lado a lado. La mesa de comedor va en el centro del espacio.
-- **Espacio que necesita:** ancho = mueble + holgura de los dos lados; fondo = mueble + holgura del frente (y del fondo en el comedor). Antes de escribir nada, la herramienta lo muestra: "Para usarlo cómodo necesita un espacio de 360 × 270 cm".
+- **Espacio que necesita:** ancho = mueble + holgura de los dos lados; fondo = mueble + holgura del frente (y del fondo en el comedor). La ficha lo muestra en el bloque "Espacio que necesitas": "Para usarlo cómodo necesitas un espacio de 360 × 270 cm (ancho × fondo), con 90 cm alrededor para correr las sillas y pasar".
 - **Entrada:** el ancho es obligatorio y el fondo opcional, en centímetros enteros entre **50 y 1000** (acepta "320" y "320 cm"). Sin fondo, solo se juzga el ancho y el texto lo dice.
 - **Tres resultados**, del peor de los dos ejes:
   - **Cabe con holgura:** el espacio alcanza para el mueble y todo el espacio libre recomendado. *"Después del espacio libre recomendado, te sobran 60 cm de ancho y 50 de fondo."*
   - **Cabe justo:** el mueble entra, pero no queda todo el espacio libre. *"El mueble entra, pero a cada lado quedan 60 cm de los 90 recomendados para correr las sillas y pasar (el mínimo es 75)."*
   - **No cabe:** el espacio es más pequeño que el mueble. *"Al espacio le faltan 20 cm de ancho para el mueble."*
+- **Desde el 12-dic (D-44)** la entrada, los tres resultados y las ayudas son de "¿Qué tamaño me cabe?" en A medida (B6), que se replantea al revés: el cliente da su espacio y la página le dice el tamaño máximo.
 - **Ayudas:** si otro tamaño estándar cabe mejor, lo sugiere con un botón para cambiar a ese tamaño; si no cabe con holgura y el mueble acepta medidas propias, ofrece cotizarlo a la medida.
 
 Fuentes: <https://www.idealista.com/news/node/884072> · <https://www.compradiccion.com/decoracion-y-muebles/pia-capdevila-interiorista-mesa-comedor-redonda-funciona-bien-espacios-pequenos-rectangular-mejor-para-plantas-alargadas-estrechas> · <https://www.roomandboard.com/ideas-advice/design-your-space/dining-kitchen/how-to-measure-your-dining-space> · <https://www.cronista.com/espana/actualidad-es/arquitecto-lo-confirma-esta-es-la-unica-ubicacion-correcta-para-colocar-la-cama-en-una-habitacion-pequena-que-gana-espacio-y-comodidad/> · <https://www.hola.com/decoracion/20260227882956/ideas-arquitecto-distribuir-decorar-dormitorio-segun-metros-am/> · <https://www.boconcept.com/es-ar/inspiracion/orientacion/ideas-para-el-dormitorio> · <https://www.hola.com/decoracion/20230307227316/medidas-minimas-habitacion-mueble-basicos-am/> · <https://www.hola.com/decoracion/20260327887644/guia-medidas-clave-distancias-decoracion-casa-am/> · <https://idilicadeco.com/wp-content/uploads/2026/01/2.-Diseno-de-muebles-de-dormitorio.pdf>

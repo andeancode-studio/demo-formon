@@ -70,8 +70,8 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 
 ## B4 · Catálogo y ficha — `feat/catalog-pages`
 **Herramientas:** frontend-design → Playwright MCP → web-design-guidelines (archivos del bloque).
-**Incluye:** `/catalogo`, `/catalogo/[categoria]`, ficha; filtro por madera (sin Preact, D-41); galería; muestras de madera que cambian el precio "desde"; selector de tamaño que **redibuja el plano**; botón a `/cotizar?mueble=slug`; JSON-LD `Product`; e2e del filtro y de la navegación. Requisito nuevo (D-37): **"¿Me cabe?"** (RF-13, con su lógica en `domain/` y pruebas, y las holguras de `CONTENIDO.md` §10). La tablilla de madera (RF-14) y el zoom de fotos (RF-15) pasan al B8 (D-38). Composición del frente en los datos (D-42) e imágenes de los muebles generadas con IA (D-43).
-**Terminado cuando:** RF-01 a RF-04 y RF-13 cumplen su criterio. ☐
+**Incluye:** `/catalogo`, `/catalogo/[categoria]`, ficha; filtro por madera (sin Preact, D-41); galería; muestras de madera que cambian el precio "desde"; selector de tamaño que **redibuja el plano**; botón a `/cotizar?mueble=slug`; JSON-LD `Product`; e2e del filtro y de la navegación. Requisito nuevo (D-37, D-44): **"Espacio que necesitas"** (RF-13: la planta del mueble con sus holguras de `CONTENIDO.md` §10, con su lógica en `domain/` y pruebas). Ronda de diseño (D-44): **tablilla de madera** con la veta real (RF-14, sin el zoom), el plano pintado con la madera elegida, las categorías como dibujos a escala, la cota bajo cada tarjeta y las preguntas frecuentes de cada mueble, generadas desde sus datos. El zoom de fotos (RF-15) sigue en el B8 (D-38). Composición del frente en los datos (D-42) e imágenes de los muebles generadas con IA (D-43).
+**Terminado cuando:** RF-01 a RF-04 y la parte de la ficha de RF-13 y RF-14 cumplen su criterio, y ninguna página tiene scroll horizontal a 360 px. ☐
 
 ## B5 · Cotizador — `feat/quote-form`
 **Herramientas:** frontend-design → Playwright MCP → web-design-guidelines.
@@ -80,7 +80,7 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 
 ## B6 · Inicio, A medida y El taller — `feat/content-pages`
 **Herramientas:** frontend-design → Playwright MCP → web-design-guidelines.
-**Incluye:** las tres páginas con las secciones de `DISENO.md` §5 y los textos de `CONTENIDO.md` §7–§8; la **cota animada de la portada** (único movimiento automático, con `prefers-reduced-motion`); preguntas frecuentes con `<details>`; `StaticMap` con imagen de relleno.
+**Incluye:** las tres páginas con las secciones de `DISENO.md` §5 y los textos de `CONTENIDO.md` §7–§8; la **cota animada de la portada** (único movimiento automático, con `prefers-reduced-motion`); preguntas frecuentes con `<details>`; `StaticMap` con imagen de relleno. En A medida, **"¿Qué tamaño me cabe?"** (RF-13, D-44): el cliente elige el tipo de mueble y escribe su espacio; la página le dice el tamaño máximo con sus holguras (reutiliza `domain/space-fit.ts` y `domain/fit-plan.ts`) y lo lleva al cotizador.
 **Terminado cuando:** las 3 páginas están completas a 390 y 1440 px, con 0 errores de axe. ☐
 
 ## B7 · Integración AndeanCode — `feat/agency-integration`
@@ -90,7 +90,7 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 
 ## B8 · Fotos reales y créditos — `feat/real-photos`
 **Antes, tú:** tener las ~35 imágenes (P-08): de las fotos, la URL de origen; de las generadas con IA (D-33), la herramienta y la fecha.
-**Incluye:** reemplazar los rellenos que queden (las imágenes de los 16 muebles ya entraron en el B4, D-43; la portada entra en el B6), `alt` descriptivos, `CREDITOS.md` completo, mapa estático de OpenStreetMap con atribución, imágenes Open Graph; ninguna imagen de más de 200 KB en móvil. Con las texturas y las fotos grandes ya en el repositorio: **tablilla de madera** (RF-14) y **zoom de fotos** (RF-15) (D-38). Playwright MCP al final para revisar el conjunto.
+**Incluye:** reemplazar los rellenos que queden (las imágenes de los 16 muebles ya entraron en el B4, D-43; la portada entra en el B6), `alt` descriptivos, `CREDITOS.md` completo, mapa estático de OpenStreetMap con atribución, imágenes Open Graph; ninguna imagen de más de 200 KB en móvil. Con las texturas y las fotos grandes ya en el repositorio: el **zoom** de la tablilla de madera (RF-14; la tablilla entró en el B4, D-44) y el **zoom de fotos** (RF-15) (D-38). Playwright MCP al final para revisar el conjunto.
 **Terminado cuando:** no queda ningún relleno, `CREDITOS.md` está completo, el sitio dice en un lugar visible qué imágenes son generadas con IA y RF-14 y RF-15 cumplen su criterio. ☐
 
 ## B9 · Pulido, auditoría y lanzamiento — `chore/release-v1`

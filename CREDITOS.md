@@ -41,10 +41,10 @@ Generadas con Gemini. Los términos de Google no reclaman la propiedad del conte
 | `src/assets/muebles/sofa-madera-2.jpg` | Ficha y catálogo: Sofá de madera con cojines (vista 2) | Gemini (Google) | 8-dic-2026 |
 | `src/assets/muebles/sofa-madera-3.jpg` | Ficha y catálogo: Sofá de madera con cojines (vista 3) | Gemini (Google) | 8-dic-2026 |
 | `portada` (aún no está en el repositorio) | Portada de Inicio: llega en el B6 | Gemini (Google) | 8-dic-2026 |
-| `textura-cedro` (aún no está en el repositorio) | Textura de la madera para la tablilla: llega en el B8 | Gemini (Google) | 11-dic-2026 |
-| `textura-flor-morado` (aún no está en el repositorio) | Textura de la madera para la tablilla: llega en el B8 | Gemini (Google) | 11-dic-2026 |
-| `textura-nogal-cafetero` (aún no está en el repositorio) | Textura de la madera para la tablilla: llega en el B8 | Gemini (Google) | 11-dic-2026 |
-| `textura-pino-patula` (aún no está en el repositorio) | Textura de la madera para la tablilla: llega en el B8 | Gemini (Google) | 11-dic-2026 |
+| `src/assets/maderas/cedro.jpg` (reducida a 800 px) | Textura de la madera: tablilla, muestras y relleno del plano (B4, D-44) | Gemini (Google) | 11-dic-2026 |
+| `src/assets/maderas/flor-morado.jpg` (reducida a 800 px) | Textura de la madera: tablilla, muestras y relleno del plano (B4, D-44) | Gemini (Google) | 11-dic-2026 |
+| `src/assets/maderas/nogal-cafetero.jpg` (reducida a 800 px) | Textura de la madera: tablilla, muestras y relleno del plano (B4, D-44) | Gemini (Google) | 11-dic-2026 |
+| `src/assets/maderas/pino-patula.jpg` (reducida a 800 px) | Textura de la madera: tablilla, muestras y relleno del plano (B4, D-44) | Gemini (Google) | 11-dic-2026 |
 
 ## Fuentes
 
