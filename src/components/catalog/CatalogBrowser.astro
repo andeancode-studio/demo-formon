@@ -1,0 +1,203 @@
+---
+/**
+ * The body of /catalogo and /catalogo/[categoria] (RF-01, RF-02): the
+ * category links, the wood filter, the note on the images and the grid of
+ * pieces, grouped by category when there is more than one.
+ */
+import type { CatalogFurniture } from '../../data/catalog-repository';
+import type { Category } from '../../domain/catalog';
+import FurnitureCard from './FurnitureCard.astro';
+import WoodFilter from './WoodFilter.astro';
+
+interface Group {
+  category: Category;
+  pieces: readonly CatalogFurniture[];
+}
+
+interface Props {
+  categories: readonly Category[];
+  groups: readonly Group[];
+  /** The category of the page, or none on /catalogo. */
+  current?: Category['id'] | undefined;
+}
+
+const { categories, groups, current } = Astro.props;
+const grouped = groups.length > 1;
+const links = [
+  { href: '/catalogo', label: 'Todo', id: undefined },
+  ...categories.map((category) => ({
+    href: `/catalogo/${category.id}`,
+    label: category.name,
+    id: category.id,
+  })),
+];
+---
+
+<div data-catalog>
+  <nav aria-label="Categorías" class="px-page">
+    <ul class="tabs">
+      {links.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            data-keep-wood
+            aria-current={link.id === current ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="px-page mt-8">
+    <WoodFilter />
+  </div>
+
+  {groups.map(({ category, pieces }, groupIndex) => (
+    <section
+      class="group px-page"
+      data-category={category.id}
+      aria-labelledby={grouped ? `categoria-${category.id}` : undefined}
+    >
+      {grouped && (
+        <header class="group-header">
+          <h2
+            id={`categoria-${category.id}`}
+            class="font-heading m-0 text-h2 md:text-h2-lg"
+          >
+            <a
+              href={`/catalogo/${category.id}`}
+              data-keep-wood
+              class="group-link"
+            >
+              {category.name}
+            </a>
+          </h2>
+          <p class="m-0 text-grafito-suave">{category.description}.</p>
+        </header>
+      )}
+      <ul
+        class="grid"
+        aria-label={grouped ? undefined : `Muebles de ${category.name}`}
+      >
+        {pieces.map((furniture, index) => (
+          <FurnitureCard
+            furniture={furniture}
+            eager={groupIndex === 0 && index < 2}
+            headingLevel={grouped ? 'h3' : 'h2'}
+          />
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <p class="px-page note">
+    Las imágenes de los muebles son ilustrativas, generadas con IA. Formón es un
+    taller ficticio.
+  </p>
+</div>
+
+<style>
+  /* One line that scrolls sideways when it does not fit (390 px): on a phone
+     it runs to the edge of the screen, so the cut-off tab hints at the rest. */
+  .tabs {
+    display: flex;
+    gap: 0 1.5rem;
+    margin: 0 -1.25rem 0 0;
+    padding: 0 1.25rem 0 0;
+    overflow-x: auto;
+    /* A shadow, not a border, so the current tab's line can cover it. */
+    box-shadow: inset 0 -1px 0 var(--color-linea);
+    list-style: none;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .tabs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    border-bottom: 2px solid transparent;
+    color: var(--color-grafito);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  /* The scroll box clips anything outside it, so the focus ring goes inside. */
+  .tabs a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (width >= 48rem) {
+    .tabs {
+      margin-right: 0;
+      padding-right: 0;
+    }
+  }
+
+  .tabs a:hover {
+    color: var(--color-tiza);
+  }
+
+  .tabs a[aria-current='page'] {
+    border-bottom-color: var(--color-tiza);
+    color: var(--color-tiza);
+    font-weight: 650;
+  }
+
+  .group {
+    margin-top: 3rem;
+  }
+
+  .group[hidden] {
+    display: none;
+  }
+
+  .group-header {
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .group-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .group-link:hover {
+    color: var(--color-tiza);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .note {
+    margin: 4rem 0 0;
+    color: var(--color-grafito-suave);
+    font-size: 0.9375rem;
+  }
+
+  @media (width >= 48rem) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem 1.5rem;
+    }
+
+    .group {
+      margin-top: 5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

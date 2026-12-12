@@ -1,0 +1,176 @@
+---
+/**
+ * Wood filter of the catalog (RF-02, D-41). Plain radio buttons: CSS :has()
+ * hides the pieces that are not made in the chosen wood, so it works even
+ * without JavaScript. A small script adds what CSS cannot do: it keeps the
+ * choice in the URL (?madera=cedro, also in the category links), announces
+ * how many pieces are left and hides the categories left empty.
+ *
+ * It must sit inside the element marked `data-catalog`, next to the cards.
+ */
+import { WOODS } from '../../domain/catalog';
+import WoodSwatch from '../ui/WoodSwatch.astro';
+
+// One rule per wood: when it is checked, hide the cards without it.
+const rules = WOODS.map(
+  (wood) =>
+    `[data-catalog]:has(input[name="madera"][value="${wood.id}"]:checked) [data-woods]:not([data-woods~="${wood.id}"]){display:none}`,
+).join('');
+---
+
+<style is:inline set:html={rules}></style>
+
+<fieldset class="filter">
+  <legend class="legend">Madera</legend>
+  <div class="options">
+    <label class="option">
+      <input type="radio" name="madera" value="" checked />
+      <span>Todas</span>
+    </label>
+    {WOODS.map((wood) => (
+      <label class="option">
+        <input type="radio" name="madera" value={wood.id} />
+        <WoodSwatch wood={wood} size="sm" />
+        <span>{wood.name}</span>
+      </label>
+    ))}
+  </div>
+</fieldset>
+<p class="status" aria-live="polite" data-filter-status></p>
+
+<script>
+  import { WOODS, isWoodId } from '../../domain/catalog';
+
+  const catalog = document.querySelector<HTMLElement>('[data-catalog]');
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+  const radios = [
+    ...document.querySelectorAll<HTMLInputElement>('input[name="madera"]'),
+  ];
+
+  /** Visible pieces once CSS has hidden the others. */
+  function visibleCards(root: ParentNode) {
+    return [...root.querySelectorAll<HTMLElement>('[data-woods]')].filter(
+      (card) => getComputedStyle(card).display !== 'none',
+    );
+  }
+
+  function apply(wood: string, announce: boolean) {
+    if (!catalog || !status) return;
+    // Categories left empty disappear with their title.
+    for (const group of catalog.querySelectorAll<HTMLElement>(
+      '[data-category]',
+    )) {
+      group.hidden = visibleCards(group).length === 0;
+    }
+    // The category links keep the chosen wood.
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(
+      'a[data-keep-wood]',
+    )) {
+      const url = new URL(link.href);
+      if (wood) url.searchParams.set('madera', wood);
+      else url.searchParams.delete('madera');
+      link.href = url.pathname + url.search;
+    }
+    const url = new URL(window.location.href);
+    if (wood) url.searchParams.set('madera', wood);
+    else url.searchParams.delete('madera');
+    history.replaceState(history.state, '', url);
+
+    if (!announce) return;
+    const count = visibleCards(catalog).length;
+    const name = WOODS.find((option) => option.id === wood)?.name;
+    status.textContent =
+      count === 0
+        ? 'Ningún mueble de esta sección se hace en esa madera. Elige otra o mira todas.'
+        : `${count === 1 ? 'Se ve 1 mueble' : `Se ven ${count} muebles`}${
+            name ? ` en ${name}` : ''
+          }.`;
+  }
+
+  for (const radio of radios) {
+    radio.addEventListener('change', () => apply(radio.value, true));
+  }
+
+  // Arriving with ?madera=cedro (a shared link or a category link).
+  const fromUrl = new URLSearchParams(window.location.search).get('madera');
+  if (fromUrl && isWoodId(fromUrl)) {
+    const radio = radios.find((option) => option.value === fromUrl);
+    if (radio) {
+      radio.checked = true;
+      apply(fromUrl, true);
+    }
+  }
+
+  // Coming back with the browser's back button, the radio may keep its
+  // state: bring the rest of the page in line with it.
+  window.addEventListener('pageshow', () => {
+    const checked = radios.find((radio) => radio.checked);
+    if (checked) apply(checked.value, false);
+  });
+</script>
+
+<style>
+  .filter {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--color-linea);
+    border-radius: 6px;
+    background: var(--color-papel);
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+
+  /* The radio is still there for the keyboard and screen readers; the
+     whole option shows its state. */
+  .option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .option:has(input:checked) {
+    border-color: var(--color-tiza);
+    box-shadow: inset 0 0 0 1px var(--color-tiza);
+    color: var(--color-tiza);
+    font-weight: 600;
+  }
+
+  .option:has(input:focus-visible) {
+    outline: 2px solid var(--color-tiza);
+    outline-offset: 2px;
+  }
+
+  .option:hover {
+    border-color: var(--color-grafito-suave);
+  }
+
+  .status {
+    min-height: 1.5em;
+    margin: 0.75rem 0 0;
+    color: var(--color-grafito-suave);
+    font-size: 0.9375rem;
+  }
+</style>
