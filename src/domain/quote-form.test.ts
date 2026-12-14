@@ -10,6 +10,7 @@ import {
   readSavedQuote,
   stepErrors,
   stepTitle,
+  typedDimensions,
   type FormPiece,
 } from './quote-form';
 
@@ -192,5 +193,24 @@ describe('the saved draft', () => {
     expect(initialStep(saved, { furnitureSlug: 'comedor-clasico' })).toBe(4);
     expect(initialStep(saved, {})).toBe(4);
     expect(initialStep(null, {})).toBe(1);
+  });
+});
+
+describe('typedDimensions', () => {
+  it('draws only three whole measures in range', () => {
+    const draft = {
+      ...EMPTY_DRAFT,
+      widthCm: ' 200 ',
+      depthCm: '95',
+      heightCm: '76',
+    };
+    expect(typedDimensions(draft)).toEqual({
+      widthCm: 200,
+      depthCm: 95,
+      heightCm: 76,
+    });
+    expect(typedDimensions({ ...draft, heightCm: '' })).toBeNull();
+    expect(typedDimensions({ ...draft, widthCm: '2,5' })).toBeNull();
+    expect(typedDimensions({ ...draft, depthCm: '401' })).toBeNull();
   });
 });

@@ -22,9 +22,10 @@ interface Props {
   noindex?: boolean;
   /**
    * Where the floating WhatsApp button shows. Pages with a MobileActionBar
-   * use `desktop`: on mobile, WhatsApp lives inside that bar.
+   * use `desktop`: on mobile, WhatsApp lives inside that bar. The quote
+   * form uses `never`: it has its own WhatsApp button (D-48).
    */
-  whatsappFab?: 'always' | 'desktop';
+  whatsappFab?: 'always' | 'desktop' | 'never';
 }
 
 const {
@@ -79,7 +80,9 @@ const storeJsonLd = serializeJsonLd(buildStoreJsonLd(Astro.site?.href ?? ''));
     </Footer>
     {/* MobileActionBar on pages that have one (the piece, B4). */}
     <slot name="bottom-bar" />
-    <WhatsAppFab desktopOnly={whatsappFab === 'desktop'} />
+    {whatsappFab !== 'never' && (
+      <WhatsAppFab desktopOnly={whatsappFab === 'desktop'} />
+    )}
     <Analytics />
   </body>
 </html>

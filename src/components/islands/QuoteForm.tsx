@@ -1,0 +1,1238 @@
+/**
+ * The quote form (RF-05 to RF-08, DISENO.md §5, D-45): five steps that end
+ * in a WhatsApp message. Hydrated with client:load on /cotizar.
+ *
+ * The rules live in domain/: validation (quote.ts), the steps and the saved
+ * draft (quote-form.ts), the URL (quote-url.ts) and the message
+ * (whatsapp.ts). This component keeps the state, draws it and talks to the
+ * browser: the history (so the phone's back button goes to the previous
+ * step) and sessionStorage (so a reload does not lose what was typed).
+ */
+import type { ComponentChildren, Ref } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import {
+  CATEGORIES,
+  DELIVERY_OPTIONS,
+  FABRICS,
+  FINISHES,
+  WOODS,
+  formatDimensions,
+  getDeliveryOption,
+  getFabric,
+  getFinish,
+  getPriceFrom,
+  getWood,
+  isDeliveryId,
+  isFabricId,
+  isFinishId,
+  isWoodId,
+  type CategoryId,
+} from '../../domain/catalog';
+import type { FrontColumn, ShapeId } from '../../domain/furniture-shape';
+import { formatPriceFrom } from '../../domain/money';
+import {
+  validateQuote,
+  type QuoteDraft,
+  type QuoteErrors,
+  type QuoteField,
+} from '../../domain/quote';
+import {
+  EMPTY_DRAFT,
+  LAST_STEP,
+  QUOTE_STEPS,
+  applyPrefill,
+  chooseCustom,
+  choosePiece,
+  firstStepWithErrors,
+  initialStep,
+  isQuoteStep,
+  readSavedQuote,
+  stepErrors,
+  stepTitle,
+  typedDimensions,
+  type FormPiece,
+  type QuoteStep,
+} from '../../domain/quote-form';
+import { parseQuoteParams } from '../../domain/quote-url';
+import { buildQuoteMessage, buildWhatsAppUrl } from '../../domain/whatsapp';
+import '../quote/quote.css';
+import PlanSheet, { type PlanSizeChoice, type PlanWood } from './PlanSheet';
+
+/** A catalog piece as the form needs it (serializable props). */
+export interface QuoteFormPiece extends FormPiece {
+  readonly shape: ShapeId;
+  readonly front?: readonly FrontColumn[];
+  readonly lowerShelf?: boolean;
+  /** A small 4:3 picture, so the customer recognizes the piece. */
+  readonly thumb: string;
+}
+
+interface Props {
+  pieces: readonly QuoteFormPiece[];
+  /** Every wood with its sample (the grain or the color). */
+  woods: readonly PlanWood[];
+  /** Absolute site URL, for the link to the piece in the message. */
+  siteUrl: string;
+}
+
+const STORAGE_KEY = 'formon:cotizacion';
+const CUSTOM_VALUE = 'a-medida';
+
+const NEXT_LABELS: Readonly<Record<QuoteStep, string>> = {
+  1: 'Continuar con la madera',
+  2: 'Continuar con el acabado',
+  3: 'Continuar con la entrega',
+  4: 'Revisar el pedido',
+  5: '',
+};
+
+const EDIT_LABELS: Readonly<Record<1 | 2 | 3 | 4, string>> = {
+  1: 'Cambiar el mueble',
+  2: 'Cambiar la madera o el tamaño',
+  3: 'Cambiar el acabado o la cantidad',
+  4: 'Cambiar la entrega o tus datos',
+};
+
+/** Ids of the fields, for labels, error links and aria-describedby. */
+const fieldId = (field: QuoteField | 'space') => `cotizar-${field}`;
+const errorId = (field: QuoteField) => `cotizar-${field}-error`;
+
+// ── sessionStorage, wrapped: private modes and full storage throw ───────────
+
+function readStorage(): string | null {
+  try {
+    return sessionStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(value: string | null): void {
+  try {
+    if (value === null) sessionStorage.removeItem(STORAGE_KEY);
+    else sessionStorage.setItem(STORAGE_KEY, value);
+  } catch {
+    // Without storage the form still works; only a reload loses the draft.
+  }
+}
+
+/** The state of the history entry of each step. */
+interface StepState {
+  readonly quoteStep: QuoteStep;
+  readonly index: number;
+}
+
+function readStepState(state: unknown): StepState | null {
+  if (typeof state !== 'object' || state === null) return null;
+  const { quoteStep, index } = state as Record<string, unknown>;
+  return isQuoteStep(quoteStep) && typeof index === 'number'
+    ? { quoteStep, index }
+    : null;
+}
+
+export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
+  const [draft, setDraft] = useState<QuoteDraft>(EMPTY_DRAFT);
+  const [step, setStep] = useState<QuoteStep>(1);
+  const [errors, setErrors] = useState<QuoteErrors>({});
+  const [ready, setReady] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const summary = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const focusAfterRender = useRef<'heading' | 'summary' | null>(null);
+  // Position in the history entries this page added (0 = the first).
+  const historyIndex = useRef(0);
+
+  // Start from the saved draft and what the URL brings (D-45).
+  useEffect(() => {
+    const prefill = parseQuoteParams(location.search, pieces);
+    const saved = readSavedQuote(readStorage());
+    const first = initialStep(saved, prefill);
+    setDraft(applyPrefill(saved?.draft ?? EMPTY_DRAFT, prefill, pieces));
+    setStep(first);
+    history.replaceState({ quoteStep: first, index: 0 }, '');
+    setReady(true);
+
+    // The browser's (or the phone's) back button: the previous step.
+    const onPopState = (event: PopStateEvent) => {
+      const state = readStepState(event.state);
+      if (!state) return;
+      historyIndex.current = state.index;
+      setStep(state.quoteStep);
+      setErrors({});
+      focusAfterRender.current = 'heading';
+    };
+    addEventListener('popstate', onPopState);
+    return () => removeEventListener('popstate', onPopState);
+  }, [pieces]);
+
+  useEffect(() => {
+    if (ready) writeStorage(JSON.stringify({ draft, step }));
+  }, [ready, draft, step]);
+
+  // After a step change, the new title; after a failed "Continuar", the
+  // list of errors. Screen readers start reading there.
+  useEffect(() => {
+    const target =
+      focusAfterRender.current === 'summary'
+        ? summary.current
+        : heading.current;
+    if (focusAfterRender.current && target) {
+      root.current?.scrollIntoView({ block: 'start' });
+      target.focus({ preventScroll: true });
+    }
+    focusAfterRender.current = null;
+  }, [step, errors]);
+
+  const custom = draft.itemKind === 'custom';
+  const piece = custom
+    ? undefined
+    : pieces.find((item) => item.slug === draft.furnitureSlug);
+
+  const update = (changes: Partial<QuoteDraft>) => {
+    setDraft((current) => ({ ...current, ...changes }));
+    // A field that changes loses its error; the others keep theirs.
+    setErrors((current) =>
+      Object.fromEntries(
+        Object.entries(current).filter(([field]) => !(field in changes)),
+      ),
+    );
+  };
+
+  const goTo = (next: QuoteStep) => {
+    historyIndex.current += 1;
+    history.pushState({ quoteStep: next, index: historyIndex.current }, '');
+    setStep(next);
+    setErrors({});
+    focusAfterRender.current = 'heading';
+  };
+
+  // "Volver" is the same as the back button while there is a step behind
+  // in the history; arriving from the piece page, it goes to step 1.
+  const goBack = () => {
+    if (historyIndex.current > 0) {
+      history.back();
+      return;
+    }
+    const previous = step - 1;
+    if (!isQuoteStep(previous)) return;
+    history.replaceState({ quoteStep: previous, index: 0 }, '');
+    setStep(previous);
+    setErrors({});
+    focusAfterRender.current = 'heading';
+  };
+
+  const result = validateQuote(draft, pieces);
+
+  const continueFrom = () => {
+    const own = result.ok ? {} : stepErrors(result.errors, step);
+    if (Object.keys(own).length > 0) {
+      setErrors(own);
+      focusAfterRender.current = 'summary';
+      return;
+    }
+    const next = step + 1;
+    if (isQuoteStep(next)) goTo(next);
+  };
+
+  // The review needs a valid quote; if something changed, back to the step.
+  useEffect(() => {
+    if (!ready || step !== LAST_STEP || result.ok) return;
+    const broken = firstStepWithErrors(result.errors);
+    if (broken) {
+      setStep(broken);
+      setErrors(stepErrors(result.errors, broken));
+      focusAfterRender.current = 'summary';
+    }
+  }, [ready, step, result]);
+
+  const message = result.ok ? buildQuoteMessage(result.quote, { siteUrl }) : '';
+  const whatsappUrl = buildWhatsAppUrl(message);
+
+  const fieldProps = (field: QuoteField) => ({
+    error: errors[field],
+    field,
+    value: draft[field],
+    onInput: (value: string) => update({ [field]: value }),
+  });
+
+  return (
+    <div ref={root} class="q-root">
+      <Progress step={step} custom={custom} onGo={goTo} />
+
+      <div class={step === LAST_STEP ? 'q-layout q-layout-review' : 'q-layout'}>
+        <form
+          class="q-main"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            continueFrom();
+          }}
+        >
+          <h2 ref={heading} tabIndex={-1} class="q-title font-heading">
+            {stepTitle(step, custom)}
+          </h2>
+
+          <ErrorSummary boxRef={summary} errors={errors} />
+
+          {step === 1 && (
+            <PieceStep
+              pieces={pieces}
+              draft={draft}
+              error={errors.furnitureSlug}
+              onPiece={(next) => {
+                setDraft((current) => choosePiece(current, next));
+                setErrors({});
+              }}
+              onCustom={() => {
+                setDraft((current) => chooseCustom(current));
+                setErrors({});
+              }}
+              description={fieldProps('description')}
+            />
+          )}
+
+          {step === 2 && piece && (
+            <>
+              <p class="q-help">
+                Toca una madera o un tamaño y mira cómo cambia tu mueble en el
+                plano.
+              </p>
+              <PlanSheet
+                slug={piece.slug}
+                name={piece.name}
+                shape={piece.shape}
+                category={piece.category}
+                front={piece.front}
+                lowerShelf={piece.lowerShelf}
+                sizes={piece.sizes}
+                woods={woods.filter((wood) =>
+                  piece.woods.some((option) => option.wood === wood.id),
+                )}
+                control={{
+                  wood: draft.wood,
+                  onWoodChange: (wood) => update({ wood: wood }),
+                  size:
+                    draft.sizeKind === 'custom'
+                      ? 'custom'
+                      : Math.max(
+                          0,
+                          piece.sizes.findIndex(
+                            (size) => size.label === draft.sizeLabel,
+                          ),
+                        ),
+                  onSizeChange: (choice: PlanSizeChoice) => {
+                    update(
+                      choice === 'custom'
+                        ? { sizeKind: 'custom' }
+                        : {
+                            sizeKind: 'standard',
+                            sizeLabel: piece.sizes[choice]?.label ?? '',
+                          },
+                    );
+                  },
+                  allowCustom: piece.customSizes,
+                  customDimensions: typedDimensions(draft),
+                  customFields: (
+                    <div class="q-custom-size">
+                      <DimensionFields fieldProps={fieldProps} />
+                    </div>
+                  ),
+                }}
+              />
+              <FieldError field="sizeLabel" message={errors.sizeLabel} />
+              <FieldError field="wood" message={errors.wood} />
+              <SpaceFields fieldProps={fieldProps} />
+            </>
+          )}
+
+          {step === 2 && custom && (
+            <>
+              <Choices
+                name="madera"
+                field="wood"
+                legend="Madera"
+                hint="Si no sabes cuál, el taller te aconseja."
+                value={draft.wood}
+                error={errors.wood}
+                onChange={(value) => update({ wood: value })}
+                options={[
+                  {
+                    value: '',
+                    label: 'Por definir',
+                    description: 'Quiero que el taller me aconseje',
+                  },
+                  ...WOODS.map((wood) => ({
+                    value: wood.id,
+                    label: wood.name,
+                    description: `${wood.description}.`,
+                    swatch: woods.find((item) => item.id === wood.id)
+                      ?.background,
+                  })),
+                ]}
+              />
+              <fieldset class="q-group">
+                <legend class="q-label">
+                  Medidas del mueble <span class="q-optional">(opcional)</span>
+                </legend>
+                <p class="q-hint">
+                  Si ya las tienes. Si no, el taller te ayuda a tomarlas.
+                </p>
+                <DimensionFields fieldProps={fieldProps} />
+              </fieldset>
+              <SpaceFields fieldProps={fieldProps} />
+            </>
+          )}
+
+          {step === 3 && (
+            <>
+              <Choices
+                name="acabado"
+                field="finish"
+                legend="Acabado"
+                value={draft.finish}
+                error={errors.finish}
+                onChange={(value) => update({ finish: value })}
+                options={[
+                  ...(custom
+                    ? [
+                        {
+                          value: '',
+                          label: 'Por definir',
+                          description: 'Quiero que el taller me aconseje',
+                        },
+                      ]
+                    : []),
+                  ...(piece ? piece.finishes.map(getFinish) : FINISHES).map(
+                    (finish) => ({
+                      value: finish.id,
+                      label: finish.name,
+                      description: `${finish.description}.`,
+                    }),
+                  ),
+                ]}
+              />
+              {piece?.upholstered && (
+                <Choices
+                  name="tela"
+                  field="fabric"
+                  legend="Tela de los cojines"
+                  hint="Es el tipo de tela. El color lo escoges con nuestro muestrario."
+                  value={draft.fabric}
+                  error={errors.fabric}
+                  onChange={(value) => update({ fabric: value })}
+                  options={[
+                    ...FABRICS.map((fabric) => ({
+                      value: fabric.id,
+                      label: fabric.name,
+                      description: `${fabric.description}.`,
+                    })),
+                    {
+                      value: '',
+                      label: 'Por definir',
+                      description: 'Quiero ver el muestrario',
+                    },
+                  ]}
+                />
+              )}
+              <Quantity
+                value={draft.quantity}
+                error={errors.quantity}
+                onInput={(value) => update({ quantity: value })}
+              />
+            </>
+          )}
+
+          {step === 4 && (
+            <>
+              <Choices
+                name="entrega"
+                field="delivery"
+                legend="¿Dónde entregamos?"
+                columns
+                value={draft.delivery}
+                error={errors.delivery}
+                onChange={(value) => update({ delivery: value })}
+                options={DELIVERY_OPTIONS.map((option) => ({
+                  value: option.id,
+                  label: option.name,
+                }))}
+              />
+              {isDeliveryId(draft.delivery) &&
+                getDeliveryOption(draft.delivery).kind === 'ask-place' && (
+                  <div class="q-nested">
+                    <TextField
+                      {...fieldProps('deliveryPlace')}
+                      label={placeQuestion(draft.delivery)}
+                      autoComplete="address-level2"
+                    />
+                  </div>
+                )}
+              <TextField
+                {...fieldProps('name')}
+                label="Tu nombre"
+                autoComplete="name"
+              />
+              <TextField
+                {...fieldProps('comments')}
+                label="Comentarios"
+                optional
+                hint="Para cuándo lo necesitas, si es para la finca o cualquier detalle."
+                multiline
+              />
+            </>
+          )}
+
+          {step === LAST_STEP && result.ok && (
+            <Review
+              message={message}
+              onSend={() => dialog.current?.showModal()}
+              onEdit={goTo}
+            />
+          )}
+
+          <div class="q-nav">
+            {step < LAST_STEP && (
+              <button type="submit" class="q-btn q-btn-primary">
+                {NEXT_LABELS[step]}
+              </button>
+            )}
+            {step > 1 && (
+              <button
+                type="button"
+                class="q-btn q-btn-outline"
+                onClick={goBack}
+              >
+                Volver al paso anterior
+              </button>
+            )}
+          </div>
+        </form>
+
+        {step < LAST_STEP && (
+          <OrderSummary draft={draft} piece={piece} custom={custom} />
+        )}
+      </div>
+
+      <dialog
+        ref={dialog}
+        class="q-dialog"
+        aria-labelledby="cotizar-demo-titulo"
+        aria-describedby="cotizar-demo-texto"
+      >
+        {/* RF-08: for the owner of the business, in "usted" (D-48). */}
+        <h2 id="cotizar-demo-titulo" class="q-dialog-title font-heading">
+          Así le llega el pedido al taller
+        </h2>
+        <p id="cotizar-demo-texto" class="q-dialog-text">
+          En su sitio, este pedido le llega directo a usted. Aquí puede
+          enviárselo a usted mismo para ver cómo llega.
+        </p>
+        <div class="q-dialog-actions">
+          <a
+            class="q-btn q-btn-primary"
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              // Sent: the draft is no longer needed (D-45).
+              writeStorage(null);
+              dialog.current?.close();
+            }}
+          >
+            <WhatsAppIcon />
+            Abrir WhatsApp
+          </a>
+          <button
+            type="button"
+            class="q-btn q-btn-outline"
+            onClick={() => dialog.current?.close()}
+          >
+            Volver al pedido
+          </button>
+        </div>
+      </dialog>
+    </div>
+  );
+}
+
+function placeQuestion(delivery: string): string {
+  if (!isDeliveryId(delivery)) return '¿En qué municipio?';
+  const { region } = getDeliveryOption(delivery);
+  return region ? `¿En qué municipio del ${region}?` : '¿En qué municipio?';
+}
+
+// ── Progress: a dimension line with a mark at each step ─────────────────────
+
+function Progress({
+  step,
+  custom,
+  onGo,
+}: {
+  step: QuoteStep;
+  custom: boolean;
+  onGo: (step: QuoteStep) => void;
+}) {
+  return (
+    <nav class="q-steps" aria-label="Pasos del pedido">
+      <ol>
+        {QUOTE_STEPS.map((_, index) => {
+          const number = index + 1;
+          if (!isQuoteStep(number)) return null;
+          const state =
+            number < step ? 'done' : number === step ? 'current' : 'todo';
+          const content = (
+            <>
+              <span class="q-step-number font-figures">{number}</span>
+              <span class="q-step-label">{stepTitle(number, custom)}</span>
+              {state === 'done' && <span class="sr-only">, listo</span>}
+            </>
+          );
+          return (
+            <li
+              key={number}
+              class={`q-step q-step-${state}`}
+              aria-current={state === 'current' ? 'step' : undefined}
+            >
+              {state === 'done' ? (
+                <button
+                  type="button"
+                  class="q-step-link"
+                  onClick={() => onGo(number)}
+                >
+                  {content}
+                </button>
+              ) : (
+                <span class="q-step-link">{content}</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <p class="q-steps-now" aria-hidden="true">
+        Paso {step} de {LAST_STEP}
+      </p>
+    </nav>
+  );
+}
+
+// ── Errors ───────────────────────────────────────────────────────────────────
+
+function ErrorSummary({
+  boxRef,
+  errors,
+}: {
+  boxRef: Ref<HTMLDivElement>;
+  errors: QuoteErrors;
+}) {
+  const entries = Object.entries(errors) as [QuoteField, string][];
+  if (entries.length === 0) return null;
+  return (
+    <div ref={boxRef} class="q-error-summary" tabIndex={-1} role="alert">
+      <p class="q-error-summary-title">
+        {entries.length === 1
+          ? 'Revisa 1 dato para continuar'
+          : `Revisa ${entries.length} datos para continuar`}
+      </p>
+      <ul>
+        {entries.map(([field, message]) => (
+          <li key={field}>
+            <a
+              href={`#${fieldId(field)}`}
+              onClick={(event) => {
+                // Move the focus into the field, not only the scroll.
+                const element = document.getElementById(fieldId(field));
+                const input = element?.matches('input, textarea')
+                  ? element
+                  : element?.querySelector<HTMLElement>('input, textarea');
+                if (input) {
+                  event.preventDefault();
+                  input.focus();
+                }
+              }}
+            >
+              {message}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function FieldError({
+  field,
+  message,
+}: {
+  field: QuoteField;
+  message: string | undefined;
+}) {
+  if (!message) return null;
+  return (
+    <p class="q-error" id={errorId(field)}>
+      <span class="q-error-icon" aria-hidden="true">
+        !
+      </span>
+      {message}
+    </p>
+  );
+}
+
+// ── Fields ───────────────────────────────────────────────────────────────────
+
+interface TextFieldProps {
+  field: QuoteField;
+  label: string;
+  value: string;
+  error: string | undefined;
+  onInput: (value: string) => void;
+  hint?: string;
+  optional?: boolean;
+  multiline?: boolean;
+  /** "cm" inside the field, with condensed figures. */
+  unit?: string;
+  autoComplete?: string;
+}
+
+function TextField({
+  field,
+  label,
+  value,
+  error,
+  onInput,
+  hint,
+  optional = false,
+  multiline = false,
+  unit,
+  autoComplete,
+}: TextFieldProps) {
+  const id = fieldId(field);
+  const hintId = `${id}-ayuda`;
+  const describedBy =
+    [hint ? hintId : '', error ? errorId(field) : '']
+      .filter(Boolean)
+      .join(' ') || undefined;
+  const common = {
+    id,
+    value,
+    class: error ? 'q-input q-input-invalid' : 'q-input',
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': describedBy,
+    onInput: (event: Event) =>
+      onInput((event.currentTarget as HTMLInputElement).value),
+  };
+  return (
+    <div class={unit ? 'q-field q-field-measure' : 'q-field'}>
+      <label htmlFor={id} class="q-label">
+        {label}
+        {optional && <span class="q-optional"> (opcional)</span>}
+      </label>
+      {hint && (
+        <p class="q-hint" id={hintId}>
+          {hint}
+        </p>
+      )}
+      {multiline ? (
+        <textarea {...common} rows={4} class={`${common.class} q-textarea`} />
+      ) : unit ? (
+        <span class="q-input-unit">
+          <input
+            {...common}
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+          />
+          <span class="q-unit" aria-hidden="true">
+            {unit}
+          </span>
+        </span>
+      ) : (
+        <input {...common} type="text" autoComplete={autoComplete} />
+      )}
+      <FieldError field={field} message={error} />
+    </div>
+  );
+}
+
+type FieldPropsOf = (field: QuoteField) => {
+  error: string | undefined;
+  field: QuoteField;
+  value: string;
+  onInput: (value: string) => void;
+};
+
+/** Width, depth and height in centimeters. */
+function DimensionFields({ fieldProps }: { fieldProps: FieldPropsOf }) {
+  return (
+    <div class="q-dims">
+      <TextField {...fieldProps('widthCm')} label="Ancho" unit="cm" />
+      <TextField {...fieldProps('depthCm')} label="Fondo" unit="cm" />
+      <TextField {...fieldProps('heightCm')} label="Alto" unit="cm" />
+    </div>
+  );
+}
+
+/** "Medidas de tu espacio" (optional, D-48). */
+function SpaceFields({ fieldProps }: { fieldProps: FieldPropsOf }) {
+  return (
+    <fieldset class="q-group" id={fieldId('space')}>
+      <legend class="q-label">
+        Medidas de tu espacio <span class="q-optional">(opcional)</span>
+      </legend>
+      <p class="q-hint">
+        Si ya mediste la pared o el rincón donde va el mueble, el taller lo
+        tiene en cuenta.
+      </p>
+      <div class="q-dims q-dims-two">
+        <TextField {...fieldProps('spaceWidthCm')} label="Ancho" unit="cm" />
+        <TextField {...fieldProps('spaceDepthCm')} label="Fondo" unit="cm" />
+      </div>
+    </fieldset>
+  );
+}
+
+interface ChoiceOption {
+  value: string;
+  label: string;
+  description?: string;
+  /** Inline style of a wood sample. */
+  swatch?: string;
+}
+
+/** Radio buttons as rows of a title block (DISENO.md §7). */
+function Choices({
+  name,
+  field,
+  legend,
+  hint,
+  options,
+  value,
+  error,
+  columns = false,
+  onChange,
+}: {
+  name: string;
+  field: QuoteField;
+  legend: string;
+  hint?: string;
+  options: readonly ChoiceOption[];
+  value: string;
+  error: string | undefined;
+  columns?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const hintId = `${fieldId(field)}-ayuda`;
+  return (
+    <fieldset
+      class="q-group"
+      id={fieldId(field)}
+      aria-describedby={
+        [hint ? hintId : '', error ? errorId(field) : '']
+          .filter(Boolean)
+          .join(' ') || undefined
+      }
+    >
+      <legend class="q-label q-label-big">{legend}</legend>
+      {hint && (
+        <p class="q-hint" id={hintId}>
+          {hint}
+        </p>
+      )}
+      <div
+        class={[
+          'q-choices',
+          columns ? 'q-choices-columns' : '',
+          error ? 'q-choices-invalid' : '',
+        ].join(' ')}
+      >
+        {options.map((option) => (
+          <label key={option.value} class="q-choice">
+            <input
+              type="radio"
+              name={`cotizar-${name}`}
+              value={option.value}
+              checked={option.value === value}
+              onChange={() => onChange(option.value)}
+            />
+            {option.swatch && (
+              <span
+                class="plan-wood-swatch q-swatch"
+                style={option.swatch}
+                aria-hidden="true"
+              />
+            )}
+            <span class="q-choice-text">
+              <span class="q-choice-name">{option.label}</span>
+              {option.description && (
+                <span class="q-choice-description">{option.description}</span>
+              )}
+            </span>
+          </label>
+        ))}
+      </div>
+      <FieldError field={field} message={error} />
+    </fieldset>
+  );
+}
+
+/** How many: big − and + buttons around the number. */
+function Quantity({
+  value,
+  error,
+  onInput,
+}: {
+  value: string;
+  error: string | undefined;
+  onInput: (value: string) => void;
+}) {
+  const current = /^\d+$/.test(value.trim()) ? Number(value) : 0;
+  const step = (delta: number) =>
+    onInput(String(Math.min(20, Math.max(1, current + delta))));
+  return (
+    <div class="q-field">
+      <label htmlFor={fieldId('quantity')} class="q-label q-label-big">
+        Cantidad
+      </label>
+      <div class="q-quantity">
+        <button
+          type="button"
+          class="q-quantity-button"
+          aria-label="Quitar una unidad"
+          disabled={current <= 1}
+          onClick={() => step(-1)}
+        >
+          −
+        </button>
+        <input
+          id={fieldId('quantity')}
+          class={
+            error
+              ? 'q-input q-quantity-input q-input-invalid'
+              : 'q-input q-quantity-input'
+          }
+          type="text"
+          inputMode="numeric"
+          value={value}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId('quantity') : undefined}
+          onInput={(event) => onInput(event.currentTarget.value)}
+        />
+        <button
+          type="button"
+          class="q-quantity-button"
+          aria-label="Agregar una unidad"
+          disabled={current >= 20}
+          onClick={() => step(1)}
+        >
+          +
+        </button>
+      </div>
+      <FieldError field="quantity" message={error} />
+    </div>
+  );
+}
+
+// ── Step 1: the piece ────────────────────────────────────────────────────────
+
+function PieceStep({
+  pieces,
+  draft,
+  error,
+  onPiece,
+  onCustom,
+  description,
+}: {
+  pieces: readonly QuoteFormPiece[];
+  draft: QuoteDraft;
+  error: string | undefined;
+  onPiece: (piece: QuoteFormPiece) => void;
+  onCustom: () => void;
+  description: ReturnType<FieldPropsOf>;
+}) {
+  const custom = draft.itemKind === 'custom';
+  const byCategory = (id: CategoryId) =>
+    pieces.filter((piece) => piece.category === id);
+  return (
+    <>
+      <fieldset
+        class="q-group q-group-first"
+        id={fieldId('furnitureSlug')}
+        aria-describedby={error ? errorId('furnitureSlug') : undefined}
+      >
+        <legend class="q-label q-label-big">¿Qué quieres cotizar?</legend>
+        {CATEGORIES.map((category) => (
+          <div
+            key={category.id}
+            class="q-category"
+            role="group"
+            aria-labelledby={`cotizar-categoria-${category.id}`}
+          >
+            <p class="q-category-title" id={`cotizar-categoria-${category.id}`}>
+              {category.name}
+            </p>
+            <div class="q-choices q-choices-columns">
+              {byCategory(category.id).map((piece) => (
+                <label key={piece.slug} class="q-choice q-piece">
+                  <input
+                    type="radio"
+                    name="cotizar-mueble"
+                    value={piece.slug}
+                    checked={!custom && draft.furnitureSlug === piece.slug}
+                    onChange={() => onPiece(piece)}
+                  />
+                  <img
+                    src={piece.thumb}
+                    alt=""
+                    width={72}
+                    height={54}
+                    loading="lazy"
+                    decoding="async"
+                    class="q-piece-image"
+                  />
+                  <span class="q-choice-name">{piece.name}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
+        <div
+          class="q-category"
+          role="group"
+          aria-labelledby="cotizar-categoria-a-medida"
+        >
+          <p class="q-category-title" id="cotizar-categoria-a-medida">
+            A medida
+          </p>
+          <div class="q-choices">
+            <label class="q-choice">
+              <input
+                type="radio"
+                name="cotizar-mueble"
+                value={CUSTOM_VALUE}
+                checked={custom}
+                onChange={onCustom}
+              />
+              <span class="q-choice-text">
+                <span class="q-choice-name">Un proyecto a medida</span>
+                <span class="q-choice-description">
+                  Cocina, clóset, puerta u otro mueble que no está en el
+                  catálogo.
+                </span>
+              </span>
+            </label>
+          </div>
+        </div>
+        <FieldError field="furnitureSlug" message={error} />
+      </fieldset>
+      {custom && (
+        <TextField
+          {...description}
+          label="Cuéntanos qué necesitas"
+          hint="Qué mueble es, para qué espacio y cualquier detalle. Por ejemplo: clóset de tres cuerpos con puertas corredizas para la alcoba principal."
+          multiline
+        />
+      )}
+    </>
+  );
+}
+
+// ── "Tu pedido": what is chosen so far (desktop) ────────────────────────────
+
+const PENDING = 'Falta elegir';
+
+function OrderSummary({
+  draft,
+  piece,
+  custom,
+}: {
+  draft: QuoteDraft;
+  piece: QuoteFormPiece | undefined;
+  custom: boolean;
+}) {
+  const toDefine = custom ? 'Por definir' : PENDING;
+  const size = piece?.sizes.find((item) => item.label === draft.sizeLabel);
+  const dimensions =
+    draft.sizeKind === 'custom' ? typedDimensions(draft) : size;
+  const delivery = isDeliveryId(draft.delivery)
+    ? getDeliveryOption(draft.delivery)
+    : undefined;
+  const rows: { key: string; value: ComponentChildren; pending?: boolean }[] = [
+    {
+      key: 'Mueble',
+      value: custom ? 'Proyecto a medida' : (piece?.name ?? PENDING),
+      pending: !custom && !piece,
+    },
+    {
+      key: 'Madera',
+      value: isWoodId(draft.wood) ? getWood(draft.wood).name : toDefine,
+      pending: !isWoodId(draft.wood),
+    },
+    {
+      key: custom ? 'Medidas' : 'Tamaño',
+      value: dimensions ? (
+        <>
+          {draft.sizeKind === 'standard' && size ? `${size.label} ` : ''}
+          <span class="q-summary-figures font-figures">
+            {formatDimensions(dimensions)}
+          </span>
+        </>
+      ) : (
+        toDefine
+      ),
+      pending: !dimensions,
+    },
+    {
+      key: 'Acabado',
+      value: isFinishId(draft.finish) ? getFinish(draft.finish).name : toDefine,
+      pending: !isFinishId(draft.finish),
+    },
+    ...(piece?.upholstered
+      ? [
+          {
+            key: 'Tela',
+            value: isFabricId(draft.fabric)
+              ? getFabric(draft.fabric).name
+              : 'Por definir',
+            pending: !isFabricId(draft.fabric),
+          },
+        ]
+      : []),
+    { key: 'Cantidad', value: draft.quantity.trim() || PENDING },
+    {
+      key: 'Entrega',
+      value: delivery
+        ? delivery.kind === 'ask-place' && draft.deliveryPlace.trim()
+          ? draft.deliveryPlace.trim()
+          : delivery.name
+        : PENDING,
+      pending: !delivery,
+    },
+    ...(piece && isWoodId(draft.wood)
+      ? [
+          {
+            key: 'Precio en la página',
+            value: capitalize(formatPriceFrom(getPriceFrom(piece, draft.wood))),
+          },
+        ]
+      : []),
+  ];
+  return (
+    <aside class="q-summary" aria-labelledby="cotizar-resumen">
+      <p class="q-summary-title" id="cotizar-resumen">
+        Tu pedido
+      </p>
+      <dl>
+        {rows.map((row) => (
+          <div key={row.key}>
+            <dt>{row.key}</dt>
+            <dd class={row.pending ? 'q-summary-pending' : undefined}>
+              {row.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </aside>
+  );
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// ── Step 5: the order note ───────────────────────────────────────────────────
+
+/** WhatsApp shows *text* in bold; the note does the same. */
+function boldParts(line: string): ComponentChildren {
+  return line
+    .split(/(\*[^*]+\*)/)
+    .map((part, index) =>
+      part.startsWith('*') && part.endsWith('*') && part.length > 2 ? (
+        <strong key={index}>{part.slice(1, -1)}</strong>
+      ) : (
+        part
+      ),
+    );
+}
+
+function Review({
+  message,
+  onSend,
+  onEdit,
+}: {
+  message: string;
+  onSend: () => void;
+  onEdit: (step: QuoteStep) => void;
+}) {
+  return (
+    <>
+      <p class="q-help">
+        Este es el mensaje que le llega al taller por WhatsApp. Si algo no está
+        bien, cámbialo antes de enviarlo.
+      </p>
+      <div class="q-review">
+        <article class="q-note" aria-labelledby="cotizar-nota">
+          <header class="q-note-head">
+            <h3 id="cotizar-nota" class="q-note-title">
+              Nota de pedido
+            </h3>
+            <span class="q-note-shop">Formón, taller de muebles</span>
+          </header>
+          <div class="q-note-body">
+            {message
+              .split('\n')
+              .map((line, index) =>
+                line === '' ? (
+                  <br key={index} />
+                ) : (
+                  <p key={index}>{boldParts(line)}</p>
+                ),
+              )}
+          </div>
+        </article>
+        <div class="q-review-side">
+          <button
+            type="button"
+            class="q-btn q-btn-primary q-btn-send"
+            onClick={onSend}
+          >
+            <WhatsAppIcon />
+            Enviar pedido por WhatsApp
+          </button>
+          <p class="q-hint q-send-hint">
+            Se abre WhatsApp con el mensaje listo. Tú eliges el chat y lo
+            envías.
+          </p>
+          <ul class="q-edit">
+            {([1, 2, 3, 4] as const).map((step) => (
+              <li key={step}>
+                <button
+                  type="button"
+                  class="q-link"
+                  onClick={() => onEdit(step)}
+                >
+                  {EDIT_LABELS[step]}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** The WhatsApp mark (Simple Icons, CREDITOS.md), drawn in white. */
+function WhatsAppIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+    </svg>
+  );
+}

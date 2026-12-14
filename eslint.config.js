@@ -30,6 +30,13 @@ export default defineConfig([
     files: ['**/*.tsx'],
     ...jsxA11y.flatConfigs.strict,
   },
+  {
+    files: ['**/*.tsx'],
+    rules: {
+      // A choice's name can sit in label > span > span (the quote form).
+      'jsx-a11y/label-has-associated-control': ['error', { depth: 3 }],
+    },
+  },
 
   {
     languageOptions: {

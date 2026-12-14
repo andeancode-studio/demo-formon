@@ -4,7 +4,13 @@
  * draft back. Pure, so the island only keeps the state and draws it.
  */
 
-import { isFinishId, type WoodId } from './catalog';
+import {
+  MAX_DIMENSION_CM,
+  MIN_DIMENSION_CM,
+  isFinishId,
+  type Dimensions,
+  type WoodId,
+} from './catalog';
 import type {
   QuotableFurniture,
   QuoteDraft,
@@ -169,6 +175,27 @@ export function applyPrefill(
     next = { ...next, spaceDepthCm: String(prefill.spaceDepthCm) };
   }
   return next;
+}
+
+/**
+ * The custom measures as typed, when all three are whole centimeters in
+ * range: the plan draws them while the customer types (DISENO.md §5).
+ */
+export function typedDimensions(draft: QuoteDraft): Dimensions | null {
+  const read = (raw: string) => {
+    const text = raw.trim();
+    if (!/^\d+$/.test(text)) return null;
+    const value = Number(text);
+    return value >= MIN_DIMENSION_CM && value <= MAX_DIMENSION_CM
+      ? value
+      : null;
+  };
+  const widthCm = read(draft.widthCm);
+  const depthCm = read(draft.depthCm);
+  const heightCm = read(draft.heightCm);
+  return widthCm === null || depthCm === null || heightCm === null
+    ? null
+    : { widthCm, depthCm, heightCm };
 }
 
 // ── The saved draft (sessionStorage, D-45) ───────────────────────────────────

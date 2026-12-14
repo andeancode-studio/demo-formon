@@ -1,0 +1,96 @@
+---
+/**
+ * The quote form (RF-05 to RF-08, D-45). The page only gathers the catalog
+ * as plain data (with small pictures and the wood samples) for the island;
+ * the island reads the URL in the browser (?mueble=…, D-45).
+ */
+import { getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import QuoteForm, {
+  type QuoteFormPiece,
+} from '../components/islands/QuoteForm';
+import WoodPatterns from '../components/plan/WoodPatterns.astro';
+import { getAllFurniture } from '../data/catalog-repository';
+import { getWoodTexture } from '../data/wood-textures';
+import { WOODS, WOOD_IDS, coverWood } from '../domain/catalog';
+
+const all = await getAllFurniture();
+
+const pieces: QuoteFormPiece[] = await Promise.all(
+  all.map(async (piece) => {
+    const cover = piece.images[0];
+    const wood = coverWood(piece);
+    if (!cover || !wood) throw new Error(`${piece.slug}: needs an image`);
+    // Twice the shown size (72 × 54), for sharp screens.
+    const thumb = await getImage({
+      src: cover.src,
+      width: 144,
+      height: 108,
+      fit: 'cover',
+      format: 'webp',
+    });
+    return {
+      slug: piece.slug,
+      name: piece.name,
+      category: piece.category,
+      shape: piece.shape,
+      front: piece.front,
+      lowerShelf: piece.lowerShelf,
+      woods: piece.woods,
+      finishes: piece.finishes,
+      sizes: piece.sizes,
+      customSizes: piece.customSizes,
+      upholstered: piece.upholstered,
+      coverWood: wood,
+      thumb: thumb.src,
+    };
+  }),
+);
+
+// The wood samples, like the plan of the piece page.
+const woods = await Promise.all(
+  WOODS.map(async (wood) => {
+    const texture = getWoodTexture(wood.id);
+    const image = texture
+      ? await getImage({
+          src: texture,
+          width: 88,
+          height: 56,
+          fit: 'cover',
+          format: 'webp',
+        })
+      : undefined;
+    return {
+      id: wood.id,
+      name: wood.name,
+      background: image
+        ? `background-color: ${wood.swatch}; background-image: url("${image.src}")`
+        : `background-color: ${wood.swatch}`,
+    };
+  }),
+);
+
+const siteUrl = Astro.site?.href ?? '';
+---
+
+<BaseLayout
+  title="Cotiza tu mueble | Formón"
+  description="Elige el mueble, la madera, el tamaño y la entrega, y envía tu pedido por WhatsApp. Sin pagar nada ni crear una cuenta."
+  whatsappFab="never"
+>
+  <WoodPatterns woods={WOOD_IDS} />
+  <section class="px-page pt-10 pb-24 md:pt-16 md:pb-32">
+    <h1 class="font-heading m-0 text-h1 md:text-h1-lg">Cotiza tu mueble</h1>
+    <p class="mt-5 mb-0 max-w-[52ch] text-lead md:text-lead-lg">
+      Elige el mueble y sus detalles. Al final ves el mensaje completo y lo
+      envías por WhatsApp. No pagas nada ni creas una cuenta.
+    </p>
+    <QuoteForm client:load pieces={pieces} woods={woods} siteUrl={siteUrl} />
+    <noscript>
+      <p class="mt-10 max-w-[52ch] text-lead">
+        El cotizador necesita JavaScript. Si no puedes activarlo, escríbenos por
+        WhatsApp y te ayudamos.
+      </p>
+    </noscript>
+  </section>
+</BaseLayout>
