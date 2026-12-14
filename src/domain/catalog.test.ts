@@ -4,6 +4,8 @@ import {
   CATEGORY_IDS,
   DELIVERY_IDS,
   DELIVERY_OPTIONS,
+  FABRICS,
+  FABRIC_IDS,
   FINISHES,
   FINISH_IDS,
   WOODS,
@@ -12,6 +14,7 @@ import {
   formatDimensions,
   getCategory,
   getDeliveryOption,
+  getFabric,
   getFinish,
   getFurniturePath,
   getLargestDimensions,
@@ -20,6 +23,7 @@ import {
   getWood,
   isCategoryId,
   isDeliveryId,
+  isFabricId,
   isFinishId,
   isWoodId,
   offersWood,
@@ -36,6 +40,7 @@ describe('fixed lists', () => {
     expect(CATEGORIES.map((c) => c.id)).toEqual([...CATEGORY_IDS]);
     expect(WOODS.map((w) => w.id)).toEqual([...WOOD_IDS]);
     expect(FINISHES.map((f) => f.id)).toEqual([...FINISH_IDS]);
+    expect(FABRICS.map((f) => f.id)).toEqual([...FABRIC_IDS]);
     expect(DELIVERY_OPTIONS.map((d) => d.id)).toEqual([...DELIVERY_IDS]);
   });
 
@@ -54,6 +59,11 @@ describe('fixed lists', () => {
   it('look up names with accents and ñ intact', () => {
     expect(getCategory('comedores').description).toContain('de 4 a 10 puestos');
     expect(getWood('pino-patula').name).toBe('Pino pátula inmunizado');
+    expect(getFabric('antifluido')).toEqual({
+      id: 'antifluido',
+      name: 'Antifluido',
+      description: 'Repele líquidos y manchas; ideal con niños y mascotas',
+    });
     expect(getFinish('entintado').name).toBe(
       'Entintado (miel, nogal o wengué)',
     );
@@ -79,6 +89,7 @@ describe('type guards', () => {
     [isCategoryId, 'salas', 'cocinas'],
     [isWoodId, 'cedro', 'roble'],
     [isFinishId, 'patinado', 'Patinado'],
+    [isFabricId, 'lino', 'cuero'],
     [isDeliveryId, 'llanogrande', ''],
   ])('%o accepts known ids and rejects the rest', (guard, known, unknown) => {
     expect(guard(known)).toBe(true);

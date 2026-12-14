@@ -23,6 +23,7 @@ import {
   type CatalogFurniture,
 } from '../../../data/catalog-repository';
 import {
+  FABRICS,
   coverWood,
   formatDimensions,
   formatLeadTime,
@@ -194,6 +195,17 @@ const productJsonLd = serializeJsonLd(
             </ul>
           </dd>
         </div>
+        {furniture.upholstered && (
+          <div>
+            <dt>Telas</dt>
+            <dd>
+              {new Intl.ListFormat('es', { type: 'disjunction' }).format(
+                FABRICS.map((fabric) => fabric.name),
+              )}
+              . Eliges la tela al cotizar y el color, con nuestro muestrario.
+            </dd>
+          </div>
+        )}
         <div>
           <dt>Fabricación</dt>
           <dd>

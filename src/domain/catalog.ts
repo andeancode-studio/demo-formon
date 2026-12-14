@@ -1,5 +1,5 @@
 /**
- * Catalog domain: types, fixed lists (CONTENIDO.md §2–§5 and §9) and pure helpers.
+ * Catalog domain: types, fixed lists (CONTENIDO.md §2–§5, §4b and §9) and pure helpers.
  *
  * Each fixed list starts as a `const` tuple of ids. The id type is derived from
  * it, and the details live in a `Record<Id, …>`, so TypeScript fails the build
@@ -150,6 +150,42 @@ export const FINISHES: readonly Finish[] = FINISH_IDS.map((id) => ({
   ...FINISH_DETAILS[id],
 }));
 
+// ── Fabrics of the upholstered pieces (CONTENIDO.md §4b, D-47) ──────────────
+
+export const FABRIC_IDS = ['lino', 'chenille', 'pana', 'antifluido'] as const;
+export type FabricId = (typeof FABRIC_IDS)[number];
+
+export interface Fabric {
+  readonly id: FabricId;
+  readonly name: string;
+  readonly description: string;
+}
+
+const FABRIC_DETAILS: Readonly<Record<FabricId, Omit<Fabric, 'id'>>> = {
+  lino: {
+    name: 'Lino',
+    description:
+      'Fresco y natural, de textura suave; se arruga un poco con el uso',
+  },
+  chenille: {
+    name: 'Chenille',
+    description: 'Suave al tacto y resistente al uso diario',
+  },
+  pana: {
+    name: 'Pana',
+    description: 'Aterciopelada, de tono profundo',
+  },
+  antifluido: {
+    name: 'Antifluido',
+    description: 'Repele líquidos y manchas; ideal con niños y mascotas',
+  },
+};
+
+export const FABRICS: readonly Fabric[] = FABRIC_IDS.map((id) => ({
+  id,
+  ...FABRIC_DETAILS[id],
+}));
+
 // ── Delivery options of the quote form (CONTENIDO.md §9) ─────────────────────
 
 export const DELIVERY_IDS = [
@@ -277,6 +313,8 @@ export interface Furniture<TImage = unknown> {
   readonly sizes: readonly Size[];
   readonly customSizes: boolean;
   readonly leadTimeWeeks: LeadTime;
+  /** Cushions in a fabric the customer picks (D-47). */
+  readonly upholstered: boolean;
   readonly images: readonly FurnitureImage<TImage>[];
   readonly featured: boolean;
 }
@@ -337,6 +375,10 @@ export function getFinish(id: FinishId): Finish {
   return { id, ...FINISH_DETAILS[id] };
 }
 
+export function getFabric(id: FabricId): Fabric {
+  return { id, ...FABRIC_DETAILS[id] };
+}
+
 export function getDeliveryOption(id: DeliveryId): DeliveryOption {
   return { id, ...DELIVERY_DETAILS[id] };
 }
@@ -355,6 +397,8 @@ export const isWoodId = (value: string): value is WoodId =>
   isOneOf(WOOD_IDS, value);
 export const isFinishId = (value: string): value is FinishId =>
   isOneOf(FINISH_IDS, value);
+export const isFabricId = (value: string): value is FabricId =>
+  isOneOf(FABRIC_IDS, value);
 export const isDeliveryId = (value: string): value is DeliveryId =>
   isOneOf(DELIVERY_IDS, value);
 
