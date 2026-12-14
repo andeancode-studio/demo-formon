@@ -1,0 +1,229 @@
+/**
+ * The flow of the quote form in steps (D-45, DISENO.md §5): which fields
+ * each step asks for, the empty draft, choosing a piece and reading a saved
+ * draft back. Pure, so the island only keeps the state and draws it.
+ */
+
+import { isFinishId, type WoodId } from './catalog';
+import type {
+  QuotableFurniture,
+  QuoteDraft,
+  QuoteErrors,
+  QuoteField,
+} from './quote';
+import type { QuotePrefill } from './quote-url';
+
+export const QUOTE_STEPS = [
+  { title: 'El mueble' },
+  { title: 'Madera y tamaño', customTitle: 'Madera y medidas' },
+  { title: 'Acabado y cantidad' },
+  { title: 'Entrega y tus datos' },
+  { title: 'Revisar y enviar' },
+] as const;
+
+/** 1 to 5, like the numbers the customer sees. */
+export type QuoteStep = 1 | 2 | 3 | 4 | 5;
+export const LAST_STEP: QuoteStep = 5;
+
+/** The fields each step asks for; the last one only shows the message. */
+const STEP_FIELDS: Readonly<Record<QuoteStep, readonly QuoteField[]>> = {
+  1: ['furnitureSlug', 'description'],
+  2: [
+    'wood',
+    'sizeLabel',
+    'widthCm',
+    'depthCm',
+    'heightCm',
+    'spaceWidthCm',
+    'spaceDepthCm',
+  ],
+  3: ['finish', 'fabric', 'quantity'],
+  4: ['delivery', 'deliveryPlace', 'name', 'comments'],
+  5: [],
+};
+
+export function isQuoteStep(value: unknown): value is QuoteStep {
+  return (
+    value === 1 || value === 2 || value === 3 || value === 4 || value === 5
+  );
+}
+
+/** The title of a step; step 2 says "medidas" in a custom project. */
+export function stepTitle(step: QuoteStep, custom: boolean): string {
+  const info: { title: string; customTitle?: string } = QUOTE_STEPS[step - 1];
+  return custom && info.customTitle ? info.customTitle : info.title;
+}
+
+/**
+ * The errors of one step, in the order of its fields. `validateQuote` checks
+ * the whole draft; the form shows only the errors of the step on screen, so
+ * the empty fields of later steps do not count yet.
+ */
+export function stepErrors(errors: QuoteErrors, step: QuoteStep): QuoteErrors {
+  const result: QuoteErrors = {};
+  for (const field of STEP_FIELDS[step]) {
+    const message = errors[field];
+    if (message !== undefined) result[field] = message;
+  }
+  return result;
+}
+
+/** The first step with an error, or `null` when the draft is valid. */
+export function firstStepWithErrors(errors: QuoteErrors): QuoteStep | null {
+  for (const step of [1, 2, 3, 4] as const) {
+    if (Object.keys(stepErrors(errors, step)).length > 0) return step;
+  }
+  return null;
+}
+
+// ── Drafts ───────────────────────────────────────────────────────────────────
+
+export const EMPTY_DRAFT: QuoteDraft = {
+  itemKind: 'catalog',
+  furnitureSlug: '',
+  description: '',
+  wood: '',
+  finish: '',
+  fabric: '',
+  sizeKind: 'standard',
+  sizeLabel: '',
+  widthCm: '',
+  depthCm: '',
+  heightCm: '',
+  spaceWidthCm: '',
+  spaceDepthCm: '',
+  quantity: '1',
+  delivery: '',
+  deliveryPlace: '',
+  name: '',
+  comments: '',
+};
+
+/** A piece the form can offer, with the wood its cover image shows. */
+export type FormPiece = QuotableFurniture & { readonly coverWood: WoodId };
+
+/**
+ * Chooses a catalog piece: its cover wood and its first size, so the drawing
+ * matches the photo (D-45). The finish and the fabric are chosen again,
+ * because each piece offers its own.
+ */
+export function choosePiece(draft: QuoteDraft, piece: FormPiece): QuoteDraft {
+  if (draft.itemKind === 'catalog' && draft.furnitureSlug === piece.slug) {
+    return draft;
+  }
+  return {
+    ...draft,
+    itemKind: 'catalog',
+    furnitureSlug: piece.slug,
+    wood: piece.coverWood,
+    finish:
+      isFinishId(draft.finish) && piece.finishes.includes(draft.finish)
+        ? draft.finish
+        : '',
+    fabric: '',
+    sizeKind: 'standard',
+    sizeLabel: piece.sizes[0]?.label ?? '',
+    widthCm: '',
+    depthCm: '',
+    heightCm: '',
+  };
+}
+
+/** Chooses a custom project: wood and finish start "Por definir". */
+export function chooseCustom(draft: QuoteDraft): QuoteDraft {
+  if (draft.itemKind === 'custom') return draft;
+  return {
+    ...draft,
+    itemKind: 'custom',
+    furnitureSlug: '',
+    wood: '',
+    finish: '',
+    fabric: '',
+    sizeKind: 'custom',
+    sizeLabel: '',
+  };
+}
+
+/**
+ * Applies what the URL chose on top of a draft. The URL wins for the piece,
+ * its wood and its size; the rest of the draft (name, delivery…) stays.
+ */
+export function applyPrefill(
+  draft: QuoteDraft,
+  prefill: QuotePrefill,
+  pieces: readonly FormPiece[],
+): QuoteDraft {
+  let next = draft;
+  const piece = pieces.find((item) => item.slug === prefill.furnitureSlug);
+  if (piece) {
+    next = choosePiece(next, piece);
+    if (prefill.wood) next = { ...next, wood: prefill.wood };
+    if (prefill.sizeLabel) {
+      next = { ...next, sizeKind: 'standard', sizeLabel: prefill.sizeLabel };
+    }
+  }
+  if (prefill.spaceWidthCm !== undefined) {
+    next = { ...next, spaceWidthCm: String(prefill.spaceWidthCm) };
+  }
+  if (prefill.spaceDepthCm !== undefined) {
+    next = { ...next, spaceDepthCm: String(prefill.spaceDepthCm) };
+  }
+  return next;
+}
+
+// ── The saved draft (sessionStorage, D-45) ───────────────────────────────────
+
+export interface SavedQuote {
+  readonly draft: QuoteDraft;
+  readonly step: QuoteStep;
+}
+
+/**
+ * Reads a saved draft back. Storage holds plain text that anyone can edit,
+ * so every field is checked: a broken value gives `null` and the form
+ * starts empty, and a missing field takes its empty value.
+ */
+export function readSavedQuote(json: string | null): SavedQuote | null {
+  if (json === null) return null;
+  let data: unknown;
+  try {
+    data = JSON.parse(json);
+  } catch {
+    return null;
+  }
+  if (typeof data !== 'object' || data === null) return null;
+  const { draft, step } = data as { draft?: unknown; step?: unknown };
+  if (typeof draft !== 'object' || draft === null || !isQuoteStep(step)) {
+    return null;
+  }
+  const raw = draft as Record<string, unknown>;
+  const fields = Object.fromEntries(
+    Object.entries(EMPTY_DRAFT).map(([key, empty]) => {
+      const value = raw[key];
+      return [key, typeof value === 'string' ? value : empty];
+    }),
+  ) as Record<keyof QuoteDraft, string>;
+  return {
+    step,
+    draft: {
+      ...fields,
+      itemKind: fields.itemKind === 'custom' ? 'custom' : 'catalog',
+      sizeKind: fields.sizeKind === 'custom' ? 'custom' : 'standard',
+    },
+  };
+}
+
+/**
+ * The step to open: the saved one, or the 2nd when the URL brings a piece
+ * that is not the one saved (the customer comes from its page).
+ */
+export function initialStep(
+  saved: SavedQuote | null,
+  prefill: QuotePrefill,
+): QuoteStep {
+  const fromPiecePage =
+    prefill.furnitureSlug !== undefined &&
+    prefill.furnitureSlug !== saved?.draft.furnitureSlug;
+  if (fromPiecePage) return 2;
+  return saved?.step ?? 1;
+}
