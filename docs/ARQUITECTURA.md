@@ -55,6 +55,7 @@ demo-formon/
 │   │   ├── catalog.ts              #    Furniture, Category, Wood, Finish, Size, entregas (tipos + catálogos fijos)
 │   │   ├── quote.ts                #    Quote (pedido) + validación
 │   │   ├── quote-url.ts            #    la URL del cotizador: leerla y armar el enlace de la ficha
+│   │   ├── custom-size.ts          #    el rango de "Otra medida" de cada mueble y el mueble que la cubre (D-49)
 │   │   ├── whatsapp.ts             #    buildQuoteMessage(), buildWhatsAppUrl()
 │   │   ├── money.ts                #    formatCop()
 │   │   ├── measure-plan.ts         #    geometría del plano de medidas (proyección de gabinete + cotas)
