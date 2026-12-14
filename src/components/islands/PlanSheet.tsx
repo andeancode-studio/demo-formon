@@ -8,12 +8,18 @@
  * Hydrated with client:visible on the piece page; the design lab renders it
  * as static HTML. All decisions come from domain/: this component keeps the
  * state (size, door) and shows the results.
+ *
+ * The quote form uses the same sheet (D-45) through `control`: the form
+ * owns the wood and the size, the woods become real radio buttons, and
+ * "Otra medida" draws the measures the customer types.
  */
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   formatDimensions,
   getLargestDimensions,
   type CategoryId,
+  type Dimensions,
   type Size,
 } from '../../domain/catalog';
 import type { FrontColumn, ShapeId } from '../../domain/furniture-shape';
@@ -45,6 +51,24 @@ interface Props {
   /** For the design lab: the size and the door drawn at first. */
   initialSize?: number;
   initialDoor?: boolean;
+  /** The quote form drives the sheet (D-45). */
+  control?: PlanControl;
+}
+
+/** A standard size (its index) or "Otra medida". */
+export type PlanSizeChoice = number | 'custom';
+
+export interface PlanControl {
+  readonly wood: string;
+  readonly onWoodChange: (wood: string) => void;
+  readonly size: PlanSizeChoice;
+  readonly onSizeChange: (size: PlanSizeChoice) => void;
+  /** Offer "Otra medida" (the piece accepts custom sizes). */
+  readonly allowCustom: boolean;
+  /** Drawn while "Otra medida" is chosen; `null` until the three are valid. */
+  readonly customDimensions: Dimensions | null;
+  /** The fields of "Otra medida", shown under it while it is chosen. */
+  readonly customFields?: ComponentChildren;
 }
 
 export interface PlanWood {
@@ -54,7 +78,7 @@ export interface PlanWood {
   readonly background: string;
 }
 
-const figures = (size: Size) => formatDimensions(size).replace(' cm', '');
+const figures = (size: Dimensions) => formatDimensions(size).replace(' cm', '');
 
 export default function PlanSheet({
   slug,
@@ -68,8 +92,9 @@ export default function PlanSheet({
   woods = [],
   initialSize = 0,
   initialDoor = false,
+  control,
 }: Props) {
-  const [sizeIndex, setSizeIndex] = useState(initialSize);
+  const [ownSizeIndex, setSizeIndex] = useState(initialSize);
   const [door, setDoor] = useState(initialDoor);
   // Only redraws caused by the visitor are animated, not the first paint.
   const [changed, setChanged] = useState(false);
@@ -80,7 +105,7 @@ export default function PlanSheet({
   // "Atrás" and the browser restored the form. Start from what is on screen.
   useEffect(() => {
     const element = root.current;
-    if (!element) return;
+    if (!element || control) return;
     const checked = element.querySelector<HTMLInputElement>(
       `input[name="tamano-${slug}"]:checked`,
     );
@@ -90,44 +115,69 @@ export default function PlanSheet({
       'input[role="switch"]',
     );
     if (doorSwitch) setDoor(doorSwitch.checked);
-  }, [slug, sizes]);
+  }, [slug, sizes, control]);
 
-  const size = sizes[sizeIndex] ?? sizes[0];
-  if (!size) throw new Error(`${name}: needs at least one size`);
+  const choice: PlanSizeChoice = control ? control.size : ownSizeIndex;
+  const sizeIndex = choice === 'custom' ? -1 : choice;
+  const standard = sizes[sizeIndex] ?? sizes[0];
+  if (!standard) throw new Error(`${name}: needs at least one size`);
+  // "Otra medida": the typed measures, or nothing until they are valid.
+  const size: Dimensions | null =
+    choice === 'custom' ? (control?.customDimensions ?? null) : standard;
+  // A custom size shares the scale of the standard ones, so the drawing
+  // shows how much bigger or smaller it is.
+  const fitTo = getLargestDimensions(size ? [...sizes, size] : sizes);
+  const wood = control?.wood;
   const details = { front, lowerShelf };
   const redraw = changed ? 'plan-redraw' : undefined;
+  const chooseSize = (next: PlanSizeChoice) => {
+    if (control) control.onSizeChange(next);
+    else if (next !== 'custom') setSizeIndex(next);
+    setChanged(true);
+  };
+  const sheetClass = control
+    ? 'plan-sheet plan-sheet-quote'
+    : spaceView
+      ? 'plan-sheet plan-sheet-views'
+      : 'plan-sheet';
 
   return (
-    <div
-      ref={root}
-      class={spaceView ? 'plan-sheet plan-sheet-views' : 'plan-sheet'}
-    >
+    <div ref={root} class={sheetClass}>
       <div class="plan-view plan-view-front">
         {/* Two drawings: the plain one for narrow screens, the annotated
             one (chained dimensions and callouts) where it is readable.
             CSS shows one (plan.css, container query); the other is
             display: none, so screen readers find only one. */}
-        <div key={`${sizeIndex}-${door}`} class={redraw}>
-          <MeasurePlan
-            dimensions={size}
-            fitTo={getLargestDimensions(sizes)}
-            shape={shape}
-            details={details}
-            door={door}
-            name={name}
-            class="plan-drawing-basic"
-          />
-          <MeasurePlan
-            dimensions={size}
-            fitTo={getLargestDimensions(sizes)}
-            shape={shape}
-            details={details}
-            door={door}
-            name={name}
-            annotations
-            class="plan-drawing-full"
-          />
-        </div>
+        {size ? (
+          <div key={`${figures(size)}-${door}-${wood}`} class={redraw}>
+            <MeasurePlan
+              dimensions={size}
+              fitTo={fitTo}
+              shape={shape}
+              details={details}
+              door={door}
+              name={name}
+              wood={wood}
+              class="plan-drawing-basic"
+            />
+            <MeasurePlan
+              dimensions={size}
+              fitTo={fitTo}
+              shape={shape}
+              details={details}
+              door={door}
+              name={name}
+              wood={wood}
+              annotations
+              class="plan-drawing-full"
+            />
+          </div>
+        ) : (
+          <p class="plan-empty">
+            Escribe el ancho, el fondo y el alto, y aquí verás tu mueble
+            dibujado a escala.
+          </p>
+        )}
       </div>
 
       <div class="plan-sheet-block">
@@ -137,10 +187,37 @@ export default function PlanSheet({
         </div>
         <div class="plan-cell">
           <span class="plan-key">Medidas en centímetros</span>
-          <span class="plan-measures font-figures">{figures(size)}</span>
+          <span class="plan-measures font-figures">
+            {size ? figures(size) : '— × — × —'}
+          </span>
           <span class="plan-hint">ancho × fondo × alto</span>
         </div>
-        {woods.length > 0 && (
+        {control && woods.length > 0 && (
+          <fieldset class="plan-cell plan-choices">
+            <legend class="plan-key">Madera</legend>
+            {woods.map((option) => (
+              <label key={option.id} class="plan-choice">
+                <input
+                  type="radio"
+                  name={`madera-${slug}`}
+                  value={option.id}
+                  checked={option.id === control.wood}
+                  onChange={() => {
+                    control.onWoodChange(option.id);
+                    setChanged(true);
+                  }}
+                />
+                <span
+                  class="plan-wood-swatch plan-choice-swatch"
+                  style={option.background}
+                  aria-hidden="true"
+                />
+                <span class="plan-choice-label">{option.name}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        {!control && woods.length > 0 && (
           <div class="plan-cell plan-woods">
             <span class="plan-key">Madera</span>
             <span class="plan-hint">
@@ -164,7 +241,7 @@ export default function PlanSheet({
             </div>
           </div>
         )}
-        {sizes.length > 1 && (
+        {(sizes.length > 1 || control?.allowCustom) && (
           <fieldset class="plan-cell plan-sizes">
             <legend class="plan-key">Tamaño</legend>
             {sizes.map((option, index) => (
@@ -174,10 +251,7 @@ export default function PlanSheet({
                   name={`tamano-${slug}`}
                   value={option.label}
                   checked={index === sizeIndex}
-                  onChange={() => {
-                    setSizeIndex(index);
-                    setChanged(true);
-                  }}
+                  onChange={() => chooseSize(index)}
                 />
                 <span class="plan-size-label">{option.label}</span>
                 <span class="plan-size-figures font-figures">
@@ -185,6 +259,20 @@ export default function PlanSheet({
                 </span>
               </label>
             ))}
+            {control?.allowCustom && (
+              <label class="plan-size">
+                <input
+                  type="radio"
+                  name={`tamano-${slug}`}
+                  value=""
+                  checked={choice === 'custom'}
+                  onChange={() => chooseSize('custom')}
+                />
+                <span class="plan-size-label">Otra medida</span>
+                <span class="plan-hint">la escribes tú</span>
+              </label>
+            )}
+            {choice === 'custom' && control?.customFields}
           </fieldset>
         )}
         <div class="plan-cell">
@@ -208,7 +296,7 @@ export default function PlanSheet({
         </p>
       </div>
 
-      {spaceView && (
+      {spaceView && !control && (
         <SpaceNeeded
           key={sizeIndex}
           class={redraw}
@@ -216,7 +304,7 @@ export default function PlanSheet({
           shape={shape}
           category={category}
           details={details}
-          size={size}
+          size={standard}
         />
       )}
     </div>
