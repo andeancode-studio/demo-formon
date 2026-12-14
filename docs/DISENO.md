@@ -2,7 +2,7 @@
 
 > **Este documento es el punto de partida, no un techo (D-30).** Si con frontend-design se ve una forma de que el diseño quede claramente mejor, se propone con argumentos antes de construirla y, si se aprueba, primero se actualiza este archivo. No se negocian: accesibilidad AA, Lighthouse móvil en verde y contenido honesto.
 > Dirección visual del taller ficticio y cómo se ve cada página. Hecho con la skill **frontend-design** a partir del brief de `ALCANCE.md`. Claude Code debe usar esa skill **siguiendo este documento**: la skill aporta el criterio y este archivo, la marca.
-> Versión 2.3 · 12-dic-2026 (ronda de diseño del B4, D-44: el plano del taller fuera del plano, tablilla con la veta real, "Espacio que necesitas", ficha en dos columnas y preguntas por mueble; la 2.2 trajo las tarjetas 4:3 y el rótulo con tamaños, D-41 a D-43; la 2.1 fue la segunda ronda del B3, D-36; la 2.0 reemplazó a la 1.0: ver §9)
+> Versión 2.4 · 14-dic-2026 (el cotizador del B5, D-45 y D-46: pasos con la línea de cota, la lámina en el paso de madera y tamaño, campos para todas las edades, tiza roja para los errores y nota de pedido; la 2.3 fue la ronda de diseño del B4, D-44: el plano del taller fuera del plano, tablilla con la veta real, "Espacio que necesitas", ficha en dos columnas y preguntas por mueble; la 2.2 trajo las tarjetas 4:3 y el rótulo con tamaños, D-41 a D-43; la 2.1 fue la segunda ronda del B3, D-36; la 2.0 reemplazó a la 1.0: ver §9)
 
 ## 1. Brief
 
@@ -37,6 +37,7 @@ Seis colores con nombre de taller, más dos de apoyo. Contrastes verificados con
 | `linea` | `#D5D6D0` | Trazo auxiliar | Separadores decorativos (nunca el borde de un control) | — |
 
 - **Lavados del plano:** caras del mueble con `tiza` sobre `papel` al 3 % (frente), 9 % (arriba) y 17 % (lado), mezclados como colores opacos para que las piezas de delante tapen a las de atrás.
+- **Tiza roja (D-46):** `#A63A24`, **solo para los errores** del formulario (6,0:1 sobre `plano`, 6,3:1 sobre `papel`, 5,1:1 sobre `aserrin`; texto blanco 6,5:1). Es el otro color del hilo de marcar. Nunca decora y nunca va sola: siempre con ícono y texto.
 - **WhatsApp:** `#128C7E` (el verde azulado oficial) con el ícono blanco: 4,1:1 con el ícono y 3,9:1 con `plano`. El verde claro `#25D366` no llega a 3:1 con el ícono blanco.
 
 - **Muestras de madera:** la textura real de la veta (las 4 maderas la tienen desde el B4, D-44) y, si falta, los colores de `CONTENIDO.md` §3; en **rectángulos** como las muestras de madera de un showroom (no círculos), siempre con el nombre al lado.
@@ -179,7 +180,26 @@ Antes (v2.2):
 │ ▬▬▬ desde…   ▬▬ A cotizar     │
 ```
 
-**Cotizador:** pasos numerados (sí es una secuencia) con una línea de progreso que avanza como una cota. En el paso de medidas aparece el **mismo plano de medidas** y se redibuja al escribir. Antes de enviar, el mensaje se muestra como una **nota de pedido** sobre fondo `aserrin`.
+**Cotizador** (v2.4, D-45). Título "Cotiza tu mueble" y una entradilla. Cinco pasos numerados (sí es una secuencia): **el mueble · madera y tamaño · acabado y cantidad · entrega y tus datos · revisar y enviar**.
+- **Línea de progreso como una cota:** una línea con un remate oblicuo en cada paso, en `tiza` continua hasta el paso actual y punteada después; número en cifras condensadas y nombre debajo. Los pasos hechos son enlaces para volver. En el celular solo se ven los números y debajo "Paso 2 de 5".
+- **Un paso por pantalla**, con su título (32/48) y una frase de ayuda. Abajo, tras una línea gruesa: el botón principal dice qué viene ("Continuar con el acabado") y "Volver al paso anterior" va al lado (en el celular, debajo y a todo el ancho).
+- **Madera y tamaño:** la **misma lámina de la ficha** (`PlanSheet`): en el escritorio, el dibujo a todo el ancho de la hoja y el rótulo debajo en dos columnas (mueble y medidas; madera y tamaño; la puerta). La madera pinta el dibujo y el tamaño o "Otra medida" (ancho, fondo y alto) lo redibujan. Debajo, "Medidas de tu espacio (opcional)".
+- **"Tu pedido"** (solo escritorio): columna fija de 21 rem sobre `aserrin` con marco `grafito`, una celda por dato; lo que falta dice "Falta elegir" en `grafito-suave`.
+- **Revisar y enviar:** el texto exacto del mensaje como **nota de pedido** (fondo `aserrin`, marco `grafito`, encabezado "Nota de pedido" separado con una línea punteada, la *negrita* de WhatsApp como negrita). En el escritorio, a la derecha y fija: "Enviar pedido por WhatsApp" (en una línea) con la frase "Se abre WhatsApp con el mensaje listo. Tú eliges el chat y lo envías." y los enlaces "Cambiar…" de cada paso.
+- **Sin botón flotante de WhatsApp** en esta página (D-48).
+```
+ESCRITORIO (1440)                                   CELULAR (360)
+Cotiza tu mueble (72)                               Cotiza tu mueble (44)
+/───────/───────/- - - - /- - - - /                 /──/──/- -/- -/
+1 El mueble 2 Madera… 3 Acabado… 4 Entrega… 5 Rev…  1  2  3  4  5
+┌ Madera y tamaño (48) ─────────────┐ ┌ Tu pedido ┐  Paso 2 de 5
+│ ┌ lámina: dibujo a todo el ancho ┐│ │ Mueble    │  Madera y tamaño (32)
+│ ├ Mueble      │ Medidas          ┤│ │ Madera    │  ┌ dibujo ┐
+│ ├ Madera (○)  │ Tamaño (○)       ┤│ │ Tamaño    │  ├ rótulo ┤
+│ └ puerta ────────────────────────┘│ │ Falta…    │  Medidas de tu espacio
+│ Medidas de tu espacio (opcional)  │ └───────────┘  [Continuar con el acabado]
+│ [Volver] [Continuar con el acabado]                [Volver al paso anterior]
+```
 
 ## 6. Movimiento
 
@@ -217,8 +237,11 @@ Antes (v2.2):
 - **Categorías como dibujos (v2.3):** franja con un mueble por categoría (el destacado, o el más alto), dibujados con el mismo `measure-plan.ts` y a una sola escala, sobre una línea de piso; nombre y número de muebles debajo. "Todo" muestra el total en cifras condensadas grandes. La actual: fondo `papel`, dibujo y nombre en `tiza` y una línea `tiza` de 3 px abajo. Debajo, una escala gráfica de 1 m.
 - **Cota de la tarjeta (v2.3):** bajo la foto, una línea `tiza` de borde a borde con remates oblicuos y el ancho del mueble en cifras condensadas ("180–220 cm" si tiene varios tamaños). Decorativa para los lectores de pantalla, que leen el ancho en texto.
 - **"¿Me cabe?" (hasta la v2.2; desde D-44 se replantea para A medida en el B6), una segunda lámina en planta:** el mismo papel y el mismo marco que el plano. El dibujo es la **vista desde arriba**: paredes como bandas gruesas `grafito` (como en un plano de arquitectura; sin fondo, las paredes laterales terminan en una línea de corte), el mueble con su silueta y el lavado de arriba, el **espacio libre recomendado** rayado en `tiza` con sus centímetros, y las cotas del espacio en `tiza`. Si no cabe, el mueble atraviesa la pared, lo que sobra va con rayado cruzado `grafito` y una cota `grafito` da la medida del mueble. El rótulo lleva el título, una frase de ayuda, los campos "Ancho del espacio" (con "De pared a pared, donde va el mueble") y "Fondo del espacio (opcional)" con "cm" dentro del campo, el botón "Comprobar" (borde `grafito`, fondo `papel`, porque la acción principal de la página sigue siendo cotizar) y el resultado. Antes de escribir, muestra el espacio que necesita el mueble en cifras grandes. **Los tres resultados se distinguen por la forma del ícono, no solo por el color:** círculo `tiza` lleno con ✓ (cabe con holgura), círculo `tiza` de contorno con una raya (cabe justo) y cuadrado `grafito` con ✕ (no cabe); no se agrega ningún color. En el celular, el formulario y el resultado van antes del dibujo.
+- **Campos del formulario (v2.4, para todas las edades):** etiqueta encima en 18 px y peso 600 (nunca solo un *placeholder*); campo de 56 px de alto, texto de 19 px, borde de 1,5 px `grafito-suave` sobre `papel` y radio de 6 px; las medidas con cifras condensadas y "cm" dentro del campo. "(opcional)" en `grafito-suave` junto a la etiqueta. Las opciones son filas de 56 px dentro de un marco `grafito` (como las celdas de un rótulo), con un botón de radio de 22 px; la elegida lleva una barra `tiza` de 4 px a la izquierda.
+- **Errores (D-46):** al tocar "Continuar", un cuadro arriba del paso ("Faltan 2 datos para continuar") con un enlace a cada campo, y bajo cada campo el mensaje en tiza roja con un cuadrado lleno con "!". El campo con error lleva borde de 2 px en tiza roja y `aria-invalid`. El texto dice qué hacer (`CONTENIDO.md` §9).
+- **Diálogo de modo demo:** `<dialog>` centrado, radio de 10 px, marco `grafito`; título expandido, el texto en "usted" (`CONTENIDO.md` §9) y los botones "Abrir WhatsApp" y "Volver al pedido" a todo el ancho.
 - **Nota "De ejemplo":** texto pequeño en `grafito-suave` con un borde izquierdo de 2 px en `tiza`, en testimonios y trabajos.
-- **WhatsApp flotante:** círculo `#128C7E` de 56 px con el ícono de Simple Icons y `aria-label`, abajo a la derecha respetando el área segura. La página reserva espacio al final para que nunca tape el último contenido. En la ficha del celular no flota: va dentro de la barra fija.
+- **WhatsApp flotante:** círculo `#128C7E` de 56 px con el ícono de Simple Icons y `aria-label`, abajo a la derecha respetando el área segura. La página reserva espacio al final para que nunca tape el último contenido. En la ficha del celular no flota: va dentro de la barra fija. En el cotizador no aparece (D-48).
 
 ## 8. Fotos
 
