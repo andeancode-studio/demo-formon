@@ -32,6 +32,7 @@ import {
   getFinish,
   getFurniturePath,
 } from '../../../domain/catalog';
+import { buildQuoteHref } from '../../../domain/quote-url';
 import { SHOP } from '../../../domain/shop';
 import {
   buildProductJsonLd,
@@ -62,7 +63,9 @@ interface Props {
 
 const { furniture, related } = Astro.props;
 const category = getCategory(furniture.category);
-const quoteHref = `/cotizar?mueble=${furniture.slug}`;
+// Without JavaScript the link carries only the piece; the script at the end
+// adds the wood and size on screen (D-45).
+const quoteHref = buildQuoteHref({ furnitureSlug: furniture.slug });
 const pageUrl = new URL(getFurniturePath(furniture), Astro.site).href;
 
 // Absolute image URLs for Open Graph and the Product data.
@@ -282,6 +285,37 @@ const productJsonLd = serializeJsonLd(
     label="Cotizar este mueble"
   />
 </BaseLayout>
+
+<script>
+  import { QUOTE_PARAMS, buildQuoteHref } from '../../../domain/quote-url';
+
+  // "Cotizar este mueble" (desktop button and phone bar) takes the wood and
+  // size chosen on the page, so the quote form opens with them.
+  const links = document.querySelectorAll<HTMLAnchorElement>(
+    `a[href^="/cotizar?${QUOTE_PARAMS.piece}="]`,
+  );
+
+  function updateQuoteLinks(): void {
+    for (const link of links) {
+      const slug = new URL(link.href).searchParams.get(QUOTE_PARAMS.piece);
+      if (!slug) continue;
+      const checked = (name: string) =>
+        document.querySelector<HTMLInputElement>(
+          `input[name="${name}"]:checked`,
+        )?.value;
+      link.href = buildQuoteHref({
+        furnitureSlug: slug,
+        wood: checked('madera'),
+        sizeLabel: checked(`tamano-${slug}`),
+      });
+    }
+  }
+
+  document.addEventListener('change', updateQuoteLinks);
+  // Coming back with "Atrás": the browser may restore other choices.
+  window.addEventListener('pageshow', updateQuoteLinks);
+  updateQuoteLinks();
+</script>
 
 <style>
   .crumbs {
