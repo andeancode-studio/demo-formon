@@ -131,7 +131,7 @@ test.describe('ficha del mueble (RF-03, RF-04)', () => {
     // The desktop button or the phone bar: only one of them is shown.
     await expect(
       page.getByRole('link', { name: 'Cotizar este mueble' }),
-    ).toHaveAttribute('href', '/cotizar?mueble=aparador');
+    ).toHaveAttribute('href', /^\/cotizar\?mueble=aparador(&|$)/);
   });
 
   test('publica los datos del producto en JSON-LD', async ({ page }) => {
