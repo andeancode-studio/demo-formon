@@ -62,6 +62,8 @@ export interface QuoteDraft {
   readonly widthCm: string;
   readonly depthCm: string;
   readonly heightCm: string;
+  /** "Quiero que me asesoren con las medidas" (only with "Otra medida", D-49). */
+  readonly measureAdvice: boolean;
   /** The space where the piece goes (optional, D-48). */
   readonly spaceWidthCm: string;
   readonly spaceDepthCm: string;
@@ -73,7 +75,10 @@ export interface QuoteDraft {
 }
 
 /** Fields that can carry an error message (the island links each to its input). */
-export type QuoteField = Exclude<keyof QuoteDraft, 'itemKind' | 'sizeKind'>;
+export type QuoteField = Exclude<
+  keyof QuoteDraft,
+  'itemKind' | 'sizeKind' | 'measureAdvice'
+>;
 export type QuoteErrors = Partial<Record<QuoteField, string>>;
 
 /** The part of a catalog piece the quote needs (props of the island stay small). */
@@ -98,7 +103,12 @@ export type QuoteSize =
       readonly label: string;
       readonly dimensions: Dimensions;
     }
-  | { readonly kind: 'custom'; readonly dimensions: Dimensions };
+  | {
+      readonly kind: 'custom';
+      readonly dimensions: Dimensions;
+      /** The customer wants help with the measures (D-49). */
+      readonly advice: boolean;
+    };
 
 /** The space the customer measured; at least one of the two is given. */
 export interface QuoteSpace {
@@ -593,7 +603,9 @@ function validateSize(
         `Escribe ${DIMENSION_NAMES[field]} ${formatRange(range[field])}. ${way}`,
       );
     }
-    return outside.length > 0 ? undefined : { kind: 'custom', dimensions };
+    return outside.length > 0
+      ? undefined
+      : { kind: 'custom', dimensions, advice: draft.measureAdvice };
   }
 
   if (draft.sizeLabel === '') {

@@ -48,6 +48,7 @@ const catalogDraft: QuoteDraft = {
   widthCm: '',
   depthCm: '',
   heightCm: '',
+  measureAdvice: false,
   spaceWidthCm: '',
   spaceDepthCm: '',
   quantity: '1',
@@ -131,6 +132,7 @@ describe('validateQuote: catalog piece', () => {
       size: {
         kind: 'custom',
         dimensions: { widthCm: 200, depthCm: 95, heightCm: 76 },
+        advice: false,
       },
       name: 'Ñeco Muñoz',
       comments: 'Para la finca.\nSin afán.',
@@ -594,5 +596,24 @@ describe('another piece for a measure this one cannot take (D-49)', () => {
         catalog,
       ),
     ).toBeUndefined();
+  });
+});
+
+describe('validateQuote: help with the measures (D-49)', () => {
+  it('carries the box into a custom size', () => {
+    const result = validateQuote(
+      {
+        ...catalogDraft,
+        sizeKind: 'custom',
+        widthCm: '200',
+        depthCm: '95',
+        heightCm: '76',
+        measureAdvice: true,
+      },
+      CATALOG,
+    );
+    expect(
+      result.ok && result.quote.kind === 'catalog' && result.quote.size,
+    ).toMatchObject({ kind: 'custom', advice: true });
   });
 });

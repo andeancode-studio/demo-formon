@@ -33,6 +33,8 @@ export const GENERIC_WHATSAPP_MESSAGE =
   'Hola, vi su página y quiero información';
 
 const TO_BE_DEFINED = 'Por definir';
+/** With "Otra medida", when the customer asks for help (D-49). */
+const MEASURE_ADVICE = 'Quiero que me asesoren con las medidas.';
 const AXES = '(ancho × fondo × alto)';
 
 export interface QuoteMessageOptions {
@@ -67,6 +69,7 @@ function catalogLines(quote: CatalogQuote, siteUrl?: string): Lines {
     '',
     `*${quote.furniture.name}*`,
     `Tamaño: ${sizeText}`,
+    size.kind === 'custom' && size.advice ? MEASURE_ADVICE : null,
     spaceLine(quote.space),
     `Madera: ${woodName(quote.wood)}`,
     `Acabado: ${finishName(quote.finish)}`,

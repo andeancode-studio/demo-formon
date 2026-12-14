@@ -371,6 +371,19 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                   customFields: (
                     <div class="q-custom-size">
                       <DimensionFields fieldProps={fieldProps} range={range} />
+                      <label class="q-check">
+                        <input
+                          type="checkbox"
+                          name="asesoria-medidas"
+                          checked={draft.measureAdvice}
+                          onChange={(event) =>
+                            update({
+                              measureAdvice: event.currentTarget.checked,
+                            })
+                          }
+                        />
+                        <span>Quiero que me asesoren con las medidas</span>
+                      </label>
                       <SizeWayOut
                         other={suggestOtherPiece(draft, piece, pieces)}
                         onOther={(other) => {

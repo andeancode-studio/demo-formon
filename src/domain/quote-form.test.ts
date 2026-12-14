@@ -172,6 +172,14 @@ describe('the saved draft', () => {
     expect(saved?.draft.sizeKind).toBe('standard');
   });
 
+  it('keeps the help with the measures only when it is true', () => {
+    const read = (measureAdvice: unknown) =>
+      readSavedQuote(JSON.stringify({ step: 2, draft: { measureAdvice } }))
+        ?.draft.measureAdvice;
+    expect(read(true)).toBe(true);
+    expect(read('true')).toBe(false);
+  });
+
   it('ignores anything that is not a saved draft', () => {
     for (const json of [
       null,

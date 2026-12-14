@@ -85,10 +85,25 @@ describe('buildQuoteMessage: catalog piece', () => {
       size: {
         kind: 'custom',
         dimensions: { widthCm: 200, depthCm: 95, heightCm: 76 },
+        advice: false,
       },
     });
     expect(message).toContain(
-      'Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)',
+      'Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)\nMadera:',
+    );
+  });
+
+  it('asks for help with the measures when the customer wants it (D-49)', () => {
+    const message = buildQuoteMessage({
+      ...catalogQuote,
+      size: {
+        kind: 'custom',
+        dimensions: { widthCm: 200, depthCm: 95, heightCm: 76 },
+        advice: true,
+      },
+    });
+    expect(message).toContain(
+      '(ancho × fondo × alto)\nQuiero que me asesoren con las medidas.\nMadera:',
     );
   });
 

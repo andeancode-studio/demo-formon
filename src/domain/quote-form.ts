@@ -96,6 +96,7 @@ export const EMPTY_DRAFT: QuoteDraft = {
   widthCm: '',
   depthCm: '',
   heightCm: '',
+  measureAdvice: false,
   spaceWidthCm: '',
   spaceDepthCm: '',
   quantity: '1',
@@ -275,13 +276,14 @@ export function readSavedQuote(json: string | null): SavedQuote | null {
       const value = raw[key];
       return [key, typeof value === 'string' ? value : empty];
     }),
-  ) as Record<keyof QuoteDraft, string>;
+  ) as Record<Exclude<keyof QuoteDraft, 'measureAdvice'>, string>;
   return {
     step,
     draft: {
       ...fields,
       itemKind: fields.itemKind === 'custom' ? 'custom' : 'catalog',
       sizeKind: fields.sizeKind === 'custom' ? 'custom' : 'standard',
+      measureAdvice: raw.measureAdvice === true,
     },
   };
 }
