@@ -105,7 +105,7 @@ jobs:
 
       # Thresholds in lighthouserc.json (ALCANCE.md RNF-02 to RNF-04).
       # Reports stay as a workflow artifact; nothing is uploaded to public storage.
-      - uses: treosh/lighthouse-ci-action@v12
+      - uses: treosh/lighthouse-ci-action@v13
         with:
           configPath: ./lighthouserc.json
           uploadArtifacts: true
