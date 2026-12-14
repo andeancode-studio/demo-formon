@@ -465,6 +465,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                       {...fieldProps('deliveryPlace')}
                       label={placeQuestion(draft.delivery)}
                       autoComplete="address-level2"
+                      spellCheck={false}
                     />
                   </div>
                 )}
@@ -472,6 +473,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                 {...fieldProps('name')}
                 label="Tu nombre"
                 autoComplete="name"
+                spellCheck={false}
               />
               <TextField
                 {...fieldProps('comments')}
@@ -692,6 +694,8 @@ interface TextFieldProps {
   /** "cm" inside the field, with condensed figures. */
   unit?: string;
   autoComplete?: string;
+  /** Off for proper names: the spell checker underlines them. */
+  spellCheck?: boolean;
 }
 
 function TextField({
@@ -705,6 +709,7 @@ function TextField({
   multiline = false,
   unit,
   autoComplete,
+  spellCheck,
 }: TextFieldProps) {
   const id = fieldId(field);
   const hintId = `${id}-ayuda`;
@@ -714,6 +719,7 @@ function TextField({
       .join(' ') || undefined;
   const common = {
     id,
+    name: field,
     value,
     class: error ? 'q-input q-input-invalid' : 'q-input',
     'aria-invalid': error ? true : undefined,
@@ -747,7 +753,12 @@ function TextField({
           </span>
         </span>
       ) : (
-        <input {...common} type="text" autoComplete={autoComplete} />
+        <input
+          {...common}
+          type="text"
+          autoComplete={autoComplete}
+          spellcheck={spellCheck}
+        />
       )}
       <FieldError field={field} message={error} />
     </div>
@@ -905,6 +916,8 @@ function Quantity({
         </button>
         <input
           id={fieldId('quantity')}
+          name="quantity"
+          autoComplete="off"
           class={
             error
               ? 'q-input q-quantity-input q-input-invalid'

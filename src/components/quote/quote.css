@@ -749,8 +749,11 @@ button.q-step-link:hover .q-step-label {
 /* ── The demo dialog (RF-08) ──────────────────────────────────────────────── */
 
 .q-dialog {
+  /* Centered, as browsers draw it (Tailwind's reset sets margin: 0). */
+  margin: auto;
   width: min(30rem, calc(100% - 2.5rem));
   max-height: calc(100% - 2.5rem);
+  overscroll-behavior: contain;
   padding: 1.75rem;
   border: 1.5px solid var(--color-grafito);
   border-radius: 10px;
