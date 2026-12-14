@@ -69,6 +69,8 @@ export interface PlanControl {
   readonly customDimensions: Dimensions | null;
   /** The fields of "Otra medida", shown under it while it is chosen. */
   readonly customFields?: ComponentChildren;
+  /** Under the woods: the board of the chosen one, with its real grain. */
+  readonly woodDetail?: ComponentChildren;
 }
 
 export interface PlanWood {
@@ -215,6 +217,7 @@ export default function PlanSheet({
                 <span class="plan-choice-label">{option.name}</span>
               </label>
             ))}
+            {control.woodDetail}
           </fieldset>
         )}
         {!control && woods.length > 0 && (

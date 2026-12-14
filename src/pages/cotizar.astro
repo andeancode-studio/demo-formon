@@ -8,6 +8,7 @@ import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import QuoteForm, {
   type QuoteFormPiece,
+  type QuoteWood,
 } from '../components/islands/QuoteForm';
 import WoodPatterns from '../components/plan/WoodPatterns.astro';
 import { getAllFurniture } from '../data/catalog-repository';
@@ -29,6 +30,14 @@ const pieces: QuoteFormPiece[] = await Promise.all(
       fit: 'cover',
       format: 'webp',
     });
+    // "Tu pedido" on desktop: about 300 px wide, twice for sharp screens.
+    const photo = await getImage({
+      src: cover.src,
+      width: 640,
+      height: 480,
+      fit: 'cover',
+      format: 'webp',
+    });
     return {
       slug: piece.slug,
       name: piece.name,
@@ -43,29 +52,46 @@ const pieces: QuoteFormPiece[] = await Promise.all(
       upholstered: piece.upholstered,
       coverWood: wood,
       thumb: thumb.src,
+      photo: photo.src,
     };
   }),
 );
 
-// The wood samples, like the plan of the piece page.
-const woods = await Promise.all(
+// Each wood: the sample (like the plan of the piece page), the board (like
+// WoodPicker) and the grain at its real size for the close-up (RF-14).
+const paint = (swatch: string, src: string | undefined) =>
+  src
+    ? `background-color: ${swatch}; background-image: url("${src}")`
+    : `background-color: ${swatch}`;
+const woods: QuoteWood[] = await Promise.all(
   WOODS.map(async (wood) => {
     const texture = getWoodTexture(wood.id);
-    const image = texture
-      ? await getImage({
-          src: texture,
-          width: 88,
-          height: 56,
-          fit: 'cover',
-          format: 'webp',
-        })
-      : undefined;
+    const [sample, board, zoom] = texture
+      ? await Promise.all([
+          getImage({
+            src: texture,
+            width: 88,
+            height: 56,
+            fit: 'cover',
+            format: 'webp',
+          }),
+          getImage({
+            src: texture,
+            width: 880,
+            height: 280,
+            fit: 'cover',
+            format: 'webp',
+          }),
+          getImage({ src: texture, width: 800, height: 800, format: 'webp' }),
+        ])
+      : [];
     return {
       id: wood.id,
       name: wood.name,
-      background: image
-        ? `background-color: ${wood.swatch}; background-image: url("${image.src}")`
-        : `background-color: ${wood.swatch}`,
+      description: wood.description,
+      background: paint(wood.swatch, sample?.src),
+      board: paint(wood.swatch, board?.src),
+      zoom: zoom?.src,
     };
   }),
 );

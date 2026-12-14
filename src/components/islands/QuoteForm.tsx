@@ -20,6 +20,7 @@ import {
   getDeliveryOption,
   getFabric,
   getFinish,
+  getFurniturePath,
   getPriceFrom,
   getWood,
   isDeliveryId,
@@ -29,8 +30,14 @@ import {
   type CategoryId,
 } from '../../domain/catalog';
 import type { FrontColumn, ShapeId } from '../../domain/furniture-shape';
+import {
+  customSizeRange,
+  type CustomSizeRange,
+  type MeasureRange,
+} from '../../domain/custom-size';
 import { formatPriceFrom } from '../../domain/money';
 import {
+  suggestOtherPiece,
   validateQuote,
   type QuoteDraft,
   type QuoteErrors,
@@ -46,9 +53,11 @@ import {
   firstStepWithErrors,
   initialStep,
   isQuoteStep,
+  moveMeasuresTo,
   readSavedQuote,
   stepErrors,
   stepTitle,
+  toCustomProject,
   typedDimensions,
   type FormPiece,
   type QuoteStep,
@@ -65,12 +74,23 @@ export interface QuoteFormPiece extends FormPiece {
   readonly lowerShelf?: boolean;
   /** A small 4:3 picture, so the customer recognizes the piece. */
   readonly thumb: string;
+  /** A larger 4:3 picture, for "Tu pedido" on desktop. */
+  readonly photo: string;
+}
+
+/** A wood with its sample, its board and its close-up (RF-14). */
+export interface QuoteWood extends PlanWood {
+  readonly description: string;
+  /** Inline style of the board: the grain image or the color. */
+  readonly board: string;
+  /** The grain at its real size, for "Ver la madera de cerca". */
+  readonly zoom?: string;
 }
 
 interface Props {
   pieces: readonly QuoteFormPiece[];
   /** Every wood with its sample (the grain or the color). */
-  woods: readonly PlanWood[];
+  woods: readonly QuoteWood[];
   /** Absolute site URL, for the link to the piece in the message. */
   siteUrl: string;
 }
@@ -139,6 +159,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const summary = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const woodDialog = useRef<HTMLDialogElement>(null);
   const focusAfterRender = useRef<'heading' | 'summary' | null>(null);
   // Position in the history entries this page added (0 = the first).
   const historyIndex = useRef(0);
@@ -188,6 +209,17 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   const piece = custom
     ? undefined
     : pieces.find((item) => item.slug === draft.furnitureSlug);
+
+  const chosenWood = woods.find((wood) => wood.id === draft.wood);
+  const range = piece?.customSizes ? customSizeRange(piece) : undefined;
+  const board = (planNote: boolean) =>
+    chosenWood && (
+      <WoodBoard
+        wood={chosenWood}
+        planNote={planNote}
+        onZoom={() => woodDialog.current?.showModal()}
+      />
+    );
 
   const update = (changes: Partial<QuoteDraft>) => {
     setDraft((current) => ({ ...current, ...changes }));
@@ -259,6 +291,9 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   return (
     <div ref={root} class="q-root">
       <Progress step={step} custom={custom} onGo={goTo} />
+      {piece && step > 1 && (
+        <PieceStrip piece={piece} always={step === LAST_STEP} />
+      )}
 
       <div class={step === LAST_STEP ? 'q-layout q-layout-review' : 'q-layout'}>
         <form
@@ -335,9 +370,29 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                   customDimensions: typedDimensions(draft),
                   customFields: (
                     <div class="q-custom-size">
-                      <DimensionFields fieldProps={fieldProps} />
+                      <DimensionFields fieldProps={fieldProps} range={range} />
+                      <SizeWayOut
+                        other={suggestOtherPiece(draft, piece, pieces)}
+                        onOther={(other) => {
+                          setDraft((current) => moveMeasuresTo(current, other));
+                          setErrors({});
+                          // The button goes away: the focus stays on the form.
+                          requestAnimationFrame(() =>
+                            document
+                              .getElementById(fieldId('widthCm'))
+                              ?.focus(),
+                          );
+                        }}
+                        onCustom={() => {
+                          setDraft((current) =>
+                            toCustomProject(current, piece),
+                          );
+                          goTo(1);
+                        }}
+                      />
                     </div>
                   ),
+                  woodDetail: board(true),
                 }}
               />
               <FieldError field="sizeLabel" message={errors.sizeLabel} />
@@ -371,6 +426,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                   })),
                 ]}
               />
+              {board(false)}
               <fieldset class="q-group">
                 <legend class="q-label">
                   Medidas del mueble <span class="q-optional">(opcional)</span>
@@ -554,6 +610,39 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
           </button>
         </div>
       </dialog>
+
+      <dialog
+        ref={woodDialog}
+        class="q-dialog q-dialog-wood"
+        aria-labelledby="cotizar-madera-titulo"
+      >
+        {chosenWood && (
+          <>
+            <h2 id="cotizar-madera-titulo" class="q-dialog-title font-heading">
+              {chosenWood.name}, de cerca
+            </h2>
+            {chosenWood.zoom && (
+              <img
+                class="q-wood-zoom"
+                src={chosenWood.zoom}
+                width={800}
+                height={800}
+                alt={`La veta del ${chosenWood.name.toLowerCase()}, de cerca.`}
+              />
+            )}
+            <p class="q-dialog-text">{chosenWood.description}.</p>
+          </>
+        )}
+        <div class="q-dialog-actions">
+          <button
+            type="button"
+            class="q-btn q-btn-outline"
+            onClick={() => woodDialog.current?.close()}
+          >
+            Cerrar
+          </button>
+        </div>
+      </dialog>
     </div>
   );
 }
@@ -696,6 +785,8 @@ interface TextFieldProps {
   autoComplete?: string;
   /** Off for proper names: the spell checker underlines them. */
   spellCheck?: boolean;
+  /** The error goes under a row of fields (DimensionFields), not here. */
+  errorOutside?: boolean;
 }
 
 function TextField({
@@ -710,6 +801,7 @@ function TextField({
   unit,
   autoComplete,
   spellCheck,
+  errorOutside = false,
 }: TextFieldProps) {
   const id = fieldId(field);
   const hintId = `${id}-ayuda`;
@@ -760,7 +852,7 @@ function TextField({
           spellcheck={spellCheck}
         />
       )}
-      <FieldError field={field} message={error} />
+      {!errorOutside && <FieldError field={field} message={error} />}
     </div>
   );
 }
@@ -772,14 +864,167 @@ type FieldPropsOf = (field: QuoteField) => {
   onInput: (value: string) => void;
 };
 
-/** Width, depth and height in centimeters. */
-function DimensionFields({ fieldProps }: { fieldProps: FieldPropsOf }) {
+/** Width, depth and height in centimeters, with the piece's range (D-49). */
+function DimensionFields({
+  fieldProps,
+  range,
+}: {
+  fieldProps: FieldPropsOf;
+  range?: CustomSizeRange;
+}) {
+  const between = (measure: MeasureRange | undefined) =>
+    measure && `Entre ${measure.min} y ${measure.max}`;
+  const fields = [
+    { field: 'widthCm', label: 'Ancho', range: range?.widthCm },
+    { field: 'depthCm', label: 'Fondo', range: range?.depthCm },
+    { field: 'heightCm', label: 'Alto', range: range?.heightCm },
+  ] as const;
+  // Three narrow columns: their errors go below, across the whole row.
   return (
-    <div class="q-dims">
-      <TextField {...fieldProps('widthCm')} label="Ancho" unit="cm" />
-      <TextField {...fieldProps('depthCm')} label="Fondo" unit="cm" />
-      <TextField {...fieldProps('heightCm')} label="Alto" unit="cm" />
+    <>
+      <div class="q-dims">
+        {fields.map(({ field, label, range: measure }) => (
+          <TextField
+            key={field}
+            {...fieldProps(field)}
+            label={label}
+            unit="cm"
+            hint={between(measure)}
+            errorOutside
+          />
+        ))}
+      </div>
+      {fields.map(({ field }) => (
+        <FieldError
+          key={field}
+          field={field}
+          message={fieldProps(field).error}
+        />
+      ))}
+    </>
+  );
+}
+
+/**
+ * "Otra medida" beyond the piece (D-49): first another piece of the catalog
+ * that takes the measures, then the custom project.
+ */
+function SizeWayOut({
+  other,
+  onOther,
+  onCustom,
+}: {
+  other: QuoteFormPiece | undefined;
+  onOther: (piece: QuoteFormPiece) => void;
+  onCustom: () => void;
+}) {
+  return (
+    <div class="q-way-out" aria-live="polite">
+      {other && (
+        <div class="q-suggest">
+          <img
+            src={other.thumb}
+            alt=""
+            width={72}
+            height={54}
+            class="q-strip-image"
+          />
+          <p class="q-suggest-text">
+            Para esa medida te sirve el{' '}
+            <a href={getFurniturePath(other)}>{other.name}</a>.
+          </p>
+          <button
+            type="button"
+            class="q-btn q-btn-outline q-suggest-button"
+            onClick={() => onOther(other)}
+          >
+            Cotizar el {other.name} con estas medidas
+          </button>
+        </div>
+      )}
+      <p class="q-offer">
+        {other ? 'O, si es otra cosa, ' : '¿Necesitas otra medida? '}
+        <button type="button" class="q-link" onClick={onCustom}>
+          {other ? 'cuéntanos' : 'Cuéntanos'} tu proyecto a medida
+        </button>
+      </p>
     </div>
+  );
+}
+
+/** The piece on screen from step 2 on: on the phone, and in the review. */
+function PieceStrip({
+  piece,
+  always,
+}: {
+  piece: QuoteFormPiece;
+  always: boolean;
+}) {
+  return (
+    <div class={always ? 'q-strip q-strip-always' : 'q-strip'}>
+      <img
+        src={piece.thumb}
+        alt=""
+        width={72}
+        height={54}
+        class="q-strip-image"
+      />
+      <p class="q-strip-text">
+        <span class="q-strip-key">Tu mueble</span>
+        <span class="q-strip-name">{piece.name}</span>
+      </p>
+    </div>
+  );
+}
+
+/** The board of the chosen wood, with its real grain (RF-14). */
+function WoodBoard({
+  wood,
+  planNote,
+  onZoom,
+}: {
+  wood: QuoteWood;
+  planNote: boolean;
+  onZoom: () => void;
+}) {
+  return (
+    <div class="q-board">
+      <span class="q-board-face" style={wood.board} aria-hidden="true" />
+      <p class="q-board-note">
+        {planNote
+          ? `Así es la veta real del ${wood.name.toLowerCase()}. En el plano, el color es solo una referencia.`
+          : `Así es la veta real del ${wood.name.toLowerCase()}.`}
+      </p>
+      {wood.zoom && (
+        <button
+          type="button"
+          class="q-btn q-btn-outline q-board-zoom"
+          onClick={onZoom}
+        >
+          <ZoomIcon />
+          Ver la madera de cerca
+        </button>
+      )}
+    </div>
+  );
+}
+
+function ZoomIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6" />
+    </svg>
   );
 }
 
@@ -1134,6 +1379,15 @@ function OrderSummary({
       <p class="q-summary-title" id="cotizar-resumen">
         Tu pedido
       </p>
+      {piece && (
+        <img
+          src={piece.photo}
+          alt=""
+          width={320}
+          height={240}
+          class="q-summary-photo"
+        />
+      )}
       <dl>
         {rows.map((row) => (
           <div key={row.key}>
