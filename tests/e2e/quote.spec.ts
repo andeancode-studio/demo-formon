@@ -242,6 +242,123 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 
+  test('Otra medida: sugiere otro mueble que la cubre (D-49)', async ({
+    page,
+  }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico&tamano=otra-medida');
+    await expect(
+      page.getByRole('radio', { name: /^Otra medida/ }),
+    ).toBeChecked();
+    await expect(page.getByText('Entre 110 y 310')).toBeVisible();
+    await page.getByLabel('Ancho', { exact: true }).first().fill('340');
+    await page.getByLabel('Fondo', { exact: true }).first().fill('100');
+    await page.getByLabel('Alto', { exact: true }).fill('76');
+
+    await expect(page.getByText('Para esa medida te sirve el')).toContainText(
+      'Comedor de tablón con bancas',
+    );
+    await next(page, 'Continuar con el acabado');
+    await expect(page.getByRole('alert')).toContainText(
+      'Escribe el ancho entre 110 y 310 cm. Para 340 cm te sirve el Comedor de tablón con bancas.',
+    );
+    await page
+      .getByRole('button', {
+        name: 'Cotizar el Comedor de tablón con bancas con estas medidas',
+      })
+      .click();
+    await expect(page.getByLabel('Ancho', { exact: true }).first()).toHaveValue(
+      '340',
+    );
+    await next(page, 'Continuar con el acabado');
+    await expect(stepTitle(page)).toHaveText('Acabado y cantidad');
+  });
+
+  test('Otra medida sin otro mueble lleva al proyecto a medida', async ({
+    page,
+  }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico&tamano=otra-medida');
+    await page.getByLabel('Ancho', { exact: true }).first().fill('180');
+    await page.getByLabel('Fondo', { exact: true }).first().fill('90');
+    await page.getByLabel('Alto', { exact: true }).fill('110');
+    await next(page, 'Continuar con el acabado');
+    await expect(page.getByRole('alert')).toContainText(
+      'Escribe el alto entre 70 y 80 cm. Si necesitas otra medida, cuéntanos tu proyecto a medida.',
+    );
+
+    await page
+      .getByRole('button', { name: 'Cuéntanos tu proyecto a medida' })
+      .click();
+    await expect(stepTitle(page)).toHaveText('El mueble');
+    await expect(
+      page.getByRole('radio', { name: /^Un proyecto a medida/ }),
+    ).toBeChecked();
+    await expect(page.getByLabel('Cuéntanos qué necesitas')).toHaveValue(
+      'Comedor clásico de 180 × 90 × 110 cm (ancho × fondo × alto).',
+    );
+  });
+
+  test('la casilla de asesoría agrega su línea al mensaje (D-49)', async ({
+    page,
+  }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico&tamano=otra-medida');
+    await page.getByLabel('Ancho', { exact: true }).first().fill('200');
+    await page.getByLabel('Fondo', { exact: true }).first().fill('95');
+    await page.getByLabel('Alto', { exact: true }).fill('76');
+    await page
+      .getByRole('checkbox', { name: 'Quiero que me asesoren con las medidas' })
+      .check();
+    await next(page, 'Continuar con el acabado');
+    await page.getByRole('radio', { name: /^Natural al aceite/ }).check();
+    await next(page, 'Continuar con la entrega');
+    await finishDelivery(page, 'Medellín', 'Laura');
+
+    expect(await sentMessage(page)).toContain(
+      'Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)\nQuiero que me asesoren con las medidas.',
+    );
+  });
+
+  test('la ficha lleva a Otra medida con la madera elegida', async ({
+    page,
+  }) => {
+    await page.goto('/catalogo/comedores/comedor-clasico');
+    await page
+      .getByRole('group', { name: 'Madera' })
+      .getByText('Cedro', { exact: true })
+      .click();
+    const link = page.getByRole('link', {
+      name: 'También lo hacemos a la medida de tu espacio',
+    });
+    await expect(link).toHaveAttribute(
+      'href',
+      '/cotizar?mueble=comedor-clasico&madera=cedro&tamano=otra-medida',
+    );
+    await link.click();
+    await expect(
+      page.getByRole('radio', { name: /^Otra medida/ }),
+    ).toBeChecked();
+    await expect(page.getByRole('radio', { name: 'Cedro' })).toBeChecked();
+  });
+
+  test('muestra el mueble y la madera de cerca (D-49)', async ({
+    page,
+  }, testInfo) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico');
+    // The phone shows the strip; the desktop, the photo in "Tu pedido".
+    const piece =
+      testInfo.project.name === 'celular'
+        ? page.locator('.q-strip')
+        : page.locator('.q-summary-photo');
+    await expect(piece).toBeVisible();
+
+    await page.getByRole('button', { name: 'Ver la madera de cerca' }).click();
+    const dialog = page.getByRole('dialog', {
+      name: 'Nogal cafetero, de cerca',
+    });
+    await expect(dialog.getByRole('img')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cerrar' }).click();
+    await expect(dialog).toBeHidden();
+  });
+
   test('no muestra el botón flotante de WhatsApp (D-48)', async ({ page }) => {
     await openQuote(page);
     await expect(
