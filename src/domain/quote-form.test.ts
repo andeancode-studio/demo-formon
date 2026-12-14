@@ -143,6 +143,16 @@ describe('applyPrefill', () => {
   it('changes nothing without a prefill', () => {
     expect(applyPrefill(EMPTY_DRAFT, {}, [comedor])).toBe(EMPTY_DRAFT);
   });
+
+  it('chooses "Otra medida" when the URL asks for it (D-49)', () => {
+    expect(
+      applyPrefill(
+        EMPTY_DRAFT,
+        { furnitureSlug: 'comedor-clasico', customSize: true },
+        [comedor],
+      ),
+    ).toMatchObject({ sizeKind: 'custom', sizeLabel: '' });
+  });
 });
 
 describe('the saved draft', () => {

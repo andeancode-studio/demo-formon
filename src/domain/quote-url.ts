@@ -22,16 +22,24 @@ export const QUOTE_PARAMS = {
   spaceDepth: 'espacio-fondo',
 } as const;
 
+/** `tamano=otra-medida`: "Otra medida" chosen (the piece page link, D-49). */
+export const CUSTOM_SIZE_PARAM = 'otra-medida';
+
 /** What the URL chose; a value that is unknown or out of range is left out. */
 export interface QuotePrefill {
   readonly furnitureSlug?: string;
   readonly wood?: WoodId;
   readonly sizeLabel?: string;
+  /** "Otra medida", if the piece takes custom sizes. */
+  readonly customSize?: true;
   readonly spaceWidthCm?: number;
   readonly spaceDepthCm?: number;
 }
 
-type PrefillPiece = Pick<QuotableFurniture, 'slug' | 'woods' | 'sizes'>;
+type PrefillPiece = Pick<
+  QuotableFurniture,
+  'slug' | 'woods' | 'sizes' | 'customSizes'
+>;
 
 /** Reads the query string of /cotizar (with or without the leading "?"). */
 export function parseQuoteParams(
@@ -54,6 +62,8 @@ export function parseQuoteParams(
       piece.woods.some((option) => option.wood === wood) && { wood }),
     ...(piece &&
       piece.sizes.some((size) => size.label === sizeLabel) && { sizeLabel }),
+    ...(piece?.customSizes &&
+      sizeLabel === CUSTOM_SIZE_PARAM && { customSize: true as const }),
     ...(spaceWidthCm !== null && { spaceWidthCm }),
     ...(spaceDepthCm !== null && { spaceDepthCm }),
   };
@@ -70,6 +80,8 @@ export interface QuoteLink {
   readonly furnitureSlug?: string;
   readonly wood?: string;
   readonly sizeLabel?: string;
+  /** "Otra medida" instead of a size label. */
+  readonly customSize?: boolean;
   readonly spaceWidthCm?: number;
   readonly spaceDepthCm?: number;
 }
@@ -82,7 +94,7 @@ export function buildQuoteHref(link: QuoteLink = {}): string {
   };
   add(QUOTE_PARAMS.piece, link.furnitureSlug);
   add(QUOTE_PARAMS.wood, link.wood);
-  add(QUOTE_PARAMS.size, link.sizeLabel);
+  add(QUOTE_PARAMS.size, link.customSize ? CUSTOM_SIZE_PARAM : link.sizeLabel);
   add(QUOTE_PARAMS.spaceWidth, link.spaceWidthCm);
   add(QUOTE_PARAMS.spaceDepth, link.spaceDepthCm);
   const query = params.toString();

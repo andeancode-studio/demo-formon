@@ -214,6 +214,9 @@ export function applyPrefill(
     if (prefill.sizeLabel) {
       next = { ...next, sizeKind: 'standard', sizeLabel: prefill.sizeLabel };
     }
+    if (prefill.customSize) {
+      next = { ...next, sizeKind: 'custom', sizeLabel: '' };
+    }
   }
   if (prefill.spaceWidthCm !== undefined) {
     next = { ...next, spaceWidthCm: String(prefill.spaceWidthCm) };

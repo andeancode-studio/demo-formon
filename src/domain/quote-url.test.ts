@@ -12,6 +12,13 @@ const CATALOG = [
       { label: '6 puestos', widthCm: 180, depthCm: 90, heightCm: 76 },
       { label: '8 puestos', widthCm: 220, depthCm: 100, heightCm: 76 },
     ],
+    customSizes: true,
+  },
+  {
+    slug: 'solo-estandar',
+    woods: [{ wood: 'cedro', priceFrom: null }],
+    sizes: [{ label: 'Estándar', widthCm: 50, depthCm: 40, heightCm: 55 }],
+    customSizes: false,
   },
 ] as const;
 
@@ -77,5 +84,25 @@ describe('buildQuoteHref', () => {
       sizeLabel: '6 puestos',
       spaceWidthCm: 320,
     });
+  });
+});
+
+describe('"Otra medida" in the URL (D-49)', () => {
+  it('goes from the piece page to "Otra medida" and back', () => {
+    const href = buildQuoteHref({
+      furnitureSlug: 'comedor-clasico',
+      customSize: true,
+    });
+    expect(href).toBe('/cotizar?mueble=comedor-clasico&tamano=otra-medida');
+    expect(parseQuoteParams(href.split('?')[1] ?? '', CATALOG)).toEqual({
+      furnitureSlug: 'comedor-clasico',
+      customSize: true,
+    });
+  });
+
+  it('is ignored when the piece only comes in its sizes', () => {
+    expect(
+      parseQuoteParams('mueble=solo-estandar&tamano=otra-medida', CATALOG),
+    ).toEqual({ furnitureSlug: 'solo-estandar' });
   });
 });
