@@ -966,3 +966,10 @@ button.q-step-link:hover .q-step-label {
   margin: 0;
   accent-color: var(--color-tiza);
 }
+
+/* Desktop review: the strip comes right after the step names. */
+@media (width >= 48rem) {
+  .q-strip {
+    margin-top: 1.5rem;
+  }
+}
