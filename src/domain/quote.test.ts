@@ -21,6 +21,7 @@ const comedorClasico: QuotableFurniture = {
     { label: '8 puestos', widthCm: 220, depthCm: 100, heightCm: 76 },
   ],
   customSizes: true,
+  upholstered: false,
 };
 
 const fixedSizesOnly: QuotableFurniture = {
@@ -39,11 +40,14 @@ const catalogDraft: QuoteDraft = {
   description: '',
   wood: 'flor-morado',
   finish: 'laca-mate',
+  fabric: '',
   sizeKind: 'standard',
   sizeLabel: '6 puestos',
   widthCm: '',
   depthCm: '',
   heightCm: '',
+  spaceWidthCm: '',
+  spaceDepthCm: '',
   quantity: '1',
   delivery: 'llanogrande',
   deliveryPlace: '',
@@ -80,15 +84,18 @@ describe('validateQuote: catalog piece', () => {
         slug: 'comedor-clasico',
         name: 'Comedor clásico',
         category: 'comedores',
+        upholstered: false,
       },
       wood: 'flor-morado',
       finish: 'laca-mate',
+      fabric: null,
       size: {
         kind: 'standard',
         label: '6 puestos',
         dimensions: { widthCm: 180, depthCm: 90, heightCm: 76 },
       },
       priceFrom: 2_400_000,
+      space: null,
       quantity: 1,
       delivery: { option: 'llanogrande', place: null },
       name: 'Laura Restrepo',
@@ -366,6 +373,7 @@ describe('validateQuote: custom project', () => {
       wood: null,
       finish: null,
       dimensions: null,
+      space: null,
       quantity: 1,
       delivery: { option: 'llanogrande', place: null },
       name: 'Laura Restrepo',
@@ -444,5 +452,88 @@ describe('validateQuote: custom project', () => {
         validateQuote({ ...customDraft, description: '', name: '' }, CATALOG),
       ),
     ).toHaveProperty('name');
+  });
+});
+
+describe('validateQuote: fabric of upholstered pieces (D-47)', () => {
+  const sofa: QuotableFurniture = {
+    ...comedorClasico,
+    slug: 'sofa-madera',
+    name: 'Sofá de madera con cojines',
+    category: 'salas',
+    sizes: [{ label: '2 puestos', widthCm: 160, depthCm: 90, heightCm: 85 }],
+    upholstered: true,
+  };
+  const sofaDraft: QuoteDraft = {
+    ...catalogDraft,
+    furnitureSlug: 'sofa-madera',
+    sizeLabel: '2 puestos',
+  };
+
+  it('keeps the chosen fabric', () => {
+    const quote = quoteOf(
+      validateQuote({ ...sofaDraft, fabric: 'lino' }, [sofa]),
+    );
+    expect(quote).toMatchObject({
+      fabric: 'lino',
+      furniture: { upholstered: true },
+    });
+  });
+
+  it('leaves it "Por definir" (null) when empty', () => {
+    expect(quoteOf(validateQuote(sofaDraft, [sofa]))).toMatchObject({
+      fabric: null,
+    });
+  });
+
+  it('rejects an unknown fabric', () => {
+    expect(
+      errorsOf(validateQuote({ ...sofaDraft, fabric: 'cuero' }, [sofa])),
+    ).toEqual({ fabric: 'Elige una tela de la lista, o "Por definir".' });
+  });
+
+  it('ignores a fabric on a piece that is not upholstered', () => {
+    expect(
+      quoteOf(validateQuote({ ...catalogDraft, fabric: 'lino' }, CATALOG)),
+    ).toMatchObject({ fabric: null });
+  });
+});
+
+describe('validateQuote: space (D-48)', () => {
+  it('is null when both measures are empty', () => {
+    expect(quoteOf(validateQuote(catalogDraft, CATALOG)).space).toBeNull();
+  });
+
+  it('accepts both, or only one, with or without "cm"', () => {
+    const both = {
+      ...catalogDraft,
+      spaceWidthCm: '320 cm',
+      spaceDepthCm: '400',
+    };
+    expect(quoteOf(validateQuote(both, CATALOG)).space).toEqual({
+      widthCm: 320,
+      depthCm: 400,
+    });
+    const depthOnly = { ...customDraft, spaceDepthCm: ' 250 ' };
+    expect(quoteOf(validateQuote(depthOnly, CATALOG)).space).toEqual({
+      widthCm: null,
+      depthCm: 250,
+    });
+  });
+
+  it('says what to do with a measure out of range or not whole', () => {
+    expect(
+      errorsOf(
+        validateQuote(
+          { ...catalogDraft, spaceWidthCm: '2,5', spaceDepthCm: '1200' },
+          CATALOG,
+        ),
+      ),
+    ).toEqual({
+      spaceWidthCm:
+        'Escribe el ancho de tu espacio en centímetros, entre 50 y 1000 (2,5 m son 250 cm), o déjalo vacío.',
+      spaceDepthCm:
+        'Escribe el fondo de tu espacio en centímetros, entre 50 y 1000, o déjalo vacío.',
+    });
   });
 });

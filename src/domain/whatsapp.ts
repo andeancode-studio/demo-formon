@@ -15,7 +15,14 @@ import {
   type WoodId,
 } from './catalog';
 import { formatPriceFrom } from './money';
-import type { CatalogQuote, CustomQuote, Quote, QuoteDelivery } from './quote';
+import {
+  fabricName,
+  type CatalogQuote,
+  type CustomQuote,
+  type Quote,
+  type QuoteDelivery,
+  type QuoteSpace,
+} from './quote';
 import { SHOP } from './shop';
 
 /** The fictitious workshop the message is addressed to (CONTENIDO.md §8). */
@@ -60,8 +67,10 @@ function catalogLines(quote: CatalogQuote, siteUrl?: string): Lines {
     '',
     `*${quote.furniture.name}*`,
     `Tamaño: ${sizeText}`,
+    spaceLine(quote.space),
     `Madera: ${woodName(quote.wood)}`,
     `Acabado: ${finishName(quote.finish)}`,
+    quote.furniture.upholstered ? `Tela: ${fabricName(quote.fabric)}` : null,
     `Cantidad: ${quote.quantity}`,
     quote.priceFrom === null
       ? null
@@ -87,6 +96,7 @@ function customLines(quote: CustomQuote): Lines {
     quote.description,
     '',
     `Medidas: ${measures}`,
+    spaceLine(quote.space),
     `Madera: ${woodName(quote.wood)}`,
     `Acabado: ${finishName(quote.finish)}`,
     `Cantidad: ${quote.quantity}`,
@@ -109,6 +119,19 @@ function woodName(wood: WoodId | null): string {
 
 function finishName(finish: FinishId | null): string {
   return finish === null ? TO_BE_DEFINED : getFinish(finish).name;
+}
+
+/** "Espacio disponible: 320 × 400 cm (ancho × fondo)", if given (D-48). */
+function spaceLine(space: QuoteSpace | null): string | null {
+  if (space === null) return null;
+  const { widthCm, depthCm } = space;
+  const text =
+    widthCm !== null && depthCm !== null
+      ? `${widthCm} × ${depthCm} cm (ancho × fondo)`
+      : widthCm !== null
+        ? `${widthCm} cm de ancho`
+        : `${depthCm} cm de fondo`;
+  return `Espacio disponible: ${text}`;
 }
 
 /** "Entrega en: Guarne (Oriente)", or the pickup line. */
