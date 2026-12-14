@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  suggestOtherPiece,
   validateQuote,
   type QuotableFurniture,
   type QuoteDraft,
@@ -22,6 +23,7 @@ const comedorClasico: QuotableFurniture = {
   ],
   customSizes: true,
   upholstered: false,
+  shape: 'table',
 };
 
 const fixedSizesOnly: QuotableFurniture = {
@@ -232,8 +234,19 @@ describe('validateQuote: custom measures', () => {
       CATALOG,
     );
 
-  it('accepts the limits 20 and 400 cm', () => {
-    expect(withMeasures('20', '400', '20').ok).toBe(true);
+  it('accepts the edges of what this piece can be (D-49)', () => {
+    // Comedor clásico: 110–310 × 80–120 × 70–80 cm.
+    expect(withMeasures('110', '120', '80').ok).toBe(true);
+    expect(withMeasures('310', '80', '70').ok).toBe(true);
+  });
+
+  it('offers a custom project beyond those edges', () => {
+    expect(errorsOf(withMeasures('320', '90', '100'))).toEqual({
+      widthCm:
+        'Escribe el ancho entre 110 y 310 cm. Si necesitas otra medida, cuéntanos tu proyecto a medida.',
+      heightCm:
+        'Escribe el alto entre 70 y 80 cm. Si necesitas otra medida, cuéntanos tu proyecto a medida.',
+    });
   });
 
   it('reports every measure out of range, empty or not whole', () => {
@@ -535,5 +548,51 @@ describe('validateQuote: space (D-48)', () => {
       spaceDepthCm:
         'Escribe el fondo de tu espacio en centímetros, entre 50 y 1000, o déjalo vacío.',
     });
+  });
+});
+
+describe('another piece for a measure this one cannot take (D-49)', () => {
+  const tablon: QuotableFurniture = {
+    ...comedorClasico,
+    slug: 'comedor-tablon',
+    name: 'Comedor de tablón con bancas',
+    sizes: [
+      { label: '8 puestos', widthCm: 240, depthCm: 100, heightCm: 76 },
+      { label: '10 puestos', widthCm: 280, depthCm: 100, heightCm: 76 },
+    ],
+  };
+  const catalog = [comedorClasico, tablon];
+  const long: QuoteDraft = {
+    ...catalogDraft,
+    sizeKind: 'custom',
+    widthCm: '340',
+    depthCm: '100',
+    heightCm: '76',
+  };
+
+  it('names it in the error', () => {
+    expect(errorsOf(validateQuote(long, catalog))).toEqual({
+      widthCm:
+        'Escribe el ancho entre 110 y 310 cm. Para 340 cm te sirve el Comedor de tablón con bancas.',
+    });
+  });
+
+  it('offers it to the form, even before the three are typed', () => {
+    expect(
+      suggestOtherPiece({ ...long, heightCm: '' }, comedorClasico, catalog),
+    ).toBe(tablon);
+  });
+
+  it('offers nothing inside the range or with a standard size', () => {
+    expect(
+      suggestOtherPiece({ ...long, widthCm: '200' }, comedorClasico, catalog),
+    ).toBeUndefined();
+    expect(
+      suggestOtherPiece(
+        { ...long, sizeKind: 'standard' },
+        comedorClasico,
+        catalog,
+      ),
+    ).toBeUndefined();
   });
 });

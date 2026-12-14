@@ -28,6 +28,12 @@ import {
   type Furniture,
   type WoodId,
 } from './catalog';
+import {
+  customSizeRange,
+  findPieceThatFits,
+  formatRange,
+  isInRange,
+} from './custom-size';
 import { SPACE_MAX_CM, SPACE_MIN_CM, parseSpaceMeasure } from './space-fit';
 
 export const QUOTE_LIMITS = {
@@ -81,6 +87,7 @@ export type QuotableFurniture = Pick<
   | 'sizes'
   | 'customSizes'
   | 'upholstered'
+  | 'shape'
 >;
 
 // ── Output: a valid quote ────────────────────────────────────────────────────
@@ -440,7 +447,7 @@ function validateCatalog(
 
   const wood = validateWood(draft.wood, piece, bag);
   const finish = validateFinish(draft.finish, piece, bag);
-  const size = validateSize(draft, piece, bag);
+  const size = validateSize(draft, piece, catalog, bag);
   const fabric = validateFabric(draft.fabric, piece, bag);
 
   if (
@@ -524,6 +531,28 @@ function validateFabric(
   return undefined;
 }
 
+/**
+ * The piece of the catalog that takes the measures typed in "Otra medida"
+ * when this one cannot (D-49), for the form to offer it with a button.
+ */
+export function suggestOtherPiece<T extends QuotableFurniture>(
+  draft: QuoteDraft,
+  piece: T,
+  catalog: readonly T[],
+): T | undefined {
+  if (draft.sizeKind !== 'custom' || !piece.customSizes) return undefined;
+  const range = customSizeRange(piece);
+  const measures: { -readonly [K in keyof Dimensions]?: number } = {};
+  let outside = false;
+  for (const field of DIMENSION_FIELDS) {
+    const parsed = parseDimension(draft[field], field);
+    if (!parsed.ok) continue;
+    measures[field] = parsed.value;
+    outside ||= !isInRange(parsed.value, range[field]);
+  }
+  return outside ? findPieceThatFits(piece, measures, catalog) : undefined;
+}
+
 /** The fabric's visible name, or "Por definir". */
 export function fabricName(fabric: FabricId | null): string {
   return fabric === null ? 'Por definir' : getFabric(fabric).name;
@@ -532,6 +561,7 @@ export function fabricName(fabric: FabricId | null): string {
 function validateSize(
   draft: QuoteDraft,
   piece: QuotableFurniture,
+  catalog: readonly QuotableFurniture[],
   bag: ErrorBag,
 ): QuoteSize | undefined {
   if (draft.sizeKind === 'custom') {
@@ -543,9 +573,27 @@ function validateSize(
       return undefined;
     }
     const dimensions = parseDimensions(draft, bag);
-    return dimensions === undefined
-      ? undefined
-      : { kind: 'custom', dimensions };
+    if (dimensions === undefined) return undefined;
+    // Within what this piece can be (D-49); beyond, another piece of the
+    // catalog or, if none takes it, a custom project.
+    const range = customSizeRange(piece);
+    const outside = DIMENSION_FIELDS.filter(
+      (field) => !isInRange(dimensions[field], range[field]),
+    );
+    const other =
+      outside.length > 0
+        ? findPieceThatFits(piece, dimensions, catalog)
+        : undefined;
+    for (const field of outside) {
+      const way = other
+        ? `Para ${dimensions[field]} cm te sirve el ${other.name}.`
+        : 'Si necesitas otra medida, cuéntanos tu proyecto a medida.';
+      bag.add(
+        field,
+        `Escribe ${DIMENSION_NAMES[field]} ${formatRange(range[field])}. ${way}`,
+      );
+    }
+    return outside.length > 0 ? undefined : { kind: 'custom', dimensions };
   }
 
   if (draft.sizeLabel === '') {

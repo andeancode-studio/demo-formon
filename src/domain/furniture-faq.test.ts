@@ -9,6 +9,8 @@ const table: FaqPiece = {
   customSizes: true,
   woods: ['flor-morado', 'cedro'],
   finishes: ['natural', 'laca-mate'],
+  shape: 'table',
+  sizes: [{ label: '6 puestos', widthCm: 180, depthCm: 90, heightCm: 76 }],
 };
 
 const answer = (piece: FaqPiece, question: string) =>
@@ -47,7 +49,7 @@ describe('buildFurnitureFaq', () => {
 
   it('offers custom sizes only when the piece takes them', () => {
     expect(answer(table, '¿Lo hacen a otra medida?')).toMatch(
-      /^Sí\. .*de 20 a 400 cm/,
+      /^Sí\. .*ancho \(entre 110 y 250 cm\), el fondo \(entre 80 y 110 cm\) y el alto \(entre 70 y 80 cm\)/,
     );
     expect(
       answer({ ...table, customSizes: false }, '¿Lo hacen a otra medida?'),

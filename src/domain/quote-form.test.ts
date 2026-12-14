@@ -10,6 +10,8 @@ import {
   readSavedQuote,
   stepErrors,
   stepTitle,
+  moveMeasuresTo,
+  toCustomProject,
   typedDimensions,
   type FormPiece,
 } from './quote-form';
@@ -29,6 +31,7 @@ const comedor: FormPiece = {
   ],
   customSizes: true,
   upholstered: false,
+  shape: 'table',
   coverWood: 'cedro',
 };
 
@@ -212,5 +215,77 @@ describe('typedDimensions', () => {
     expect(typedDimensions({ ...draft, heightCm: '' })).toBeNull();
     expect(typedDimensions({ ...draft, widthCm: '2,5' })).toBeNull();
     expect(typedDimensions({ ...draft, depthCm: '401' })).toBeNull();
+  });
+});
+
+describe('toCustomProject', () => {
+  const custom = {
+    ...EMPTY_DRAFT,
+    furnitureSlug: 'comedor-clasico',
+    wood: 'cedro',
+    finish: 'natural',
+    sizeKind: 'custom' as const,
+    widthCm: '350',
+    depthCm: '100',
+    heightCm: '76',
+  };
+
+  it('keeps the wood, finish and measures, and describes the piece', () => {
+    expect(toCustomProject(custom, comedor)).toEqual({
+      ...custom,
+      itemKind: 'custom',
+      furnitureSlug: '',
+      sizeLabel: '',
+      description:
+        'Comedor clásico de 350 × 100 × 76 cm (ancho × fondo × alto).',
+    });
+  });
+
+  it('leaves the measures out of the description until all are typed', () => {
+    expect(
+      toCustomProject({ ...custom, heightCm: '' }, comedor).description,
+    ).toBe('Comedor clásico.');
+  });
+
+  it('keeps a description already written', () => {
+    expect(
+      toCustomProject({ ...custom, description: 'Para la finca.' }, comedor)
+        .description,
+    ).toBe('Para la finca.');
+  });
+});
+
+describe('moveMeasuresTo', () => {
+  const long = {
+    ...EMPTY_DRAFT,
+    furnitureSlug: 'comedor-clasico',
+    wood: 'cedro',
+    finish: 'natural',
+    sizeKind: 'custom' as const,
+    widthCm: '340',
+    depthCm: '100',
+    heightCm: '76',
+  };
+  const tablon: FormPiece = {
+    ...comedor,
+    slug: 'comedor-tablon',
+    woods: [{ wood: 'flor-morado', priceFrom: null }],
+    coverWood: 'flor-morado',
+  };
+
+  it('keeps the measures and the wood the other piece offers', () => {
+    expect(moveMeasuresTo(long, { ...comedor, slug: 'otro' })).toMatchObject({
+      furnitureSlug: 'otro',
+      wood: 'cedro',
+      finish: 'natural',
+      sizeKind: 'custom',
+      widthCm: '340',
+      depthCm: '100',
+      heightCm: '76',
+    });
+  });
+
+  it('takes the cover wood when the other piece does not offer it', () => {
+    expect(moveMeasuresTo(long, tablon).wood).toBe('flor-morado');
   });
 });

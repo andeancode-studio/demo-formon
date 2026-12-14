@@ -135,6 +135,26 @@ export function choosePiece(draft: QuoteDraft, piece: FormPiece): QuoteDraft {
   };
 }
 
+/**
+ * Moves "Otra medida" to another piece that takes it (D-49): the measures
+ * typed and the wood (if the other piece offers it) stay.
+ */
+export function moveMeasuresTo(
+  draft: QuoteDraft,
+  piece: FormPiece,
+): QuoteDraft {
+  const offered = piece.woods.some((option) => option.wood === draft.wood);
+  return {
+    ...choosePiece(draft, piece),
+    wood: offered ? draft.wood : piece.coverWood,
+    sizeKind: 'custom',
+    sizeLabel: '',
+    widthCm: draft.widthCm,
+    depthCm: draft.depthCm,
+    heightCm: draft.heightCm,
+  };
+}
+
 /** Chooses a custom project: wood and finish start "Por definir". */
 export function chooseCustom(draft: QuoteDraft): QuoteDraft {
   if (draft.itemKind === 'custom') return draft;
@@ -147,6 +167,32 @@ export function chooseCustom(draft: QuoteDraft): QuoteDraft {
     fabric: '',
     sizeKind: 'custom',
     sizeLabel: '',
+  };
+}
+
+/**
+ * From "Otra medida" of a piece to a custom project (D-49), when the measure
+ * is beyond what the piece can be: the wood, the finish and the measures
+ * stay, and the description starts with the piece, so nothing is typed twice.
+ */
+export function toCustomProject(
+  draft: QuoteDraft,
+  piece: Pick<FormPiece, 'name'>,
+): QuoteDraft {
+  const measures = [draft.widthCm, draft.depthCm, draft.heightCm].map((raw) =>
+    raw.trim(),
+  );
+  const typed = measures.every((raw) => /^\d+$/.test(raw))
+    ? ` de ${measures.join(' × ')} cm (ancho × fondo × alto)`
+    : '';
+  return {
+    ...draft,
+    itemKind: 'custom',
+    furnitureSlug: '',
+    fabric: '',
+    sizeKind: 'custom',
+    sizeLabel: '',
+    description: draft.description.trim() || `${piece.name}${typed}.`,
   };
 }
 
