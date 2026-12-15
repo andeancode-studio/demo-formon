@@ -107,6 +107,24 @@ describe('buildQuoteMessage: catalog piece', () => {
     );
   });
 
+  it('leaves the measures "por definir" with help (D-50)', () => {
+    const lines = (widthCm: number | null) =>
+      buildQuoteMessage({
+        ...catalogQuote,
+        size: {
+          kind: 'advice',
+          measures: { widthCm, depthCm: null, heightCm: null },
+        },
+      }).split(String.fromCharCode(10));
+    expect(lines(null).slice(3, 5)).toEqual([
+      'Tamaño: a medida, por definir',
+      'Quiero que me asesoren con las medidas.',
+    ]);
+    expect(lines(300)[3]).toBe(
+      'Tamaño: a medida, ancho 300 cm; lo demás por definir',
+    );
+  });
+
   it('builds the link from a site URL with a trailing slash', () => {
     const message = buildQuoteMessage(catalogQuote, { siteUrl: `${SITE}/` });
     expect(message).toContain(`\n${SITE}/catalogo/comedores/comedor-clasico`);

@@ -367,10 +367,22 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                     );
                   },
                   allowCustom: piece.customSizes,
-                  customDimensions: typedDimensions(draft),
+                  // With help and no measures, the first size as a
+                  // reference (D-50).
+                  customDimensions:
+                    typedDimensions(draft) ??
+                    (draft.measureAdvice ? (piece.sizes[0] ?? null) : null),
+                  referenceNote:
+                    draft.measureAdvice && !typedDimensions(draft)
+                      ? 'Dibujo de referencia: la medida final la definimos contigo.'
+                      : undefined,
                   customFields: (
                     <div class="q-custom-size">
-                      <DimensionFields fieldProps={fieldProps} range={range} />
+                      <DimensionFields
+                        fieldProps={fieldProps}
+                        range={range}
+                        optional={draft.measureAdvice}
+                      />
                       <label class="q-check">
                         <input
                           type="checkbox"
@@ -384,6 +396,12 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                         />
                         <span>Quiero que me asesoren con las medidas</span>
                       </label>
+                      {draft.measureAdvice && (
+                        <SpaceFields
+                          fieldProps={fieldProps}
+                          hint="Si nos das el ancho y el fondo del lugar, te recomendamos la medida exacta. También puedes mandarnos una foto del espacio por WhatsApp."
+                        />
+                      )}
                       <SizeWayOut
                         other={suggestOtherPiece(draft, piece, pieces)}
                         onOther={(other) => {
@@ -410,7 +428,10 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
               />
               <FieldError field="sizeLabel" message={errors.sizeLabel} />
               <FieldError field="wood" message={errors.wood} />
-              <SpaceFields fieldProps={fieldProps} />
+              {/* With help, the space is next to the box (D-50). */}
+              {!(draft.sizeKind === 'custom' && draft.measureAdvice) && (
+                <SpaceFields fieldProps={fieldProps} />
+              )}
             </>
           )}
 
@@ -881,9 +902,12 @@ type FieldPropsOf = (field: QuoteField) => {
 function DimensionFields({
   fieldProps,
   range,
+  optional = false,
 }: {
   fieldProps: FieldPropsOf;
   range?: CustomSizeRange;
+  /** With help with the measures, each one may stay empty (D-50). */
+  optional?: boolean;
 }) {
   const between = (measure: MeasureRange | undefined) =>
     measure && `Entre ${measure.min} y ${measure.max}`;
@@ -903,6 +927,7 @@ function DimensionFields({
             label={label}
             unit="cm"
             hint={between(measure)}
+            optional={optional}
             errorOutside
           />
         ))}
@@ -1042,16 +1067,19 @@ function ZoomIcon() {
 }
 
 /** "Medidas de tu espacio" (optional, D-48). */
-function SpaceFields({ fieldProps }: { fieldProps: FieldPropsOf }) {
+function SpaceFields({
+  fieldProps,
+  hint = 'Si ya mediste la pared o el rincón donde va el mueble, el taller lo tiene en cuenta.',
+}: {
+  fieldProps: FieldPropsOf;
+  hint?: string;
+}) {
   return (
     <fieldset class="q-group" id={fieldId('space')}>
       <legend class="q-label">
         Medidas de tu espacio <span class="q-optional">(opcional)</span>
       </legend>
-      <p class="q-hint">
-        Si ya mediste la pared o el rincón donde va el mueble, el taller lo
-        tiene en cuenta.
-      </p>
+      <p class="q-hint">{hint}</p>
       <div class="q-dims q-dims-two">
         <TextField {...fieldProps('spaceWidthCm')} label="Ancho" unit="cm" />
         <TextField {...fieldProps('spaceDepthCm')} label="Fondo" unit="cm" />
@@ -1347,10 +1375,14 @@ function OrderSummary({
             {formatDimensions(dimensions)}
           </span>
         </>
+      ) : draft.sizeKind === 'custom' && draft.measureAdvice ? (
+        // Help with the measures (D-50): the workshop defines them.
+        'A medida, por definir'
       ) : (
         toDefine
       ),
-      pending: !dimensions,
+      pending:
+        !dimensions && !(draft.sizeKind === 'custom' && draft.measureAdvice),
     },
     {
       key: 'Acabado',

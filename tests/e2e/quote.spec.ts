@@ -317,6 +317,37 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     );
   });
 
+  test('con asesoría deja seguir sin medidas (D-50)', async ({ page }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico&tamano=otra-medida');
+    await page
+      .getByRole('checkbox', { name: 'Quiero que me asesoren con las medidas' })
+      .check();
+    await expect(
+      page.getByText(
+        'Dibujo de referencia: la medida final la definimos contigo.',
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByText('te recomendamos la medida exacta', { exact: false }),
+    ).toBeVisible();
+    await page
+      .getByRole('group', { name: /^Medidas de tu espacio/ })
+      .getByLabel('Ancho')
+      .fill('320');
+
+    await next(page, 'Continuar con el acabado');
+    await page.getByRole('radio', { name: /^Natural al aceite/ }).check();
+    await next(page, 'Continuar con la entrega');
+    await finishDelivery(page, 'Medellín', 'Laura');
+
+    const lines = (await sentMessage(page)).split(String.fromCharCode(10));
+    expect(lines.slice(3, 6)).toEqual([
+      'Tamaño: a medida, por definir',
+      'Quiero que me asesoren con las medidas.',
+      'Espacio disponible: 320 cm de ancho',
+    ]);
+  });
+
   test('la ficha lleva a Otra medida con la madera elegida', async ({
     page,
   }) => {

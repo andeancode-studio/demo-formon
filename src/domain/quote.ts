@@ -108,7 +108,20 @@ export type QuoteSize =
       readonly dimensions: Dimensions;
       /** The customer wants help with the measures (D-49). */
       readonly advice: boolean;
+    }
+  | {
+      /**
+       * "Otra medida" with help and some measures left out (D-50): the
+       * workshop defines them with the customer. `null` = por definir.
+       */
+      readonly kind: 'advice';
+      readonly measures: OpenDimensions;
     };
+
+/** Measures that may be "por definir" (`null`). */
+export type OpenDimensions = {
+  readonly [K in keyof Dimensions]: number | null;
+};
 
 /** The space the customer measured; at least one of the two is given. */
 export interface QuoteSpace {
@@ -568,6 +581,60 @@ export function fabricName(fabric: FabricId | null): string {
   return fabric === null ? 'Por definir' : getFabric(fabric).name;
 }
 
+/** Each measure, or `null` when it is left empty (D-50). */
+function parseOpenDimensions(
+  draft: QuoteDraft,
+  bag: ErrorBag,
+): OpenDimensions | undefined {
+  const [widthCm, depthCm, heightCm] = DIMENSION_FIELDS.map((field) =>
+    draft[field].trim() === ''
+      ? null
+      : bag.take(field, parseDimension(draft[field], field)),
+  );
+  if (
+    widthCm === undefined ||
+    depthCm === undefined ||
+    heightCm === undefined
+  ) {
+    return undefined;
+  }
+  return { widthCm, depthCm, heightCm };
+}
+
+/**
+ * Within what this piece can be (D-49); beyond, another piece of the
+ * catalog or, if none takes it, a custom project. Measures left "por
+ * definir" are not checked.
+ */
+function withinRange(
+  measures: OpenDimensions,
+  piece: QuotableFurniture,
+  catalog: readonly QuotableFurniture[],
+  bag: ErrorBag,
+): boolean {
+  const range = customSizeRange(piece);
+  const typed: { -readonly [K in keyof Dimensions]?: number } = {};
+  const outside: DimensionField[] = [];
+  for (const field of DIMENSION_FIELDS) {
+    const value = measures[field];
+    if (value === null) continue;
+    typed[field] = value;
+    if (!isInRange(value, range[field])) outside.push(field);
+  }
+  if (outside.length === 0) return true;
+  const other = findPieceThatFits(piece, typed, catalog);
+  for (const field of outside) {
+    const way = other
+      ? `Para ${typed[field]} cm te sirve el ${other.name}.`
+      : 'Si necesitas otra medida, cuéntanos tu proyecto a medida.';
+    bag.add(
+      field,
+      `Escribe ${DIMENSION_NAMES[field]} ${formatRange(range[field])}. ${way}`,
+    );
+  }
+  return false;
+}
+
 function validateSize(
   draft: QuoteDraft,
   piece: QuotableFurniture,
@@ -582,30 +649,22 @@ function validateSize(
       );
       return undefined;
     }
-    const dimensions = parseDimensions(draft, bag);
-    if (dimensions === undefined) return undefined;
-    // Within what this piece can be (D-49); beyond, another piece of the
-    // catalog or, if none takes it, a custom project.
-    const range = customSizeRange(piece);
-    const outside = DIMENSION_FIELDS.filter(
-      (field) => !isInRange(dimensions[field], range[field]),
-    );
-    const other =
-      outside.length > 0
-        ? findPieceThatFits(piece, dimensions, catalog)
-        : undefined;
-    for (const field of outside) {
-      const way = other
-        ? `Para ${dimensions[field]} cm te sirve el ${other.name}.`
-        : 'Si necesitas otra medida, cuéntanos tu proyecto a medida.';
-      bag.add(
-        field,
-        `Escribe ${DIMENSION_NAMES[field]} ${formatRange(range[field])}. ${way}`,
-      );
+    // With help (D-50) each measure is optional; without it, all three
+    // are needed.
+    const measures = draft.measureAdvice
+      ? parseOpenDimensions(draft, bag)
+      : parseDimensions(draft, bag);
+    if (measures === undefined || !withinRange(measures, piece, catalog, bag)) {
+      return undefined;
     }
-    return outside.length > 0
-      ? undefined
-      : { kind: 'custom', dimensions, advice: draft.measureAdvice };
+    const { widthCm, depthCm, heightCm } = measures;
+    return widthCm !== null && depthCm !== null && heightCm !== null
+      ? {
+          kind: 'custom',
+          dimensions: { widthCm, depthCm, heightCm },
+          advice: draft.measureAdvice,
+        }
+      : { kind: 'advice', measures };
   }
 
   if (draft.sizeLabel === '') {

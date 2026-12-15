@@ -617,3 +617,64 @@ describe('validateQuote: help with the measures (D-49)', () => {
     ).toMatchObject({ kind: 'custom', advice: true });
   });
 });
+
+describe('validateQuote: help makes the measures optional (D-50)', () => {
+  const open = (widthCm: string, depthCm: string, heightCm: string) =>
+    validateQuote(
+      {
+        ...catalogDraft,
+        sizeKind: 'custom',
+        widthCm,
+        depthCm,
+        heightCm,
+        measureAdvice: true,
+      },
+      CATALOG,
+    );
+  const sizeOf = (result: QuoteResult) =>
+    result.ok && result.quote.kind === 'catalog' ? result.quote.size : null;
+
+  it('leaves every measure "por definir"', () => {
+    expect(sizeOf(open('', '', ''))).toEqual({
+      kind: 'advice',
+      measures: { widthCm: null, depthCm: null, heightCm: null },
+    });
+  });
+
+  it('keeps the measures typed', () => {
+    expect(sizeOf(open('300', '', ' 76 '))).toEqual({
+      kind: 'advice',
+      measures: { widthCm: 300, depthCm: null, heightCm: 76 },
+    });
+  });
+
+  it('is a custom size with the three', () => {
+    expect(sizeOf(open('200', '95', '76'))).toMatchObject({
+      kind: 'custom',
+      advice: true,
+    });
+  });
+
+  it('still checks the range and the format of what is typed', () => {
+    expect(errorsOf(open('', '', '110'))).toEqual({
+      heightCm:
+        'Escribe el alto entre 70 y 80 cm. Si necesitas otra medida, cuéntanos tu proyecto a medida.',
+    });
+    expect(errorsOf(open('2,5', '', ''))).toEqual({
+      widthCm: 'Escribe el ancho en centímetros enteros, sin puntos ni comas.',
+    });
+  });
+
+  it('asks for the three without help', () => {
+    expect(
+      Object.keys(
+        errorsOf(
+          validateQuote(
+            { ...catalogDraft, sizeKind: 'custom', measureAdvice: false },
+            CATALOG,
+          ),
+        ),
+      ),
+    ).toEqual(['widthCm', 'depthCm', 'heightCm']);
+  });
+});

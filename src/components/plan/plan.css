@@ -741,3 +741,12 @@
     min-height: 20rem;
   }
 }
+
+/* Help with the measures (D-50): the drawing is only a reference. */
+.plan-reference-note {
+  margin: 0.5rem 0 0;
+  color: var(--color-grafito-suave);
+  font-size: 1rem;
+  font-style: italic;
+  text-align: center;
+}

@@ -21,6 +21,7 @@ import {
   type CustomQuote,
   type Quote,
   type QuoteDelivery,
+  type OpenDimensions,
   type QuoteSpace,
 } from './quote';
 import { SHOP } from './shop';
@@ -54,6 +55,22 @@ export function buildQuoteMessage(
   return lines.filter((line): line is string => line !== null).join('\n');
 }
 
+const OPEN_MEASURE_NAMES = {
+  widthCm: 'ancho',
+  depthCm: 'fondo',
+  heightCm: 'alto',
+} as const;
+
+/** "por definir", or "ancho 300 cm; lo demás por definir" (D-50). */
+function openMeasuresText(measures: OpenDimensions): string {
+  const typed = (Object.keys(OPEN_MEASURE_NAMES) as (keyof OpenDimensions)[])
+    .filter((key) => measures[key] !== null)
+    .map((key) => `${OPEN_MEASURE_NAMES[key]} ${measures[key]} cm`);
+  return typed.length === 0
+    ? 'por definir'
+    : `${typed.join(' y ')}; lo demás por definir`;
+}
+
 /** Each element is one line; `''` is a blank line and `null` is skipped. */
 type Lines = (string | null)[];
 
@@ -62,14 +79,18 @@ function catalogLines(quote: CatalogQuote, siteUrl?: string): Lines {
   const sizeText =
     size.kind === 'standard'
       ? `${size.label}, ${formatDimensions(size.dimensions)} ${AXES}`
-      : `a medida, ${formatDimensions(size.dimensions)} ${AXES}`;
+      : size.kind === 'custom'
+        ? `a medida, ${formatDimensions(size.dimensions)} ${AXES}`
+        : `a medida, ${openMeasuresText(size.measures)}`;
+  const advice =
+    size.kind === 'advice' || (size.kind === 'custom' && size.advice);
 
   return [
     `Hola, ${SHOP_NAME}. Quiero cotizar este mueble de su página:`,
     '',
     `*${quote.furniture.name}*`,
     `Tamaño: ${sizeText}`,
-    size.kind === 'custom' && size.advice ? MEASURE_ADVICE : null,
+    advice ? MEASURE_ADVICE : null,
     spaceLine(quote.space),
     `Madera: ${woodName(quote.wood)}`,
     `Acabado: ${finishName(quote.finish)}`,

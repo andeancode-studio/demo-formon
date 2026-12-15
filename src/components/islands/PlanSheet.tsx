@@ -69,6 +69,11 @@ export interface PlanControl {
   readonly customDimensions: Dimensions | null;
   /** The fields of "Otra medida", shown under it while it is chosen. */
   readonly customFields?: ComponentChildren;
+  /**
+   * The drawing is only a reference (help with the measures, D-50): said
+   * under it, and the measures read "por definir".
+   */
+  readonly referenceNote?: string;
   /** Under the woods: the board of the chosen one, with its real grain. */
   readonly woodDetail?: ComponentChildren;
 }
@@ -173,6 +178,9 @@ export default function PlanSheet({
               annotations
               class="plan-drawing-full"
             />
+            {control?.referenceNote && (
+              <p class="plan-reference-note">{control.referenceNote}</p>
+            )}
           </div>
         ) : (
           <p class="plan-empty">
@@ -190,7 +198,11 @@ export default function PlanSheet({
         <div class="plan-cell">
           <span class="plan-key">Medidas en centímetros</span>
           <span class="plan-measures font-figures">
-            {size ? figures(size) : '— × — × —'}
+            {control?.referenceNote
+              ? 'Por definir'
+              : size
+                ? figures(size)
+                : '— × — × —'}
           </span>
           <span class="plan-hint">ancho × fondo × alto</span>
         </div>
