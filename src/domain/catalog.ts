@@ -110,45 +110,104 @@ export const WOODS: readonly Wood[] = WOOD_IDS.map((id) => ({
   ...WOOD_DETAILS[id],
 }));
 
-// ── Finishes ─────────────────────────────────────────────────────────────────
+// ── Finishes: a tone and a protection (CONTENIDO.md §4, D-51) ─────────────
 
-export const FINISH_IDS = [
+export const TONE_IDS = [
   'natural',
-  'laca-mate',
-  'entintado',
-  'patinado',
+  'miel',
+  'nogal',
+  'wengue',
+  'blanco-envejecido',
 ] as const;
-export type FinishId = (typeof FINISH_IDS)[number];
+export type ToneId = (typeof TONE_IDS)[number];
 
-export interface Finish {
-  readonly id: FinishId;
+/**
+ * The layer that simulates a tone over the grain of the wood: a stain
+ * multiplies its color; the white is a veil laid on top. `null` = the wood
+ * as it is.
+ */
+export interface ToneTint {
+  readonly color: string;
+  readonly blend: 'multiply' | 'normal';
+  /** 0 to 1. */
+  readonly opacity: number;
+}
+
+export interface Tone {
+  readonly id: ToneId;
+  readonly name: string;
+  readonly description: string;
+  readonly tint: ToneTint | null;
+}
+
+const TONE_DETAILS: Readonly<Record<ToneId, Omit<Tone, 'id'>>> = {
+  natural: {
+    name: 'Natural',
+    description: 'El color propio de la madera, sin tinte',
+    tint: null,
+  },
+  miel: {
+    name: 'Miel',
+    description: 'Dorado y cálido',
+    tint: { color: '#DDB070', blend: 'multiply', opacity: 1 },
+  },
+  nogal: {
+    name: 'Nogal',
+    description: 'Café medio',
+    tint: { color: '#8A6B55', blend: 'multiply', opacity: 1 },
+  },
+  wengue: {
+    name: 'Wengué',
+    description: 'Café muy oscuro, casi negro',
+    tint: { color: '#3D302A', blend: 'multiply', opacity: 1 },
+  },
+  'blanco-envejecido': {
+    name: 'Blanco envejecido',
+    description:
+      'Blanco suave que deja ver la veta, estilo campestre. Solo con laca',
+    tint: { color: '#F1ECE2', blend: 'normal', opacity: 0.7 },
+  },
+};
+
+export const TONES: readonly Tone[] = TONE_IDS.map((id) => ({
+  id,
+  ...TONE_DETAILS[id],
+}));
+
+export const PROTECTION_IDS = ['aceite', 'laca-mate'] as const;
+export type ProtectionId = (typeof PROTECTION_IDS)[number];
+
+export interface Protection {
+  readonly id: ProtectionId;
   readonly name: string;
   readonly description: string;
 }
 
-const FINISH_DETAILS: Readonly<Record<FinishId, Omit<Finish, 'id'>>> = {
-  natural: {
-    name: 'Natural al aceite',
-    description: 'Mate, deja ver la veta; se renueva fácil',
+const PROTECTION_DETAILS: Readonly<
+  Record<ProtectionId, Omit<Protection, 'id'>>
+> = {
+  aceite: {
+    name: 'Aceite',
+    description: 'Se ve y se siente natural. Se renueva fácil en casa',
   },
   'laca-mate': {
-    name: 'Laca catalizada mate',
-    description: 'Protege del agua y las manchas; ideal para comedores',
-  },
-  entintado: {
-    name: 'Entintado (miel, nogal o wengué)',
-    description: 'Cambia el tono de la madera sin tapar la veta',
-  },
-  patinado: {
-    name: 'Patinado blanco hueso',
-    description: 'Envejecido suave, estilo campestre',
+    name: 'Laca mate',
+    description: 'Aguanta el agua y las manchas. La mejor para comedores',
   },
 };
 
-export const FINISHES: readonly Finish[] = FINISH_IDS.map((id) => ({
+export const PROTECTIONS: readonly Protection[] = PROTECTION_IDS.map((id) => ({
   id,
-  ...FINISH_DETAILS[id],
+  ...PROTECTION_DETAILS[id],
 }));
+
+/**
+ * Whether a tone can take a protection: oil yellows the white over time, so
+ * the aged white only goes with lacquer (D-51).
+ */
+export function canProtect(tone: ToneId, protection: ProtectionId): boolean {
+  return tone !== 'blanco-envejecido' || protection === 'laca-mate';
+}
 
 // ── Fabrics of the upholstered pieces (CONTENIDO.md §4b, D-47) ──────────────
 
@@ -164,20 +223,20 @@ export interface Fabric {
 const FABRIC_DETAILS: Readonly<Record<FabricId, Omit<Fabric, 'id'>>> = {
   lino: {
     name: 'Lino',
-    description:
-      'Fresco y natural, de textura suave; se arruga un poco con el uso',
+    description: 'Fresco y natural. Se arruga un poco con el uso',
   },
   chenille: {
     name: 'Chenille',
-    description: 'Suave al tacto y resistente al uso diario',
+    description: 'Suave y gruesa. Aguanta el uso de todos los días',
   },
   pana: {
     name: 'Pana',
-    description: 'Aterciopelada, de tono profundo',
+    description: 'Suave como el terciopelo, de color intenso',
   },
   antifluido: {
     name: 'Antifluido',
-    description: 'Repele líquidos y manchas; ideal con niños y mascotas',
+    description:
+      'Lo que se riega no la traspasa y se limpia fácil. Buena con niños y mascotas',
   },
 };
 
@@ -309,7 +368,9 @@ export interface Furniture<TImage = unknown> {
   readonly summary: string;
   readonly description: string;
   readonly woods: readonly WoodOption[];
-  readonly finishes: readonly FinishId[];
+  /** The tones and protections it is made in (D-51). */
+  readonly tones: readonly ToneId[];
+  readonly protections: readonly ProtectionId[];
   readonly sizes: readonly Size[];
   readonly customSizes: boolean;
   readonly leadTimeWeeks: LeadTime;
@@ -325,6 +386,15 @@ export function imageWoodsAreOffered(
 ): boolean {
   const offered = new Set(piece.woods.map((option) => option.wood));
   return piece.images.every((image) => offered.has(image.wood));
+}
+
+/** Every tone the piece offers has a protection it can take (D-51). */
+export function tonesCanBeProtected(
+  piece: Pick<Furniture, 'tones' | 'protections'>,
+): boolean {
+  return piece.tones.every((tone) =>
+    piece.protections.some((protection) => canProtect(tone, protection)),
+  );
 }
 
 /**
@@ -371,8 +441,12 @@ export function getWood(id: WoodId): Wood {
   return { id, ...WOOD_DETAILS[id] };
 }
 
-export function getFinish(id: FinishId): Finish {
-  return { id, ...FINISH_DETAILS[id] };
+export function getTone(id: ToneId): Tone {
+  return { id, ...TONE_DETAILS[id] };
+}
+
+export function getProtection(id: ProtectionId): Protection {
+  return { id, ...PROTECTION_DETAILS[id] };
 }
 
 export function getFabric(id: FabricId): Fabric {
@@ -395,8 +469,10 @@ export const isCategoryId = (value: string): value is CategoryId =>
   isOneOf(CATEGORY_IDS, value);
 export const isWoodId = (value: string): value is WoodId =>
   isOneOf(WOOD_IDS, value);
-export const isFinishId = (value: string): value is FinishId =>
-  isOneOf(FINISH_IDS, value);
+export const isToneId = (value: string): value is ToneId =>
+  isOneOf(TONE_IDS, value);
+export const isProtectionId = (value: string): value is ProtectionId =>
+  isOneOf(PROTECTION_IDS, value);
 export const isFabricId = (value: string): value is FabricId =>
   isOneOf(FABRIC_IDS, value);
 export const isDeliveryId = (value: string): value is DeliveryId =>

@@ -13,15 +13,17 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import {
   CATEGORY_IDS,
-  FINISH_IDS,
   IMAGE_SOURCE_IDS,
   MAX_DIMENSION_CM,
   MAX_IMAGES,
   MIN_DIMENSION_CM,
+  PROTECTION_IDS,
   SUMMARY_MAX_LENGTH,
+  TONE_IDS,
   WOOD_IDS,
   imageWoodsAreOffered,
   slugFromFileName,
+  tonesCanBeProtected,
 } from './domain/catalog';
 import {
   MAX_DRAWERS_PER_COLUMN,
@@ -97,10 +99,15 @@ const muebles = defineCollection({
           .refine((woods) => hasNoRepeats(woods.map((option) => option.wood)), {
             message: 'Una madera está repetida en "woods".',
           }),
-        finishes: z
-          .array(z.enum(FINISH_IDS))
+        // The finish is a tone and a protection (D-51).
+        tones: z
+          .array(z.enum(TONE_IDS))
           .min(1)
-          .refine(hasNoRepeats, { message: 'Un acabado está repetido.' }),
+          .refine(hasNoRepeats, { message: 'Un tono está repetido.' }),
+        protections: z
+          .array(z.enum(PROTECTION_IDS))
+          .min(1)
+          .refine(hasNoRepeats, { message: 'Una protección está repetida.' }),
         sizes: z
           .array(
             z.strictObject({
@@ -140,6 +147,12 @@ const muebles = defineCollection({
         message:
           'La "wood" de una imagen no está en "woods": cada imagen muestra una de las maderas en que se hace el mueble.',
         path: ['images'],
+      })
+      // The aged white only goes with lacquer (D-51).
+      .refine(tonesCanBeProtected, {
+        message:
+          'El blanco envejecido solo va con laca: agrega "laca-mate" a "protections".',
+        path: ['protections'],
       })
       // Each detail of the silhouette belongs to one kind of piece (D-42).
       .refine(
