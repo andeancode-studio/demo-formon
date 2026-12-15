@@ -1,7 +1,7 @@
 # Contenido — Demo Formón
 
 > El modelo de datos del catálogo y el contenido de la demo. Claude Code **no inventa** contenido que no esté aquí: si falta algo, se agrega primero en este documento.
-> Versión 1.4 · 11-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43).
+> Versión 1.5 · 14-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49).
 
 ## 1. Modelo de datos: un mueble (`src/content/muebles/<slug>.json`)
 
@@ -20,6 +20,7 @@
 | `sizes` | `{ label, widthCm, depthCm, heightCm }[]` | Sí (mínimo 1) | `{ "label": "6 puestos", "widthCm": 180, "depthCm": 90, "heightCm": 76 }` |
 | `customSizes` | boolean | Sí | Si acepta medidas a pedido |
 | `leadTimeWeeks` | `{ min, max }` | Sí | Ver §5 |
+| `upholstered` | boolean | No (por defecto `false`) | El mueble lleva cojines tapizados y el cotizador pide la tela (§4b, D-47). Solo el sofá y la poltrona |
 | `images` | `{ src: image(), alt, source, wood }[]` (1–3) | Sí | La primera es la portada; `alt` describe la imagen, no el producto en abstracto. `source`: `"photo"`, `"generated"` (IA, D-33) o `"placeholder"`; define el pie de foto (D-35). En las generadas, el `alt` describe el mueble sin llamarlo foto. `wood`: la madera que se ve en la imagen; debe estar en `woods`. La de la portada es la que la ficha marca al abrir, para que la foto y la madera elegida coincidan |
 | `featured` | boolean | No (por defecto `false`) | Aparece en Inicio |
 
@@ -59,6 +60,19 @@ Validaciones extra: `slug` único: el nombre del archivo es el slug y el build f
 | `laca-mate` | Laca catalizada mate | Protege del agua y las manchas; ideal para comedores | Con un paño húmedo y jabón neutro; sin alcohol ni productos abrasivos |
 | `entintado` | Entintado (miel, nogal o wengué) | Cambia el tono de la madera sin tapar la veta | Con un paño seco o apenas húmedo |
 | `patinado` | Patinado blanco hueso | Envejecido suave, estilo campestre | Con un paño seco; los productos abrasivos gastan la pátina |
+
+## 4b. Telas de los muebles tapizados (D-47)
+
+Solo en los muebles con `upholstered: true`. Es el tipo de tela; el color se escoge con el muestrario del taller.
+
+| Clave | Nombre visible | Descripción corta |
+|---|---|---|
+| `lino` | Lino | Fresco y natural, de textura suave; se arruga un poco con el uso |
+| `chenille` | Chenille | Suave al tacto y resistente al uso diario |
+| `pana` | Pana | Aterciopelada, de tono profundo |
+| `antifluido` | Antifluido | Repele líquidos y manchas; ideal con niños y mascotas |
+
+Además, la opción **"Por definir: quiero ver el muestrario"** (la tela queda vacía).
 
 ## 5. Tiempos de fabricación (provisional, P-07)
 
@@ -211,13 +225,33 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 |---|---|
 | Mueble | Un mueble del catálogo **o** "proyecto a medida" con descripción (10–500 caracteres) |
 | Madera y acabado | Deben existir (§3 y §4). En un mueble del catálogo, además, estar disponibles para él. En el proyecto a medida son **opcionales** ("Por definir") |
-| Medidas | Un tamaño estándar del mueble **o** medidas propias (enteros de 20 a 400 cm), estas solo si el mueble acepta `customSizes`. En el proyecto a medida son **opcionales** |
+| Tela | Solo en los muebles tapizados (§4b) y **opcional** ("Por definir"). En los demás muebles y en el proyecto a medida no se pide |
+| Medidas | Un tamaño estándar del mueble **o** medidas propias, estas solo si el mueble acepta `customSizes` y dentro de su rango (D-49, `domain/custom-size.ts`): "Escribe el ancho entre 110 y 310 cm." seguido de "Para 340 cm te sirve el Comedor de tablón con bancas." si otro mueble de la categoría la cubre, o de "Si necesitas otra medida, cuéntanos tu proyecto a medida.". En el proyecto a medida son **opcionales** (enteros de 20 a 400 cm) |
+| Espacio disponible | **Opcional:** ancho y fondo del espacio donde va el mueble, enteros de 50 a 1000 cm (como §10; acepta "320" y "320 cm"). Se puede dar solo uno de los dos |
 | Cantidad | Entero de 1 a 20 |
 | Entrega | Una opción de la tabla anterior; las que piden el municipio exigen 2–60 caracteres |
 | Nombre | 2–60 caracteres |
 | Comentarios | Opcionales, máximo 500 caracteres |
 
 Todos los textos se recortan (`trim`) antes de validar. Los mensajes de error dicen qué hacer ("Escribe tu nombre (entre 2 y 60 caracteres).").
+
+### La URL del cotizador (D-45)
+
+| Parámetro | Ejemplo | Qué hace |
+|---|---|---|
+| `mueble` | `comedor-clasico` | Elige el mueble y abre en el paso 2. Si no existe, se ignora |
+| `madera` | `flor-morado` | Elige la madera, si el mueble la ofrece. Sin ella, la de la imagen principal |
+| `tamano` | `8 puestos` | Elige el tamaño por su etiqueta, si existe. `otra-medida` elige "Otra medida" si el mueble la acepta (D-49). Sin él, el primero |
+| `espacio-ancho`, `espacio-fondo` | `320` | Llenan "Medidas de tu espacio" (D-48). Un valor fuera de 50–1000 se ignora |
+
+La ficha arma el enlace "Cotizar este mueble" con la madera y el tamaño que el cliente tiene elegidos. "¿Qué tamaño me cabe?" (B6) usará `espacio-ancho` y `espacio-fondo`.
+
+### Modo demo (RF-08, D-48)
+
+Le habla al dueño del negocio, en "usted":
+- **Título:** Así le llega el pedido al taller
+- **Texto:** En su sitio, este pedido le llega directo a usted. Aquí puede enviárselo a usted mismo para ver cómo llega.
+- **Botones:** "Abrir WhatsApp" y "Volver al pedido".
 
 ### Mensaje de WhatsApp (aprobado el 2-dic)
 
@@ -228,6 +262,7 @@ Hola, Formón. Quiero cotizar este mueble de su página:
 
 *Comedor clásico*
 Tamaño: 6 puestos, 180 × 90 × 76 cm (ancho × fondo × alto)
+Espacio disponible: 320 × 400 cm (ancho × fondo)
 Madera: Flor morado (roble)
 Acabado: Laca catalizada mate
 Cantidad: 1
@@ -240,7 +275,10 @@ Comentarios: Es para la finca, lo necesitamos antes del 15 de diciembre.
 https://demo-formon.andeancode.workers.dev/catalogo/comedores/comedor-clasico
 ```
 
-- Con medidas propias: `Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)`.
+- Con medidas propias: `Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)`. Si el cliente marcó la casilla, debajo: `Quiero que me asesoren con las medidas.` (D-49). Con la casilla, las medidas que falten salen por definir: `Tamaño: a medida, por definir` o `Tamaño: a medida, ancho 300 cm; lo demás por definir` (D-50).
+- En los muebles tapizados, después del acabado: `Tela: Lino` o `Tela: Por definir`.
+- "Espacio disponible" solo sale si el cliente lo dio: `320 × 400 cm (ancho × fondo)`, `320 cm de ancho` o `400 cm de fondo`. Va después del tamaño (en el proyecto a medida, después de "Medidas").
+- El enlace a la ficha va al final, para que WhatsApp muestre la vista previa con la imagen del mueble (solo en los muebles del catálogo).
 - "Precio en la página" solo sale si el mueble tiene precio para la madera elegida (si es `null`, no sale).
 
 ```

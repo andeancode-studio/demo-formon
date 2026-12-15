@@ -115,6 +115,8 @@ const muebles = defineCollection({
             message: 'Dos tamaños tienen la misma etiqueta.',
           }),
         customSizes: z.boolean(),
+        // Cushions in a fabric the customer picks (D-47).
+        upholstered: z.boolean().default(false),
         leadTimeWeeks: z
           .strictObject({ min: weeks, max: weeks })
           .refine((lead) => lead.min <= lead.max, {

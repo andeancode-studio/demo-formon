@@ -5,25 +5,36 @@
  * turns it into a typed `Quote` or returns one error message per field,
  * like a DTO going through NestJS's ValidationPipe. The `Quote` type only
  * allows valid states: a catalog piece always has wood, finish and size;
- * only a custom project may leave them "Por definir" (`null`).
+ * only a custom project may leave them "Por definir" (`null`). The fabric
+ * (upholstered pieces, D-47) and the space (D-48) are optional.
  */
 
 import {
   MAX_DIMENSION_CM,
   MIN_DIMENSION_CM,
   getDeliveryOption,
+  getFabric,
   getFinish,
   getPriceFrom,
   getWood,
   isDeliveryId,
+  isFabricId,
   isFinishId,
   isWoodId,
   type DeliveryId,
   type Dimensions,
+  type FabricId,
   type FinishId,
   type Furniture,
   type WoodId,
 } from './catalog';
+import {
+  customSizeRange,
+  findPieceThatFits,
+  formatRange,
+  isInRange,
+} from './custom-size';
+import { SPACE_MAX_CM, SPACE_MIN_CM, parseSpaceMeasure } from './space-fit';
 
 export const QUOTE_LIMITS = {
   quantity: { min: 1, max: 20 },
@@ -43,12 +54,19 @@ export interface QuoteDraft {
   /** Empty string = not chosen. */
   readonly wood: string;
   readonly finish: string;
+  /** Only for upholstered pieces; empty = "Por definir" (D-47). */
+  readonly fabric: string;
   /** Only for catalog pieces; custom projects always use the three fields. */
   readonly sizeKind: 'standard' | 'custom';
   readonly sizeLabel: string;
   readonly widthCm: string;
   readonly depthCm: string;
   readonly heightCm: string;
+  /** "Quiero que me asesoren con las medidas" (only with "Otra medida", D-49). */
+  readonly measureAdvice: boolean;
+  /** The space where the piece goes (optional, D-48). */
+  readonly spaceWidthCm: string;
+  readonly spaceDepthCm: string;
   readonly quantity: string;
   readonly delivery: string;
   readonly deliveryPlace: string;
@@ -57,13 +75,24 @@ export interface QuoteDraft {
 }
 
 /** Fields that can carry an error message (the island links each to its input). */
-export type QuoteField = Exclude<keyof QuoteDraft, 'itemKind' | 'sizeKind'>;
+export type QuoteField = Exclude<
+  keyof QuoteDraft,
+  'itemKind' | 'sizeKind' | 'measureAdvice'
+>;
 export type QuoteErrors = Partial<Record<QuoteField, string>>;
 
 /** The part of a catalog piece the quote needs (props of the island stay small). */
 export type QuotableFurniture = Pick<
   Furniture,
-  'slug' | 'name' | 'category' | 'woods' | 'finishes' | 'sizes' | 'customSizes'
+  | 'slug'
+  | 'name'
+  | 'category'
+  | 'woods'
+  | 'finishes'
+  | 'sizes'
+  | 'customSizes'
+  | 'upholstered'
+  | 'shape'
 >;
 
 // ── Output: a valid quote ────────────────────────────────────────────────────
@@ -74,7 +103,31 @@ export type QuoteSize =
       readonly label: string;
       readonly dimensions: Dimensions;
     }
-  | { readonly kind: 'custom'; readonly dimensions: Dimensions };
+  | {
+      readonly kind: 'custom';
+      readonly dimensions: Dimensions;
+      /** The customer wants help with the measures (D-49). */
+      readonly advice: boolean;
+    }
+  | {
+      /**
+       * "Otra medida" with help and some measures left out (D-50): the
+       * workshop defines them with the customer. `null` = por definir.
+       */
+      readonly kind: 'advice';
+      readonly measures: OpenDimensions;
+    };
+
+/** Measures that may be "por definir" (`null`). */
+export type OpenDimensions = {
+  readonly [K in keyof Dimensions]: number | null;
+};
+
+/** The space the customer measured; at least one of the two is given. */
+export interface QuoteSpace {
+  readonly widthCm: number | null;
+  readonly depthCm: number | null;
+}
 
 export interface QuoteDelivery {
   readonly option: DeliveryId;
@@ -83,6 +136,8 @@ export interface QuoteDelivery {
 }
 
 interface QuoteBase {
+  /** `null` when the customer did not give it. */
+  readonly space: QuoteSpace | null;
   readonly quantity: number;
   readonly delivery: QuoteDelivery;
   readonly name: string;
@@ -91,9 +146,14 @@ interface QuoteBase {
 
 export interface CatalogQuote extends QuoteBase {
   readonly kind: 'catalog';
-  readonly furniture: Pick<Furniture, 'slug' | 'name' | 'category'>;
+  readonly furniture: Pick<
+    Furniture,
+    'slug' | 'name' | 'category' | 'upholstered'
+  >;
   readonly wood: WoodId;
   readonly finish: FinishId;
+  /** Upholstered pieces only; `null` = "Por definir" (D-47). */
+  readonly fabric: FabricId | null;
   readonly size: QuoteSize;
   /** "From" price of the piece in the chosen wood, if the site shows one. */
   readonly priceFrom: number | null;
@@ -233,6 +293,7 @@ function validateCommon(
     }),
   );
 
+  const space = validateSpace(draft, bag);
   const delivery = validateDelivery(draft, bag);
 
   const name = bag.take(
@@ -251,15 +312,45 @@ function validateCommon(
     );
   }
 
-  if (quantity === undefined || delivery === undefined || name === undefined) {
+  if (
+    space === undefined ||
+    quantity === undefined ||
+    delivery === undefined ||
+    name === undefined
+  ) {
     return undefined;
   }
   return {
+    space,
     quantity,
     delivery,
     name,
     comments: commentsText === '' ? null : commentsText,
   };
+}
+
+const SPACE_MESSAGES = {
+  spaceWidthCm: `Escribe el ancho de tu espacio en centímetros, entre ${SPACE_MIN_CM} y ${SPACE_MAX_CM} (2,5 m son 250 cm), o déjalo vacío.`,
+  spaceDepthCm: `Escribe el fondo de tu espacio en centímetros, entre ${SPACE_MIN_CM} y ${SPACE_MAX_CM}, o déjalo vacío.`,
+} as const;
+
+/** Both empty: `null`. Each one is optional and accepts "320 cm" (D-48). */
+function validateSpace(
+  draft: QuoteDraft,
+  bag: ErrorBag,
+): QuoteSpace | null | undefined {
+  const [widthCm, depthCm] = (['spaceWidthCm', 'spaceDepthCm'] as const).map(
+    (field) => {
+      if (draft[field].trim() === '') return null;
+      // Read as "depth": the only difference is that empty is allowed.
+      const parsed = parseSpaceMeasure(draft[field], 'depth');
+      if (parsed.ok) return parsed.value;
+      bag.add(field, SPACE_MESSAGES[field]);
+      return undefined;
+    },
+  );
+  if (widthCm === undefined || depthCm === undefined) return undefined;
+  return widthCm === null && depthCm === null ? null : { widthCm, depthCm };
 }
 
 function validateDelivery(
@@ -379,15 +470,27 @@ function validateCatalog(
 
   const wood = validateWood(draft.wood, piece, bag);
   const finish = validateFinish(draft.finish, piece, bag);
-  const size = validateSize(draft, piece, bag);
+  const size = validateSize(draft, piece, catalog, bag);
+  const fabric = validateFabric(draft.fabric, piece, bag);
 
-  if (wood === undefined || finish === undefined || size === undefined) {
+  if (
+    wood === undefined ||
+    finish === undefined ||
+    size === undefined ||
+    fabric === undefined
+  ) {
     return undefined;
   }
   return {
-    furniture: { slug: piece.slug, name: piece.name, category: piece.category },
+    furniture: {
+      slug: piece.slug,
+      name: piece.name,
+      category: piece.category,
+      upholstered: piece.upholstered,
+    },
     wood,
     finish,
+    fabric,
     size,
     priceFrom: getPriceFrom(piece, wood),
   };
@@ -439,9 +542,103 @@ function validateFinish(
   return raw;
 }
 
+/** Optional in upholstered pieces; ignored in the rest (D-47). */
+function validateFabric(
+  raw: string,
+  piece: QuotableFurniture,
+  bag: ErrorBag,
+): FabricId | null | undefined {
+  if (!piece.upholstered || raw === '') return null;
+  if (isFabricId(raw)) return raw;
+  bag.add('fabric', 'Elige una tela de la lista, o "Por definir".');
+  return undefined;
+}
+
+/**
+ * The piece of the catalog that takes the measures typed in "Otra medida"
+ * when this one cannot (D-49), for the form to offer it with a button.
+ */
+export function suggestOtherPiece<T extends QuotableFurniture>(
+  draft: QuoteDraft,
+  piece: T,
+  catalog: readonly T[],
+): T | undefined {
+  if (draft.sizeKind !== 'custom' || !piece.customSizes) return undefined;
+  const range = customSizeRange(piece);
+  const measures: { -readonly [K in keyof Dimensions]?: number } = {};
+  let outside = false;
+  for (const field of DIMENSION_FIELDS) {
+    const parsed = parseDimension(draft[field], field);
+    if (!parsed.ok) continue;
+    measures[field] = parsed.value;
+    outside ||= !isInRange(parsed.value, range[field]);
+  }
+  return outside ? findPieceThatFits(piece, measures, catalog) : undefined;
+}
+
+/** The fabric's visible name, or "Por definir". */
+export function fabricName(fabric: FabricId | null): string {
+  return fabric === null ? 'Por definir' : getFabric(fabric).name;
+}
+
+/** Each measure, or `null` when it is left empty (D-50). */
+function parseOpenDimensions(
+  draft: QuoteDraft,
+  bag: ErrorBag,
+): OpenDimensions | undefined {
+  const [widthCm, depthCm, heightCm] = DIMENSION_FIELDS.map((field) =>
+    draft[field].trim() === ''
+      ? null
+      : bag.take(field, parseDimension(draft[field], field)),
+  );
+  if (
+    widthCm === undefined ||
+    depthCm === undefined ||
+    heightCm === undefined
+  ) {
+    return undefined;
+  }
+  return { widthCm, depthCm, heightCm };
+}
+
+/**
+ * Within what this piece can be (D-49); beyond, another piece of the
+ * catalog or, if none takes it, a custom project. Measures left "por
+ * definir" are not checked.
+ */
+function withinRange(
+  measures: OpenDimensions,
+  piece: QuotableFurniture,
+  catalog: readonly QuotableFurniture[],
+  bag: ErrorBag,
+): boolean {
+  const range = customSizeRange(piece);
+  const typed: { -readonly [K in keyof Dimensions]?: number } = {};
+  const outside: DimensionField[] = [];
+  for (const field of DIMENSION_FIELDS) {
+    const value = measures[field];
+    if (value === null) continue;
+    typed[field] = value;
+    if (!isInRange(value, range[field])) outside.push(field);
+  }
+  if (outside.length === 0) return true;
+  const other = findPieceThatFits(piece, typed, catalog);
+  for (const field of outside) {
+    const way = other
+      ? `Para ${typed[field]} cm te sirve el ${other.name}.`
+      : 'Si necesitas otra medida, cuéntanos tu proyecto a medida.';
+    bag.add(
+      field,
+      `Escribe ${DIMENSION_NAMES[field]} ${formatRange(range[field])}. ${way}`,
+    );
+  }
+  return false;
+}
+
 function validateSize(
   draft: QuoteDraft,
   piece: QuotableFurniture,
+  catalog: readonly QuotableFurniture[],
   bag: ErrorBag,
 ): QuoteSize | undefined {
   if (draft.sizeKind === 'custom') {
@@ -452,10 +649,22 @@ function validateSize(
       );
       return undefined;
     }
-    const dimensions = parseDimensions(draft, bag);
-    return dimensions === undefined
-      ? undefined
-      : { kind: 'custom', dimensions };
+    // With help (D-50) each measure is optional; without it, all three
+    // are needed.
+    const measures = draft.measureAdvice
+      ? parseOpenDimensions(draft, bag)
+      : parseDimensions(draft, bag);
+    if (measures === undefined || !withinRange(measures, piece, catalog, bag)) {
+      return undefined;
+    }
+    const { widthCm, depthCm, heightCm } = measures;
+    return widthCm !== null && depthCm !== null && heightCm !== null
+      ? {
+          kind: 'custom',
+          dimensions: { widthCm, depthCm, heightCm },
+          advice: draft.measureAdvice,
+        }
+      : { kind: 'advice', measures };
   }
 
   if (draft.sizeLabel === '') {

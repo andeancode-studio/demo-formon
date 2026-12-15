@@ -14,15 +14,18 @@ const catalogQuote: CatalogQuote = {
     slug: 'comedor-clasico',
     name: 'Comedor clásico',
     category: 'comedores',
+    upholstered: false,
   },
   wood: 'flor-morado',
   finish: 'laca-mate',
+  fabric: null,
   size: {
     kind: 'standard',
     label: '6 puestos',
     dimensions: { widthCm: 180, depthCm: 90, heightCm: 76 },
   },
   priceFrom: 1_850_000,
+  space: null,
   quantity: 1,
   delivery: { option: 'llanogrande', place: null },
   name: 'Laura Restrepo',
@@ -36,6 +39,7 @@ const customQuote: CustomQuote = {
   wood: 'cedro',
   finish: null,
   dimensions: { widthCm: 240, depthCm: 60, heightCm: 230 },
+  space: null,
   quantity: 1,
   delivery: { option: 'oriente', place: 'Guarne' },
   name: 'Andrés',
@@ -81,10 +85,43 @@ describe('buildQuoteMessage: catalog piece', () => {
       size: {
         kind: 'custom',
         dimensions: { widthCm: 200, depthCm: 95, heightCm: 76 },
+        advice: false,
       },
     });
     expect(message).toContain(
-      'Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)',
+      'Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)\nMadera:',
+    );
+  });
+
+  it('asks for help with the measures when the customer wants it (D-49)', () => {
+    const message = buildQuoteMessage({
+      ...catalogQuote,
+      size: {
+        kind: 'custom',
+        dimensions: { widthCm: 200, depthCm: 95, heightCm: 76 },
+        advice: true,
+      },
+    });
+    expect(message).toContain(
+      '(ancho × fondo × alto)\nQuiero que me asesoren con las medidas.\nMadera:',
+    );
+  });
+
+  it('leaves the measures "por definir" with help (D-50)', () => {
+    const lines = (widthCm: number | null) =>
+      buildQuoteMessage({
+        ...catalogQuote,
+        size: {
+          kind: 'advice',
+          measures: { widthCm, depthCm: null, heightCm: null },
+        },
+      }).split(String.fromCharCode(10));
+    expect(lines(null).slice(3, 5)).toEqual([
+      'Tamaño: a medida, por definir',
+      'Quiero que me asesoren con las medidas.',
+    ]);
+    expect(lines(300)[3]).toBe(
+      'Tamaño: a medida, ancho 300 cm; lo demás por definir',
     );
   });
 
@@ -128,6 +165,52 @@ describe('buildQuoteMessage: custom project', () => {
       description: 'Cocina en L.\nMesón de 3 m.',
     });
     expect(message).toContain('\n\nCocina en L.\nMesón de 3 m.\n\n');
+  });
+});
+
+describe('buildQuoteMessage: fabric and space (D-47, D-48)', () => {
+  const sofa: CatalogQuote = {
+    ...catalogQuote,
+    furniture: {
+      slug: 'sofa-madera',
+      name: 'Sofá de madera con cojines',
+      category: 'salas',
+      upholstered: true,
+    },
+  };
+
+  it('writes the fabric after the finish, only in upholstered pieces', () => {
+    const lines = buildQuoteMessage({ ...sofa, fabric: 'antifluido' }).split(
+      '\n',
+    );
+    expect(lines.indexOf('Tela: Antifluido')).toBe(
+      lines.indexOf('Acabado: Laca catalizada mate') + 1,
+    );
+    expect(buildQuoteMessage(sofa)).toContain('Tela: Por definir');
+    expect(buildQuoteMessage(catalogQuote)).not.toContain('Tela:');
+  });
+
+  it('writes the space after the size, as given', () => {
+    const lines = buildQuoteMessage({
+      ...catalogQuote,
+      space: { widthCm: 320, depthCm: 400 },
+    }).split('\n');
+    expect(lines[4]).toBe('Espacio disponible: 320 × 400 cm (ancho × fondo)');
+    expect(lines[3]).toMatch(/^Tamaño:/);
+    expect(
+      buildQuoteMessage({
+        ...catalogQuote,
+        space: { widthCm: 320, depthCm: null },
+      }),
+    ).toContain('Espacio disponible: 320 cm de ancho');
+    expect(
+      buildQuoteMessage({
+        ...customQuote,
+        space: { widthCm: null, depthCm: 400 },
+      }),
+    ).toContain(
+      'Medidas: 240 × 60 × 230 cm (ancho × fondo × alto)\nEspacio disponible: 400 cm de fondo',
+    );
   });
 });
 

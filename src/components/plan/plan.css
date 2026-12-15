@@ -623,3 +623,130 @@
     border-right: 0;
   }
 }
+
+/* ── The sheet in the quote form (D-45) ───────────────────────────────────── */
+
+/* Bigger targets than on the piece page: people of every age fill the form
+   (DISENO.md §7, campos del formulario). */
+.plan-sheet-quote .plan-size,
+.plan-choice {
+  min-height: 3.5rem;
+  font-size: 1.0625rem;
+}
+
+.plan-sheet-quote .plan-size input,
+.plan-choice input {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.plan-choices {
+  min-width: 0;
+}
+
+.plan-choices legend {
+  float: left;
+  width: 100%;
+}
+
+.plan-choices legend + * {
+  clear: both;
+}
+
+.plan-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-top: 1px solid rgb(36 39 43 / 0.12);
+  cursor: pointer;
+}
+
+.plan-choices legend + .plan-choice {
+  border-top: 0;
+}
+
+.plan-choice input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--color-tiza);
+}
+
+.plan-choice-swatch {
+  width: 2.75rem;
+  height: 1.75rem;
+}
+
+.plan-choice:hover .plan-choice-label {
+  color: var(--color-tiza);
+}
+
+.plan-choice:has(input:checked) {
+  color: var(--color-tiza);
+  font-weight: 600;
+}
+
+.plan-choice:has(input:checked) .plan-choice-swatch {
+  outline-color: var(--color-tiza);
+}
+
+/* Before the custom measures are valid: what to do, where the drawing goes. */
+.plan-empty {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+  margin: 0;
+  padding: 1rem;
+  color: var(--color-grafito-suave);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Desktop: the drawing across the whole sheet, the title block below in two
+   columns (piece and measures; wood and size), the door and the note last. */
+@media (width >= 64rem) {
+  .plan-sheet-quote {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'front'
+      'block';
+  }
+
+  .plan-sheet-quote .plan-view-front {
+    display: grid;
+    align-content: center;
+    padding: 1.5rem 3rem 1rem;
+  }
+
+  .plan-sheet-quote .plan-sheet-block {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1.5px solid var(--color-grafito);
+    border-left: 0;
+  }
+
+  .plan-sheet-quote .plan-cell:nth-child(odd) {
+    border-right: 1px solid rgb(36 39 43 / 0.25);
+  }
+
+  .plan-sheet-quote .plan-cell:has(.plan-switch),
+  .plan-sheet-quote .plan-note {
+    grid-column: 1 / -1;
+    border-right: 0;
+  }
+
+  .plan-sheet-quote .plan-note {
+    border-top: 1px solid rgb(36 39 43 / 0.25);
+  }
+
+  .plan-empty {
+    min-height: 20rem;
+  }
+}
+
+/* Help with the measures (D-50): the drawing is only a reference. */
+.plan-reference-note {
+  margin: 0.5rem 0 0;
+  color: var(--color-grafito-suave);
+  font-size: 1rem;
+  font-style: italic;
+  text-align: center;
+}

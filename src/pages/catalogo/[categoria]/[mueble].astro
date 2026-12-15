@@ -23,6 +23,7 @@ import {
   type CatalogFurniture,
 } from '../../../data/catalog-repository';
 import {
+  FABRICS,
   coverWood,
   formatDimensions,
   formatLeadTime,
@@ -31,6 +32,7 @@ import {
   getFinish,
   getFurniturePath,
 } from '../../../domain/catalog';
+import { buildQuoteHref } from '../../../domain/quote-url';
 import { SHOP } from '../../../domain/shop';
 import {
   buildProductJsonLd,
@@ -61,7 +63,14 @@ interface Props {
 
 const { furniture, related } = Astro.props;
 const category = getCategory(furniture.category);
-const quoteHref = `/cotizar?mueble=${furniture.slug}`;
+// Without JavaScript the link carries only the piece; the script at the end
+// adds the wood and size on screen (D-45).
+const quoteHref = buildQuoteHref({ furnitureSlug: furniture.slug });
+// "Otra medida" already chosen in the quote form (D-49).
+const customQuoteHref = buildQuoteHref({
+  furnitureSlug: furniture.slug,
+  customSize: true,
+});
 const pageUrl = new URL(getFurniturePath(furniture), Astro.site).href;
 
 // Absolute image URLs for Open Graph and the Product data.
@@ -194,6 +203,17 @@ const productJsonLd = serializeJsonLd(
             </ul>
           </dd>
         </div>
+        {furniture.upholstered && (
+          <div>
+            <dt>Telas</dt>
+            <dd>
+              {new Intl.ListFormat('es', { type: 'disjunction' }).format(
+                FABRICS.map((fabric) => fabric.name),
+              )}
+              . Eliges la tela al cotizar y el color, con nuestro muestrario.
+            </dd>
+          </div>
+        )}
         <div>
           <dt>Fabricación</dt>
           <dd>
@@ -204,7 +224,12 @@ const productJsonLd = serializeJsonLd(
         {furniture.customSizes && (
           <div>
             <dt>Medidas propias</dt>
-            <dd>También lo hacemos a la medida de tu espacio.</dd>
+            <dd>
+              <a href={customQuoteHref}>
+                También lo hacemos a la medida de tu espacio
+              </a>
+              .
+            </dd>
           </div>
         )}
         <div>
@@ -270,6 +295,45 @@ const productJsonLd = serializeJsonLd(
     label="Cotizar este mueble"
   />
 </BaseLayout>
+
+<script>
+  import {
+    CUSTOM_SIZE_PARAM,
+    QUOTE_PARAMS,
+    buildQuoteHref,
+  } from '../../../domain/quote-url';
+
+  // "Cotizar este mueble" (desktop button and phone bar) takes the wood and
+  // size chosen on the page, so the quote form opens with them.
+  const links = document.querySelectorAll<HTMLAnchorElement>(
+    `a[href^="/cotizar?${QUOTE_PARAMS.piece}="]`,
+  );
+
+  function updateQuoteLinks(): void {
+    for (const link of links) {
+      const params = new URL(link.href).searchParams;
+      const slug = params.get(QUOTE_PARAMS.piece);
+      if (!slug) continue;
+      // "A la medida de tu espacio" keeps "Otra medida"; it takes the wood.
+      const customSize = params.get(QUOTE_PARAMS.size) === CUSTOM_SIZE_PARAM;
+      const checked = (name: string) =>
+        document.querySelector<HTMLInputElement>(
+          `input[name="${name}"]:checked`,
+        )?.value;
+      link.href = buildQuoteHref({
+        furnitureSlug: slug,
+        wood: checked('madera'),
+        sizeLabel: customSize ? undefined : checked(`tamano-${slug}`),
+        customSize,
+      });
+    }
+  }
+
+  document.addEventListener('change', updateQuoteLinks);
+  // Coming back with "Atrás": the browser may restore other choices.
+  window.addEventListener('pageshow', updateQuoteLinks);
+  updateQuoteLinks();
+</script>
 
 <style>
   .crumbs {

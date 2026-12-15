@@ -28,6 +28,7 @@
     }
   ],
   "customSizes": true,
+  "upholstered": true,
   "leadTimeWeeks": {
     "min": 3,
     "max": 5

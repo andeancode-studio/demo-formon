@@ -1,0 +1,975 @@
+/*
+ * The quote form (DISENO.md §5 and §7, v2.4). Plain CSS because the Preact
+ * island cannot use Astro's scoped <style>; every class starts with "q-".
+ * Built for people of every age: 56 px fields, 19 px text, labels above
+ * the fields and errors that say what to do (D-45, D-46).
+ */
+
+.q-root {
+  /* The red chalk line: errors only (D-46). */
+  --q-error: #a63a24;
+
+  scroll-margin-top: 1rem;
+}
+
+/* ── Progress: a dimension line with a mark at each step ─────────────────── */
+
+.q-steps {
+  margin-top: 2.5rem;
+}
+
+.q-steps ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.q-step {
+  position: relative;
+  padding-top: 1.25rem;
+}
+
+/* The line from this mark to the next one: dashed ahead, chalk behind. */
+.q-step::before {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  right: 0;
+  left: 0;
+  border-top: 1px dashed var(--color-grafito-suave);
+}
+
+.q-step-done::before {
+  top: calc(0.5rem - 0.5px);
+  border-top: 2px solid var(--color-tiza);
+}
+
+/* The current step: half way to the next mark. */
+.q-step-current::before {
+  right: 50%;
+  top: calc(0.5rem - 0.5px);
+  border-top: 2px solid var(--color-tiza);
+}
+
+.q-step:last-child::before {
+  display: none;
+}
+
+/* The oblique mark of a dimension line. */
+.q-step::after {
+  content: '';
+  position: absolute;
+  top: 0.125rem;
+  left: 0.375rem;
+  width: 2px;
+  height: 0.875rem;
+  background: var(--color-grafito-suave);
+  transform: skewX(-40deg);
+}
+
+.q-step-done::after,
+.q-step-current::after {
+  background: var(--color-tiza);
+}
+
+.q-step-link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 0.5rem 0 0;
+  border: 0;
+  background: none;
+  color: var(--color-grafito-suave);
+  font: inherit;
+  text-align: left;
+}
+
+button.q-step-link {
+  color: var(--color-tiza);
+  cursor: pointer;
+}
+
+button.q-step-link:hover .q-step-label {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.q-step-current .q-step-link {
+  color: var(--color-tiza);
+}
+
+.q-step-number {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.q-step-label {
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+
+.q-step-current .q-step-label {
+  color: var(--color-grafito);
+  font-weight: 650;
+}
+
+.q-steps-now {
+  margin: 0.75rem 0 0;
+  font-size: 1rem;
+}
+
+/* Phone: only the numbers on the line; the step is said below it. */
+@media (width < 48rem) {
+  .q-step-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (width >= 48rem) {
+  .q-steps-now {
+    display: none;
+  }
+}
+
+/* ── Layout: the step and, on desktop, "Tu pedido" ────────────────────────── */
+
+.q-layout {
+  display: grid;
+  gap: 3rem;
+  margin-top: 2.5rem;
+}
+
+.q-main {
+  min-width: 0;
+}
+
+@media (width >= 64rem) {
+  .q-layout {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    column-gap: 3.5rem;
+    align-items: start;
+  }
+
+  .q-layout-review {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.q-title {
+  margin: 0 0 0.75rem;
+  font-size: 2rem;
+  line-height: 1.05;
+}
+
+.q-title:focus {
+  outline: none;
+}
+
+@media (width >= 48rem) {
+  .q-title {
+    font-size: 3rem;
+  }
+}
+
+.q-help {
+  max-width: 52ch;
+  margin: 0 0 1.75rem;
+  font-size: 1.125rem;
+}
+
+/* ── Fields ───────────────────────────────────────────────────────────────── */
+
+.q-group {
+  min-width: 0;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.q-group-first {
+  margin-top: 1.5rem;
+}
+
+.q-field {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+  margin-top: 2rem;
+}
+
+.q-label {
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.q-label-big {
+  margin-bottom: 0.75rem;
+  font-size: 1.3125rem;
+}
+
+.q-optional {
+  color: var(--color-grafito-suave);
+  font-weight: 400;
+}
+
+.q-hint {
+  max-width: 52ch;
+  margin: 0 0 0.5rem;
+  color: var(--color-grafito-suave);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.q-label-big + .q-hint {
+  margin-top: -0.375rem;
+}
+
+.q-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--color-grafito-suave);
+  border-radius: 6px;
+  background: var(--color-papel);
+  color: var(--color-grafito);
+  font: inherit;
+  font-size: 1.1875rem;
+}
+
+.q-input:focus-visible {
+  border-color: var(--color-tiza);
+}
+
+.q-textarea {
+  min-height: 8rem;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.q-input-invalid {
+  border: 2px solid var(--q-error);
+}
+
+/* Measures: condensed figures with "cm" inside the field. */
+.q-input-unit {
+  position: relative;
+  display: block;
+}
+
+.q-input-unit .q-input {
+  padding-right: 2.75rem;
+  font-size: 1.375rem;
+  font-stretch: 72%;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.q-unit {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  color: var(--color-grafito-suave);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.q-dims {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.q-dims-two {
+  grid-template-columns: repeat(2, minmax(0, 9rem));
+  gap: 1rem;
+}
+
+.q-dims .q-field {
+  margin-top: 0;
+}
+
+/* "Otra medida" inside the title block of the plan. */
+.q-custom-size {
+  padding: 0.25rem 0 1rem;
+}
+
+@media (width >= 64rem) {
+  .q-dims:not(.q-dims-two) {
+    max-width: 30rem;
+  }
+}
+
+/* ── Choices: rows of a title block ───────────────────────────────────────── */
+
+.q-choices {
+  display: grid;
+  overflow: hidden;
+  border: 1.5px solid var(--color-grafito);
+  border-radius: 6px;
+  background: var(--color-papel);
+}
+
+.q-choices-invalid {
+  border: 2px solid var(--q-error);
+}
+
+.q-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid rgb(36 39 43 / 0.2);
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.q-choice:last-child {
+  border-bottom: 0;
+}
+
+.q-choice input {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+  accent-color: var(--color-tiza);
+}
+
+.q-choice:has(input:checked) {
+  background: #fff;
+  box-shadow: inset 4px 0 0 var(--color-tiza);
+}
+
+.q-choice:has(input:checked) .q-choice-name {
+  color: var(--color-tiza);
+  font-weight: 600;
+}
+
+.q-choice:has(input:focus-visible) {
+  outline: 2px solid var(--color-tiza);
+  outline-offset: -4px;
+}
+
+.q-choice:hover .q-choice-name {
+  color: var(--color-tiza);
+}
+
+.q-choice-text {
+  display: grid;
+  gap: 0.125rem;
+  padding-block: 0.25rem;
+}
+
+.q-choice-description {
+  color: var(--color-grafito-suave);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.q-swatch {
+  width: 2.75rem;
+  height: 1.75rem;
+}
+
+.q-choice:has(input:checked) .q-swatch {
+  outline-color: var(--color-tiza);
+}
+
+@media (width >= 48rem) {
+  .q-choices-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .q-choices-columns .q-choice:nth-child(odd) {
+    border-right: 1px solid rgb(36 39 43 / 0.2);
+  }
+
+  /* The last row has no line below. */
+  .q-choices-columns .q-choice:nth-last-child(2):nth-child(odd) {
+    border-bottom: 0;
+  }
+}
+
+.q-category + .q-category {
+  margin-top: 1.5rem;
+}
+
+.q-category-title {
+  margin: 0 0 0.5rem;
+  color: var(--color-grafito-suave);
+  font-size: 1rem;
+}
+
+.q-piece {
+  padding-block: 0.5rem;
+}
+
+.q-piece-image {
+  flex: none;
+  width: 4.5rem;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.q-nested {
+  margin-top: 1.25rem;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--color-tiza);
+}
+
+.q-nested .q-field {
+  margin-top: 0;
+}
+
+/* ── Quantity ─────────────────────────────────────────────────────────────── */
+
+.q-quantity {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: -0.375rem;
+}
+
+.q-quantity-input {
+  width: 5.5rem;
+  text-align: center;
+  font-size: 1.375rem;
+  font-stretch: 72%;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.q-quantity-button {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 1.5px solid var(--color-grafito);
+  border-radius: 6px;
+  background: var(--color-papel);
+  color: var(--color-grafito);
+  font: inherit;
+  font-size: 1.625rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.q-quantity-button:hover {
+  border-color: var(--color-tiza);
+  color: var(--color-tiza);
+}
+
+.q-quantity-button:disabled {
+  border-color: var(--color-linea);
+  color: var(--color-grafito-suave);
+  cursor: not-allowed;
+}
+
+/* ── Errors (D-46): text, an icon and the border, never color alone ───────── */
+
+.q-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  color: var(--q-error);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.q-error-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 2px;
+  background: var(--q-error);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.q-error-summary {
+  margin: 1rem 0 2rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--q-error);
+  border-left-width: 6px;
+  border-radius: 6px;
+  background: var(--color-papel);
+}
+
+.q-error-summary:focus-visible {
+  outline-offset: 3px;
+}
+
+.q-error-summary-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.1875rem;
+  font-weight: 650;
+}
+
+.q-error-summary ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.q-error-summary a {
+  display: inline-block;
+  padding-block: 0.25rem;
+  color: var(--q-error);
+  font-weight: 600;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+
+.q-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1.5px solid var(--color-grafito);
+}
+
+@media (width >= 48rem) {
+  .q-nav {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+}
+
+.q-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 1.5rem;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.q-btn-primary {
+  border: 0;
+  background: var(--color-nogal);
+  color: #fff;
+}
+
+.q-btn-primary:hover {
+  background: color-mix(in srgb, var(--color-nogal) 85%, black);
+}
+
+.q-btn-outline {
+  border: 1.5px solid var(--color-grafito);
+  background: var(--color-papel);
+  color: var(--color-grafito);
+}
+
+.q-btn-outline:hover {
+  border-color: var(--color-tiza);
+  color: var(--color-tiza);
+}
+
+.q-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-tiza);
+  font: inherit;
+  font-size: 1.0625rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.q-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ── "Tu pedido" (desktop) ────────────────────────────────────────────────── */
+
+.q-summary {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  .q-summary {
+    position: sticky;
+    top: 1.5rem;
+    display: block;
+    padding: 1.25rem 1.25rem 0.5rem;
+    border: 1.5px solid var(--color-grafito);
+    background: var(--color-aserrin);
+  }
+}
+
+.q-summary-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  font-stretch: 118%;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.q-summary dl {
+  margin: 0;
+}
+
+.q-summary dl > div {
+  padding: 0.625rem 0;
+  border-top: 1px solid rgb(36 39 43 / 0.2);
+}
+
+.q-summary dt {
+  color: var(--color-grafito-suave);
+  font-size: 0.875rem;
+}
+
+.q-summary dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.q-summary-figures {
+  display: block;
+  color: var(--color-tiza);
+  font-size: 1.1875rem;
+}
+
+.q-summary .q-summary-pending {
+  color: var(--color-grafito-suave);
+  font-weight: 400;
+}
+
+/* ── Step 5: the order note ───────────────────────────────────────────────── */
+
+.q-review {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (width >= 64rem) {
+  .q-review {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .q-review-side {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+.q-note {
+  border: 1.5px solid var(--color-grafito);
+  background: var(--color-aserrin);
+}
+
+.q-note-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px dashed rgb(36 39 43 / 0.5);
+}
+
+.q-note-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-stretch: 118%;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.q-note-shop {
+  color: var(--color-grafito-suave);
+  font-size: 0.9375rem;
+}
+
+.q-note-body {
+  padding: 1.25rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.q-note-body p {
+  margin: 0;
+}
+
+/* One line on desktop (the side column fits it). */
+.q-btn-send {
+  width: 100%;
+  white-space: nowrap;
+}
+
+@media (width < 22rem) {
+  .q-btn-send {
+    white-space: normal;
+  }
+}
+
+.q-send-hint {
+  margin-top: 0.5rem;
+}
+
+.q-edit {
+  display: grid;
+  margin: 1.25rem 0 0;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--color-linea);
+  list-style: none;
+}
+
+/* ── The demo dialog (RF-08) ──────────────────────────────────────────────── */
+
+.q-dialog {
+  /* Centered, as browsers draw it (Tailwind's reset sets margin: 0). */
+  margin: auto;
+  width: min(30rem, calc(100% - 2.5rem));
+  max-height: calc(100% - 2.5rem);
+  overscroll-behavior: contain;
+  padding: 1.75rem;
+  border: 1.5px solid var(--color-grafito);
+  border-radius: 10px;
+  background: var(--color-papel);
+  color: var(--color-grafito);
+}
+
+.q-dialog::backdrop {
+  background: rgb(36 39 43 / 0.55);
+}
+
+.q-dialog[open] {
+  animation: q-dialog-in 160ms ease-out;
+}
+
+@keyframes q-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.q-dialog-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.q-dialog-text {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.q-dialog-actions {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* ── The piece on screen from step 2 on (D-49) ──────────────────────────── */
+
+/* Phone: a compact strip under the steps. Desktop: "Tu pedido" has the
+   photo, so the strip only shows in the review, which has no summary. */
+.q-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin: 0 0 1.25rem;
+  padding: 0.5rem;
+  border: 1px solid rgb(36 39 43 / 0.2);
+  border-radius: 6px;
+  background: var(--color-aserrin);
+}
+
+.q-strip-image {
+  flex: none;
+  width: 4.5rem;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.q-strip-text {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+}
+
+.q-strip-key {
+  color: var(--color-grafito-suave);
+  font-size: 0.875rem;
+}
+
+.q-strip-name {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+@media (width >= 64rem) {
+  .q-strip:not(.q-strip-always) {
+    display: none;
+  }
+}
+
+.q-summary-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin: 0.25rem 0 0.75rem;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+/* ── The board of the chosen wood (RF-14) ────────────────────────────────── */
+
+.q-board {
+  margin-top: 1rem;
+}
+
+/* A cut plank, with its edge below (like WoodPicker on the piece page). */
+.q-board-face {
+  display: block;
+  aspect-ratio: 22 / 7;
+  border-radius: 2px;
+  background-position: center;
+  background-size: cover;
+  box-shadow:
+    inset 0 0 0 1px rgb(36 39 43 / 0.3),
+    inset 0 -7px 0 rgb(36 39 43 / 0.22);
+}
+
+.q-board-note {
+  margin: 0.625rem 0 0.75rem;
+  color: var(--color-grafito-suave);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.q-board-zoom {
+  width: 100%;
+}
+
+.q-board-zoom svg {
+  flex: none;
+}
+
+/* ── "Otra medida": the range of each measure, and the way out (D-49) ───── */
+
+.q-field-measure .q-hint {
+  font-size: 0.9375rem;
+}
+
+.q-offer {
+  margin: 0.75rem 0 0;
+  font-size: 1.0625rem;
+}
+
+/* ── The close-up of the wood ────────────────────────────────────────────── */
+
+.q-dialog-wood {
+  width: min(42rem, calc(100% - 2.5rem));
+}
+
+.q-wood-zoom {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 16rem);
+  margin: 0 0 1rem;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+/* A phone has no room for three measures side by side inside the plan:
+   one under the other, each as wide as a number needs. */
+@media (width < 30rem) {
+  .q-dims:not(.q-dims-two) {
+    grid-template-columns: minmax(0, 11rem);
+  }
+}
+
+/* Another piece of the catalog for the measures typed (D-49). */
+.q-suggest {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem 0.875rem;
+  align-items: center;
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border: 1.5px solid var(--color-tiza);
+  border-radius: 6px;
+  background: var(--color-papel);
+}
+
+.q-suggest-text {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.q-suggest-text a {
+  color: var(--color-tiza);
+  font-weight: 600;
+}
+
+.q-suggest-button {
+  grid-column: 1 / -1;
+  width: 100%;
+  font-size: 1.0625rem;
+}
+
+/* "Quiero que me asesoren con las medidas" (D-49): the whole row is the target. */
+.q-check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+  cursor: pointer;
+}
+
+.q-check input {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+  accent-color: var(--color-tiza);
+}
+
+/* Desktop review: the strip comes right after the step names. */
+@media (width >= 48rem) {
+  .q-strip {
+    margin-top: 1.5rem;
+  }
+}

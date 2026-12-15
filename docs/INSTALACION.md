@@ -140,18 +140,21 @@ pnpm install
 ```
 Las versiones exactas quedan escritas en `pnpm-lock.yaml`, para que tu máquina, la de Juan Camilo y GitHub Actions usen exactamente lo mismo.
 
-| Paquete | Línea | Qué es |
-|---|---|---|
-| `astro` | 7.x (D-25) | El framework del sitio |
-| `@astrojs/preact` + `preact` | Integración 6.x · Preact 10.x | Las islas interactivas (cotizador, filtro) |
-| `tailwindcss` + `@tailwindcss/vite` | 4.x | Los estilos |
-| `typescript` | 6.0.x (la que aceptan `@astrojs/check` y `typescript-eslint`) | Tipos |
-| `vitest` | Actual | Pruebas unitarias |
-| `@playwright/test` + `@axe-core/playwright` | Actual | Pruebas de navegador y de accesibilidad |
-| `eslint`, `prettier` y sus plugins de Astro | Actual | Calidad y formato del código |
-| `wrangler` | Actual | Publicar en Cloudflare |
+Versiones de `package.json` al 14-dic-2026 (después de las actualizaciones de Dependabot #12 y #13):
 
-Playwright necesita descargar un navegador **una sola vez**:
+| Paquete | Versión | Qué es |
+|---|---|---|
+| `astro` | 7.5.0 (línea 7, D-25) | El framework del sitio |
+| `@astrojs/preact` + `preact` | 6.1.7 · 10.29.8 | Las islas interactivas (plano de la ficha y cotizador) |
+| `@astrojs/sitemap` | 3.7.7 | El `sitemap.xml` |
+| `tailwindcss` + `@tailwindcss/vite` | 4.3.5 | Los estilos |
+| `typescript` | 6.0.3 (la línea que aceptan `@astrojs/check` y `typescript-eslint`) | Tipos |
+| `vitest` + `@vitest/coverage-v8` | 5.1.2 | Pruebas unitarias y cobertura |
+| `@playwright/test` + `@axe-core/playwright` | 1.66.0 · 4.14.1 | Pruebas de navegador y de accesibilidad |
+| `eslint`, `typescript-eslint`, `prettier` y sus plugins de Astro | 10.16.0 · 8.75.0 · 3.10.2 | Calidad y formato del código |
+| `wrangler` | 4.173.1 | Publicar en Cloudflare |
+
+Playwright necesita descargar un navegador **una sola vez** (y otra vez cuando sube de versión, como la 1.66, que trae Chromium 160):
 ```powershell
 pnpm exec playwright install chromium
 ```

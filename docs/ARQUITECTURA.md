@@ -1,7 +1,7 @@
 # Arquitectura — Demo Formón
 
 > Cómo está construido el sitio y por qué. Si cambias algo de aquí, registra la decisión en `DECISIONES.md`.
-> Versión 1.4 · 11-dic-2026
+> Versión 1.5 · 14-dic-2026
 
 ## 1. Vista general
 
@@ -25,20 +25,20 @@ Formón es un **sitio estático**: no tiene servidor, ni API, ni base de datos. 
 | Capa | Tecnología | Versión | Para qué |
 |---|---|---|---|
 | Entorno | Node.js | 24.22.3 LTS | Ejecutar todo |
-| Paquetes | pnpm | 11.x (fijada en `packageManager`) | Dependencias reproducibles |
-| Framework | Astro | 7.x (D-25) | Páginas, colecciones de contenido, imágenes, fuentes |
-| Islas | Preact (`@astrojs/preact`) | Preact 10.x / integración 6.x (la línea de la integración para Astro 7) | Plano de la ficha y cotizador (D-41) |
-| Lenguaje | TypeScript | 6.0.x (la que aceptan `@astrojs/check` y `typescript-eslint`), modo `strict` | Tipos |
-| Estilos | Tailwind CSS (`@tailwindcss/vite`) | 4.x | Diseño |
+| Paquetes | pnpm | 11.29.0 (fijada en `packageManager`) | Dependencias reproducibles |
+| Framework | Astro | 7.5.0 (D-25) | Páginas, colecciones de contenido, imágenes, fuentes |
+| Islas | Preact (`@astrojs/preact`) | Preact 10.29.8 / integración 6.1.7 (la línea de la integración para Astro 7) | Plano de la ficha y cotizador (D-41) |
+| Lenguaje | TypeScript | 6.0.3 (la línea que aceptan `@astrojs/check` y `typescript-eslint`), modo `strict` | Tipos |
+| Estilos | Tailwind CSS (`@tailwindcss/vite`) | 4.3.5 | Diseño |
 | Validación | Zod (incluido en Astro, `astro/zod`) | — | Esquema del catálogo. El pedido se valida con TypeScript a mano en `domain/quote.ts` (D-31) |
-| Pruebas unitarias | Vitest | Actual | Dominio |
-| Pruebas e2e | Playwright + `@axe-core/playwright` | Actual | Flujos y accesibilidad |
-| Calidad | ESLint (+ `eslint-plugin-astro`, `jsx-a11y`), Prettier (+ `prettier-plugin-astro`, `prettier-plugin-tailwindcss`) | Actual | Lint y formato |
-| Auditoría | Lighthouse CI, lychee | Actual | Rendimiento/SEO/a11y y enlaces rotos en CI |
-| Hosting | Cloudflare Workers (archivos estáticos) + Wrangler | Actual | Publicación y vistas previas |
+| Pruebas unitarias | Vitest | 5.1.2 | Dominio |
+| Pruebas e2e | Playwright + `@axe-core/playwright` | 1.66.0 + 4.14.1 | Flujos y accesibilidad |
+| Calidad | ESLint (+ `eslint-plugin-astro`, `jsx-a11y`, `typescript-eslint`), Prettier (+ `prettier-plugin-astro`, `prettier-plugin-tailwindcss`) | ESLint 10.16.0, `typescript-eslint` 8.75.0, Prettier 3.10.2 | Lint y formato |
+| Auditoría | Lighthouse CI (`treosh/lighthouse-ci-action` v13, Lighthouse 13), lychee | — | Rendimiento/SEO/a11y y enlaces rotos en CI |
+| Hosting | Cloudflare Workers (archivos estáticos) + Wrangler | Wrangler 4.173.1 | Publicación y vistas previas |
 | Analítica | Cloudflare Web Analytics | — | Visitas sin cookies |
 
-Las versiones exactas quedan en `pnpm-lock.yaml`. **No se agregan dependencias sin aprobación de Samuel** (ver `CLAUDE.md`).
+Versiones de `package.json` al 14-dic-2026 (después de Dependabot #12 y #13); las exactas de todo el árbol quedan en `pnpm-lock.yaml`. **No se agregan dependencias sin aprobación de Samuel** (ver `CLAUDE.md`).
 
 ## 3. Estructura de carpetas
 
@@ -54,6 +54,8 @@ demo-formon/
 │   ├── domain/                     # ① DOMINIO: tipos y reglas puras (sin Astro ni Preact)
 │   │   ├── catalog.ts              #    Furniture, Category, Wood, Finish, Size, entregas (tipos + catálogos fijos)
 │   │   ├── quote.ts                #    Quote (pedido) + validación
+│   │   ├── quote-url.ts            #    la URL del cotizador: leerla y armar el enlace de la ficha
+│   │   ├── custom-size.ts          #    el rango de "Otra medida" de cada mueble y el mueble que la cubre (D-49)
 │   │   ├── whatsapp.ts             #    buildQuoteMessage(), buildWhatsAppUrl()
 │   │   ├── money.ts                #    formatCop()
 │   │   ├── measure-plan.ts         #    geometría del plano de medidas (proyección de gabinete + cotas)
@@ -119,10 +121,10 @@ pages ──► components ──► domain
 | `/catalogo` | `catalogo/index.astro` | Estática | — (filtro con CSS y un script pequeño, D-41) |
 | `/catalogo/[categoria]` | `catalogo/[categoria]/index.astro` | `getStaticPaths()`: 4 páginas | — (ídem) |
 | `/catalogo/[categoria]/[mueble]` | `…/[mueble].astro` | `getStaticPaths()`: 16 páginas | `PlanSheet` (`client:visible`) |
-| `/cotizar` | `cotizar.astro` | Estática; lee `?mueble=` en el navegador | `QuoteForm` (`client:load`) |
+| `/cotizar` | `cotizar.astro` | Estática; lee `?mueble=`, `madera`, `tamano` y las medidas del espacio en el navegador (D-45) | `QuoteForm` (`client:load`) |
 | `/a-medida`, `/taller`, `/privacidad`, `/404` | `.astro` | Estáticas | — |
 
-**Mejora progresiva:** sin JavaScript el filtro por madera y el precio por madera siguen funcionando (CSS), la galería se desliza y el plano muestra el primer tamaño con las medidas de todos en texto; "¿Me cabe?" y el cotizador necesitan JavaScript.
+**Mejora progresiva:** sin JavaScript el filtro por madera y el precio por madera siguen funcionando (CSS), la galería se desliza y el plano muestra el primer tamaño con las medidas de todos en texto; "¿Me cabe?" y el cotizador necesitan JavaScript. El cotizador guarda el borrador en `sessionStorage` (solo en el navegador, envuelto en `try/catch`, se borra al enviar) y pone cada paso en el historial (`history.pushState`), para que el botón "atrás" vuelva al paso anterior (D-45). La ficha arma el enlace "Cotizar este mueble" con un script pequeño que lee la madera y el tamaño elegidos.
 
 ## 6. Imágenes, fuentes y SEO
 

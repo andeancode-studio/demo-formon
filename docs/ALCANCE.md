@@ -1,7 +1,7 @@
 # Alcance — Demo Formón
 
 > Qué hace la demo, qué no hace y cuándo está terminada. Si algo cambia, primero se cambia aquí (y se registra en `DECISIONES.md`) y después en el código.
-> Versión 1.2 · 6-dic-2026 · Responsable: Samuel Giraldo Villada
+> Versión 1.4 · 14-dic-2026 · Responsable: Samuel Giraldo Villada
 
 ## 1. Objetivo
 
@@ -28,7 +28,7 @@ Demuestra el paquete **"Recomendado"** de AndeanCode (catálogo o landing, de $0
 | `/catalogo` | Catálogo | Las 4 categorías y todos los muebles, con filtro por madera |
 | `/catalogo/[categoria]` | Categoría | Los muebles de esa categoría, con filtro por madera |
 | `/catalogo/[categoria]/[mueble]` | Ficha | 1–3 fotos, descripción, maderas (muestras de color) con su precio "desde", acabados, medidas estándar con el **plano de medidas**, tiempo de fabricación y el botón **Cotizar este mueble** |
-| `/cotizar` | Cotizador | Formulario por pasos que termina en WhatsApp. Acepta `?mueble=slug` para llegar con el mueble ya elegido |
+| `/cotizar` | Cotizador | Formulario por pasos que termina en WhatsApp. Acepta `?mueble=slug` (y la madera y el tamaño) para llegar con el mueble ya elegido, y las medidas del espacio (D-45) |
 | `/a-medida` | Hecho a medida | Cocinas, clósets y puertas con su galería; el proceso con tiempos; una guía corta de maderas; preguntas frecuentes |
 | `/taller` | El taller | Historia; galería de trabajos; horario, mapa estático, cómo llegar y zonas de envío |
 | `/privacidad` | Aviso de privacidad | Texto sencillo (Ley 1581): qué se guarda (nada en el sitio; analítica sin cookies; el código `?r=`) |
@@ -46,11 +46,11 @@ En todas las páginas: encabezado con menú, **botón flotante de WhatsApp**, pi
 | RF-03b | Plano de medidas | En la ficha y en el paso de medidas del cotizador se ve un dibujo con el ancho, el fondo y el alto, en proporción real, que cambia al elegir un tamaño o escribir medidas propias. Las medidas también están en texto |
 | RF-03c | Silueta del mueble | El plano dibuja la silueta del tipo de mueble (mesa, gabinete, cajonera, cama, sofá, banca o biblioteca) con su envolvente punteada, para cualquier medida entre 20 y 400 cm (D-34) |
 | RF-04 | Cotizar desde la ficha | El botón lleva a `/cotizar?mueble=slug` con ese mueble ya elegido |
-| RF-05 | Cotizador | Pide: mueble o "proyecto a medida" (con descripción), madera, acabado, medidas (estándar o propias), cantidad, municipio de entrega, nombre y comentarios. Valida lo obligatorio con mensajes claros |
+| RF-05 | Cotizador | Pide: mueble o "proyecto a medida" (con descripción), madera, acabado, tela (solo en los muebles tapizados, opcional; D-47), medidas (estándar o propias, dentro del rango de cada mueble; D-49), medidas del espacio (opcionales; D-48), cantidad, municipio de entrega, nombre y comentarios. Valida lo obligatorio con mensajes claros. Llega con el mueble, la madera y el tamaño elegidos en la ficha, y con las medidas del espacio desde A medida (D-45) |
 | RF-06 | Vista previa del mensaje | Antes de enviar, muestra el texto exacto que llegará por WhatsApp |
 | RF-07 | Envío por WhatsApp | Abre `wa.me` con el mensaje codificado. Sin número configurado, usa `https://wa.me/?text=` (el visitante elige el chat) |
-| RF-08 | Aviso de modo demo | Antes de abrir WhatsApp, un diálogo explica: "En tu sitio, este pedido te llega directo a ti. Aquí puedes enviártelo a ti mismo para ver cómo llega" |
-| RF-09 | WhatsApp flotante | Visible en todas las páginas; abre un mensaje genérico ("Hola, vi su página y quiero información") |
+| RF-08 | Aviso de modo demo | Antes de abrir WhatsApp, un diálogo le explica al dueño del negocio, en "usted" (D-48): "En su sitio, este pedido le llega directo a usted. Aquí puede enviárselo a usted mismo para ver cómo llega" |
+| RF-09 | WhatsApp flotante | Visible en todas las páginas salvo el cotizador, que ya termina en WhatsApp (D-48); abre un mensaje genérico ("Hola, vi su página y quiero información") |
 | RF-10 | Franja AndeanCode | Visible en todas las páginas, con enlace a AndeanCode que conserva el `?r=` |
 | RF-11 | Panel "Qué tiene este sitio" | Se abre desde la franja; explica lo que incluye la demo, cómo se administra el catálogo y el paquete; se cierra con botón y con `Esc` |
 | RF-12 | Código de prospecto | Si la URL trae `?r=CODIGO`, se guarda durante la visita y se reporta con los 4 eventos de `ARQUITECTURA.md` §8 |

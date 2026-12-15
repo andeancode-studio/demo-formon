@@ -28,6 +28,13 @@ interface Props {
   name: string;
   /** Chained dimensions and callouts, for a wide drawing (v2.3). */
   annotations?: boolean;
+  /**
+   * Paints the piece with a wood: the SVG patterns of WoodPatterns.astro
+   * ("madera-<id>-frente"…). The piece page paints it with CSS instead, so it
+   * works without JavaScript; the quote form, which has its own state, uses
+   * this prop.
+   */
+  wood?: string;
   class?: string;
 }
 
@@ -45,6 +52,7 @@ export function MeasurePlan({
   door = false,
   name,
   annotations = false,
+  wood,
   class: className,
 }: Props) {
   // The annotated drawing gets a taller sheet for its extra rows.
@@ -67,6 +75,9 @@ export function MeasurePlan({
   ];
   const bar = plan.scaleBar;
   const quarter = bar ? bar.length / 4 : 0;
+  // Inline style beats the washes of plan.css; reference parts stay plain.
+  const paint = (face: string, reference: boolean) =>
+    wood && !reference ? { fill: `url(#madera-${wood}-${face})` } : undefined;
   const label = `Plano de ${name}: ${describeDimensions(dimensions)}${
     door ? ', junto a una puerta de 2,10 m' : ''
   }.`;
@@ -98,9 +109,21 @@ export function MeasurePlan({
           key={`${index}:${part.front[0]?.x},${part.front[0]?.y}`}
           class={part.reference ? 'plan-part plan-reference' : 'plan-part'}
         >
-          <polygon class="plan-front" points={points(part.front)} />
-          <polygon class="plan-top" points={points(part.top)} />
-          <polygon class="plan-side" points={points(part.side)} />
+          <polygon
+            class="plan-front"
+            points={points(part.front)}
+            style={paint('frente', part.reference)}
+          />
+          <polygon
+            class="plan-top"
+            points={points(part.top)}
+            style={paint('arriba', part.reference)}
+          />
+          <polygon
+            class="plan-side"
+            points={points(part.side)}
+            style={paint('lado', part.reference)}
+          />
           {part.lines.map((line, lineIndex) => (
             <line key={lineIndex} class="plan-detail" {...line} />
           ))}

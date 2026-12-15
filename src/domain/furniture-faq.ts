@@ -6,15 +6,16 @@
  */
 
 import {
-  MAX_DIMENSION_CM,
-  MIN_DIMENSION_CM,
   formatLeadTime,
   getFinish,
   type CategoryId,
   type FinishId,
   type LeadTime,
+  type Size,
   type WoodId,
 } from './catalog';
+import { customSizeRange, formatRange } from './custom-size';
+import type { ShapeId } from './furniture-shape';
 import { SHOP } from './shop';
 
 export interface FaqEntry {
@@ -28,6 +29,8 @@ export interface FaqPiece {
   readonly customSizes: boolean;
   readonly woods: readonly WoodId[];
   readonly finishes: readonly FinishId[];
+  readonly shape: ShapeId;
+  readonly sizes: readonly Size[];
 }
 
 /** How to look after each finish (CONTENIDO.md §4). */
@@ -60,7 +63,7 @@ export function buildFurnitureFaq(piece: FaqPiece): FaqEntry[] {
     {
       question: '¿Lo hacen a otra medida?',
       answer: piece.customSizes
-        ? `Sí. En el cotizador escribe el ancho, el fondo y el alto que necesitas (de ${MIN_DIMENSION_CM} a ${MAX_DIMENSION_CM} cm) y te enviamos el diseño y el precio en 1 a 2 días hábiles.`
+        ? customSizeAnswer(piece)
         : 'Este mueble se hace en los tamaños de esta página. Si necesitas otra cosa, cuéntanos tu proyecto en A medida.',
     },
     {
@@ -76,6 +79,12 @@ export function buildFurnitureFaq(piece: FaqPiece): FaqEntry[] {
       answer: 'Un año en estructura y ensambles.',
     },
   ];
+}
+
+/** The range of "Otra medida" (D-49), so nobody asks for a 4 m sofa. */
+function customSizeAnswer(piece: FaqPiece): string {
+  const range = customSizeRange(piece);
+  return `Sí. En el cotizador eliges "Otra medida" y escribes el ancho (${formatRange(range.widthCm)}), el fondo (${formatRange(range.depthCm)}) y el alto (${formatRange(range.heightCm)}). Te enviamos el diseño y el precio en 1 a 2 días hábiles. Si necesitas algo más grande o distinto, cuéntanos tu proyecto a medida.`;
 }
 
 function careAnswer(piece: FaqPiece): string {

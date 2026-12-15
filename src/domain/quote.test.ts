@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  suggestOtherPiece,
   validateQuote,
   type QuotableFurniture,
   type QuoteDraft,
@@ -21,6 +22,8 @@ const comedorClasico: QuotableFurniture = {
     { label: '8 puestos', widthCm: 220, depthCm: 100, heightCm: 76 },
   ],
   customSizes: true,
+  upholstered: false,
+  shape: 'table',
 };
 
 const fixedSizesOnly: QuotableFurniture = {
@@ -39,11 +42,15 @@ const catalogDraft: QuoteDraft = {
   description: '',
   wood: 'flor-morado',
   finish: 'laca-mate',
+  fabric: '',
   sizeKind: 'standard',
   sizeLabel: '6 puestos',
   widthCm: '',
   depthCm: '',
   heightCm: '',
+  measureAdvice: false,
+  spaceWidthCm: '',
+  spaceDepthCm: '',
   quantity: '1',
   delivery: 'llanogrande',
   deliveryPlace: '',
@@ -80,15 +87,18 @@ describe('validateQuote: catalog piece', () => {
         slug: 'comedor-clasico',
         name: 'Comedor clásico',
         category: 'comedores',
+        upholstered: false,
       },
       wood: 'flor-morado',
       finish: 'laca-mate',
+      fabric: null,
       size: {
         kind: 'standard',
         label: '6 puestos',
         dimensions: { widthCm: 180, depthCm: 90, heightCm: 76 },
       },
       priceFrom: 2_400_000,
+      space: null,
       quantity: 1,
       delivery: { option: 'llanogrande', place: null },
       name: 'Laura Restrepo',
@@ -122,6 +132,7 @@ describe('validateQuote: catalog piece', () => {
       size: {
         kind: 'custom',
         dimensions: { widthCm: 200, depthCm: 95, heightCm: 76 },
+        advice: false,
       },
       name: 'Ñeco Muñoz',
       comments: 'Para la finca.\nSin afán.',
@@ -225,8 +236,19 @@ describe('validateQuote: custom measures', () => {
       CATALOG,
     );
 
-  it('accepts the limits 20 and 400 cm', () => {
-    expect(withMeasures('20', '400', '20').ok).toBe(true);
+  it('accepts the edges of what this piece can be (D-49)', () => {
+    // Comedor clásico: 110–310 × 80–120 × 70–80 cm.
+    expect(withMeasures('110', '120', '80').ok).toBe(true);
+    expect(withMeasures('310', '80', '70').ok).toBe(true);
+  });
+
+  it('offers a custom project beyond those edges', () => {
+    expect(errorsOf(withMeasures('320', '90', '100'))).toEqual({
+      widthCm:
+        'Escribe el ancho entre 110 y 310 cm. Si necesitas otra medida, cuéntanos tu proyecto a medida.',
+      heightCm:
+        'Escribe el alto entre 70 y 80 cm. Si necesitas otra medida, cuéntanos tu proyecto a medida.',
+    });
   });
 
   it('reports every measure out of range, empty or not whole', () => {
@@ -366,6 +388,7 @@ describe('validateQuote: custom project', () => {
       wood: null,
       finish: null,
       dimensions: null,
+      space: null,
       quantity: 1,
       delivery: { option: 'llanogrande', place: null },
       name: 'Laura Restrepo',
@@ -444,5 +467,214 @@ describe('validateQuote: custom project', () => {
         validateQuote({ ...customDraft, description: '', name: '' }, CATALOG),
       ),
     ).toHaveProperty('name');
+  });
+});
+
+describe('validateQuote: fabric of upholstered pieces (D-47)', () => {
+  const sofa: QuotableFurniture = {
+    ...comedorClasico,
+    slug: 'sofa-madera',
+    name: 'Sofá de madera con cojines',
+    category: 'salas',
+    sizes: [{ label: '2 puestos', widthCm: 160, depthCm: 90, heightCm: 85 }],
+    upholstered: true,
+  };
+  const sofaDraft: QuoteDraft = {
+    ...catalogDraft,
+    furnitureSlug: 'sofa-madera',
+    sizeLabel: '2 puestos',
+  };
+
+  it('keeps the chosen fabric', () => {
+    const quote = quoteOf(
+      validateQuote({ ...sofaDraft, fabric: 'lino' }, [sofa]),
+    );
+    expect(quote).toMatchObject({
+      fabric: 'lino',
+      furniture: { upholstered: true },
+    });
+  });
+
+  it('leaves it "Por definir" (null) when empty', () => {
+    expect(quoteOf(validateQuote(sofaDraft, [sofa]))).toMatchObject({
+      fabric: null,
+    });
+  });
+
+  it('rejects an unknown fabric', () => {
+    expect(
+      errorsOf(validateQuote({ ...sofaDraft, fabric: 'cuero' }, [sofa])),
+    ).toEqual({ fabric: 'Elige una tela de la lista, o "Por definir".' });
+  });
+
+  it('ignores a fabric on a piece that is not upholstered', () => {
+    expect(
+      quoteOf(validateQuote({ ...catalogDraft, fabric: 'lino' }, CATALOG)),
+    ).toMatchObject({ fabric: null });
+  });
+});
+
+describe('validateQuote: space (D-48)', () => {
+  it('is null when both measures are empty', () => {
+    expect(quoteOf(validateQuote(catalogDraft, CATALOG)).space).toBeNull();
+  });
+
+  it('accepts both, or only one, with or without "cm"', () => {
+    const both = {
+      ...catalogDraft,
+      spaceWidthCm: '320 cm',
+      spaceDepthCm: '400',
+    };
+    expect(quoteOf(validateQuote(both, CATALOG)).space).toEqual({
+      widthCm: 320,
+      depthCm: 400,
+    });
+    const depthOnly = { ...customDraft, spaceDepthCm: ' 250 ' };
+    expect(quoteOf(validateQuote(depthOnly, CATALOG)).space).toEqual({
+      widthCm: null,
+      depthCm: 250,
+    });
+  });
+
+  it('says what to do with a measure out of range or not whole', () => {
+    expect(
+      errorsOf(
+        validateQuote(
+          { ...catalogDraft, spaceWidthCm: '2,5', spaceDepthCm: '1200' },
+          CATALOG,
+        ),
+      ),
+    ).toEqual({
+      spaceWidthCm:
+        'Escribe el ancho de tu espacio en centímetros, entre 50 y 1000 (2,5 m son 250 cm), o déjalo vacío.',
+      spaceDepthCm:
+        'Escribe el fondo de tu espacio en centímetros, entre 50 y 1000, o déjalo vacío.',
+    });
+  });
+});
+
+describe('another piece for a measure this one cannot take (D-49)', () => {
+  const tablon: QuotableFurniture = {
+    ...comedorClasico,
+    slug: 'comedor-tablon',
+    name: 'Comedor de tablón con bancas',
+    sizes: [
+      { label: '8 puestos', widthCm: 240, depthCm: 100, heightCm: 76 },
+      { label: '10 puestos', widthCm: 280, depthCm: 100, heightCm: 76 },
+    ],
+  };
+  const catalog = [comedorClasico, tablon];
+  const long: QuoteDraft = {
+    ...catalogDraft,
+    sizeKind: 'custom',
+    widthCm: '340',
+    depthCm: '100',
+    heightCm: '76',
+  };
+
+  it('names it in the error', () => {
+    expect(errorsOf(validateQuote(long, catalog))).toEqual({
+      widthCm:
+        'Escribe el ancho entre 110 y 310 cm. Para 340 cm te sirve el Comedor de tablón con bancas.',
+    });
+  });
+
+  it('offers it to the form, even before the three are typed', () => {
+    expect(
+      suggestOtherPiece({ ...long, heightCm: '' }, comedorClasico, catalog),
+    ).toBe(tablon);
+  });
+
+  it('offers nothing inside the range or with a standard size', () => {
+    expect(
+      suggestOtherPiece({ ...long, widthCm: '200' }, comedorClasico, catalog),
+    ).toBeUndefined();
+    expect(
+      suggestOtherPiece(
+        { ...long, sizeKind: 'standard' },
+        comedorClasico,
+        catalog,
+      ),
+    ).toBeUndefined();
+  });
+});
+
+describe('validateQuote: help with the measures (D-49)', () => {
+  it('carries the box into a custom size', () => {
+    const result = validateQuote(
+      {
+        ...catalogDraft,
+        sizeKind: 'custom',
+        widthCm: '200',
+        depthCm: '95',
+        heightCm: '76',
+        measureAdvice: true,
+      },
+      CATALOG,
+    );
+    expect(
+      result.ok && result.quote.kind === 'catalog' && result.quote.size,
+    ).toMatchObject({ kind: 'custom', advice: true });
+  });
+});
+
+describe('validateQuote: help makes the measures optional (D-50)', () => {
+  const open = (widthCm: string, depthCm: string, heightCm: string) =>
+    validateQuote(
+      {
+        ...catalogDraft,
+        sizeKind: 'custom',
+        widthCm,
+        depthCm,
+        heightCm,
+        measureAdvice: true,
+      },
+      CATALOG,
+    );
+  const sizeOf = (result: QuoteResult) =>
+    result.ok && result.quote.kind === 'catalog' ? result.quote.size : null;
+
+  it('leaves every measure "por definir"', () => {
+    expect(sizeOf(open('', '', ''))).toEqual({
+      kind: 'advice',
+      measures: { widthCm: null, depthCm: null, heightCm: null },
+    });
+  });
+
+  it('keeps the measures typed', () => {
+    expect(sizeOf(open('300', '', ' 76 '))).toEqual({
+      kind: 'advice',
+      measures: { widthCm: 300, depthCm: null, heightCm: 76 },
+    });
+  });
+
+  it('is a custom size with the three', () => {
+    expect(sizeOf(open('200', '95', '76'))).toMatchObject({
+      kind: 'custom',
+      advice: true,
+    });
+  });
+
+  it('still checks the range and the format of what is typed', () => {
+    expect(errorsOf(open('', '', '110'))).toEqual({
+      heightCm:
+        'Escribe el alto entre 70 y 80 cm. Si necesitas otra medida, cuéntanos tu proyecto a medida.',
+    });
+    expect(errorsOf(open('2,5', '', ''))).toEqual({
+      widthCm: 'Escribe el ancho en centímetros enteros, sin puntos ni comas.',
+    });
+  });
+
+  it('asks for the three without help', () => {
+    expect(
+      Object.keys(
+        errorsOf(
+          validateQuote(
+            { ...catalogDraft, sizeKind: 'custom', measureAdvice: false },
+            CATALOG,
+          ),
+        ),
+      ),
+    ).toEqual(['widthCm', 'depthCm', 'heightCm']);
   });
 });
