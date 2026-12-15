@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { FINISH_IDS } from './catalog';
-import { FINISH_CARE, buildFurnitureFaq, type FaqPiece } from './furniture-faq';
+import { PROTECTION_IDS } from './catalog';
+import {
+  PROTECTION_CARE,
+  buildFurnitureFaq,
+  type FaqPiece,
+} from './furniture-faq';
 import { SHOP } from './shop';
 
 const table: FaqPiece = {
@@ -8,7 +12,7 @@ const table: FaqPiece = {
   leadTimeWeeks: { min: 4, max: 6 },
   customSizes: true,
   woods: ['flor-morado', 'cedro'],
-  finishes: ['natural', 'laca-mate'],
+  protections: ['aceite'],
   shape: 'table',
   sizes: [{ label: '6 puestos', widthCm: 180, depthCm: 90, heightCm: 76 }],
 };
@@ -56,11 +60,18 @@ describe('buildFurnitureFaq', () => {
     ).toMatch(/^Este mueble se hace en los tamaños de esta página/);
   });
 
-  it('explains the care of each finish of the piece, and only those', () => {
+  it('explains the care of each protection of the piece, and only those', () => {
     const care = answer(table, '¿Cómo cuido la madera?');
-    expect(care).toContain(`Natural al aceite: ${FINISH_CARE.natural}.`);
-    expect(care).toContain(FINISH_CARE['laca-mate']);
-    expect(care).not.toContain(FINISH_CARE.patinado);
+    expect(care).toMatch(
+      /^Límpiala según la protección\. Aceite: con un paño seco/,
+    );
+    expect(care).not.toContain(PROTECTION_CARE['laca-mate']);
+    expect(
+      answer(
+        { ...table, protections: ['aceite', 'laca-mate'] },
+        '¿Cómo cuido la madera?',
+      ),
+    ).toContain(`Laca mate: ${PROTECTION_CARE['laca-mate']}.`);
     // Dining tables add their own advice; pine is already treated.
     expect(care).toContain('individuales');
     expect(care).not.toContain('pino');
@@ -77,7 +88,7 @@ describe('buildFurnitureFaq', () => {
     expect(care).not.toContain('individuales');
   });
 
-  it('has care advice for every finish', () => {
-    for (const id of FINISH_IDS) expect(FINISH_CARE[id]).not.toBe('');
+  it('has care advice for every protection', () => {
+    for (const id of PROTECTION_IDS) expect(PROTECTION_CARE[id]).not.toBe('');
   });
 });
