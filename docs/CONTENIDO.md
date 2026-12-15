@@ -275,7 +275,7 @@ Comentarios: Es para la finca, lo necesitamos antes del 15 de diciembre.
 https://demo-formon.andeancode.workers.dev/catalogo/comedores/comedor-clasico
 ```
 
-- Con medidas propias: `Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)`. Si el cliente marcó la casilla, debajo: `Quiero que me asesoren con las medidas.` (D-49).
+- Con medidas propias: `Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)`. Si el cliente marcó la casilla, debajo: `Quiero que me asesoren con las medidas.` (D-49). Con la casilla, las medidas que falten salen por definir: `Tamaño: a medida, por definir` o `Tamaño: a medida, ancho 300 cm; lo demás por definir` (D-50).
 - En los muebles tapizados, después del acabado: `Tela: Lino` o `Tela: Por definir`.
 - "Espacio disponible" solo sale si el cliente lo dio: `320 × 400 cm (ancho × fondo)`, `320 cm de ancho` o `400 cm de fondo`. Va después del tamaño (en el proyecto a medida, después de "Medidas").
 - El enlace a la ficha va al final, para que WhatsApp muestre la vista previa con la imagen del mueble (solo en los muebles del catálogo).
