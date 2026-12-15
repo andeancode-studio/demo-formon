@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 /** The cards on screen (the filter hides the others with CSS). */
@@ -202,6 +203,32 @@ test.describe('madera y preguntas de la ficha', () => {
 
     await expect(page.getByRole('radio', { name: 'Cedro' })).toBeChecked();
     expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
+  test('"Así se ve cada acabado" sigue a la madera elegida (D-51)', async ({
+    page,
+  }) => {
+    await page.goto(URL);
+    const finishes = page.getByRole('region', {
+      name: 'Así se ve cada acabado',
+    });
+    const board = finishes.locator('.tone-board').first();
+    const texture = () =>
+      board.evaluate((element) => getComputedStyle(element).backgroundImage);
+
+    await expect(finishes.getByText('nogal cafetero')).toBeVisible();
+    await expect(finishes.getByText('Es una simulación.')).toBeVisible();
+    const before = await texture();
+
+    await chooseWood(page, 'Cedro');
+
+    await expect(finishes.getByText('cedro', { exact: true })).toBeVisible();
+    await expect(finishes.getByText('nogal cafetero')).toBeHidden();
+    expect(await texture()).not.toBe(before);
+    expect(
+      (await new AxeBuilder({ page }).include('#acabados').analyze())
+        .violations,
+    ).toEqual([]);
   });
 
   test('las preguntas se abren y responden con los datos del mueble', async ({

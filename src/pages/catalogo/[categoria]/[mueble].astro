@@ -14,6 +14,7 @@ import FurnitureCard from '../../../components/catalog/FurnitureCard.astro';
 import FurnitureGallery from '../../../components/catalog/FurnitureGallery.astro';
 import WoodPicker from '../../../components/catalog/WoodPicker.astro';
 import FurnitureFaq from '../../../components/catalog/FurnitureFaq.astro';
+import FinishSamples from '../../../components/catalog/FinishSamples.astro';
 import PlanSheet from '../../../components/islands/PlanSheet';
 import WoodPatterns from '../../../components/plan/WoodPatterns.astro';
 import MobileActionBar from '../../../components/layout/MobileActionBar.astro';
@@ -28,8 +29,9 @@ import {
   formatDimensions,
   formatLeadTime,
   getCategory,
+  getProtection,
+  getTone,
   getWood,
-  getFinish,
   getFurniturePath,
 } from '../../../domain/catalog';
 import { buildQuoteHref } from '../../../domain/quote-url';
@@ -71,6 +73,12 @@ const customQuoteHref = buildQuoteHref({
   furnitureSlug: furniture.slug,
   customSize: true,
 });
+// "Natural, Miel o Wengué": the tones and protections of "El mueble".
+const listFormat = new Intl.ListFormat('es', { type: 'disjunction' });
+const list = (names: string[]) => {
+  const text = listFormat.format(names);
+  return text.charAt(0) + text.slice(1).toLowerCase();
+};
 const pageUrl = new URL(getFurniturePath(furniture), Astro.site).href;
 
 // Absolute image URLs for Open Graph and the Product data.
@@ -188,19 +196,17 @@ const productJsonLd = serializeJsonLd(
         <div>
           <dt>Acabados</dt>
           <dd>
-            <ul class="finishes">
-              {furniture.finishes.map((id) => {
-                const finish = getFinish(id);
-                return (
-                  <li>
-                    <span class="font-semibold">{finish.name}.</span>{' '}
-                    <span class="text-grafito-suave">
-                      {finish.description}.
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+            {list(furniture.tones.map((id) => getTone(id).name))}, con{' '}
+            {list(
+              furniture.protections.map((id) =>
+                getProtection(id).name.toLowerCase(),
+              ),
+            )}
+            .{' '}
+            <a href="#acabados" class="inline-link">
+              Así se ve cada acabado
+            </a>
+            .
           </dd>
         </div>
         {furniture.upholstered && (
@@ -239,6 +245,8 @@ const productJsonLd = serializeJsonLd(
       </dl>
     </section>
   </section>
+
+  <FinishSamples furniture={furniture} />
 
   <section
     id="plano"
@@ -397,12 +405,10 @@ const productJsonLd = serializeJsonLd(
     margin: 0;
   }
 
-  .finishes {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  /* A link inside a sentence: underlined, not only colored (WCAG 1.4.1). */
+  .inline-link {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .related {
@@ -502,12 +508,6 @@ const productJsonLd = serializeJsonLd(
     .details dd {
       font-size: 1rem;
       line-height: 1.45;
-    }
-
-    .finishes {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.5rem 1.5rem;
-      font-size: 0.9375rem;
     }
   }
 </style>

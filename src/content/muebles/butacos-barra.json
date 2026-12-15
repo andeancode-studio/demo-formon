@@ -18,7 +18,8 @@
       "priceFrom": null
     }
   ],
-  "finishes": ["natural", "laca-mate", "entintado", "patinado"],
+  "tones": ["natural", "miel", "nogal", "wengue", "blanco-envejecido"],
+  "protections": ["aceite", "laca-mate"],
   "sizes": [
     {
       "label": "Barra",

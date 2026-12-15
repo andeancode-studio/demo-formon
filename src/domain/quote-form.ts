@@ -7,7 +7,10 @@
 import {
   MAX_DIMENSION_CM,
   MIN_DIMENSION_CM,
-  isFinishId,
+  canProtect,
+  isProtectionId,
+  isToneId,
+  type ProtectionId,
   type Dimensions,
   type WoodId,
 } from './catalog';
@@ -43,7 +46,7 @@ const STEP_FIELDS: Readonly<Record<QuoteStep, readonly QuoteField[]>> = {
     'spaceWidthCm',
     'spaceDepthCm',
   ],
-  3: ['finish', 'fabric', 'quantity'],
+  3: ['tone', 'protection', 'fabric', 'quantity'],
   4: ['delivery', 'deliveryPlace', 'name', 'comments'],
   5: [],
 };
@@ -89,7 +92,8 @@ export const EMPTY_DRAFT: QuoteDraft = {
   furnitureSlug: '',
   description: '',
   wood: '',
-  finish: '',
+  tone: '',
+  protection: '',
   fabric: '',
   sizeKind: 'standard',
   sizeLabel: '',
@@ -111,8 +115,8 @@ export type FormPiece = QuotableFurniture & { readonly coverWood: WoodId };
 
 /**
  * Chooses a catalog piece: its cover wood and its first size, so the drawing
- * matches the photo (D-45). The finish and the fabric are chosen again,
- * because each piece offers its own.
+ * matches the photo (D-45). The tone and the protection stay if the piece
+ * offers them; the fabric is chosen again.
  */
 export function choosePiece(draft: QuoteDraft, piece: FormPiece): QuoteDraft {
   if (draft.itemKind === 'catalog' && draft.furnitureSlug === piece.slug) {
@@ -123,9 +127,14 @@ export function choosePiece(draft: QuoteDraft, piece: FormPiece): QuoteDraft {
     itemKind: 'catalog',
     furnitureSlug: piece.slug,
     wood: piece.coverWood,
-    finish:
-      isFinishId(draft.finish) && piece.finishes.includes(draft.finish)
-        ? draft.finish
+    tone:
+      isToneId(draft.tone) && piece.tones.includes(draft.tone)
+        ? draft.tone
+        : '',
+    protection:
+      isProtectionId(draft.protection) &&
+      piece.protections.includes(draft.protection)
+        ? draft.protection
         : '',
     fabric: '',
     sizeKind: 'standard',
@@ -164,7 +173,8 @@ export function chooseCustom(draft: QuoteDraft): QuoteDraft {
     itemKind: 'custom',
     furnitureSlug: '',
     wood: '',
-    finish: '',
+    tone: '',
+    protection: '',
     fabric: '',
     sizeKind: 'custom',
     sizeLabel: '',
@@ -248,11 +258,55 @@ export function typedDimensions(draft: QuoteDraft): Dimensions | null {
     : { widthCm, depthCm, heightCm };
 }
 
+// ── The tone and the protection together (D-51) ──────────────────────────────
+
+/**
+ * Chooses a tone. The aged white only goes with lacquer, so oil changes to
+ * lacquer; `switched` tells the form to say so.
+ */
+export function chooseTone(
+  draft: QuoteDraft,
+  tone: string,
+): { draft: QuoteDraft; switched: boolean } {
+  const switched =
+    isToneId(tone) &&
+    isProtectionId(draft.protection) &&
+    !canProtect(tone, draft.protection);
+  return {
+    draft: {
+      ...draft,
+      tone,
+      protection: switched ? 'laca-mate' : draft.protection,
+    },
+    switched,
+  };
+}
+
+/** Whether a protection can go with the chosen tone (none chosen: all). */
+export function protectionAllowed(
+  draft: Pick<QuoteDraft, 'tone'>,
+  protection: ProtectionId,
+): boolean {
+  return !isToneId(draft.tone) || canProtect(draft.tone, protection);
+}
+
 // ── The saved draft (sessionStorage, D-45) ───────────────────────────────────
+
+/**
+ * The shape of the saved draft. It changes when a field changes meaning
+ * (2: the finish became a tone and a protection, D-51), so an older draft
+ * is dropped instead of bringing back a choice that no longer exists.
+ */
+export const SAVED_QUOTE_VERSION = 2;
 
 export interface SavedQuote {
   readonly draft: QuoteDraft;
   readonly step: QuoteStep;
+}
+
+/** The text kept in sessionStorage. */
+export function serializeSavedQuote(saved: SavedQuote): string {
+  return JSON.stringify({ version: SAVED_QUOTE_VERSION, ...saved });
 }
 
 /**
@@ -269,8 +323,17 @@ export function readSavedQuote(json: string | null): SavedQuote | null {
     return null;
   }
   if (typeof data !== 'object' || data === null) return null;
-  const { draft, step } = data as { draft?: unknown; step?: unknown };
-  if (typeof draft !== 'object' || draft === null || !isQuoteStep(step)) {
+  const { version, draft, step } = data as {
+    version?: unknown;
+    draft?: unknown;
+    step?: unknown;
+  };
+  if (
+    version !== SAVED_QUOTE_VERSION ||
+    typeof draft !== 'object' ||
+    draft === null ||
+    !isQuoteStep(step)
+  ) {
     return null;
   }
   const raw = draft as Record<string, unknown>;

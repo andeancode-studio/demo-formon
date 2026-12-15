@@ -14,20 +14,24 @@ import {
   CATEGORIES,
   DELIVERY_OPTIONS,
   FABRICS,
-  FINISHES,
+  PROTECTIONS,
+  TONES,
   WOODS,
   formatDimensions,
   getDeliveryOption,
   getFabric,
-  getFinish,
   getFurniturePath,
   getPriceFrom,
+  getProtection,
+  getTone,
   getWood,
   isDeliveryId,
   isFabricId,
-  isFinishId,
+  isProtectionId,
+  isToneId,
   isWoodId,
   type CategoryId,
+  type Tone,
 } from '../../domain/catalog';
 import type { FrontColumn, ShapeId } from '../../domain/furniture-shape';
 import {
@@ -50,11 +54,14 @@ import {
   applyPrefill,
   chooseCustom,
   choosePiece,
+  chooseTone,
   firstStepWithErrors,
   initialStep,
   isQuoteStep,
   moveMeasuresTo,
+  protectionAllowed,
   readSavedQuote,
+  serializeSavedQuote,
   stepErrors,
   stepTitle,
   toCustomProject,
@@ -63,7 +70,12 @@ import {
   type QuoteStep,
 } from '../../domain/quote-form';
 import { parseQuoteParams } from '../../domain/quote-url';
-import { buildQuoteMessage, buildWhatsAppUrl } from '../../domain/whatsapp';
+import {
+  RECOMMEND,
+  buildQuoteMessage,
+  buildWhatsAppUrl,
+} from '../../domain/whatsapp';
+import ToneBoard from '../finish/ToneBoard';
 import '../quote/quote.css';
 import PlanSheet, { type PlanSizeChoice, type PlanWood } from './PlanSheet';
 
@@ -85,6 +97,8 @@ export interface QuoteWood extends PlanWood {
   readonly board: string;
   /** The grain at its real size, for "Ver la madera de cerca". */
   readonly zoom?: string;
+  /** CSS variables of the wood under the tone samples (D-51). */
+  readonly toneWood: string;
 }
 
 interface Props {
@@ -155,6 +169,8 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   const [step, setStep] = useState<QuoteStep>(1);
   const [errors, setErrors] = useState<QuoteErrors>({});
   const [ready, setReady] = useState(false);
+  // "Cambiamos a laca mate…", after the aged white replaced oil (D-51).
+  const [toLacquer, setToLacquer] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const summary = useRef<HTMLDivElement>(null);
@@ -188,7 +204,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   }, [pieces]);
 
   useEffect(() => {
-    if (ready) writeStorage(JSON.stringify({ draft, step }));
+    if (ready) writeStorage(serializeSavedQuote({ draft, step }));
   }, [ready, draft, step]);
 
   // After a step change, the new title; after a failed "Continuar", the
@@ -476,31 +492,59 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
 
           {step === 3 && (
             <>
+              <ToneChoices
+                tones={
+                  piece
+                    ? TONES.filter((tone) => piece.tones.includes(tone.id))
+                    : TONES
+                }
+                wood={chosenWood ?? woods[0]}
+                value={draft.tone}
+                error={errors.tone}
+                onChange={(tone) => {
+                  const result = chooseTone(draft, tone);
+                  update(result.draft);
+                  setToLacquer(result.switched);
+                }}
+              />
               <Choices
-                name="acabado"
-                field="finish"
-                legend="Acabado"
-                value={draft.finish}
-                error={errors.finish}
-                onChange={(value) => update({ finish: value })}
+                name="proteccion"
+                field="protection"
+                legend="¿Cómo la protegemos?"
+                hint="Es la capa que cuida la madera. No cambia el color."
+                value={draft.protection}
+                error={errors.protection}
+                onChange={(protection) => {
+                  update({ protection });
+                  setToLacquer(false);
+                }}
                 options={[
-                  ...(custom
-                    ? [
-                        {
-                          value: '',
-                          label: 'Por definir',
-                          description: 'Quiero que el taller me aconseje',
-                        },
-                      ]
-                    : []),
-                  ...(piece ? piece.finishes.map(getFinish) : FINISHES).map(
-                    (finish) => ({
-                      value: finish.id,
-                      label: finish.name,
-                      description: `${finish.description}.`,
-                    }),
-                  ),
+                  ...PROTECTIONS.filter(
+                    (protection) =>
+                      !piece || piece.protections.includes(protection.id),
+                  ).map((protection) => {
+                    const allowed = protectionAllowed(draft, protection.id);
+                    return {
+                      value: protection.id,
+                      label: protection.name,
+                      description: allowed
+                        ? `${protection.description}.`
+                        : 'No va con el blanco envejecido: el aceite lo pone amarillo.',
+                      disabled: !allowed,
+                    };
+                  }),
+                  {
+                    value: '',
+                    label: 'No sé, recomiéndenme',
+                    description:
+                      'Te decimos cuál te conviene según el uso del mueble.',
+                  },
                 ]}
+                note={
+                  toLacquer
+                    ? 'Cambiamos a laca mate: el blanco envejecido solo se hace con laca.'
+                    : undefined
+                }
               />
               {piece?.upholstered && (
                 <Choices
@@ -602,7 +646,12 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
         </form>
 
         {step < LAST_STEP && (
-          <OrderSummary draft={draft} piece={piece} custom={custom} />
+          <OrderSummary
+            draft={draft}
+            piece={piece}
+            custom={custom}
+            finishAsked={step >= 3}
+          />
         )}
       </div>
 
@@ -1094,6 +1143,8 @@ interface ChoiceOption {
   description?: string;
   /** Inline style of a wood sample. */
   swatch?: string;
+  /** Shown, but it cannot be chosen (the description says why). */
+  disabled?: boolean;
 }
 
 /** Radio buttons as rows of a title block (DISENO.md §7). */
@@ -1106,6 +1157,7 @@ function Choices({
   value,
   error,
   columns = false,
+  note,
   onChange,
 }: {
   name: string;
@@ -1116,6 +1168,8 @@ function Choices({
   value: string;
   error: string | undefined;
   columns?: boolean;
+  /** A change the form made by itself, read aloud (aria-live). */
+  note?: string;
   onChange: (value: string) => void;
 }) {
   const hintId = `${fieldId(field)}-ayuda`;
@@ -1143,12 +1197,16 @@ function Choices({
         ].join(' ')}
       >
         {options.map((option) => (
-          <label key={option.value} class="q-choice">
+          <label
+            key={option.value}
+            class={option.disabled ? 'q-choice q-choice-disabled' : 'q-choice'}
+          >
             <input
               type="radio"
               name={`cotizar-${name}`}
               value={option.value}
               checked={option.value === value}
+              disabled={option.disabled}
               onChange={() => onChange(option.value)}
             />
             {option.swatch && (
@@ -1167,10 +1225,93 @@ function Choices({
           </label>
         ))}
       </div>
+      <p class="q-auto-note" aria-live="polite">
+        {note}
+      </p>
       <FieldError field={field} message={error} />
     </fieldset>
   );
 }
+
+/**
+ * "¿De qué color la quieres?" (D-51): each tone painted over the chosen
+ * wood, as planks to pick, and "No sé, recomiéndenme".
+ */
+function ToneChoices({
+  tones,
+  wood,
+  value,
+  error,
+  onChange,
+}: {
+  tones: readonly Tone[];
+  wood: QuoteWood | undefined;
+  value: string;
+  error: string | undefined;
+  onChange: (value: string) => void;
+}) {
+  const field: QuoteField = 'tone';
+  const hintId = `${fieldId(field)}-ayuda`;
+  const options: {
+    value: string;
+    tone: Tone | null;
+    label: string;
+    description: string;
+  }[] = [
+    ...tones.map((tone) => ({
+      value: tone.id,
+      tone,
+      label: tone.name,
+      description: `${tone.description}.`,
+    })),
+    {
+      value: '',
+      tone: null,
+      label: 'No sé, recomiéndenme',
+      description: 'Te mostramos muestras y te aconsejamos.',
+    },
+  ];
+  return (
+    <fieldset
+      class="q-group"
+      id={fieldId(field)}
+      aria-describedby={[hintId, error ? errorId(field) : '']
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <legend class="q-label q-label-big">¿De qué color la quieres?</legend>
+      <p class="q-hint" id={hintId}>
+        {wood ? `Así se ve sobre ${lowerFirst(wood.name)}. ` : ''}
+        <strong>Es una simulación.</strong> Pide la muestra.
+      </p>
+      <div
+        class={['q-tones', error ? 'q-choices-invalid' : ''].join(' ')}
+        style={wood?.toneWood}
+      >
+        {options.map((option) => (
+          <label key={option.value} class="q-tone">
+            <ToneBoard tone={option.tone} />
+            <span class="q-tone-pick">
+              <input
+                type="radio"
+                name="cotizar-tono"
+                value={option.value}
+                checked={option.value === value}
+                onChange={() => onChange(option.value)}
+              />
+              <span class="q-choice-name">{option.label}</span>
+            </span>
+            <span class="q-choice-description">{option.description}</span>
+          </label>
+        ))}
+      </div>
+      <FieldError field={field} message={error} />
+    </fieldset>
+  );
+}
+
+const lowerFirst = (text: string) =>
+  text.charAt(0).toLowerCase() + text.slice(1);
 
 /** How many: big − and + buttons around the number. */
 function Quantity({
@@ -1343,10 +1484,13 @@ function OrderSummary({
   draft,
   piece,
   custom,
+  finishAsked,
 }: {
   draft: QuoteDraft;
   piece: QuoteFormPiece | undefined;
   custom: boolean;
+  /** Step 3 was reached: an empty tone or protection is a choice. */
+  finishAsked: boolean;
 }) {
   const toDefine = custom ? 'Por definir' : PENDING;
   const size = piece?.sizes.find((item) => item.label === draft.sizeLabel);
@@ -1384,10 +1528,24 @@ function OrderSummary({
       pending:
         !dimensions && !(draft.sizeKind === 'custom' && draft.measureAdvice),
     },
+    // Empty is "No sé, recomiéndenme" once step 3 asked for it (D-51).
     {
-      key: 'Acabado',
-      value: isFinishId(draft.finish) ? getFinish(draft.finish).name : toDefine,
-      pending: !isFinishId(draft.finish),
+      key: 'Tono',
+      value: isToneId(draft.tone)
+        ? getTone(draft.tone).name
+        : finishAsked
+          ? RECOMMEND
+          : PENDING,
+      pending: !isToneId(draft.tone) && !finishAsked,
+    },
+    {
+      key: 'Protección',
+      value: isProtectionId(draft.protection)
+        ? getProtection(draft.protection).name
+        : finishAsked
+          ? RECOMMEND
+          : PENDING,
+      pending: !isProtectionId(draft.protection) && !finishAsked,
     },
     ...(piece?.upholstered
       ? [

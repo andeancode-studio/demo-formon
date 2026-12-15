@@ -6,8 +6,10 @@ import {
   DELIVERY_OPTIONS,
   FABRICS,
   FABRIC_IDS,
-  FINISHES,
-  FINISH_IDS,
+  PROTECTIONS,
+  PROTECTION_IDS,
+  TONES,
+  TONE_IDS,
   WOODS,
   WOOD_IDS,
   describeDimensions,
@@ -15,7 +17,8 @@ import {
   getCategory,
   getDeliveryOption,
   getFabric,
-  getFinish,
+  getProtection,
+  getTone,
   getFurniturePath,
   getLargestDimensions,
   getLowestPriceFrom,
@@ -24,7 +27,8 @@ import {
   isCategoryId,
   isDeliveryId,
   isFabricId,
-  isFinishId,
+  isProtectionId,
+  isToneId,
   isWoodId,
   offersWood,
   slugFromFileName,
@@ -32,6 +36,8 @@ import {
   imageCaption,
   imageWoodsAreOffered,
   formatLeadTime,
+  canProtect,
+  tonesCanBeProtected,
   type WoodId,
 } from './catalog';
 
@@ -39,7 +45,8 @@ describe('fixed lists', () => {
   it('keep the order of their id tuples (CONTENIDO.md)', () => {
     expect(CATEGORIES.map((c) => c.id)).toEqual([...CATEGORY_IDS]);
     expect(WOODS.map((w) => w.id)).toEqual([...WOOD_IDS]);
-    expect(FINISHES.map((f) => f.id)).toEqual([...FINISH_IDS]);
+    expect(TONES.map((t) => t.id)).toEqual([...TONE_IDS]);
+    expect(PROTECTIONS.map((p) => p.id)).toEqual([...PROTECTION_IDS]);
     expect(FABRICS.map((f) => f.id)).toEqual([...FABRIC_IDS]);
     expect(DELIVERY_OPTIONS.map((d) => d.id)).toEqual([...DELIVERY_IDS]);
   });
@@ -62,11 +69,11 @@ describe('fixed lists', () => {
     expect(getFabric('antifluido')).toEqual({
       id: 'antifluido',
       name: 'Antifluido',
-      description: 'Repele líquidos y manchas; ideal con niños y mascotas',
+      description:
+        'Lo que se riega no la traspasa y se limpia fácil. Buena con niños y mascotas',
     });
-    expect(getFinish('entintado').name).toBe(
-      'Entintado (miel, nogal o wengué)',
-    );
+    expect(getTone('wengue').name).toBe('Wengué');
+    expect(getProtection('laca-mate').name).toBe('Laca mate');
     expect(getDeliveryOption('valle-aburra')).toEqual({
       id: 'valle-aburra',
       name: 'Otro municipio del Valle de Aburrá',
@@ -84,11 +91,54 @@ describe('fixed lists', () => {
   });
 });
 
+describe('finishes (D-51)', () => {
+  it('simulate every tone but natural with a hex layer', () => {
+    expect(getTone('natural').tint).toBeNull();
+    for (const tone of TONES.filter((t) => t.id !== 'natural')) {
+      expect(tone.tint?.color).toMatch(/^#[0-9A-F]{6}$/);
+      expect(tone.tint?.opacity).toBeGreaterThan(0);
+      expect(tone.tint?.opacity).toBeLessThanOrEqual(1);
+    }
+    // The stains darken the grain; the white is a veil on top.
+    expect(getTone('miel').tint?.blend).toBe('multiply');
+    expect(getTone('blanco-envejecido').tint?.blend).toBe('normal');
+  });
+
+  it('put the aged white only under lacquer', () => {
+    expect(canProtect('blanco-envejecido', 'aceite')).toBe(false);
+    expect(canProtect('blanco-envejecido', 'laca-mate')).toBe(true);
+    for (const tone of TONE_IDS.filter((t) => t !== 'blanco-envejecido')) {
+      for (const protection of PROTECTION_IDS) {
+        expect(canProtect(tone, protection)).toBe(true);
+      }
+    }
+  });
+
+  it('tonesCanBeProtected needs lacquer when the piece offers the white', () => {
+    expect(
+      tonesCanBeProtected({
+        tones: ['natural', 'blanco-envejecido'],
+        protections: ['aceite'],
+      }),
+    ).toBe(false);
+    expect(
+      tonesCanBeProtected({
+        tones: ['natural', 'blanco-envejecido'],
+        protections: ['aceite', 'laca-mate'],
+      }),
+    ).toBe(true);
+    expect(
+      tonesCanBeProtected({ tones: ['miel'], protections: ['aceite'] }),
+    ).toBe(true);
+  });
+});
+
 describe('type guards', () => {
   it.each([
     [isCategoryId, 'salas', 'cocinas'],
     [isWoodId, 'cedro', 'roble'],
-    [isFinishId, 'patinado', 'Patinado'],
+    [isToneId, 'blanco-envejecido', 'patinado'],
+    [isProtectionId, 'aceite', 'natural'],
     [isFabricId, 'lino', 'cuero'],
     [isDeliveryId, 'llanogrande', ''],
   ])('%o accepts known ids and rejects the rest', (guard, known, unknown) => {

@@ -16,7 +16,8 @@ const comedorClasico: QuotableFurniture = {
     { wood: 'nogal-cafetero', priceFrom: null },
     { wood: 'cedro', priceFrom: null },
   ],
-  finishes: ['natural', 'laca-mate', 'entintado', 'patinado'],
+  tones: ['natural', 'miel', 'nogal', 'wengue', 'blanco-envejecido'],
+  protections: ['aceite', 'laca-mate'],
   sizes: [
     { label: '6 puestos', widthCm: 180, depthCm: 90, heightCm: 76 },
     { label: '8 puestos', widthCm: 220, depthCm: 100, heightCm: 76 },
@@ -30,7 +31,8 @@ const fixedSizesOnly: QuotableFurniture = {
   ...comedorClasico,
   slug: 'solo-estandar',
   name: 'Mesa de prueba',
-  finishes: ['natural'],
+  tones: ['natural'],
+  protections: ['aceite'],
   customSizes: false,
 };
 
@@ -41,7 +43,8 @@ const catalogDraft: QuoteDraft = {
   furnitureSlug: 'comedor-clasico',
   description: '',
   wood: 'flor-morado',
-  finish: 'laca-mate',
+  tone: 'miel',
+  protection: 'laca-mate',
   fabric: '',
   sizeKind: 'standard',
   sizeLabel: '6 puestos',
@@ -64,7 +67,8 @@ const customDraft: QuoteDraft = {
   furnitureSlug: '',
   description: 'Clóset de tres cuerpos con puertas corredizas.',
   wood: '',
-  finish: '',
+  tone: '',
+  protection: '',
   sizeLabel: '',
 };
 
@@ -90,7 +94,8 @@ describe('validateQuote: catalog piece', () => {
         upholstered: false,
       },
       wood: 'flor-morado',
-      finish: 'laca-mate',
+      tone: 'miel',
+      protection: 'laca-mate',
       fabric: null,
       size: {
         kind: 'standard',
@@ -152,7 +157,7 @@ describe('validateQuote: catalog piece', () => {
             ...catalogDraft,
             furnitureSlug: 'no-existe',
             wood: 'roble',
-            finish: 'brillante',
+            tone: 'caoba',
           },
           CATALOG,
         ),
@@ -160,7 +165,7 @@ describe('validateQuote: catalog piece', () => {
     ).toEqual({
       furnitureSlug: 'Elige un mueble del catálogo.',
       wood: 'Elige una madera de la lista.',
-      finish: 'Elige un acabado de la lista.',
+      tone: 'Elige un tono de la lista, o “No sé, recomiéndenme”.',
     });
   });
 
@@ -179,27 +184,60 @@ describe('validateQuote: catalog piece', () => {
     );
   });
 
-  it.each([
-    ['', 'Elige un acabado.'],
-    ['brillante', 'Elige un acabado de la lista.'],
-  ])('rejects the finish "%s"', (finish, message) => {
+  it('leaves the tone and the protection to the workshop when empty (D-51)', () => {
     expect(
-      errorsOf(validateQuote({ ...catalogDraft, finish }, CATALOG)),
+      quoteOf(
+        validateQuote({ ...catalogDraft, tone: '', protection: '' }, CATALOG),
+      ),
+    ).toMatchObject({ tone: null, protection: null });
+  });
+
+  it.each([
+    ['tone', 'caoba', 'Elige un tono de la lista, o “No sé, recomiéndenme”.'],
+    [
+      'protection',
+      'brillante',
+      'Elige una protección de la lista, o “No sé, recomiéndenme”.',
+    ],
+  ] as const)('rejects the %s "%s"', (field, value, message) => {
+    expect(
+      errorsOf(validateQuote({ ...catalogDraft, [field]: value }, CATALOG)),
+    ).toEqual({ [field]: message });
+  });
+
+  it('rejects a tone or a protection the piece does not offer', () => {
+    const draft = { ...catalogDraft, furnitureSlug: 'solo-estandar' };
+    expect(
+      errorsOf(
+        validateQuote({ ...draft, tone: 'wengue', protection: '' }, CATALOG),
+      ),
     ).toEqual({
-      finish: message,
+      tone: 'Mesa de prueba no se hace en tono wengué. Elige otro tono.',
+    });
+    expect(
+      errorsOf(
+        validateQuote({ ...draft, tone: '', protection: 'laca-mate' }, CATALOG),
+      ),
+    ).toEqual({
+      protection:
+        'Mesa de prueba no se hace con laca mate. Elige otra protección.',
     });
   });
 
-  it('rejects a finish the piece does not offer', () => {
-    const draft = {
-      ...catalogDraft,
-      furnitureSlug: 'solo-estandar',
-      finish: 'patinado',
-    };
-    expect(errorsOf(validateQuote(draft, CATALOG))).toEqual({
-      finish:
-        'Mesa de prueba no se hace con el acabado Patinado blanco hueso. Elige otro acabado.',
+  it('puts the aged white only under lacquer', () => {
+    const white = { ...catalogDraft, tone: 'blanco-envejecido' };
+    expect(
+      errorsOf(validateQuote({ ...white, protection: 'aceite' }, CATALOG)),
+    ).toEqual({
+      protection:
+        'El blanco envejecido solo se hace con laca. Elige laca mate.',
     });
+    expect(
+      quoteOf(validateQuote({ ...white, protection: 'laca-mate' }, CATALOG)),
+    ).toMatchObject({ tone: 'blanco-envejecido', protection: 'laca-mate' });
+    expect(
+      quoteOf(validateQuote({ ...white, protection: '' }, CATALOG)),
+    ).toMatchObject({ tone: 'blanco-envejecido', protection: null });
   });
 
   it.each([
@@ -217,7 +255,8 @@ describe('validateQuote: catalog piece', () => {
     const draft = {
       ...catalogDraft,
       furnitureSlug: 'solo-estandar',
-      finish: 'natural',
+      tone: 'natural',
+      protection: 'aceite',
       sizeKind: 'custom' as const,
       widthCm: '200',
       depthCm: '90',
@@ -381,12 +420,13 @@ describe('validateQuote: fields of every quote', () => {
 });
 
 describe('validateQuote: custom project', () => {
-  it('leaves wood, finish and measures "Por definir" (null) when empty', () => {
+  it('leaves wood, tone, protection and measures "Por definir" (null) when empty', () => {
     expect(quoteOf(validateQuote(customDraft, CATALOG))).toEqual({
       kind: 'custom',
       description: 'Clóset de tres cuerpos con puertas corredizas.',
       wood: null,
-      finish: null,
+      tone: null,
+      protection: null,
       dimensions: null,
       space: null,
       quantity: 1,
@@ -396,13 +436,13 @@ describe('validateQuote: custom project', () => {
     });
   });
 
-  it('keeps wood, finish and measures when given (any wood is allowed)', () => {
+  it('keeps wood, tone and measures when given (any wood is allowed)', () => {
     const quote = quoteOf(
       validateQuote(
         {
           ...customDraft,
           wood: 'pino-patula',
-          finish: 'natural',
+          tone: 'nogal',
           widthCm: '240',
           depthCm: '60',
           heightCm: '230',
@@ -412,7 +452,7 @@ describe('validateQuote: custom project', () => {
     );
     expect(quote).toMatchObject({
       wood: 'pino-patula',
-      finish: 'natural',
+      tone: 'nogal',
       dimensions: { widthCm: 240, depthCm: 60, heightCm: 230 },
     });
   });
@@ -426,17 +466,28 @@ describe('validateQuote: custom project', () => {
     });
   });
 
-  it('rejects unknown wood and finish', () => {
+  it('rejects unknown wood and tone, and the white under oil', () => {
     expect(
       errorsOf(
         validateQuote(
-          { ...customDraft, wood: 'roble', finish: 'brillante' },
+          { ...customDraft, wood: 'roble', tone: 'caoba' },
           CATALOG,
         ),
       ),
     ).toEqual({
       wood: 'Elige una madera de la lista.',
-      finish: 'Elige un acabado de la lista.',
+      tone: 'Elige un tono de la lista, o “No sé, recomiéndenme”.',
+    });
+    expect(
+      errorsOf(
+        validateQuote(
+          { ...customDraft, tone: 'blanco-envejecido', protection: 'aceite' },
+          CATALOG,
+        ),
+      ),
+    ).toEqual({
+      protection:
+        'El blanco envejecido solo se hace con laca. Elige laca mate.',
     });
   });
 
@@ -504,7 +555,7 @@ describe('validateQuote: fabric of upholstered pieces (D-47)', () => {
   it('rejects an unknown fabric', () => {
     expect(
       errorsOf(validateQuote({ ...sofaDraft, fabric: 'cuero' }, [sofa])),
-    ).toEqual({ fabric: 'Elige una tela de la lista, o "Por definir".' });
+    ).toEqual({ fabric: 'Elige una tela de la lista, o “Por definir”.' });
   });
 
   it('ignores a fabric on a piece that is not upholstered', () => {

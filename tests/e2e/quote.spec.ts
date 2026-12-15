@@ -16,6 +16,16 @@ const next = (page: Page, label: string) =>
   page.getByRole('button', { name: label }).click();
 
 /** Step 4 with a known place and a name, then the review. */
+/** A radio of "¿De qué color la quieres?" or "¿Cómo la protegemos?" (D-51). */
+const tone = (page: Page, name: RegExp) =>
+  page
+    .getByRole('group', { name: '¿De qué color la quieres?' })
+    .getByRole('radio', { name });
+const protection = (page: Page, name: RegExp) =>
+  page
+    .getByRole('group', { name: '¿Cómo la protegemos?' })
+    .getByRole('radio', { name });
+
 async function finishDelivery(page: Page, place: string, name: string) {
   await page.getByRole('radio', { name: place }).check();
   await page.getByLabel('Tu nombre').fill(name);
@@ -89,7 +99,8 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     ).toBeChecked();
     await next(page, 'Continuar con el acabado');
 
-    await page.getByRole('radio', { name: /^Laca catalizada mate/ }).check();
+    await tone(page, /^Miel/).check();
+    await protection(page, /^Laca mate/).check();
     await page.getByRole('button', { name: 'Agregar una unidad' }).click();
     await expect(page.getByLabel('Cantidad')).toHaveValue('2');
     await next(page, 'Continuar con la entrega');
@@ -107,7 +118,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
       'Tamaño: 6 puestos, 180 × 90 × 76 cm (ancho × fondo × alto)',
     );
     expect(message).toContain('Madera: Nogal cafetero');
-    expect(message).toContain('Acabado: Laca catalizada mate');
+    expect(message).toContain('Tono: Miel\nProtección: Laca mate');
     expect(message).toContain('Cantidad: 2');
     expect(message).toContain('Entrega en: Llanogrande');
     expect(message).toContain('Nombre: Laura Restrepo');
@@ -132,9 +143,8 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
 
     await expect(stepTitle(page)).toHaveText('Madera y medidas');
     await next(page, 'Continuar con el acabado');
-    await expect(
-      page.getByRole('radio', { name: /^Por definir/ }),
-    ).toBeChecked();
+    await expect(tone(page, /^No sé, recomiéndenme/)).toBeChecked();
+    await expect(protection(page, /^No sé, recomiéndenme/)).toBeChecked();
     await next(page, 'Continuar con la entrega');
 
     await page
@@ -150,8 +160,31 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     );
     expect(message).toContain('Medidas: Por definir');
     expect(message).toContain('Madera: Por definir');
-    expect(message).toContain('Acabado: Por definir');
+    expect(message).toContain('Acabado: Que el taller me recomiende');
     expect(message).toContain('Entrega en: Guarne (Oriente)');
+  });
+
+  test('el blanco envejecido pasa el aceite a laca mate (D-51)', async ({
+    page,
+  }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico');
+    await next(page, 'Continuar con el acabado');
+    await protection(page, /^Aceite/).check();
+    await tone(page, /^Blanco envejecido/).check();
+
+    await expect(protection(page, /^Laca mate/)).toBeChecked();
+    await expect(protection(page, /^Aceite/)).toBeDisabled();
+    await expect(
+      page.getByText(
+        'Cambiamos a laca mate: el blanco envejecido solo se hace con laca.',
+      ),
+    ).toBeVisible();
+
+    await next(page, 'Continuar con la entrega');
+    await finishDelivery(page, 'Medellín', 'Laura');
+    expect(await sentMessage(page)).toContain(
+      'Tono: Blanco envejecido\nProtección: Laca mate',
+    );
   });
 
   test('un sofá pide la tela y el espacio llega desde la URL', async ({
@@ -166,7 +199,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await expect(space.getByLabel('Fondo')).toHaveValue('400');
     await next(page, 'Continuar con el acabado');
 
-    await page.getByRole('radio', { name: /^Natural al aceite/ }).check();
+    await tone(page, /^Natural/).check();
     await page
       .getByRole('group', { name: 'Tela de los cojines' })
       .getByRole('radio', { name: /^Antifluido/ })
@@ -203,15 +236,13 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
   }) => {
     await openQuote(page, '/cotizar?mueble=comedor-clasico');
     await next(page, 'Continuar con el acabado');
-    await page.getByRole('radio', { name: /^Natural al aceite/ }).check();
+    await tone(page, /^Natural/).check();
     await next(page, 'Continuar con la entrega');
     await page.getByLabel('Tu nombre').fill('Laura');
 
     await page.goBack();
     await expect(stepTitle(page)).toHaveText('Acabado y cantidad');
-    await expect(
-      page.getByRole('radio', { name: /^Natural al aceite/ }),
-    ).toBeChecked();
+    await expect(tone(page, /^Natural/)).toBeChecked();
 
     // A reload keeps the draft too (sessionStorage).
     await page.reload();
@@ -228,12 +259,13 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
   }) => {
     await openQuote(page, '/cotizar?mueble=comedor-clasico');
     await next(page, 'Continuar con el acabado');
+    await page.getByLabel('Cantidad').fill('');
     await next(page, 'Continuar con la entrega');
     await expect(page.getByRole('alert')).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-    // Still on step 3: the finish is missing.
-    await page.getByRole('radio', { name: /^Natural al aceite/ }).check();
+    // Still on step 3: the quantity is missing.
+    await page.getByLabel('Cantidad').fill('1');
     await next(page, 'Continuar con la entrega');
     await finishDelivery(page, 'Medellín', 'Laura');
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -308,7 +340,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
       .getByRole('checkbox', { name: 'Quiero que me asesoren con las medidas' })
       .check();
     await next(page, 'Continuar con el acabado');
-    await page.getByRole('radio', { name: /^Natural al aceite/ }).check();
+    await tone(page, /^Natural/).check();
     await next(page, 'Continuar con la entrega');
     await finishDelivery(page, 'Medellín', 'Laura');
 
@@ -336,7 +368,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
       .fill('320');
 
     await next(page, 'Continuar con el acabado');
-    await page.getByRole('radio', { name: /^Natural al aceite/ }).check();
+    await tone(page, /^Natural/).check();
     await next(page, 'Continuar con la entrega');
     await finishDelivery(page, 'Medellín', 'Laura');
 

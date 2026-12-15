@@ -27,7 +27,7 @@ Demuestra el paquete **"Recomendado"** de AndeanCode (catálogo o landing, de $0
 | `/` | Inicio | Foto principal, frase ("Muebles en madera maciza, hechos en El Retiro"), botones **Cotizar** y **Ver catálogo**; 3 diferenciales; las 4 categorías; el proceso en 4 pasos; 3 trabajos; 2 testimonios marcados "de ejemplo"; franja de ubicación con llamado a la acción |
 | `/catalogo` | Catálogo | Las 4 categorías y todos los muebles, con filtro por madera |
 | `/catalogo/[categoria]` | Categoría | Los muebles de esa categoría, con filtro por madera |
-| `/catalogo/[categoria]/[mueble]` | Ficha | 1–3 fotos, descripción, maderas (muestras de color) con su precio "desde", acabados, medidas estándar con el **plano de medidas**, tiempo de fabricación y el botón **Cotizar este mueble** |
+| `/catalogo/[categoria]/[mueble]` | Ficha | 1–3 fotos, descripción, maderas (muestras de color) con su precio "desde", acabados ("Así se ve cada acabado", D-51), medidas estándar con el **plano de medidas**, tiempo de fabricación y el botón **Cotizar este mueble** |
 | `/cotizar` | Cotizador | Formulario por pasos que termina en WhatsApp. Acepta `?mueble=slug` (y la madera y el tamaño) para llegar con el mueble ya elegido, y las medidas del espacio (D-45) |
 | `/a-medida` | Hecho a medida | Cocinas, clósets y puertas con su galería; el proceso con tiempos; una guía corta de maderas; preguntas frecuentes |
 | `/taller` | El taller | Historia; galería de trabajos; horario, mapa estático, cómo llegar y zonas de envío |
@@ -46,7 +46,7 @@ En todas las páginas: encabezado con menú, **botón flotante de WhatsApp**, pi
 | RF-03b | Plano de medidas | En la ficha y en el paso de medidas del cotizador se ve un dibujo con el ancho, el fondo y el alto, en proporción real, que cambia al elegir un tamaño o escribir medidas propias. Las medidas también están en texto |
 | RF-03c | Silueta del mueble | El plano dibuja la silueta del tipo de mueble (mesa, gabinete, cajonera, cama, sofá, banca o biblioteca) con su envolvente punteada, para cualquier medida entre 20 y 400 cm (D-34) |
 | RF-04 | Cotizar desde la ficha | El botón lleva a `/cotizar?mueble=slug` con ese mueble ya elegido |
-| RF-05 | Cotizador | Pide: mueble o "proyecto a medida" (con descripción), madera, acabado, tela (solo en los muebles tapizados, opcional; D-47), medidas (estándar o propias, dentro del rango de cada mueble; D-49), medidas del espacio (opcionales; D-48), cantidad, municipio de entrega, nombre y comentarios. Valida lo obligatorio con mensajes claros. Llega con el mueble, la madera y el tamaño elegidos en la ficha, y con las medidas del espacio desde A medida (D-45) |
+| RF-05 | Cotizador | Pide: mueble o "proyecto a medida" (con descripción), madera, tono y protección (D-51), tela (solo en los muebles tapizados, opcional; D-47), medidas (estándar o propias, dentro del rango de cada mueble; D-49), medidas del espacio (opcionales; D-48), cantidad, municipio de entrega, nombre y comentarios. Valida lo obligatorio con mensajes claros. Llega con el mueble, la madera y el tamaño elegidos en la ficha, y con las medidas del espacio desde A medida (D-45) |
 | RF-06 | Vista previa del mensaje | Antes de enviar, muestra el texto exacto que llegará por WhatsApp |
 | RF-07 | Envío por WhatsApp | Abre `wa.me` con el mensaje codificado. Sin número configurado, usa `https://wa.me/?text=` (el visitante elige el chat) |
 | RF-08 | Aviso de modo demo | Antes de abrir WhatsApp, un diálogo le explica al dueño del negocio, en "usted" (D-48): "En su sitio, este pedido le llega directo a usted. Aquí puede enviárselo a usted mismo para ver cómo llega" |
@@ -79,7 +79,7 @@ Carrito y pagos · inventario · **panel para editar el catálogo** · cálculo 
 
 ## 7. Contenido mínimo
 
-4 categorías × 4 muebles = **16 muebles** (detalle en `CONTENIDO.md`) · unas **35 imágenes** (fotos con licencia libre y, para tomas específicas, imágenes generadas con IA; D-33) · 4 maderas · 4 acabados.
+4 categorías × 4 muebles = **16 muebles** (detalle en `CONTENIDO.md`) · unas **35 imágenes** (fotos con licencia libre y, para tomas específicas, imágenes generadas con IA; D-33) · 4 maderas · 5 tonos y 2 protecciones (D-51).
 
 ## 8. Criterio de terminado (versión `v1.0.0`)
 

@@ -1,7 +1,7 @@
 # Contenido — Demo Formón
 
 > El modelo de datos del catálogo y el contenido de la demo. Claude Code **no inventa** contenido que no esté aquí: si falta algo, se agrega primero en este documento.
-> Versión 1.5 · 14-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49).
+> Versión 1.5 · 14-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49). La v1.7 separa el acabado en tono y protección y simplifica las telas (§4, §4b y §9, D-51).
 
 ## 1. Modelo de datos: un mueble (`src/content/muebles/<slug>.json`)
 
@@ -16,7 +16,8 @@
 | `summary` | string (≤ 140 caracteres) | Sí | Para tarjetas, meta descripción y Open Graph |
 | `description` | string | Sí | 2–4 frases sobre el carácter, el uso y el contexto del mueble (ver la regla de abajo) |
 | `woods` | `{ wood, priceFrom }[]` (mínimo 1) | Sí | `wood` existe en §3; `priceFrom`: entero en COP o `null` ("A cotizar") |
-| `finishes` | `Finish[]` (mínimo 1) | Sí | Existen en §4 |
+| `tones` | `Tone[]` (mínimo 1) | Sí | Los tonos que ofrece el mueble; existen en §4 |
+| `protections` | `Protection[]` (mínimo 1) | Sí | Las protecciones que ofrece; existen en §4. Si ofrece el blanco envejecido, debe ofrecer laca mate |
 | `sizes` | `{ label, widthCm, depthCm, heightCm }[]` | Sí (mínimo 1) | `{ "label": "6 puestos", "widthCm": 180, "depthCm": 90, "heightCm": 76 }` |
 | `customSizes` | boolean | Sí | Si acepta medidas a pedido |
 | `leadTimeWeeks` | `{ min, max }` | Sí | Ver §5 |
@@ -24,9 +25,9 @@
 | `images` | `{ src: image(), alt, source, wood }[]` (1–3) | Sí | La primera es la portada; `alt` describe la imagen, no el producto en abstracto. `source`: `"photo"`, `"generated"` (IA, D-33) o `"placeholder"`; define el pie de foto (D-35). En las generadas, el `alt` describe el mueble sin llamarlo foto. `wood`: la madera que se ve en la imagen; debe estar en `woods`. La de la portada es la que la ficha marca al abrir, para que la foto y la madera elegida coincidan |
 | `featured` | boolean | No (por defecto `false`) | Aparece en Inicio |
 
-Validaciones extra: `slug` único: el nombre del archivo es el slug y el build falla si no está en minúsculas con guiones (`slugFromFileName()` en `src/domain/catalog.ts`, usado como `generateId` del loader), así que dos muebles no pueden compartirlo; `priceFrom` entero > 0 o `null`; `widthCm`, `depthCm` y `heightCm` enteros entre 20 y 400; `leadTimeWeeks` enteros ≥ 1 y `min ≤ max`; sin maderas, acabados ni etiquetas de tamaño repetidas dentro de un mueble; la `wood` de cada imagen está entre las `woods` del mueble. Los valores permitidos de `category`, `wood` y `finish` salen de `src/domain/catalog.ts` (el esquema no los copia).
+Validaciones extra: `slug` único: el nombre del archivo es el slug y el build falla si no está en minúsculas con guiones (`slugFromFileName()` en `src/domain/catalog.ts`, usado como `generateId` del loader), así que dos muebles no pueden compartirlo; `priceFrom` entero > 0 o `null`; `widthCm`, `depthCm` y `heightCm` enteros entre 20 y 400; `leadTimeWeeks` enteros ≥ 1 y `min ≤ max`; sin maderas, tonos, protecciones ni etiquetas de tamaño repetidas dentro de un mueble; la `wood` de cada imagen está entre las `woods` del mueble. Los valores permitidos de `category`, `wood`, `tone` y `protection` salen de `src/domain/catalog.ts` (el esquema no los copia).
 
-**Un solo lugar para cada dato:** `description` no repite medidas, maderas ni acabados: la página los muestra desde `sizes`, `woods` y `finishes`, y así un cambio en los datos nunca deja un texto desactualizado. Habla del carácter, el uso y el contexto del mueble. Se permite contexto que no está en los datos, como los colchones que admite la cama o la altura de la barra para la que sirve un butaco.
+**Un solo lugar para cada dato:** `description` no repite medidas, maderas ni acabados: la página los muestra desde `sizes`, `woods`, `tones` y `protections`, y así un cambio en los datos nunca deja un texto desactualizado. Habla del carácter, el uso y el contexto del mueble. Se permite contexto que no está en los datos, como los colchones que admite la cama o la altura de la barra para la que sirve un butaco.
 
 **Excepción: `summary`.** Es el texto que aparece en Google (meta descripción) y en la vista previa al compartir por WhatsApp, donde no se ven los datos del mueble. Por eso puede nombrar la capacidad (puestos, puertas, "par"), pero **nunca medidas en cm** (ni en metros). **Tampoco nombra las maderas:** la tarjeta y la ficha muestran las muestras desde `woods`, y la misma frase de maderas al final de cada `summary` se ve como plantilla en la cuadrícula del catálogo. Ese espacio se usa para algo propio del mueble.
 
@@ -52,14 +53,32 @@ Validaciones extra: `slug` único: el nombre del archivo es el slug y el build f
 
 > En Colombia, "roble" y "flor morado" a menudo son la misma madera. Por eso se muestra como "Flor morado (roble)".
 
-## 4. Acabados
+## 4. Acabados: tono y protección (D-51)
+
+El acabado son dos preguntas: **el color** (tono) y **la capa que cuida la madera** (protección). Las dos tienen la opción **"No sé, recomiéndenme"**. Las muestras pintan cada tono sobre la veta de la madera elegida; es una simulación, así que siempre van con "Es una simulación. Pide la muestra".
+
+### Tono
+
+| Clave | Nombre visible | Descripción | Capa de la simulación |
+|---|---|---|---|
+| `natural` | Natural | El color propio de la madera, sin tinte | Ninguna |
+| `miel` | Miel | Dorado y cálido | `#DDB070`, multiplicar |
+| `nogal` | Nogal | Café medio | `#8A6B55`, multiplicar |
+| `wengue` | Wengué | Café muy oscuro, casi negro | `#3D302A`, multiplicar |
+| `blanco-envejecido` | Blanco envejecido | Blanco suave que deja ver la veta, estilo campestre. Solo con laca | `#F1ECE2` al 70 %, encima |
+
+"No sé, recomiéndenme": "Te mostramos muestras y te aconsejamos según la madera y el lugar."
+
+### Protección
 
 | Clave | Nombre visible | Descripción | Cuidado (preguntas de la ficha, D-44) |
 |---|---|---|---|
-| `natural` | Natural al aceite | Mate, deja ver la veta; se renueva fácil | Con un paño seco o apenas húmedo, y una capa nueva de aceite una vez al año |
-| `laca-mate` | Laca catalizada mate | Protege del agua y las manchas; ideal para comedores | Con un paño húmedo y jabón neutro; sin alcohol ni productos abrasivos |
-| `entintado` | Entintado (miel, nogal o wengué) | Cambia el tono de la madera sin tapar la veta | Con un paño seco o apenas húmedo |
-| `patinado` | Patinado blanco hueso | Envejecido suave, estilo campestre | Con un paño seco; los productos abrasivos gastan la pátina |
+| `aceite` | Aceite | Se ve y se siente natural. Se renueva fácil en casa | Con un paño seco o apenas húmedo, y una capa nueva de aceite una vez al año |
+| `laca-mate` | Laca mate | Aguanta el agua y las manchas. La mejor para comedores | Con un paño húmedo y jabón neutro; sin alcohol ni productos abrasivos |
+
+"No sé, recomiéndenme": "Te decimos cuál te conviene según el uso del mueble."
+
+**Regla:** el blanco envejecido solo va con laca mate (el aceite amarillea el blanco con el tiempo). Si el cliente elige el blanco envejecido con aceite, el cotizador cambia a laca mate y le avisa: "Cambiamos a laca mate: el blanco envejecido solo se hace con laca."
 
 ## 4b. Telas de los muebles tapizados (D-47)
 
@@ -67,10 +86,10 @@ Solo en los muebles con `upholstered: true`. Es el tipo de tela; el color se esc
 
 | Clave | Nombre visible | Descripción corta |
 |---|---|---|
-| `lino` | Lino | Fresco y natural, de textura suave; se arruga un poco con el uso |
-| `chenille` | Chenille | Suave al tacto y resistente al uso diario |
-| `pana` | Pana | Aterciopelada, de tono profundo |
-| `antifluido` | Antifluido | Repele líquidos y manchas; ideal con niños y mascotas |
+| `lino` | Lino | Fresco y natural. Se arruga un poco con el uso |
+| `chenille` | Chenille | Suave y gruesa. Aguanta el uso de todos los días |
+| `pana` | Pana | Suave como el terciopelo, de color intenso |
+| `antifluido` | Antifluido | Lo que se riega no la traspasa y se limpia fácil. Buena con niños y mascotas |
 
 Además, la opción **"Por definir: quiero ver el muestrario"** (la tela queda vacía).
 
@@ -91,7 +110,7 @@ Referencias (talleres que fabrican sobre pedido; ninguno de El Retiro publica ti
 
 ## 6. Los 16 muebles
 
-Nombres descriptivos, como los usa un taller del pueblo y como los busca la gente (D-29). Precios: **pendientes (P-01)**; mientras tanto, `null` ("A cotizar"). **Todos** los muebles: los 4 acabados de §4, `customSizes: true` y `leadTimeWeeks` según la tabla de §5. Los muebles que se combinan en un juego comparten maderas: la alcoba completa sale en las 4 maderas, el sofá y la poltrona en las mismas tres, y el aparador en las del comedor clásico y el de tablón.
+Nombres descriptivos, como los usa un taller del pueblo y como los busca la gente (D-29). Precios: **pendientes (P-01)**; mientras tanto, `null` ("A cotizar"). **Todos** los muebles: los 5 tonos y las 2 protecciones de §4, `customSizes: true` y `leadTimeWeeks` según la tabla de §5. Los muebles que se combinan en un juego comparten maderas: la alcoba completa sale en las 4 maderas, el sofá y la poltrona en las mismas tres, y el aparador en las del comedor clásico y el de tablón.
 
 **Siluetas (`shape`, D-34):** `table` = tablero sobre patas (mesas y consola) · `cabinet` = cuerpo con puertas (una puerta por cada ~50 cm de ancho) · `drawers` = cuerpo con cajones (uno por cada ~20 cm de alto) · `bed` = cama con cabecero de listones · `sofa` = asiento, espaldar y brazos · `bench` = asiento sobre patas con travesaño (bancas y butacos) · `shelf` = biblioteca abierta con entrepaños.
 
@@ -185,7 +204,7 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 - *¿Cuánto tarda en estar listo?* Los tiempos del mueble (§5), "desde que apruebas el diseño y pagas el anticipo. Mientras tanto te mandamos fotos del avance."
 - *¿Qué incluye el precio?* "El mueble terminado, en la madera y el acabado que elijas, y la instalación. Llevamos a Medellín, el Valle de Aburrá y el Oriente antioqueño; el envío depende de la distancia y va en la cotización."
 - *¿Lo hacen a otra medida?* Si acepta `customSizes`: "Sí. En el cotizador escribe el ancho, el fondo y el alto que necesitas (de 20 a 400 cm) y te enviamos el diseño y el precio en 1 a 2 días hábiles." Si no: "Este mueble se hace en los tamaños de esta página. Si necesitas otra cosa, cuéntanos tu proyecto en A medida."
-- *¿Cómo cuido la madera?* "Límpiala según el acabado.", una frase por cada acabado del mueble (§4, columna Cuidado), "En todos, evita el sol directo de todo el día y el agua encharcada."; si se hace en pino: "El pino ya viene inmunizado contra insectos y humedad."; en los comedores: "En la mesa, usa individuales bajo las ollas calientes y seca lo que se riegue."
+- *¿Cómo cuido la madera?* "Límpiala según la protección.", una frase por cada protección del mueble (§4, columna Cuidado), "En todos, evita el sol directo de todo el día y el agua encharcada."; si se hace en pino: "El pino ya viene inmunizado contra insectos y humedad."; en los comedores: "En la mesa, usa individuales bajo las ollas calientes y seca lo que se riegue."
 - *¿Cómo se paga?* y *¿Tiene garantía?*: las respuestas de las preguntas de A medida.
 
 **Testimonios (marcados "de ejemplo"):** 2, cortos, con nombre de pila y municipio (por ejemplo "Laura · Llanogrande"). Claude Code los redacta y Samuel los aprueba.
@@ -224,7 +243,8 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 | Campo | Regla |
 |---|---|
 | Mueble | Un mueble del catálogo **o** "proyecto a medida" con descripción (10–500 caracteres) |
-| Madera y acabado | Deben existir (§3 y §4). En un mueble del catálogo, además, estar disponibles para él. En el proyecto a medida son **opcionales** ("Por definir") |
+| Madera | Debe existir (§3). En un mueble del catálogo, además, estar disponible para él. En el proyecto a medida es **opcional** ("Por definir") |
+| Tono y protección | **Opcionales** ("No sé, recomiéndenme"). Si se eligen, deben existir (§4) y, en un mueble del catálogo, estar disponibles para él. El blanco envejecido con aceite da el error "El blanco envejecido solo se hace con laca. Elige laca mate." (el cotizador lo evita cambiando a laca mate) |
 | Tela | Solo en los muebles tapizados (§4b) y **opcional** ("Por definir"). En los demás muebles y en el proyecto a medida no se pide |
 | Medidas | Un tamaño estándar del mueble **o** medidas propias, estas solo si el mueble acepta `customSizes` y dentro de su rango (D-49, `domain/custom-size.ts`): "Escribe el ancho entre 110 y 310 cm." seguido de "Para 340 cm te sirve el Comedor de tablón con bancas." si otro mueble de la categoría la cubre, o de "Si necesitas otra medida, cuéntanos tu proyecto a medida.". En el proyecto a medida son **opcionales** (enteros de 20 a 400 cm) |
 | Espacio disponible | **Opcional:** ancho y fondo del espacio donde va el mueble, enteros de 50 a 1000 cm (como §10; acepta "320" y "320 cm"). Se puede dar solo uno de los dos |
@@ -264,7 +284,8 @@ Hola, Formón. Quiero cotizar este mueble de su página:
 Tamaño: 6 puestos, 180 × 90 × 76 cm (ancho × fondo × alto)
 Espacio disponible: 320 × 400 cm (ancho × fondo)
 Madera: Flor morado (roble)
-Acabado: Laca catalizada mate
+Tono: Miel
+Protección: Laca mate
 Cantidad: 1
 Precio en la página: desde $ 1.850.000
 Entrega en: Llanogrande
@@ -276,7 +297,8 @@ https://demo-formon.andeancode.workers.dev/catalogo/comedores/comedor-clasico
 ```
 
 - Con medidas propias: `Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)`. Si el cliente marcó la casilla, debajo: `Quiero que me asesoren con las medidas.` (D-49). Con la casilla, las medidas que falten salen por definir: `Tamaño: a medida, por definir` o `Tamaño: a medida, ancho 300 cm; lo demás por definir` (D-50).
-- En los muebles tapizados, después del acabado: `Tela: Lino` o `Tela: Por definir`.
+- Tono y protección: si el cliente no eligió uno, `Tono: Que el taller me recomiende` (o `Protección: …`); si no eligió ninguno de los dos, una sola línea: `Acabado: Que el taller me recomiende` (D-51).
+- En los muebles tapizados, después de la protección: `Tela: Lino` o `Tela: Por definir`.
 - "Espacio disponible" solo sale si el cliente lo dio: `320 × 400 cm (ancho × fondo)`, `320 cm de ancho` o `400 cm de fondo`. Va después del tamaño (en el proyecto a medida, después de "Medidas").
 - El enlace a la ficha va al final, para que WhatsApp muestre la vista previa con la imagen del mueble (solo en los muebles del catálogo).
 - "Precio en la página" solo sale si el mueble tiene precio para la madera elegida (si es `null`, no sale).
@@ -288,7 +310,7 @@ Clóset de tres cuerpos con puertas corredizas para la alcoba principal.
 
 Medidas: 240 × 60 × 230 cm (ancho × fondo × alto)
 Madera: Cedro
-Acabado: Por definir
+Acabado: Que el taller me recomiende
 Cantidad: 1
 Entrega en: Guarne (Oriente)
 

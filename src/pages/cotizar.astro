@@ -11,6 +11,7 @@ import QuoteForm, {
   type QuoteWood,
 } from '../components/islands/QuoteForm';
 import WoodPatterns from '../components/plan/WoodPatterns.astro';
+import { woodVariables } from '../components/finish/ToneBoard';
 import { getAllFurniture } from '../data/catalog-repository';
 import { getWoodTexture } from '../data/wood-textures';
 import { WOODS, WOOD_IDS, coverWood } from '../domain/catalog';
@@ -46,7 +47,8 @@ const pieces: QuoteFormPiece[] = await Promise.all(
       front: piece.front,
       lowerShelf: piece.lowerShelf,
       woods: piece.woods,
-      finishes: piece.finishes,
+      tones: piece.tones,
+      protections: piece.protections,
       sizes: piece.sizes,
       customSizes: piece.customSizes,
       upholstered: piece.upholstered,
@@ -66,7 +68,7 @@ const paint = (swatch: string, src: string | undefined) =>
 const woods: QuoteWood[] = await Promise.all(
   WOODS.map(async (wood) => {
     const texture = getWoodTexture(wood.id);
-    const [sample, board, zoom] = texture
+    const [sample, board, zoom, tone] = texture
       ? await Promise.all([
           getImage({
             src: texture,
@@ -83,6 +85,14 @@ const woods: QuoteWood[] = await Promise.all(
             format: 'webp',
           }),
           getImage({ src: texture, width: 800, height: 800, format: 'webp' }),
+          // The tone planks of step 3 (D-51): about 220 × 88 px, twice.
+          getImage({
+            src: texture,
+            width: 440,
+            height: 176,
+            fit: 'cover',
+            format: 'webp',
+          }),
         ])
       : [];
     return {
@@ -92,6 +102,7 @@ const woods: QuoteWood[] = await Promise.all(
       background: paint(wood.swatch, sample?.src),
       board: paint(wood.swatch, board?.src),
       zoom: zoom?.src,
+      toneWood: woodVariables(wood.swatch, tone?.src),
     };
   }),
 );

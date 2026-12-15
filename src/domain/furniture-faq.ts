@@ -2,14 +2,14 @@
  * The questions at the end of a piece page, built from its data (lead time,
  * custom sizes, woods, finishes and category) instead of being written by
  * hand for each of the 16 pieces. The fixed answers come from CONTENIDO.md
- * §5, §7 (FAQ of A medida) and §4 (care of each finish).
+ * §5, §7 (FAQ of A medida) and §4 (care of each protection, D-51).
  */
 
 import {
   formatLeadTime,
-  getFinish,
+  getProtection,
   type CategoryId,
-  type FinishId,
+  type ProtectionId,
   type LeadTime,
   type Size,
   type WoodId,
@@ -28,19 +28,20 @@ export interface FaqPiece {
   readonly leadTimeWeeks: LeadTime;
   readonly customSizes: boolean;
   readonly woods: readonly WoodId[];
-  readonly finishes: readonly FinishId[];
+  readonly protections: readonly ProtectionId[];
   readonly shape: ShapeId;
   readonly sizes: readonly Size[];
 }
 
-/** How to look after each finish (CONTENIDO.md §4). */
-export const FINISH_CARE: Readonly<Record<FinishId, string>> = {
-  natural:
+/**
+ * How to look after each protection (CONTENIDO.md §4): the care depends on
+ * the coat on top, not on the tone under it (D-51).
+ */
+export const PROTECTION_CARE: Readonly<Record<ProtectionId, string>> = {
+  aceite:
     'con un paño seco o apenas húmedo, y una capa nueva de aceite una vez al año',
   'laca-mate':
     'con un paño húmedo y jabón neutro; sin alcohol ni productos abrasivos',
-  entintado: 'con un paño seco o apenas húmedo',
-  patinado: 'con un paño seco; los productos abrasivos gastan la pátina',
 };
 
 /** What the category adds to the care answer, when there is something. */
@@ -88,12 +89,12 @@ function customSizeAnswer(piece: FaqPiece): string {
 }
 
 function careAnswer(piece: FaqPiece): string {
-  const byFinish = piece.finishes.map(
-    (id) => `${getFinish(id).name}: ${FINISH_CARE[id]}.`,
+  const byProtection = piece.protections.map(
+    (id) => `${getProtection(id).name}: ${PROTECTION_CARE[id]}.`,
   );
   const sentences = [
-    'Límpiala según el acabado.',
-    ...byFinish,
+    'Límpiala según la protección.',
+    ...byProtection,
     'En todos, evita el sol directo de todo el día y el agua encharcada.',
   ];
   if (piece.woods.includes('pino-patula')) {

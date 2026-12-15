@@ -17,7 +17,8 @@ const catalogQuote: CatalogQuote = {
     upholstered: false,
   },
   wood: 'flor-morado',
-  finish: 'laca-mate',
+  tone: 'miel',
+  protection: 'laca-mate',
   fabric: null,
   size: {
     kind: 'standard',
@@ -37,7 +38,8 @@ const customQuote: CustomQuote = {
   description:
     'Clóset de tres cuerpos con puertas corredizas para la alcoba principal.',
   wood: 'cedro',
-  finish: null,
+  tone: null,
+  protection: null,
   dimensions: { widthCm: 240, depthCm: 60, heightCm: 230 },
   space: null,
   quantity: 1,
@@ -55,7 +57,8 @@ describe('buildQuoteMessage: catalog piece', () => {
         '*Comedor clásico*',
         'Tamaño: 6 puestos, 180 × 90 × 76 cm (ancho × fondo × alto)',
         'Madera: Flor morado (roble)',
-        'Acabado: Laca catalizada mate',
+        'Tono: Miel',
+        'Protección: Laca mate',
         'Cantidad: 1',
         'Precio en la página: desde $ 1.850.000',
         'Entrega en: Llanogrande',
@@ -131,6 +134,39 @@ describe('buildQuoteMessage: catalog piece', () => {
   });
 });
 
+describe('buildQuoteMessage: tone and protection (D-51)', () => {
+  it('asks the workshop for the one the customer left out', () => {
+    expect(buildQuoteMessage({ ...catalogQuote, protection: null })).toContain(
+      'Tono: Miel\nProtección: Que el taller me recomiende\nCantidad',
+    );
+    expect(buildQuoteMessage({ ...catalogQuote, tone: null })).toContain(
+      'Tono: Que el taller me recomiende\nProtección: Laca mate',
+    );
+  });
+
+  it('writes one line when both are left to the workshop', () => {
+    const message = buildQuoteMessage({
+      ...catalogQuote,
+      tone: null,
+      protection: null,
+    });
+    expect(message).toContain(
+      'Madera: Flor morado (roble)\nAcabado: Que el taller me recomiende\nCantidad: 1',
+    );
+    expect(message).not.toContain('Tono:');
+  });
+
+  it('names the tones with their accents', () => {
+    expect(
+      buildQuoteMessage({
+        ...customQuote,
+        tone: 'wengue',
+        protection: 'aceite',
+      }),
+    ).toContain('Tono: Wengué\nProtección: Aceite');
+  });
+});
+
 describe('buildQuoteMessage: custom project', () => {
   it('matches the approved format, with "Por definir" for missing data', () => {
     expect(buildQuoteMessage(customQuote, { siteUrl: SITE })).toBe(
@@ -141,7 +177,7 @@ describe('buildQuoteMessage: custom project', () => {
         '',
         'Medidas: 240 × 60 × 230 cm (ancho × fondo × alto)',
         'Madera: Cedro',
-        'Acabado: Por definir',
+        'Acabado: Que el taller me recomiende',
         'Cantidad: 1',
         'Entrega en: Guarne (Oriente)',
         '',
@@ -179,12 +215,12 @@ describe('buildQuoteMessage: fabric and space (D-47, D-48)', () => {
     },
   };
 
-  it('writes the fabric after the finish, only in upholstered pieces', () => {
+  it('writes the fabric after the protection, only in upholstered pieces', () => {
     const lines = buildQuoteMessage({ ...sofa, fabric: 'antifluido' }).split(
       '\n',
     );
     expect(lines.indexOf('Tela: Antifluido')).toBe(
-      lines.indexOf('Acabado: Laca catalizada mate') + 1,
+      lines.indexOf('Protección: Laca mate') + 1,
     );
     expect(buildQuoteMessage(sofa)).toContain('Tela: Por definir');
     expect(buildQuoteMessage(catalogQuote)).not.toContain('Tela:');

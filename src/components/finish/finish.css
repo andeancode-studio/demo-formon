@@ -1,0 +1,86 @@
+/* ── The tone samples (D-51, DISENO.md §7) ───────────────────────────────── */
+
+/* A plank of the chosen wood with the tone on top, and its edge below (like
+   the board of WoodPicker). The layer multiplies the grain for the stains
+   and lies on top for the white. */
+.tone-board {
+  display: block;
+  aspect-ratio: 5 / 2;
+  border-radius: 2px;
+  background-color: var(--tone-wood-color, #b88a5e);
+  background-image:
+    var(--tone-layer, linear-gradient(transparent, transparent)),
+    var(--tone-wood, none);
+  background-position: center;
+  background-size: cover;
+  background-blend-mode: var(--tone-blend, normal), normal;
+  box-shadow:
+    inset 0 0 0 1px rgb(36 39 43 / 0.3),
+    inset 0 -6px 0 rgb(36 39 43 / 0.22);
+}
+
+/* "No sé, recomiéndenme": a plank still to be decided. */
+.tone-board-open {
+  background: var(--color-papel);
+  box-shadow: none;
+  outline: 1.5px dashed var(--color-grafito-suave);
+  outline-offset: -1.5px;
+}
+
+/* ── "Así se ve cada acabado" on the piece page ──────────────────────────── */
+
+/* The planks follow the wood checked in WoodPicker (radios named "madera"),
+   with :has() and no JavaScript. Without :has(), the cover's wood. The page
+   sets --wood-<id>, --wood-color-<id> and the --wood-cover pair inline. */
+.tone-follow {
+  --tone-wood: var(--wood-cover);
+  --tone-wood-color: var(--wood-color-cover);
+}
+
+:root:has(input[name='madera'][value='pino-patula']:checked) .tone-follow {
+  --tone-wood: var(--wood-pino-patula);
+  --tone-wood-color: var(--wood-color-pino-patula);
+}
+
+:root:has(input[name='madera'][value='flor-morado']:checked) .tone-follow {
+  --tone-wood: var(--wood-flor-morado);
+  --tone-wood-color: var(--wood-color-flor-morado);
+}
+
+:root:has(input[name='madera'][value='nogal-cafetero']:checked) .tone-follow {
+  --tone-wood: var(--wood-nogal-cafetero);
+  --tone-wood-color: var(--wood-color-nogal-cafetero);
+}
+
+:root:has(input[name='madera'][value='cedro']:checked) .tone-follow {
+  --tone-wood: var(--wood-cedro);
+  --tone-wood-color: var(--wood-color-cedro);
+}
+
+/* The name of the wood in the sentence: only the checked one shows. */
+.tone-follow [data-wood-name] {
+  display: none;
+}
+
+.tone-follow [data-wood-name][data-cover] {
+  display: inline;
+}
+
+:root:has(input[name='madera']:checked) .tone-follow [data-wood-name] {
+  display: none;
+}
+
+:root:has(input[name='madera'][value='pino-patula']:checked)
+  .tone-follow
+  [data-wood-name='pino-patula'],
+:root:has(input[name='madera'][value='flor-morado']:checked)
+  .tone-follow
+  [data-wood-name='flor-morado'],
+:root:has(input[name='madera'][value='nogal-cafetero']:checked)
+  .tone-follow
+  [data-wood-name='nogal-cafetero'],
+:root:has(input[name='madera'][value='cedro']:checked)
+  .tone-follow
+  [data-wood-name='cedro'] {
+  display: inline;
+}

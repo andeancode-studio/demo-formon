@@ -7,7 +7,11 @@ import {
   firstStepWithErrors,
   initialStep,
   isQuoteStep,
+  SAVED_QUOTE_VERSION,
+  chooseTone,
+  protectionAllowed,
   readSavedQuote,
+  serializeSavedQuote,
   stepErrors,
   stepTitle,
   moveMeasuresTo,
@@ -24,7 +28,8 @@ const comedor: FormPiece = {
     { wood: 'flor-morado', priceFrom: null },
     { wood: 'cedro', priceFrom: null },
   ],
-  finishes: ['natural', 'laca-mate'],
+  tones: ['natural', 'miel', 'blanco-envejecido'],
+  protections: ['aceite', 'laca-mate'],
   sizes: [
     { label: '6 puestos', widthCm: 180, depthCm: 90, heightCm: 76 },
     { label: '8 puestos', widthCm: 220, depthCm: 100, heightCm: 76 },
@@ -38,7 +43,8 @@ const comedor: FormPiece = {
 const sofa: FormPiece = {
   ...comedor,
   slug: 'sofa-madera',
-  finishes: ['natural'],
+  tones: ['natural', 'miel'],
+  protections: ['aceite'],
   sizes: [{ label: '2 puestos', widthCm: 160, depthCm: 90, heightCm: 85 }],
   upholstered: true,
   coverWood: 'flor-morado',
@@ -64,11 +70,11 @@ describe('steps', () => {
   it('keeps only the errors of the step on screen', () => {
     const errors = {
       name: 'Escribe tu nombre.',
-      finish: 'Elige un acabado.',
+      tone: 'Elige un tono de la lista.',
       quantity: 'Escribe cuántas unidades necesitas.',
     };
     expect(stepErrors(errors, 3)).toEqual({
-      finish: 'Elige un acabado.',
+      tone: 'Elige un tono de la lista.',
       quantity: 'Escribe cuántas unidades necesitas.',
     });
     expect(stepErrors(errors, 5)).toEqual({});
@@ -80,7 +86,7 @@ describe('steps', () => {
 describe('choosing what to quote', () => {
   it('starts a piece with its cover wood and its first size', () => {
     const draft = choosePiece(
-      { ...EMPTY_DRAFT, finish: 'laca-mate', fabric: 'lino' },
+      { ...EMPTY_DRAFT, tone: 'miel', protection: 'laca-mate', fabric: 'lino' },
       comedor,
     );
     expect(draft).toMatchObject({
@@ -89,14 +95,19 @@ describe('choosing what to quote', () => {
       wood: 'cedro',
       sizeKind: 'standard',
       sizeLabel: '6 puestos',
-      finish: 'laca-mate',
+      tone: 'miel',
+      protection: 'laca-mate',
       fabric: '',
     });
   });
 
-  it('drops a finish the new piece does not offer', () => {
-    const draft = choosePiece({ ...EMPTY_DRAFT, finish: 'laca-mate' }, sofa);
-    expect(draft.finish).toBe('');
+  it('drops a tone or a protection the new piece does not offer', () => {
+    const draft = choosePiece(
+      { ...EMPTY_DRAFT, tone: 'blanco-envejecido', protection: 'laca-mate' },
+      sofa,
+    );
+    expect(draft.tone).toBe('');
+    expect(draft.protection).toBe('');
   });
 
   it('keeps the draft when the same piece is chosen again', () => {
@@ -110,10 +121,49 @@ describe('choosing what to quote', () => {
       itemKind: 'custom',
       furnitureSlug: '',
       wood: '',
-      finish: '',
+      tone: '',
+      protection: '',
       sizeKind: 'custom',
     });
     expect(chooseCustom(custom)).toBe(custom);
+  });
+});
+
+describe('the tone and the protection (D-51)', () => {
+  it('changes oil to lacquer when the aged white is chosen, and says so', () => {
+    const { draft, switched } = chooseTone(
+      { ...EMPTY_DRAFT, protection: 'aceite' },
+      'blanco-envejecido',
+    );
+    expect(draft).toMatchObject({
+      tone: 'blanco-envejecido',
+      protection: 'laca-mate',
+    });
+    expect(switched).toBe(true);
+  });
+
+  it('keeps the protection when it goes with the tone', () => {
+    for (const [protection, tone] of [
+      ['aceite', 'miel'],
+      ['laca-mate', 'blanco-envejecido'],
+      ['', 'blanco-envejecido'],
+      ['aceite', ''],
+    ] as const) {
+      const result = chooseTone({ ...EMPTY_DRAFT, protection }, tone);
+      expect(result.draft).toMatchObject({ tone, protection });
+      expect(result.switched).toBe(false);
+    }
+  });
+
+  it('offers oil only when the tone takes it', () => {
+    expect(protectionAllowed({ tone: 'blanco-envejecido' }, 'aceite')).toBe(
+      false,
+    );
+    expect(protectionAllowed({ tone: 'blanco-envejecido' }, 'laca-mate')).toBe(
+      true,
+    );
+    expect(protectionAllowed({ tone: 'wengue' }, 'aceite')).toBe(true);
+    expect(protectionAllowed({ tone: '' }, 'aceite')).toBe(true);
   });
 });
 
@@ -159,6 +209,7 @@ describe('the saved draft', () => {
   it('reads a saved draft and fills missing fields', () => {
     const saved = readSavedQuote(
       JSON.stringify({
+        version: SAVED_QUOTE_VERSION,
         step: 3,
         draft: { furnitureSlug: 'sofa-madera', name: 'Ana', quantity: 2 },
       }),
@@ -174,6 +225,7 @@ describe('the saved draft', () => {
   it('keeps the kinds only when they are known', () => {
     const saved = readSavedQuote(
       JSON.stringify({
+        version: SAVED_QUOTE_VERSION,
         step: 1,
         draft: { itemKind: 'custom', sizeKind: 'otro' },
       }),
@@ -184,10 +236,32 @@ describe('the saved draft', () => {
 
   it('keeps the help with the measures only when it is true', () => {
     const read = (measureAdvice: unknown) =>
-      readSavedQuote(JSON.stringify({ step: 2, draft: { measureAdvice } }))
-        ?.draft.measureAdvice;
+      readSavedQuote(
+        JSON.stringify({
+          version: SAVED_QUOTE_VERSION,
+          step: 2,
+          draft: { measureAdvice },
+        }),
+      )?.draft.measureAdvice;
     expect(read(true)).toBe(true);
     expect(read('true')).toBe(false);
+  });
+
+  it('reads back what it saves', () => {
+    const saved = {
+      step: 3,
+      draft: { ...choosePiece(EMPTY_DRAFT, comedor), tone: 'miel' },
+    } as const;
+    expect(readSavedQuote(serializeSavedQuote(saved))).toEqual(saved);
+  });
+
+  it('drops a draft saved before the tone and the protection (D-51)', () => {
+    const old = JSON.stringify({
+      step: 5,
+      draft: { furnitureSlug: 'comedor-clasico', finish: 'patinado' },
+    });
+    expect(readSavedQuote(old)).toBeNull();
+    expect(readSavedQuote(old.replace('{', '{"version":1,'))).toBeNull();
   });
 
   it('ignores anything that is not a saved draft', () => {
@@ -241,14 +315,14 @@ describe('toCustomProject', () => {
     ...EMPTY_DRAFT,
     furnitureSlug: 'comedor-clasico',
     wood: 'cedro',
-    finish: 'natural',
+    tone: 'natural',
     sizeKind: 'custom' as const,
     widthCm: '350',
     depthCm: '100',
     heightCm: '76',
   };
 
-  it('keeps the wood, finish and measures, and describes the piece', () => {
+  it('keeps the wood, tone and measures, and describes the piece', () => {
     expect(toCustomProject(custom, comedor)).toEqual({
       ...custom,
       itemKind: 'custom',
@@ -278,7 +352,7 @@ describe('moveMeasuresTo', () => {
     ...EMPTY_DRAFT,
     furnitureSlug: 'comedor-clasico',
     wood: 'cedro',
-    finish: 'natural',
+    tone: 'natural',
     sizeKind: 'custom' as const,
     widthCm: '340',
     depthCm: '100',
@@ -295,7 +369,7 @@ describe('moveMeasuresTo', () => {
     expect(moveMeasuresTo(long, { ...comedor, slug: 'otro' })).toMatchObject({
       furnitureSlug: 'otro',
       wood: 'cedro',
-      finish: 'natural',
+      tone: 'natural',
       sizeKind: 'custom',
       widthCm: '340',
       depthCm: '100',

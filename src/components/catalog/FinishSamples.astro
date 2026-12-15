@@ -1,0 +1,228 @@
+---
+/**
+ * "Así se ve cada acabado" (D-51): each tone of the piece painted over the
+ * wood chosen in WoodPicker, then the protections. The planks follow the
+ * checked wood with :has() (finish.css), so the page needs no JavaScript;
+ * every wood of the piece brings its texture as a CSS variable.
+ */
+import { getImage } from 'astro:assets';
+import type { CatalogFurniture } from '../../data/catalog-repository';
+import { getWoodTexture } from '../../data/wood-textures';
+import {
+  coverWood,
+  getProtection,
+  getTone,
+  getWood,
+  type WoodId,
+} from '../../domain/catalog';
+import ToneBoard from '../finish/ToneBoard';
+
+interface Props {
+  furniture: CatalogFurniture;
+}
+
+const { furniture } = Astro.props;
+const cover = coverWood(furniture);
+const woods = furniture.woods.map((option) => getWood(option.wood));
+
+// Twice the size of the widest plank (about 220 × 88 px).
+const textures = await Promise.all(
+  woods.map(async (wood) => {
+    const texture = getWoodTexture(wood.id);
+    const image = texture
+      ? await getImage({
+          src: texture,
+          width: 480,
+          height: 192,
+          fit: 'cover',
+          format: 'webp',
+        })
+      : undefined;
+    return { wood, src: image?.src };
+  }),
+);
+const variable = (id: WoodId | 'cover', src: string | undefined) =>
+  src ? `--wood-${id}: url("${src}");` : `--wood-${id}: none;`;
+const style = textures
+  .flatMap(({ wood, src }) => [
+    variable(wood.id, src),
+    `--wood-color-${wood.id}: ${wood.swatch};`,
+    ...(wood.id === cover
+      ? [variable('cover', src), `--wood-color-cover: ${wood.swatch};`]
+      : []),
+  ])
+  .join(' ');
+
+const tones = furniture.tones.map(getTone);
+const protections = furniture.protections.map(getProtection);
+const lowerFirst = (text: string) =>
+  text.charAt(0).toLowerCase() + text.slice(1);
+---
+
+<section
+  id="acabados"
+  class="tone-follow px-page mt-20 md:mt-32"
+  style={style}
+  aria-labelledby="acabados-titulo"
+>
+  <h2 id="acabados-titulo" class="font-heading mt-0 mb-5 text-h2 md:text-h2-lg">
+    Así se ve cada acabado
+  </h2>
+  <p class="lead">
+    Cada tono sobre{' '}
+    {woods.map((wood) => (
+      <span
+        data-wood-name={wood.id}
+        data-cover={wood.id === cover || undefined}
+      >
+        {lowerFirst(wood.name)}
+      </span>
+    ))}
+    , la madera que elegiste arriba. <strong>Es una simulación.</strong> Pide la
+    muestra: la pantalla no da el color exacto.
+  </p>
+  <ul class="tones">
+    {tones.map((tone) => (
+      <li>
+        <ToneBoard tone={tone} />
+        <p class="tone-name">{tone.name}</p>
+        <p class="tone-description">{tone.description}.</p>
+      </li>
+    ))}
+  </ul>
+
+  <h3 class="protections-title">Y encima, una protección</h3>
+  <dl class="protections">
+    {protections.map((protection) => (
+      <div>
+        <dt>{protection.name}</dt>
+        <dd>{protection.description}.</dd>
+      </div>
+    ))}
+  </dl>
+  {furniture.tones.includes('blanco-envejecido') && (
+    <p class="rule">
+      El blanco envejecido solo se hace con laca: el aceite lo pone amarillo con
+      los años.
+    </p>
+  )}
+  <p class="rule">
+    ¿No sabes cuál? Al cotizar, elige “No sé, recomiéndenme” y te aconsejamos.
+  </p>
+</section>
+
+<style>
+  .lead {
+    max-width: 56ch;
+    margin: 0 0 2rem;
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+
+  .lead strong {
+    font-weight: 650;
+  }
+
+  /* Phone: one plank per row, the name beside it. */
+  .tones {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tones li {
+    display: grid;
+    grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 1rem;
+    align-items: start;
+  }
+
+  .tones :global(.tone-board) {
+    grid-row: 1 / 3;
+  }
+
+  .tone-name {
+    margin: 0;
+    font-size: 1.1875rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .tone-description {
+    margin: 0.125rem 0 0;
+    color: var(--color-grafito-suave);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .protections-title {
+    margin: 3rem 0 1rem;
+    font-size: 1.375rem;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  /* Title-block cells, like "El mueble". */
+  .protections {
+    display: grid;
+    margin: 0;
+    border-top: 3px solid var(--color-grafito);
+  }
+
+  .protections div {
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--color-linea);
+  }
+
+  .protections dt {
+    margin-bottom: 0.25rem;
+    font-size: 1.1875rem;
+    font-weight: 650;
+  }
+
+  .protections dd {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+
+  .rule {
+    max-width: 60ch;
+    margin: 1rem 0 0;
+    color: var(--color-grafito-suave);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .rule + .rule {
+    margin-top: 0.375rem;
+  }
+
+  /* Wider: the planks in a row, like samples laid on the bench. */
+  @media (width >= 48rem) {
+    .tones {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .tones li {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      align-content: start;
+    }
+
+    .tones :global(.tone-board) {
+      grid-row: auto;
+      margin-bottom: 0.75rem;
+    }
+
+    .protections {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2rem;
+      max-width: 52rem;
+    }
+  }
+</style>
