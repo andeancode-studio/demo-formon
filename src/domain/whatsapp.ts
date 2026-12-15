@@ -8,10 +8,12 @@
 import {
   formatDimensions,
   getDeliveryOption,
-  getFinish,
   getFurniturePath,
+  getProtection,
+  getTone,
   getWood,
-  type FinishId,
+  type ProtectionId,
+  type ToneId,
   type WoodId,
 } from './catalog';
 import { formatPriceFrom } from './money';
@@ -93,7 +95,7 @@ function catalogLines(quote: CatalogQuote, siteUrl?: string): Lines {
     advice ? MEASURE_ADVICE : null,
     spaceLine(quote.space),
     `Madera: ${woodName(quote.wood)}`,
-    `Acabado: ${finishName(quote.finish)}`,
+    ...finishLines(quote),
     quote.furniture.upholstered ? `Tela: ${fabricName(quote.fabric)}` : null,
     `Cantidad: ${quote.quantity}`,
     quote.priceFrom === null
@@ -122,7 +124,7 @@ function customLines(quote: CustomQuote): Lines {
     `Medidas: ${measures}`,
     spaceLine(quote.space),
     `Madera: ${woodName(quote.wood)}`,
-    `Acabado: ${finishName(quote.finish)}`,
+    ...finishLines(quote),
     `Cantidad: ${quote.quantity}`,
     deliveryLine(quote.delivery),
     '',
@@ -141,8 +143,28 @@ function woodName(wood: WoodId | null): string {
   return wood === null ? TO_BE_DEFINED : getWood(wood).name;
 }
 
-function finishName(finish: FinishId | null): string {
-  return finish === null ? TO_BE_DEFINED : getFinish(finish).name;
+/** What the customer says when they leave the finish to the workshop (D-51). */
+export const RECOMMEND = 'Que el taller me recomiende';
+
+/**
+ * "Tono: Miel" and "Protección: Laca mate"; a missing one says
+ * "Que el taller me recomiende", and both missing make one line (D-51).
+ */
+function finishLines(quote: {
+  readonly tone: ToneId | null;
+  readonly protection: ProtectionId | null;
+}): Lines {
+  if (quote.tone === null && quote.protection === null) {
+    return [`Acabado: ${RECOMMEND}`];
+  }
+  return [
+    `Tono: ${quote.tone === null ? RECOMMEND : getTone(quote.tone).name}`,
+    `Protección: ${
+      quote.protection === null
+        ? RECOMMEND
+        : getProtection(quote.protection).name
+    }`,
+  ];
 }
 
 /** "Espacio disponible: 320 × 400 cm (ancho × fondo)", if given (D-48). */
