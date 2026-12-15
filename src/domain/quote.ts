@@ -538,14 +538,14 @@ function validateFinish(
     draft.tone,
     isToneId,
     'tone',
-    'Elige un tono de la lista, o "No sé, recomiéndenme".',
+    'Elige un tono de la lista, o “No sé, recomiéndenme”.',
     bag,
   );
   const protection = parseOptionalId(
     draft.protection,
     isProtectionId,
     'protection',
-    'Elige una protección de la lista, o "No sé, recomiéndenme".',
+    'Elige una protección de la lista, o “No sé, recomiéndenme”.',
     bag,
   );
   if (tone === undefined || protection === undefined) return undefined;
@@ -582,7 +582,7 @@ function validateFabric(
 ): FabricId | null | undefined {
   if (!piece.upholstered || raw === '') return null;
   if (isFabricId(raw)) return raw;
-  bag.add('fabric', 'Elige una tela de la lista, o "Por definir".');
+  bag.add('fabric', 'Elige una tela de la lista, o “Por definir”.');
   return undefined;
 }
 

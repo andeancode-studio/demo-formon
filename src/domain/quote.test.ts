@@ -165,7 +165,7 @@ describe('validateQuote: catalog piece', () => {
     ).toEqual({
       furnitureSlug: 'Elige un mueble del catálogo.',
       wood: 'Elige una madera de la lista.',
-      tone: 'Elige un tono de la lista, o "No sé, recomiéndenme".',
+      tone: 'Elige un tono de la lista, o “No sé, recomiéndenme”.',
     });
   });
 
@@ -193,11 +193,11 @@ describe('validateQuote: catalog piece', () => {
   });
 
   it.each([
-    ['tone', 'caoba', 'Elige un tono de la lista, o "No sé, recomiéndenme".'],
+    ['tone', 'caoba', 'Elige un tono de la lista, o “No sé, recomiéndenme”.'],
     [
       'protection',
       'brillante',
-      'Elige una protección de la lista, o "No sé, recomiéndenme".',
+      'Elige una protección de la lista, o “No sé, recomiéndenme”.',
     ],
   ] as const)('rejects the %s "%s"', (field, value, message) => {
     expect(
@@ -476,7 +476,7 @@ describe('validateQuote: custom project', () => {
       ),
     ).toEqual({
       wood: 'Elige una madera de la lista.',
-      tone: 'Elige un tono de la lista, o "No sé, recomiéndenme".',
+      tone: 'Elige un tono de la lista, o “No sé, recomiéndenme”.',
     });
     expect(
       errorsOf(
@@ -555,7 +555,7 @@ describe('validateQuote: fabric of upholstered pieces (D-47)', () => {
   it('rejects an unknown fabric', () => {
     expect(
       errorsOf(validateQuote({ ...sofaDraft, fabric: 'cuero' }, [sofa])),
-    ).toEqual({ fabric: 'Elige una tela de la lista, o "Por definir".' });
+    ).toEqual({ fabric: 'Elige una tela de la lista, o “Por definir”.' });
   });
 
   it('ignores a fabric on a piece that is not upholstered', () => {
