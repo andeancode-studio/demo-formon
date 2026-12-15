@@ -4,28 +4,33 @@
  * The form gives a `QuoteDraft`: plain strings, as typed. `validateQuote`
  * turns it into a typed `Quote` or returns one error message per field,
  * like a DTO going through NestJS's ValidationPipe. The `Quote` type only
- * allows valid states: a catalog piece always has wood, finish and size;
- * only a custom project may leave them "Por definir" (`null`). The fabric
- * (upholstered pieces, D-47) and the space (D-48) are optional.
+ * allows valid states: a catalog piece always has wood and size; only a
+ * custom project may leave them "Por definir" (`null`). The tone and the
+ * protection (D-51), the fabric (upholstered pieces, D-47) and the space
+ * (D-48) are optional.
  */
 
 import {
   MAX_DIMENSION_CM,
   MIN_DIMENSION_CM,
   getDeliveryOption,
+  canProtect,
   getFabric,
-  getFinish,
   getPriceFrom,
+  getProtection,
+  getTone,
   getWood,
   isDeliveryId,
   isFabricId,
-  isFinishId,
+  isProtectionId,
+  isToneId,
   isWoodId,
   type DeliveryId,
   type Dimensions,
   type FabricId,
-  type FinishId,
   type Furniture,
+  type ProtectionId,
+  type ToneId,
   type WoodId,
 } from './catalog';
 import {
@@ -53,7 +58,9 @@ export interface QuoteDraft {
   readonly description: string;
   /** Empty string = not chosen. */
   readonly wood: string;
-  readonly finish: string;
+  /** Empty = "No sé, recomiéndenme" (D-51). */
+  readonly tone: string;
+  readonly protection: string;
   /** Only for upholstered pieces; empty = "Por definir" (D-47). */
   readonly fabric: string;
   /** Only for catalog pieces; custom projects always use the three fields. */
@@ -88,7 +95,8 @@ export type QuotableFurniture = Pick<
   | 'name'
   | 'category'
   | 'woods'
-  | 'finishes'
+  | 'tones'
+  | 'protections'
   | 'sizes'
   | 'customSizes'
   | 'upholstered'
@@ -151,7 +159,9 @@ export interface CatalogQuote extends QuoteBase {
     'slug' | 'name' | 'category' | 'upholstered'
   >;
   readonly wood: WoodId;
-  readonly finish: FinishId;
+  /** `null` = "No sé, recomiéndenme": the workshop advises (D-51). */
+  readonly tone: ToneId | null;
+  readonly protection: ProtectionId | null;
   /** Upholstered pieces only; `null` = "Por definir" (D-47). */
   readonly fabric: FabricId | null;
   readonly size: QuoteSize;
@@ -164,7 +174,8 @@ export interface CustomQuote extends QuoteBase {
   readonly description: string;
   /** `null` = "Por definir": the workshop advises the customer. */
   readonly wood: WoodId | null;
-  readonly finish: FinishId | null;
+  readonly tone: ToneId | null;
+  readonly protection: ProtectionId | null;
   readonly dimensions: Dimensions | null;
 }
 
@@ -396,13 +407,7 @@ function validateCustom(
     'Elige una madera de la lista.',
     bag,
   );
-  const finish = parseOptionalId(
-    draft.finish,
-    isFinishId,
-    'finish',
-    'Elige un acabado de la lista.',
-    bag,
-  );
+  const finish = validateFinish(draft, undefined, bag);
   const allEmpty = DIMENSION_FIELDS.every(
     (field) => draft[field].trim() === '',
   );
@@ -416,7 +421,7 @@ function validateCustom(
   ) {
     return undefined;
   }
-  return { description, wood, finish, dimensions };
+  return { description, wood, ...finish, dimensions };
 }
 
 /** `null` when empty, the id when valid, `undefined` (with an error) otherwise. */
@@ -462,14 +467,12 @@ function validateCatalog(
     if (draft.wood !== '' && !isWoodId(draft.wood)) {
       bag.add('wood', 'Elige una madera de la lista.');
     }
-    if (draft.finish !== '' && !isFinishId(draft.finish)) {
-      bag.add('finish', 'Elige un acabado de la lista.');
-    }
+    validateFinish(draft, undefined, bag);
     return undefined;
   }
 
   const wood = validateWood(draft.wood, piece, bag);
-  const finish = validateFinish(draft.finish, piece, bag);
+  const finish = validateFinish(draft, piece, bag);
   const size = validateSize(draft, piece, catalog, bag);
   const fabric = validateFabric(draft.fabric, piece, bag);
 
@@ -489,7 +492,7 @@ function validateCatalog(
       upholstered: piece.upholstered,
     },
     wood,
-    finish,
+    ...finish,
     fabric,
     size,
     priceFrom: getPriceFrom(piece, wood),
@@ -519,27 +522,56 @@ function validateWood(
   return raw;
 }
 
+/**
+ * The tone and the protection (D-51): both optional ("No sé,
+ * recomiéndenme"), offered by the piece when there is one, and the aged
+ * white only under lacquer.
+ */
 function validateFinish(
-  raw: string,
-  piece: QuotableFurniture,
+  draft: Pick<QuoteDraft, 'tone' | 'protection'>,
+  piece: QuotableFurniture | undefined,
   bag: ErrorBag,
-): FinishId | undefined {
-  if (raw === '') {
-    bag.add('finish', 'Elige un acabado.');
-    return undefined;
-  }
-  if (!isFinishId(raw)) {
-    bag.add('finish', 'Elige un acabado de la lista.');
-    return undefined;
-  }
-  if (!piece.finishes.includes(raw)) {
+):
+  | { readonly tone: ToneId | null; readonly protection: ProtectionId | null }
+  | undefined {
+  const tone = parseOptionalId(
+    draft.tone,
+    isToneId,
+    'tone',
+    'Elige un tono de la lista, o "No sé, recomiéndenme".',
+    bag,
+  );
+  const protection = parseOptionalId(
+    draft.protection,
+    isProtectionId,
+    'protection',
+    'Elige una protección de la lista, o "No sé, recomiéndenme".',
+    bag,
+  );
+  if (tone === undefined || protection === undefined) return undefined;
+
+  if (piece && tone !== null && !piece.tones.includes(tone)) {
     bag.add(
-      'finish',
-      `${piece.name} no se hace con el acabado ${getFinish(raw).name}. Elige otro acabado.`,
+      'tone',
+      `${piece.name} no se hace en tono ${getTone(tone).name.toLowerCase()}. Elige otro tono.`,
     );
     return undefined;
   }
-  return raw;
+  if (piece && protection !== null && !piece.protections.includes(protection)) {
+    bag.add(
+      'protection',
+      `${piece.name} no se hace con ${getProtection(protection).name.toLowerCase()}. Elige otra protección.`,
+    );
+    return undefined;
+  }
+  if (tone !== null && protection !== null && !canProtect(tone, protection)) {
+    bag.add(
+      'protection',
+      'El blanco envejecido solo se hace con laca. Elige laca mate.',
+    );
+    return undefined;
+  }
+  return { tone, protection };
 }
 
 /** Optional in upholstered pieces; ignored in the rest (D-47). */
