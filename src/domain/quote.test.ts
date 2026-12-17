@@ -92,6 +92,7 @@ describe('validateQuote: catalog piece', () => {
         name: 'Comedor clásico',
         category: 'comedores',
         upholstered: false,
+        shape: 'table',
       },
       wood: 'flor-morado',
       tone: 'miel',
@@ -281,10 +282,20 @@ describe('validateQuote: custom measures', () => {
     expect(withMeasures('310', '80', '70').ok).toBe(true);
   });
 
-  it('offers a custom project beyond those edges', () => {
+  it('reads meters too (D-56)', () => {
+    const result = withMeasures('2,2', '1', '0,76');
+    expect(quoteOf(result)).toMatchObject({
+      size: {
+        kind: 'custom',
+        dimensions: { widthCm: 220, depthCm: 100, heightCm: 76 },
+      },
+    });
+  });
+
+  it('offers a custom project beyond those edges, with the names of a table', () => {
     expect(errorsOf(withMeasures('320', '90', '100'))).toEqual({
       widthCm:
-        'Escribe el ancho entre 110 y 310 cm. Si necesitas otra medida, cuéntanos tu proyecto a medida.',
+        'Escribe el largo entre 110 y 310 cm. Si necesitas otra medida, cuéntanos tu proyecto a medida.',
       heightCm:
         'Escribe el alto entre 70 y 80 cm. Si necesitas otra medida, cuéntanos tu proyecto a medida.',
     });
@@ -292,14 +303,16 @@ describe('validateQuote: custom measures', () => {
 
   it('reports every measure out of range, empty or not whole', () => {
     expect(errorsOf(withMeasures('19', '401', ''))).toEqual({
-      widthCm: 'El ancho debe estar entre 20 y 400 cm.',
-      depthCm: 'El fondo debe estar entre 20 y 400 cm.',
-      heightCm: 'Escribe el alto en centímetros.',
+      widthCm: 'El largo debe estar entre 20 y 400 cm.',
+      depthCm: 'El ancho debe estar entre 20 y 400 cm.',
+      heightCm: 'Escribe el alto.',
     });
+    const decimals =
+      'Los centímetros van sin decimales. Si son metros, agrega «m» (10,5 m).';
     expect(errorsOf(withMeasures('180.5', '90,5', '-76'))).toEqual({
-      widthCm: 'Escribe el ancho en centímetros enteros, sin puntos ni comas.',
-      depthCm: 'Escribe el fondo en centímetros enteros, sin puntos ni comas.',
-      heightCm: 'Escribe el alto en centímetros enteros, sin puntos ni comas.',
+      widthCm: decimals,
+      depthCm: decimals,
+      heightCm: 'Escribe el alto sin el signo menos.',
     });
   });
 });
@@ -461,8 +474,8 @@ describe('validateQuote: custom project', () => {
     expect(
       errorsOf(validateQuote({ ...customDraft, widthCm: '240' }, CATALOG)),
     ).toEqual({
-      depthCm: 'Escribe el fondo en centímetros.',
-      heightCm: 'Escribe el alto en centímetros.',
+      depthCm: 'Escribe el fondo.',
+      heightCm: 'Escribe el alto.',
     });
   });
 
@@ -597,9 +610,26 @@ describe('validateQuote: space (D-48)', () => {
       ),
     ).toEqual({
       spaceWidthCm:
-        'Escribe el ancho de tu espacio en centímetros, entre 50 y 1000 (2,5 m son 250 cm), o déjalo vacío.',
+        'Escribe el largo del comedor con números: en metros (2,5) o en centímetros (250).',
       spaceDepthCm:
-        'Escribe el fondo de tu espacio en centímetros, entre 50 y 1000, o déjalo vacío.',
+        'Escribe el ancho del comedor entre 50 y 1000 cm (de 0,5 a 10 m), o déjalo vacío.',
+    });
+  });
+
+  it('reads meters and names the space after the piece (D-56)', () => {
+    expect(
+      quoteOf(
+        validateQuote(
+          { ...catalogDraft, spaceWidthCm: '3,2', spaceDepthCm: '4' },
+          CATALOG,
+        ),
+      ).space,
+    ).toEqual({ widthCm: 320, depthCm: 400 });
+    expect(
+      errorsOf(validateQuote({ ...customDraft, spaceDepthCm: '0' }, CATALOG)),
+    ).toEqual({
+      spaceDepthCm:
+        'El espacio al frente no puede ser 0: escríbelo en metros (2,5) o en centímetros (250).',
     });
   });
 });
@@ -626,7 +656,7 @@ describe('another piece for a measure this one cannot take (D-49)', () => {
   it('names it in the error', () => {
     expect(errorsOf(validateQuote(long, catalog))).toEqual({
       widthCm:
-        'Escribe el ancho entre 110 y 310 cm. Para 340 cm te sirve el Comedor de tablón con bancas.',
+        'Escribe el largo entre 110 y 310 cm. Para 340 cm te sirve el Comedor de tablón con bancas.',
     });
   });
 
@@ -711,8 +741,9 @@ describe('validateQuote: help makes the measures optional (D-50)', () => {
       heightCm:
         'Escribe el alto entre 70 y 80 cm. Si necesitas otra medida, cuéntanos tu proyecto a medida.',
     });
-    expect(errorsOf(open('2,5', '', ''))).toEqual({
-      widthCm: 'Escribe el ancho en centímetros enteros, sin puntos ni comas.',
+    expect(errorsOf(open('2,555', '', ''))).toEqual({
+      widthCm:
+        'Escribe el largo en centímetros sin puntos (1000) o en metros con hasta dos decimales (2,55).',
     });
   });
 

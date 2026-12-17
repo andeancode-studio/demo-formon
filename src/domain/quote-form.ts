@@ -21,6 +21,8 @@ import type {
   QuoteField,
 } from './quote';
 import type { QuotePrefill } from './quote-url';
+import { parseLengthCm } from './length-input';
+import { axesText, measureNames } from './measure-names';
 
 export const QUOTE_STEPS = [
   { title: 'El mueble' },
@@ -188,13 +190,14 @@ export function chooseCustom(draft: QuoteDraft): QuoteDraft {
  */
 export function toCustomProject(
   draft: QuoteDraft,
-  piece: Pick<FormPiece, 'name'>,
+  piece: Pick<FormPiece, 'name' | 'shape' | 'category'>,
 ): QuoteDraft {
-  const measures = [draft.widthCm, draft.depthCm, draft.heightCm].map((raw) =>
-    raw.trim(),
-  );
-  const typed = measures.every((raw) => /^\d+$/.test(raw))
-    ? ` de ${measures.join(' × ')} cm (ancho × fondo × alto)`
+  const measures = [draft.widthCm, draft.depthCm, draft.heightCm].map((raw) => {
+    const reading = parseLengthCm(raw);
+    return reading.kind === 'ok' ? reading.cm : null;
+  });
+  const typed = measures.every((cm) => cm !== null)
+    ? ` de ${measures.join(' × ')} cm (${axesText(measureNames(piece))})`
     : '';
   return {
     ...draft,
@@ -238,16 +241,16 @@ export function applyPrefill(
 }
 
 /**
- * The custom measures as typed, when all three are whole centimeters in
- * range: the plan draws them while the customer types (DISENO.md §5).
+ * The custom measures as typed, when all three can be read (meters or
+ * centimeters, D-56) and are in range: the plan draws them while the
+ * customer types (DISENO.md §5).
  */
 export function typedDimensions(draft: QuoteDraft): Dimensions | null {
   const read = (raw: string) => {
-    const text = raw.trim();
-    if (!/^\d+$/.test(text)) return null;
-    const value = Number(text);
-    return value >= MIN_DIMENSION_CM && value <= MAX_DIMENSION_CM
-      ? value
+    const reading = parseLengthCm(raw);
+    if (reading.kind !== 'ok') return null;
+    return reading.cm >= MIN_DIMENSION_CM && reading.cm <= MAX_DIMENSION_CM
+      ? reading.cm
       : null;
   };
   const widthCm = read(draft.widthCm);

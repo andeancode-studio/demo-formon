@@ -313,7 +313,7 @@ Después de leerla, cada pantalla revisa el rango con los mensajes de siempre ("
 | Cama (`bed`) | Ancho · "de lado a lado, como el colchón" | Largo · "de la cabecera a los pies" | Alto | ancho × largo × alto |
 | El resto, consola incluida, y el proyecto a medida | Ancho | Fondo · "de la pared hacia adelante" | Alto | ancho × fondo × alto |
 
-**El espacio:** "Largo de la pared" y "Espacio al frente" con la ayuda "De la pared hacia adelante, hasta donde puede llegar el mueble"; en comedores, "Largo del comedor" y "Ancho del comedor". Las cifras del espacio en la página llevan también los metros: "360 × 270 cm (3,6 × 2,7 m)" (un decimal si alcanza, dos si hace falta; sin ceros de más).
+**El espacio:** "Largo de la pared" y "Espacio al frente" con la ayuda "De la pared hacia adelante, hasta donde puede llegar el mueble"; en las mesas de comedor, que van en el centro, "Largo del comedor" y "Ancho del comedor" (el aparador va contra la pared y usa los primeros; `spaceNames` en el mismo archivo). Las cifras del espacio en la página llevan también los metros: "360 × 270 cm (3,6 × 2,7 m)" (un decimal si alcanza, dos si hace falta; sin ceros de más).
 
 ### Modo demo (RF-08, D-48)
 

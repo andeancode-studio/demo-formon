@@ -318,8 +318,19 @@ describe('typedDimensions', () => {
       heightCm: 76,
     });
     expect(typedDimensions({ ...draft, heightCm: '' })).toBeNull();
-    expect(typedDimensions({ ...draft, widthCm: '2,5' })).toBeNull();
+    expect(typedDimensions({ ...draft, widthCm: '2,555' })).toBeNull();
     expect(typedDimensions({ ...draft, depthCm: '401' })).toBeNull();
+  });
+
+  it('draws meters too (D-56)', () => {
+    expect(
+      typedDimensions({
+        ...EMPTY_DRAFT,
+        widthCm: '2,5',
+        depthCm: '0.95',
+        heightCm: '76 cm',
+      }),
+    ).toEqual({ widthCm: 250, depthCm: 95, heightCm: 76 });
   });
 });
 
@@ -342,7 +353,7 @@ describe('toCustomProject', () => {
       furnitureSlug: '',
       sizeLabel: '',
       description:
-        'Comedor clásico de 350 × 100 × 76 cm (ancho × fondo × alto).',
+        'Comedor clásico de 350 × 100 × 76 cm (largo × ancho × alto).',
     });
   });
 

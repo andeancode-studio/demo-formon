@@ -39,7 +39,18 @@ import {
   formatRange,
   isInRange,
 } from './custom-size';
-import { SPACE_MAX_CM, SPACE_MIN_CM, parseSpaceMeasure } from './space-fit';
+import {
+  formatMeters,
+  lengthErrorMessage,
+  parseLengthCm,
+} from './length-input';
+import {
+  measureNames,
+  spaceNames,
+  type MeasureNames,
+  type NamedPiece,
+} from './measure-names';
+import { SPACE_MAX_CM, SPACE_MIN_CM } from './space-fit';
 
 export const QUOTE_LIMITS = {
   quantity: { min: 1, max: 20 },
@@ -156,7 +167,7 @@ export interface CatalogQuote extends QuoteBase {
   readonly kind: 'catalog';
   readonly furniture: Pick<
     Furniture,
-    'slug' | 'name' | 'category' | 'upholstered'
+    'slug' | 'name' | 'category' | 'upholstered' | 'shape'
   >;
   readonly wood: WoodId;
   /** `null` = "No sé, recomiéndenme": the workshop advises (D-51). */
@@ -220,22 +231,33 @@ function parseText(
   return valid(text);
 }
 
-const DIMENSION_NAMES = {
-  widthCm: 'el ancho',
-  depthCm: 'el fondo',
-  heightCm: 'el alto',
-} as const;
-type DimensionField = keyof typeof DIMENSION_NAMES;
-const DIMENSION_FIELDS = Object.keys(DIMENSION_NAMES) as DimensionField[];
+type DimensionField = keyof Dimensions;
+const DIMENSION_FIELDS: readonly DimensionField[] = [
+  'widthCm',
+  'depthCm',
+  'heightCm',
+];
 
-function parseDimension(raw: string, field: DimensionField): Parsed<number> {
-  const name = DIMENSION_NAMES[field];
-  const range = `entre ${MIN_DIMENSION_CM} y ${MAX_DIMENSION_CM} cm`;
-  return parseWholeNumber(raw, MIN_DIMENSION_CM, MAX_DIMENSION_CM, {
-    empty: `Escribe ${name} en centímetros.`,
-    notWhole: `Escribe ${name} en centímetros enteros, sin puntos ni comas.`,
-    outOfRange: `${capitalize(name)} debe estar ${range}.`,
-  });
+/**
+ * A measure of the piece, in meters or centimeters (D-56), named as the
+ * customer reads it ("el largo" of a table, D-56).
+ */
+function parseDimension(
+  raw: string,
+  field: DimensionField,
+  names: MeasureNames,
+): Parsed<number> {
+  const { name } = names[field];
+  const reading = parseLengthCm(raw);
+  if (reading.kind === 'empty') return invalid(`Escribe ${name}.`);
+  if (reading.kind === 'error') {
+    return invalid(lengthErrorMessage(reading.reason, name));
+  }
+  return reading.cm >= MIN_DIMENSION_CM && reading.cm <= MAX_DIMENSION_CM
+    ? valid(reading.cm)
+    : invalid(
+        `${capitalize(name)} debe estar entre ${MIN_DIMENSION_CM} y ${MAX_DIMENSION_CM} cm.`,
+      );
 }
 
 function capitalize(text: string): string {
@@ -273,7 +295,11 @@ export function validateQuote(
   catalog: readonly QuotableFurniture[],
 ): QuoteResult {
   const bag = new ErrorBag();
-  const common = validateCommon(draft, bag);
+  const piece =
+    draft.itemKind === 'catalog'
+      ? catalog.find((item) => item.slug === draft.furnitureSlug)
+      : undefined;
+  const common = validateCommon(draft, piece, bag);
 
   if (draft.itemKind === 'custom') {
     const custom = validateCustom(draft, bag);
@@ -282,15 +308,16 @@ export function validateQuote(
       : { ok: false, errors: bag.errors };
   }
 
-  const piece = validateCatalog(draft, catalog, bag);
-  return bag.isEmpty && common && piece
-    ? { ok: true, quote: { kind: 'catalog', ...piece, ...common } }
+  const chosen = validateCatalog(draft, catalog, bag);
+  return bag.isEmpty && common && chosen
+    ? { ok: true, quote: { kind: 'catalog', ...chosen, ...common } }
     : { ok: false, errors: bag.errors };
 }
 
 /** Quantity, delivery, name and comments: the same for both kinds. */
 function validateCommon(
   draft: QuoteDraft,
+  piece: NamedPiece | undefined,
   bag: ErrorBag,
 ): QuoteBase | undefined {
   const { quantity: q, name: n, comments: c } = QUOTE_LIMITS;
@@ -304,7 +331,7 @@ function validateCommon(
     }),
   );
 
-  const space = validateSpace(draft, bag);
+  const space = validateSpace(draft, piece, bag);
   const delivery = validateDelivery(draft, bag);
 
   const name = bag.take(
@@ -340,26 +367,36 @@ function validateCommon(
   };
 }
 
-const SPACE_MESSAGES = {
-  spaceWidthCm: `Escribe el ancho de tu espacio en centímetros, entre ${SPACE_MIN_CM} y ${SPACE_MAX_CM} (2,5 m son 250 cm), o déjalo vacío.`,
-  spaceDepthCm: `Escribe el fondo de tu espacio en centímetros, entre ${SPACE_MIN_CM} y ${SPACE_MAX_CM}, o déjalo vacío.`,
-} as const;
-
-/** Both empty: `null`. Each one is optional and accepts "320 cm" (D-48). */
+/**
+ * Both empty: `null`. Each one is optional, in meters or centimeters, and
+ * named after where the piece goes (D-48, D-56).
+ */
 function validateSpace(
   draft: QuoteDraft,
+  piece: NamedPiece | undefined,
   bag: ErrorBag,
 ): QuoteSpace | null | undefined {
-  const [widthCm, depthCm] = (['spaceWidthCm', 'spaceDepthCm'] as const).map(
-    (field) => {
-      if (draft[field].trim() === '') return null;
-      // Read as "depth": the only difference is that empty is allowed.
-      const parsed = parseSpaceMeasure(draft[field], 'depth');
-      if (parsed.ok) return parsed.value;
-      bag.add(field, SPACE_MESSAGES[field]);
+  const names = spaceNames(piece);
+  const fields = [
+    ['spaceWidthCm', names.widthCm.name],
+    ['spaceDepthCm', names.depthCm.name],
+  ] as const;
+  const [widthCm, depthCm] = fields.map(([field, name]) => {
+    const reading = parseLengthCm(draft[field]);
+    if (reading.kind === 'empty') return null;
+    if (reading.kind === 'ok') {
+      if (reading.cm >= SPACE_MIN_CM && reading.cm <= SPACE_MAX_CM) {
+        return reading.cm;
+      }
+      bag.add(
+        field,
+        `Escribe ${name} entre ${SPACE_MIN_CM} y ${SPACE_MAX_CM} cm (de ${formatMeters(SPACE_MIN_CM)} a ${formatMeters(SPACE_MAX_CM)} m), o déjalo vacío.`,
+      );
       return undefined;
-    },
-  );
+    }
+    bag.add(field, lengthErrorMessage(reading.reason, name));
+    return undefined;
+  });
   if (widthCm === undefined || depthCm === undefined) return undefined;
   return widthCm === null && depthCm === null ? null : { widthCm, depthCm };
 }
@@ -411,7 +448,9 @@ function validateCustom(
   const allEmpty = DIMENSION_FIELDS.every(
     (field) => draft[field].trim() === '',
   );
-  const dimensions = allEmpty ? null : parseDimensions(draft, bag);
+  const dimensions = allEmpty
+    ? null
+    : parseDimensions(draft, measureNames(), bag);
 
   if (
     description === undefined ||
@@ -440,10 +479,11 @@ function parseOptionalId<T extends string>(
 
 function parseDimensions(
   draft: QuoteDraft,
+  names: MeasureNames,
   bag: ErrorBag,
 ): Dimensions | undefined {
   const [widthCm, depthCm, heightCm] = DIMENSION_FIELDS.map((field) =>
-    bag.take(field, parseDimension(draft[field], field)),
+    bag.take(field, parseDimension(draft[field], field, names)),
   );
   if (
     widthCm === undefined ||
@@ -490,6 +530,7 @@ function validateCatalog(
       name: piece.name,
       category: piece.category,
       upholstered: piece.upholstered,
+      shape: piece.shape,
     },
     wood,
     ...finish,
@@ -597,10 +638,11 @@ export function suggestOtherPiece<T extends QuotableFurniture>(
 ): T | undefined {
   if (draft.sizeKind !== 'custom' || !piece.customSizes) return undefined;
   const range = customSizeRange(piece);
+  const names = measureNames(piece);
   const measures: { -readonly [K in keyof Dimensions]?: number } = {};
   let outside = false;
   for (const field of DIMENSION_FIELDS) {
-    const parsed = parseDimension(draft[field], field);
+    const parsed = parseDimension(draft[field], field, names);
     if (!parsed.ok) continue;
     measures[field] = parsed.value;
     outside ||= !isInRange(parsed.value, range[field]);
@@ -616,12 +658,13 @@ export function fabricName(fabric: FabricId | null): string {
 /** Each measure, or `null` when it is left empty (D-50). */
 function parseOpenDimensions(
   draft: QuoteDraft,
+  names: MeasureNames,
   bag: ErrorBag,
 ): OpenDimensions | undefined {
   const [widthCm, depthCm, heightCm] = DIMENSION_FIELDS.map((field) =>
     draft[field].trim() === ''
       ? null
-      : bag.take(field, parseDimension(draft[field], field)),
+      : bag.take(field, parseDimension(draft[field], field, names)),
   );
   if (
     widthCm === undefined ||
@@ -645,6 +688,7 @@ function withinRange(
   bag: ErrorBag,
 ): boolean {
   const range = customSizeRange(piece);
+  const names = measureNames(piece);
   const typed: { -readonly [K in keyof Dimensions]?: number } = {};
   const outside: DimensionField[] = [];
   for (const field of DIMENSION_FIELDS) {
@@ -661,7 +705,7 @@ function withinRange(
       : 'Si necesitas otra medida, cuéntanos tu proyecto a medida.';
     bag.add(
       field,
-      `Escribe ${DIMENSION_NAMES[field]} ${formatRange(range[field])}. ${way}`,
+      `Escribe ${names[field].name} ${formatRange(range[field])}. ${way}`,
     );
   }
   return false;
@@ -683,9 +727,10 @@ function validateSize(
     }
     // With help (D-50) each measure is optional; without it, all three
     // are needed.
+    const names = measureNames(piece);
     const measures = draft.measureAdvice
-      ? parseOpenDimensions(draft, bag)
-      : parseDimensions(draft, bag);
+      ? parseOpenDimensions(draft, names, bag)
+      : parseDimensions(draft, names, bag);
     if (measures === undefined || !withinRange(measures, piece, catalog, bag)) {
       return undefined;
     }
