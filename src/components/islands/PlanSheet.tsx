@@ -12,6 +12,11 @@
  * The quote form uses the same sheet (D-45) through `control`: the form
  * owns the wood and the size, the woods become real radio buttons, and
  * "Otra medida" draws the measures the customer types.
+ *
+ * On a phone the drawing stays at the top of its sheet while the customer
+ * goes through its choices, and flashes when one changes (D-55, plan.css):
+ * in the tests nobody noticed the drawing reacting, out of sight above.
+ * A polite live region says it too: "Dibujo actualizado: 220 × 100 × 76 cm".
  */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -112,6 +117,10 @@ export default function PlanSheet({
   const [door, setDoor] = useState(initialDoor);
   // Only redraws caused by the visitor are animated, not the first paint.
   const [changed, setChanged] = useState(false);
+  // On the piece page the wood is chosen outside the island (CSS paints the
+  // drawing, D-44); it is followed here only to flash and to say it.
+  const [pageWood, setPageWood] = useState<string | undefined>();
+  const [announcement, setAnnouncement] = useState('');
   const root = useRef<HTMLDivElement>(null);
 
   // The browser may already show another choice when the island wakes up:
@@ -131,6 +140,20 @@ export default function PlanSheet({
     if (doorSwitch) setDoor(doorSwitch.checked);
   }, [slug, sizes, control]);
 
+  // The piece page's wood radios ("madera-<id>", WoodPicker).
+  useEffect(() => {
+    if (control) return;
+    const onChange = (event: Event) => {
+      const input = event.target;
+      if (input instanceof HTMLInputElement && input.id.startsWith('madera-')) {
+        setPageWood(input.value);
+        setChanged(true);
+      }
+    };
+    document.addEventListener('change', onChange);
+    return () => document.removeEventListener('change', onChange);
+  }, [control]);
+
   const choice: PlanSizeChoice = control ? control.size : ownSizeIndex;
   const sizeIndex = choice === 'custom' ? -1 : choice;
   const standard = sizes[sizeIndex] ?? sizes[0];
@@ -142,6 +165,7 @@ export default function PlanSheet({
   // shows how much bigger or smaller it is.
   const fitTo = getLargestDimensions(size ? [...sizes, size] : sizes);
   const wood = control?.wood;
+  const shownWood = wood ?? pageWood;
   const details = { front, lowerShelf };
   // "largo × ancho × alto" of a table, "ancho × largo × alto" of a bed (D-56).
   const names = measureNames({ shape, category });
@@ -157,170 +181,198 @@ export default function PlanSheet({
       ? 'plan-sheet plan-sheet-views'
       : 'plan-sheet';
 
+  // What the drawing shows; a change of it redraws, flashes and is said.
+  const drawn = size ? figures(size) : '';
+  const drawnKey = `${drawn}-${door}-${shownWood}`;
+  // Typing "Otra medida" changes the drawing from outside: it counts as a
+  // change too, but not the first paint (a draft restored with it).
+  const firstDrawn = useRef(drawnKey);
+  useEffect(() => {
+    if (drawnKey !== firstDrawn.current) setChanged(true);
+  }, [drawnKey]);
+  useEffect(() => {
+    if (!changed || !drawn) return;
+    const woodName = woods.find((option) => option.id === shownWood)?.name;
+    const text = `Dibujo actualizado: ${drawn} cm${
+      woodName ? `, en ${woodName.toLowerCase()}` : ''
+    }${door ? ', junto a una puerta' : ''}`;
+    // Typing changes it at every key: it is said once the customer stops.
+    const timer = setTimeout(() => setAnnouncement(text), 700);
+    return () => clearTimeout(timer);
+  }, [changed, drawn, door, shownWood, woods]);
+
   return (
     <div ref={root} class={sheetClass}>
-      <div class="plan-view plan-view-front">
-        {/* Two drawings: the plain one for narrow screens, the annotated
+      {/* The drawing stays at the top while its choices go by: the scope
+          of the sticky drawing on a phone ends with the title block, so it
+          never covers "Espacio que necesitas" (D-55). */}
+      <div class="plan-stick-scope">
+        <div class="plan-view plan-view-front">
+          {/* Two drawings: the plain one for narrow screens, the annotated
             one (chained dimensions and callouts) where it is readable.
             CSS shows one (plan.css, container query); the other is
             display: none, so screen readers find only one. */}
-        {size ? (
-          <div key={`${figures(size)}-${door}-${wood}`} class={redraw}>
-            <MeasurePlan
-              dimensions={size}
-              fitTo={fitTo}
-              shape={shape}
-              details={details}
-              door={door}
-              name={name}
-              wood={wood}
-              names={names}
-              class="plan-drawing-basic"
-            />
-            <MeasurePlan
-              dimensions={size}
-              fitTo={fitTo}
-              shape={shape}
-              details={details}
-              door={door}
-              name={name}
-              wood={wood}
-              names={names}
-              annotations
-              class="plan-drawing-full"
-            />
-            {control?.referenceNote && (
-              <p class="plan-reference-note">{control.referenceNote}</p>
-            )}
-          </div>
-        ) : (
-          <p class="plan-empty">
-            Escribe el ancho, el fondo y el alto, y aquí verás tu mueble
-            dibujado a escala.
-          </p>
-        )}
-      </div>
+          {size ? (
+            <div key={drawnKey} class={redraw}>
+              <MeasurePlan
+                dimensions={size}
+                fitTo={fitTo}
+                shape={shape}
+                details={details}
+                door={door}
+                name={name}
+                wood={wood}
+                names={names}
+                class="plan-drawing-basic"
+              />
+              <MeasurePlan
+                dimensions={size}
+                fitTo={fitTo}
+                shape={shape}
+                details={details}
+                door={door}
+                name={name}
+                wood={wood}
+                names={names}
+                annotations
+                class="plan-drawing-full"
+              />
+              {control?.referenceNote && (
+                <p class="plan-reference-note">{control.referenceNote}</p>
+              )}
+            </div>
+          ) : (
+            <p class="plan-empty">
+              Escribe el ancho, el fondo y el alto, y aquí verás tu mueble
+              dibujado a escala.
+            </p>
+          )}
+        </div>
 
-      <div class="plan-sheet-block">
-        <div class="plan-cell">
-          <span class="plan-key">Mueble</span>
-          <span class="plan-name">{name}</span>
-        </div>
-        <div class="plan-cell">
-          <span class="plan-key">Medidas en centímetros</span>
-          <span class="plan-measures font-figures">
-            {control?.referenceNote
-              ? 'Por definir'
-              : size
-                ? figures(size)
-                : '— × — × —'}
-          </span>
-          <span class="plan-hint">{axesText(names)}</span>
-        </div>
-        {control && woods.length > 0 && (
-          <fieldset class="plan-cell plan-choices">
-            <legend class="plan-key">Madera</legend>
-            {woods.map((option) => (
-              <label key={option.id} class="plan-choice">
-                <input
-                  type="radio"
-                  name={`madera-${slug}`}
-                  value={option.id}
-                  checked={option.id === control.wood}
-                  onChange={() => {
-                    control.onWoodChange(option.id);
-                    setChanged(true);
-                  }}
-                />
-                <span
-                  class="plan-wood-swatch plan-choice-swatch"
-                  style={option.background}
-                  aria-hidden="true"
-                />
-                <span class="plan-choice-label">{option.name}</span>
-              </label>
-            ))}
-            {control.woodDetail}
-          </fieldset>
-        )}
-        {!control && woods.length > 0 && (
-          <div class="plan-cell plan-woods">
-            <span class="plan-key">Madera</span>
-            <span class="plan-hint">
-              Elige una madera y mira cómo queda tu mueble.
+        <div class="plan-sheet-block">
+          <div class="plan-cell">
+            <span class="plan-key">Mueble</span>
+            <span class="plan-name">{name}</span>
+          </div>
+          <div class="plan-cell">
+            <span class="plan-key">Medidas en centímetros</span>
+            <span class="plan-measures font-figures">
+              {control?.referenceNote
+                ? 'Por definir'
+                : size
+                  ? figures(size)
+                  : '— × — × —'}
             </span>
-            <div class="plan-wood-list">
-              {woods.map((wood) => (
-                <label
-                  key={wood.id}
-                  for={`madera-${wood.id}`}
-                  class="plan-wood"
-                >
+            <span class="plan-hint">{axesText(names)}</span>
+          </div>
+          {control && woods.length > 0 && (
+            <fieldset class="plan-cell plan-choices">
+              <legend class="plan-key">Madera</legend>
+              {woods.map((option) => (
+                <label key={option.id} class="plan-choice">
+                  <input
+                    type="radio"
+                    name={`madera-${slug}`}
+                    value={option.id}
+                    checked={option.id === control.wood}
+                    onChange={() => {
+                      control.onWoodChange(option.id);
+                      setChanged(true);
+                    }}
+                  />
                   <span
-                    class="plan-wood-swatch"
-                    style={wood.background}
+                    class="plan-wood-swatch plan-choice-swatch"
+                    style={option.background}
                     aria-hidden="true"
                   />
-                  {wood.name}
+                  <span class="plan-choice-label">{option.name}</span>
                 </label>
               ))}
+              {control.woodDetail}
+            </fieldset>
+          )}
+          {!control && woods.length > 0 && (
+            <div class="plan-cell plan-woods">
+              <span class="plan-key">Madera</span>
+              <span class="plan-instruction">
+                Elige una madera y mira cómo queda tu mueble.
+              </span>
+              <div class="plan-wood-list">
+                {woods.map((wood) => (
+                  <label
+                    key={wood.id}
+                    for={`madera-${wood.id}`}
+                    class="plan-wood"
+                  >
+                    <span
+                      class="plan-wood-swatch"
+                      style={wood.background}
+                      aria-hidden="true"
+                    />
+                    {wood.name}
+                  </label>
+                ))}
+              </div>
             </div>
+          )}
+          {(sizes.length > 1 || control?.allowCustom) && (
+            <fieldset class="plan-cell plan-sizes">
+              <legend class="plan-key">Tamaño</legend>
+              {sizes.map((option, index) => (
+                <label key={option.label} class="plan-size">
+                  <input
+                    type="radio"
+                    name={`tamano-${slug}`}
+                    value={option.label}
+                    checked={index === sizeIndex}
+                    onChange={() => chooseSize(index)}
+                  />
+                  <span class="plan-size-label">{option.label}</span>
+                  <span class="plan-size-figures font-figures">
+                    {figures(option)}
+                  </span>
+                </label>
+              ))}
+              {control?.allowCustom && (
+                <label class="plan-size">
+                  <input
+                    type="radio"
+                    name={`tamano-${slug}`}
+                    value=""
+                    checked={choice === 'custom'}
+                    onChange={() => chooseSize('custom')}
+                  />
+                  <span class="plan-size-label">Otra medida</span>
+                  <span class="plan-hint">la escribes tú</span>
+                </label>
+              )}
+              {choice === 'custom' && control?.customFields}
+            </fieldset>
+          )}
+          <div class="plan-cell">
+            <label class="plan-switch">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={door}
+                onChange={(event) => {
+                  setDoor(event.currentTarget.checked);
+                  setChanged(true);
+                }}
+              />
+              <span>Comparar con una puerta</span>
+            </label>
           </div>
-        )}
-        {(sizes.length > 1 || control?.allowCustom) && (
-          <fieldset class="plan-cell plan-sizes">
-            <legend class="plan-key">Tamaño</legend>
-            {sizes.map((option, index) => (
-              <label key={option.label} class="plan-size">
-                <input
-                  type="radio"
-                  name={`tamano-${slug}`}
-                  value={option.label}
-                  checked={index === sizeIndex}
-                  onChange={() => chooseSize(index)}
-                />
-                <span class="plan-size-label">{option.label}</span>
-                <span class="plan-size-figures font-figures">
-                  {figures(option)}
-                </span>
-              </label>
-            ))}
-            {control?.allowCustom && (
-              <label class="plan-size">
-                <input
-                  type="radio"
-                  name={`tamano-${slug}`}
-                  value=""
-                  checked={choice === 'custom'}
-                  onChange={() => chooseSize('custom')}
-                />
-                <span class="plan-size-label">Otra medida</span>
-                <span class="plan-hint">la escribes tú</span>
-              </label>
-            )}
-            {choice === 'custom' && control?.customFields}
-          </fieldset>
-        )}
-        <div class="plan-cell">
-          <label class="plan-switch">
-            <input
-              type="checkbox"
-              role="switch"
-              checked={door}
-              onChange={(event) => {
-                setDoor(event.currentTarget.checked);
-                setChanged(true);
-              }}
-            />
-            <span>Comparar con una puerta</span>
-          </label>
+          <p class="plan-cell plan-note">
+            El frente se dibuja a escala real y el fondo a la mitad, como en los
+            planos de ebanistería. La línea punteada es el espacio total que
+            ocupa.
+          </p>
         </div>
-        <p class="plan-cell plan-note">
-          El frente se dibuja a escala real y el fondo a la mitad, como en los
-          planos de ebanistería. La línea punteada es el espacio total que
-          ocupa.
-        </p>
       </div>
+      <p class="sr-only" aria-live="polite">
+        {announcement}
+      </p>
 
       {spaceView && !control && (
         <SpaceNeeded

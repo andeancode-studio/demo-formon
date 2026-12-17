@@ -84,8 +84,30 @@
 }
 
 .plan-unit {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
+}
+
+/* The plain drawing of a phone is drawn at about 0.7 of its size on a 360 px
+   screen: larger figures there keep them near 15 px on screen and the "cm"
+   at 12 px or more (D-55). */
+.plan-drawing-basic .plan-figure {
+  font-size: 22px;
+}
+
+.plan-drawing-basic .plan-unit {
+  font-size: 18px;
+}
+
+/* The same for the floor plan in a narrow sheet. */
+@container (width < 30rem) {
+  .fit-svg .plan-figure {
+    font-size: 22px;
+  }
+
+  .fit-svg .plan-unit {
+    font-size: 18px;
+  }
 }
 
 .plan-scale-bar .plan-dark {
@@ -160,14 +182,23 @@
 }
 
 /* The drawing fades in when the visitor changes the size or the door
-   (DISENO.md §6: ≈ 250 ms; reduced motion turns it off globally). */
+   (DISENO.md §6: ≈ 250 ms), with a short flash of sawdust behind it, so a
+   change is noticed (D-55). Reduced motion turns both off globally. */
 .plan-redraw {
-  animation: plan-redraw 250ms ease-out;
+  animation:
+    plan-redraw 250ms ease-out,
+    plan-flash 600ms ease-out;
 }
 
 @keyframes plan-redraw {
   from {
     opacity: 0.25;
+  }
+}
+
+@keyframes plan-flash {
+  from {
+    background-color: var(--color-aserrin);
   }
 }
 
@@ -275,13 +306,15 @@
   border-bottom: 0;
 }
 
+/* The labels of the title block, at least 16 px (D-55): people of 50 and
+   60 could not read them at 13. */
 .plan-key {
   display: block;
   margin-bottom: 0.25rem;
   padding: 0;
   color: var(--color-grafito-suave);
-  font-size: 0.8125rem;
-  font-stretch: 80%;
+  font-size: 1rem;
+  font-stretch: 85%;
 }
 
 .plan-name {
@@ -312,13 +345,22 @@
   display: block;
   margin: 0;
   color: var(--color-grafito-suave);
-  font-size: 0.875rem;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+/* What to do with the sheet, said plainly: 17 px grafito (D-55). */
+.plan-instruction {
+  display: block;
+  margin: 0;
+  color: var(--color-grafito);
+  font-size: 1.0625rem;
   line-height: 1.45;
 }
 
 .plan-note {
   color: var(--color-grafito-suave);
-  font-size: 0.875rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 
@@ -463,6 +505,50 @@
 .plan-view {
   min-width: 0;
   padding: 1.5rem 0.875rem 0.75rem;
+}
+
+/* Desktop: the scope is not a box, the sheet's grid places its children. */
+.plan-stick-scope {
+  display: contents;
+}
+
+/* ── The drawing in sight on a phone (D-55) ──────────────────────────────────
+   Below 48rem the front view stays at the top of the screen while the
+   customer goes through the choices of its sheet, at most 38 % of the
+   screen high, and leaves with the title block (its scope). The page keeps
+   that height free at the top while a choice of the sheet has the focus,
+   so the focused field is never under the drawing (WCAG 2.4.11). */
+@media (width < 48rem) {
+  .plan-stick-scope {
+    --plan-stick-height: 38svh;
+    display: block;
+  }
+
+  .plan-stick-scope .plan-view-front {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    max-height: var(--plan-stick-height);
+    padding: 0.75rem 0.875rem 0.5rem;
+    border-bottom: 1.5px solid var(--color-grafito);
+    background: var(--color-papel);
+  }
+
+  .plan-stick-scope .plan-view-front .plan-svg {
+    max-height: calc(var(--plan-stick-height) - 1.25rem);
+  }
+
+  .plan-stick-scope .plan-view-front:has(.plan-reference-note) .plan-svg {
+    max-height: calc(var(--plan-stick-height) - 3.5rem);
+  }
+
+  .plan-stick-scope .plan-sheet-block {
+    border-top: 0;
+  }
+
+  html:has(.plan-stick-scope:focus-within) {
+    scroll-padding-top: calc(38svh + 1rem);
+  }
 }
 
 .plan-view-space {
