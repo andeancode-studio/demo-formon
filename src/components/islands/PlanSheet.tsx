@@ -140,6 +140,53 @@ export default function PlanSheet({
     if (doorSwitch) setDoor(doorSwitch.checked);
   }, [slug, sizes, control]);
 
+  // The keyboard of a phone (D-55, plan.css). What is visible of the page is
+  // the visual viewport: the keyboard takes the rest. The drawing becomes a
+  // strip of 30 % of it (160 px at most), follows its top (an iPhone pans
+  // the page under the keyboard), and stops staying on top below 360 px.
+  // The field being written, with its error, is kept in sight under it.
+  useEffect(() => {
+    const view = window.visualViewport;
+    const page = document.documentElement;
+    const measure = () => {
+      const height = view?.height ?? window.innerHeight;
+      page.style.setProperty(
+        '--plan-strip',
+        `${Math.round(Math.min(height * 0.3, 160))}px`,
+      );
+      page.style.setProperty(
+        '--plan-view-top',
+        `${Math.round(view?.offsetTop ?? 0)}px`,
+      );
+      page.toggleAttribute('data-plan-short', height < 360);
+    };
+    const keepFieldInSight = () => {
+      const field = document.activeElement?.closest(
+        '.plan-stick-scope .q-field',
+      );
+      if (field)
+        requestAnimationFrame(() => field.scrollIntoView({ block: 'nearest' }));
+    };
+    const onResize = () => {
+      measure();
+      keepFieldInSight();
+    };
+    measure();
+    view?.addEventListener('resize', onResize);
+    view?.addEventListener('scroll', measure);
+    window.addEventListener('resize', onResize);
+    document.addEventListener('focusin', keepFieldInSight);
+    return () => {
+      view?.removeEventListener('resize', onResize);
+      view?.removeEventListener('scroll', measure);
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('focusin', keepFieldInSight);
+      page.style.removeProperty('--plan-strip');
+      page.style.removeProperty('--plan-view-top');
+      page.removeAttribute('data-plan-short');
+    };
+  }, []);
+
   // The piece page's wood radios ("madera-<id>", WoodPicker).
   useEffect(() => {
     if (control) return;
@@ -243,8 +290,8 @@ export default function PlanSheet({
             </div>
           ) : (
             <p class="plan-empty">
-              Escribe el ancho, el fondo y el alto, y aquí verás tu mueble
-              dibujado a escala.
+              Escribe {names.widthCm.name}, {names.depthCm.name} y{' '}
+              {names.heightCm.name}, y aquí verás tu mueble dibujado a escala.
             </p>
           )}
         </div>

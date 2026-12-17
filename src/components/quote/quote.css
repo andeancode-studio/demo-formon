@@ -762,6 +762,13 @@ button.q-step-link:hover .q-step-label {
     font-size: 0.9375rem;
     font-weight: 400;
   }
+
+  /* The keyboard is open (D-55): the bar steps aside while a field is
+     being written, so it does not cover it; the keyboard's own key moves
+     on. Leaving the field ("Listo") brings it back. */
+  .q-main:has(:is(input[type='text'], textarea):focus) .q-nav-bar {
+    display: none;
+  }
 }
 
 /* "¿Ya mediste el lugar?": the folded space fields (D-52). */
