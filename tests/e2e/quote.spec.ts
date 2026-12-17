@@ -133,7 +133,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
       'Hola, Formón. Quiero cotizar este mueble de su página:',
     );
     expect(message).toContain(
-      'Tamaño: 6 puestos, 180 × 90 × 76 cm (ancho × fondo × alto)',
+      'Tamaño: 6 puestos, 180 × 90 × 76 cm (largo × ancho × alto)',
     );
     expect(message).toContain('Madera: Nogal cafetero');
     expect(message).toContain('Tono: Miel\nProtección: Laca mate');
@@ -213,8 +213,8 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
       '/cotizar?mueble=sofa-madera&espacio-ancho=320&espacio-fondo=400',
     );
     const space = page.getByRole('group', { name: /^Medidas de tu espacio/ });
-    await expect(space.getByLabel('Ancho')).toHaveValue('320');
-    await expect(space.getByLabel('Fondo')).toHaveValue('400');
+    await expect(space.getByLabel('Largo de la pared')).toHaveValue('320');
+    await expect(space.getByLabel('Espacio al frente')).toHaveValue('400');
     await next(page, 'Continuar con el acabado');
 
     await tone(page, /^Natural/).check();
@@ -228,7 +228,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     const message = await sentMessage(page);
     expect(message).toContain('Tela: Antifluido');
     expect(message).toContain(
-      'Espacio disponible: 320 × 400 cm (ancho × fondo)',
+      'Espacio disponible: 320 × 400 cm (largo de la pared × espacio al frente)',
     );
   });
 
@@ -300,8 +300,8 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
       page.getByRole('radio', { name: /^Otra medida/ }),
     ).toBeChecked();
     await expect(page.getByText('Entre 110 y 310')).toBeVisible();
-    await page.getByLabel('Ancho', { exact: true }).first().fill('340');
-    await page.getByLabel('Fondo', { exact: true }).first().fill('100');
+    await page.getByLabel('Largo', { exact: true }).fill('340');
+    await page.getByLabel('Ancho', { exact: true }).fill('100');
     await page.getByLabel('Alto', { exact: true }).fill('76');
 
     await expect(page.getByText('Para esa medida te sirve el')).toContainText(
@@ -309,16 +309,14 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     );
     await next(page, 'Continuar con el acabado');
     await expect(page.getByRole('alert')).toContainText(
-      'Escribe el ancho entre 110 y 310 cm. Para 340 cm te sirve el Comedor de tablón con bancas.',
+      'Escribe el largo entre 110 y 310 cm. Para 340 cm te sirve el Comedor de tablón con bancas.',
     );
     await page
       .getByRole('button', {
         name: 'Cotizar el Comedor de tablón con bancas con estas medidas',
       })
       .click();
-    await expect(page.getByLabel('Ancho', { exact: true }).first()).toHaveValue(
-      '340',
-    );
+    await expect(page.getByLabel('Largo', { exact: true })).toHaveValue('340');
     await next(page, 'Continuar con el acabado');
     await expect(stepTitle(page)).toHaveText('Acabado y cantidad');
   });
@@ -327,8 +325,8 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     page,
   }) => {
     await openQuote(page, '/cotizar?mueble=comedor-clasico&tamano=otra-medida');
-    await page.getByLabel('Ancho', { exact: true }).first().fill('180');
-    await page.getByLabel('Fondo', { exact: true }).first().fill('90');
+    await page.getByLabel('Largo', { exact: true }).fill('180');
+    await page.getByLabel('Ancho', { exact: true }).fill('90');
     await page.getByLabel('Alto', { exact: true }).fill('110');
     await next(page, 'Continuar con el acabado');
     await expect(page.getByRole('alert')).toContainText(
@@ -343,7 +341,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
       page.getByRole('radio', { name: /^Un proyecto a medida/ }),
     ).toBeChecked();
     await expect(page.getByLabel('Cuéntanos qué necesitas')).toHaveValue(
-      'Comedor clásico de 180 × 90 × 110 cm (ancho × fondo × alto).',
+      'Comedor clásico de 180 × 90 × 110 cm (largo × ancho × alto).',
     );
   });
 
@@ -351,8 +349,8 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     page,
   }) => {
     await openQuote(page, '/cotizar?mueble=comedor-clasico&tamano=otra-medida');
-    await page.getByLabel('Ancho', { exact: true }).first().fill('200');
-    await page.getByLabel('Fondo', { exact: true }).first().fill('95');
+    await page.getByLabel('Largo', { exact: true }).fill('200');
+    await page.getByLabel('Ancho', { exact: true }).fill('95');
     await page.getByLabel('Alto', { exact: true }).fill('76');
     await page
       .getByRole('checkbox', { name: 'Quiero que me asesoren con las medidas' })
@@ -363,7 +361,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await finishDelivery(page, 'Medellín', 'Laura');
 
     expect(await sentMessage(page)).toContain(
-      'Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)\nQuiero que me asesoren con las medidas.',
+      'Tamaño: a medida, 200 × 95 × 76 cm (largo × ancho × alto)\nQuiero que me asesoren con las medidas.',
     );
   });
 
@@ -382,7 +380,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     ).toBeVisible();
     await page
       .getByRole('group', { name: /^Medidas de tu espacio/ })
-      .getByLabel('Ancho')
+      .getByLabel('Largo del comedor')
       .fill('320');
 
     await next(page, 'Continuar con el acabado');
@@ -394,7 +392,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     expect(lines.slice(3, 6)).toEqual([
       'Tamaño: a medida, por definir',
       'Quiero que me asesoren con las medidas.',
-      'Espacio disponible: 320 cm de ancho',
+      'Espacio disponible: 320 cm de largo del comedor',
     ]);
   });
 
@@ -468,7 +466,7 @@ test.describe('recorrido del cotizador (D-52, D-53)', () => {
         name: '¿Ya mediste el lugar? Agrégalo (opcional)',
       })
       .click();
-    await expect(space.getByLabel('Ancho')).toBeFocused();
+    await expect(space.getByLabel('Largo de la pared')).toBeFocused();
   });
 
   test('"Cotizar" del encabezado se marca como la página actual', async ({

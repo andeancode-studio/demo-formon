@@ -8,6 +8,7 @@
  * drawing and its figures grow with the screen. Styles: plan.css.
  */
 import { describeDimensions, type Dimensions } from '../../domain/catalog';
+import type { MeasureNames } from '../../domain/measure-names';
 import type { ShapeDetails, ShapeId } from '../../domain/furniture-shape';
 import {
   PLAN_SHEET_CANVAS,
@@ -28,6 +29,8 @@ interface Props {
   name: string;
   /** Chained dimensions and callouts, for a wide drawing (v2.3). */
   annotations?: boolean;
+  /** The names of the measures in the description ("de largo", D-56). */
+  names?: MeasureNames;
   /**
    * Paints the piece with a wood: the SVG patterns of WoodPatterns.astro
    * ("madera-<id>-frente"…). The piece page paints it with CSS instead, so it
@@ -53,6 +56,7 @@ export function MeasurePlan({
   name,
   annotations = false,
   wood,
+  names,
   class: className,
 }: Props) {
   // The annotated drawing gets a taller sheet for its extra rows.
@@ -78,7 +82,7 @@ export function MeasurePlan({
   // Inline style beats the washes of plan.css; reference parts stay plain.
   const paint = (face: string, reference: boolean) =>
     wood && !reference ? { fill: `url(#madera-${wood}-${face})` } : undefined;
-  const label = `Plano de ${name}: ${describeDimensions(dimensions)}${
+  const label = `Plano de ${name}: ${describeDimensions(dimensions, names)}${
     door ? ', junto a una puerta de 2,10 m' : ''
   }.`;
 

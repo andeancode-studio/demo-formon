@@ -8,6 +8,7 @@
  */
 
 import type { FrontColumn, ShapeId } from './furniture-shape';
+import { measureNames, type MeasureNames } from './measure-names';
 
 // ── Limits shared with the content schema and the quote validation ──────────
 
@@ -578,8 +579,14 @@ export function seatingLabel(
   return `${rest} ${orBefore(last)} ${last} ${unit}`;
 }
 
-/** "180 cm de ancho, 90 de fondo y 76 de alto": accessible text of the plan. */
-export function describeDimensions(dimensions: Dimensions): string {
+/**
+ * "180 cm de largo, 90 de ancho y 76 de alto": accessible text of the plan,
+ * with the names of the piece's measures (D-56).
+ */
+export function describeDimensions(
+  dimensions: Dimensions,
+  names: MeasureNames = measureNames(),
+): string {
   const { widthCm, depthCm, heightCm } = dimensions;
-  return `${widthCm} cm de ancho, ${depthCm} de fondo y ${heightCm} de alto`;
+  return `${widthCm} cm de ${names.widthCm.short}, ${depthCm} de ${names.depthCm.short} y ${heightCm} de ${names.heightCm.short}`;
 }

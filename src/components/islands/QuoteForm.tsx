@@ -40,6 +40,13 @@ import {
   type CustomSizeRange,
   type MeasureRange,
 } from '../../domain/custom-size';
+import { lengthNotice, parseLengthCm } from '../../domain/length-input';
+import {
+  measureNames,
+  spaceNames,
+  type MeasureNames,
+  type SpaceNames,
+} from '../../domain/measure-names';
 import { formatPriceFrom } from '../../domain/money';
 import {
   suggestOtherPiece,
@@ -170,6 +177,9 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   const [draft, setDraft] = useState<QuoteDraft>(EMPTY_DRAFT);
   const [step, setStep] = useState<QuoteStep>(1);
   const [errors, setErrors] = useState<QuoteErrors>({});
+  // Errors of a measure, shown when the customer leaves it (D-56); unlike
+  // `errors`, they do not open the list at the top of the step (D-46).
+  const [blurErrors, setBlurErrors] = useState<QuoteErrors>({});
   const [ready, setReady] = useState(false);
   // "Cambiamos a laca mate…", after the aged white replaced oil (D-51).
   const [toLacquer, setToLacquer] = useState(false);
@@ -181,6 +191,10 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   const focusAfterRender = useRef<'heading' | 'summary' | null>(null);
   // Position in the history entries this page added (0 = the first).
   const historyIndex = useRef(0);
+  // A finger or the mouse is down, and how many times the step changed:
+  // see `checkOnLeave`.
+  const pressing = useRef(false);
+  const stepChanges = useRef(0);
 
   // Start from the saved draft and what the URL brings (D-45).
   useEffect(() => {
@@ -199,11 +213,26 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
       historyIndex.current = state.index;
       setStep(state.quoteStep);
       setErrors({});
+      setBlurErrors({});
       focusAfterRender.current = 'heading';
     };
     addEventListener('popstate', onPopState);
-    return () => removeEventListener('popstate', onPopState);
+    const press = () => (pressing.current = true);
+    const release = () => (pressing.current = false);
+    addEventListener('pointerdown', press, true);
+    addEventListener('pointerup', release, true);
+    addEventListener('pointercancel', release, true);
+    return () => {
+      removeEventListener('popstate', onPopState);
+      removeEventListener('pointerdown', press, true);
+      removeEventListener('pointerup', release, true);
+      removeEventListener('pointercancel', release, true);
+    };
   }, [pieces]);
+
+  useEffect(() => {
+    stepChanges.current += 1;
+  }, [step]);
 
   useEffect(() => {
     if (ready) writeStorage(serializeSavedQuote({ draft, step }));
@@ -242,11 +271,12 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   const update = (changes: Partial<QuoteDraft>) => {
     setDraft((current) => ({ ...current, ...changes }));
     // A field that changes loses its error; the others keep theirs.
-    setErrors((current) =>
+    const keepOthers = (current: QuoteErrors) =>
       Object.fromEntries(
         Object.entries(current).filter(([field]) => !(field in changes)),
-      ),
-    );
+      );
+    setErrors(keepOthers);
+    setBlurErrors(keepOthers);
   };
 
   const goTo = (next: QuoteStep) => {
@@ -254,6 +284,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
     history.pushState({ quoteStep: next, index: historyIndex.current }, '');
     setStep(next);
     setErrors({});
+    setBlurErrors({});
     focusAfterRender.current = 'heading';
   };
 
@@ -269,6 +300,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
     history.replaceState({ quoteStep: previous, index: 0 }, '');
     setStep(previous);
     setErrors({});
+    setBlurErrors({});
     focusAfterRender.current = 'heading';
   };
 
@@ -299,11 +331,39 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   const message = result.ok ? buildQuoteMessage(result.quote, { siteUrl }) : '';
   const whatsappUrl = buildWhatsAppUrl(message);
 
+  // Leaving a measure checks it, if it has something (D-56): an empty one
+  // only says "Escribe…" when the customer taps "Siguiente" (D-46).
+  // The field is left by tapping something else, often "Continuar": an
+  // error appearing at that moment would push the button away before the
+  // finger is lifted, and the tap would be lost. So it waits until the
+  // pointer is up (the click has happened), and is dropped if that click
+  // moved to another step.
+  const checkOnLeave = (field: QuoteField) => {
+    const typed = draft[field].trim() !== '';
+    const message = typed && !result.ok ? result.errors[field] : undefined;
+    const onStep = stepChanges.current;
+    const show = () => {
+      if (stepChanges.current !== onStep) return;
+      setBlurErrors((current) => {
+        const others = Object.fromEntries(
+          Object.entries(current).filter(([key]) => key !== field),
+        );
+        return message ? { ...others, [field]: message } : others;
+      });
+    };
+    if (!pressing.current) show();
+    else
+      addEventListener('pointerup', () => setTimeout(show), {
+        once: true,
+      });
+  };
+
   const fieldProps = (field: QuoteField) => ({
-    error: errors[field],
+    error: errors[field] ?? blurErrors[field],
     field,
     value: draft[field],
     onInput: (value: string) => update({ [field]: value }),
+    onBlur: () => checkOnLeave(field),
   });
 
   return (
@@ -398,6 +458,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                     <div class="q-custom-size">
                       <DimensionFields
                         fieldProps={fieldProps}
+                        names={measureNames(piece)}
                         range={range}
                         optional={draft.measureAdvice}
                       />
@@ -417,8 +478,9 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                       {draft.measureAdvice && (
                         <SpaceFields
                           fieldProps={fieldProps}
+                          names={spaceNames(piece)}
                           folded={false}
-                          hint="Si nos das el ancho y el fondo del lugar, te recomendamos la medida exacta. También puedes mandarnos una foto del espacio por WhatsApp."
+                          hint="Si nos das las medidas del lugar, te recomendamos la medida exacta. También puedes mandarnos una foto del espacio por WhatsApp."
                         />
                       )}
                       <SizeWayOut
@@ -449,7 +511,10 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
               <FieldError field="wood" message={errors.wood} />
               {/* With help, the space is next to the box (D-50). */}
               {!(draft.sizeKind === 'custom' && draft.measureAdvice) && (
-                <SpaceFields fieldProps={fieldProps} />
+                <SpaceFields
+                  fieldProps={fieldProps}
+                  names={spaceNames(piece)}
+                />
               )}
             </>
           )}
@@ -487,9 +552,12 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                 <p class="q-hint">
                   Si ya las tienes. Si no, el taller te ayuda a tomarlas.
                 </p>
-                <DimensionFields fieldProps={fieldProps} />
+                <DimensionFields
+                  fieldProps={fieldProps}
+                  names={measureNames()}
+                />
               </fieldset>
-              <SpaceFields fieldProps={fieldProps} />
+              <SpaceFields fieldProps={fieldProps} names={spaceNames()} />
             </>
           )}
 
@@ -900,13 +968,9 @@ interface TextFieldProps {
   hint?: string;
   optional?: boolean;
   multiline?: boolean;
-  /** "cm" inside the field, with condensed figures. */
-  unit?: string;
   autoComplete?: string;
   /** Off for proper names: the spell checker underlines them. */
   spellCheck?: boolean;
-  /** The error goes under a row of fields (DimensionFields), not here. */
-  errorOutside?: boolean;
 }
 
 function TextField({
@@ -918,10 +982,8 @@ function TextField({
   hint,
   optional = false,
   multiline = false,
-  unit,
   autoComplete,
   spellCheck,
-  errorOutside = false,
 }: TextFieldProps) {
   const id = fieldId(field);
   const hintId = `${id}-ayuda`;
@@ -940,7 +1002,7 @@ function TextField({
       onInput((event.currentTarget as HTMLInputElement).value),
   };
   return (
-    <div class={unit ? 'q-field q-field-measure' : 'q-field'}>
+    <div class="q-field">
       <label htmlFor={id} class="q-label">
         {label}
         {optional && <span class="q-optional"> (opcional)</span>}
@@ -952,18 +1014,6 @@ function TextField({
       )}
       {multiline ? (
         <textarea {...common} rows={4} class={`${common.class} q-textarea`} />
-      ) : unit ? (
-        <span class="q-input-unit">
-          <input
-            {...common}
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-          />
-          <span class="q-unit" aria-hidden="true">
-            {unit}
-          </span>
-        </span>
       ) : (
         <input
           {...common}
@@ -972,7 +1022,7 @@ function TextField({
           spellcheck={spellCheck}
         />
       )}
-      {!errorOutside && <FieldError field={field} message={error} />}
+      <FieldError field={field} message={error} />
     </div>
   );
 }
@@ -982,50 +1032,159 @@ type FieldPropsOf = (field: QuoteField) => {
   field: QuoteField;
   value: string;
   onInput: (value: string) => void;
+  onBlur: () => void;
 };
 
-/** Width, depth and height in centimeters, with the piece's range (D-49). */
+type MeasureField =
+  'widthCm' | 'depthCm' | 'heightCm' | 'spaceWidthCm' | 'spaceDepthCm';
+
+interface LengthFieldProps {
+  field: MeasureField;
+  label: string;
+  /** Under the label: what the name means and the range. */
+  hint?: string;
+  value: string;
+  error: string | undefined;
+  onInput: (value: string) => void;
+  onBlur: () => void;
+  optional?: boolean;
+  /** The measure the phone's "Siguiente" key goes to; none on the last. */
+  next?: MeasureField;
+}
+
+/**
+ * A measure in meters or centimeters (D-56): the keyboard with a comma and
+ * a point, checked when the customer leaves it, and "Entendimos 2,5 m =
+ * 250 cm" under it. On the phone the key says "Siguiente" and moves to the
+ * next measure; on the last one it says "Listo" and only closes the
+ * keyboard, so the bar with "Siguiente" comes back: Enter never moves to the
+ * next step, as many people tap it just to close the keyboard (D-55).
+ */
+function LengthField({
+  field,
+  label,
+  hint,
+  value,
+  error,
+  onInput,
+  onBlur,
+  optional = false,
+  next,
+}: LengthFieldProps) {
+  const [editing, setEditing] = useState(false);
+  const id = fieldId(field);
+  const hintId = `${id}-ayuda`;
+  const noticeId = `${id}-aviso`;
+  // Said once the customer leaves the field, not at every key.
+  const notice = editing || error ? null : lengthNotice(parseLengthCm(value));
+  const describedBy =
+    [hint ? hintId : '', error ? errorId(field) : '', notice ? noticeId : '']
+      .filter(Boolean)
+      .join(' ') || undefined;
+  return (
+    <div class="q-field q-field-measure">
+      <label htmlFor={id} class="q-label">
+        {label}
+        {optional && <span class="q-optional"> (opcional)</span>}
+      </label>
+      {hint && (
+        <p class="q-hint" id={hintId}>
+          {hint}
+        </p>
+      )}
+      <input
+        id={id}
+        name={field}
+        type="text"
+        inputMode="decimal"
+        enterKeyHint={next ? 'next' : 'done'}
+        autoComplete="off"
+        value={value}
+        class={
+          error
+            ? 'q-input q-input-length q-input-invalid'
+            : 'q-input q-input-length'
+        }
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        data-measure={field}
+        onInput={(event) => onInput(event.currentTarget.value)}
+        onFocus={() => setEditing(true)}
+        onBlur={() => {
+          setEditing(false);
+          onBlur();
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter') return;
+          event.preventDefault();
+          if (next) document.getElementById(fieldId(next))?.focus();
+          else event.currentTarget.blur();
+        }}
+      />
+      <div aria-live="polite">
+        <FieldError field={field} message={error} />
+        {notice && (
+          <p class="q-notice" id={noticeId}>
+            {notice}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const METERS_OR_CENTIMETERS =
+  'Escríbelas en metros (2,5) o en centímetros (250).';
+
+/**
+ * The three measures of the piece, named as the customer reads them (D-56:
+ * "Largo (de punta a punta)" of a table), with the piece's range (D-49).
+ * One under the other, each with its error and its notice right below.
+ */
 function DimensionFields({
   fieldProps,
+  names,
   range,
   optional = false,
 }: {
   fieldProps: FieldPropsOf;
+  names: MeasureNames;
   range?: CustomSizeRange;
   /** With help with the measures, each one may stay empty (D-50). */
   optional?: boolean;
 }) {
-  const between = (measure: MeasureRange | undefined) =>
-    measure && `Entre ${measure.min} y ${measure.max}`;
   const fields = [
-    { field: 'widthCm', label: 'Ancho', range: range?.widthCm },
-    { field: 'depthCm', label: 'Fondo', range: range?.depthCm },
-    { field: 'heightCm', label: 'Alto', range: range?.heightCm },
+    { field: 'widthCm', next: 'depthCm' },
+    { field: 'depthCm', next: 'heightCm' },
+    { field: 'heightCm', next: undefined },
   ] as const;
-  // Three narrow columns: their errors go below, across the whole row.
+  const hint = (field: keyof MeasureNames) => {
+    const measure: MeasureRange | undefined = range?.[field];
+    const help = names[field].help;
+    return (
+      [
+        help && capitalize(help),
+        measure && `Entre ${measure.min} y ${measure.max} cm`,
+      ]
+        .filter(Boolean)
+        .join('. ') || undefined
+    );
+  };
   return (
-    <>
-      <div class="q-dims">
-        {fields.map(({ field, label, range: measure }) => (
-          <TextField
-            key={field}
-            {...fieldProps(field)}
-            label={label}
-            unit="cm"
-            hint={between(measure)}
-            optional={optional}
-            errorOutside
-          />
-        ))}
-      </div>
-      {fields.map(({ field }) => (
-        <FieldError
+    <div class="q-dims">
+      <p class="q-hint q-dims-intro">{METERS_OR_CENTIMETERS}</p>
+      {fields.map(({ field, next }) => (
+        <LengthField
           key={field}
+          {...fieldProps(field)}
           field={field}
-          message={fieldProps(field).error}
+          label={names[field].label}
+          hint={hint(field)}
+          optional={optional}
+          next={next}
         />
       ))}
-    </>
+    </div>
   );
 }
 
@@ -1159,10 +1318,13 @@ function ZoomIcon() {
  */
 function SpaceFields({
   fieldProps,
+  names,
   folded = true,
   hint = 'Si ya mediste la pared o el rincón donde va el mueble, el taller lo tiene en cuenta.',
 }: {
   fieldProps: FieldPropsOf;
+  /** "Largo de la pared" or "Largo del comedor" (D-56). */
+  names: SpaceNames;
   folded?: boolean;
   hint?: string;
 }) {
@@ -1198,9 +1360,20 @@ function SpaceFields({
         Medidas de tu espacio <span class="q-optional">(opcional)</span>
       </legend>
       <p class="q-hint">{hint}</p>
-      <div class="q-dims q-dims-two">
-        <TextField {...fieldProps('spaceWidthCm')} label="Ancho" unit="cm" />
-        <TextField {...fieldProps('spaceDepthCm')} label="Fondo" unit="cm" />
+      <div class="q-dims">
+        <p class="q-hint q-dims-intro">{METERS_OR_CENTIMETERS}</p>
+        <LengthField
+          {...fieldProps('spaceWidthCm')}
+          field="spaceWidthCm"
+          label={names.widthCm.label}
+          next="spaceDepthCm"
+        />
+        <LengthField
+          {...fieldProps('spaceDepthCm')}
+          field="spaceDepthCm"
+          label={names.depthCm.label}
+          hint={names.depthCm.help}
+        />
       </div>
     </fieldset>
   );

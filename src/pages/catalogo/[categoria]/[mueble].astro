@@ -34,6 +34,7 @@ import {
   getWood,
   getFurniturePath,
 } from '../../../domain/catalog';
+import { axesText, measureNames } from '../../../domain/measure-names';
 import { buildQuoteHref } from '../../../domain/quote-url';
 import { SHOP } from '../../../domain/shop';
 import {
@@ -164,7 +165,10 @@ const productJsonLd = serializeJsonLd(
       </div>
 
       <div class="mt-6">
-        <p class="key">Medidas</p>
+        <p class="key">
+          Medidas{' '}
+          <span class="axes">({axesText(measureNames(furniture))})</span>
+        </p>
         <ul class="sizes">
           {furniture.sizes.map((size) => (
             <li>

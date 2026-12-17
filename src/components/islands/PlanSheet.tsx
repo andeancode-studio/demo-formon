@@ -28,6 +28,13 @@ import {
   getClearance,
   getRequiredSpace,
 } from '../../domain/space-fit';
+import { formatMeters } from '../../domain/length-input';
+import {
+  axesText,
+  measureNames,
+  spaceNames,
+  type SpaceNames,
+} from '../../domain/measure-names';
 import { FitPlan } from '../plan/FitPlan';
 import { MeasurePlan } from '../plan/MeasurePlan';
 import '../plan/plan.css';
@@ -136,6 +143,8 @@ export default function PlanSheet({
   const fitTo = getLargestDimensions(size ? [...sizes, size] : sizes);
   const wood = control?.wood;
   const details = { front, lowerShelf };
+  // "largo × ancho × alto" of a table, "ancho × largo × alto" of a bed (D-56).
+  const names = measureNames({ shape, category });
   const redraw = changed ? 'plan-redraw' : undefined;
   const chooseSize = (next: PlanSizeChoice) => {
     if (control) control.onSizeChange(next);
@@ -165,6 +174,7 @@ export default function PlanSheet({
               door={door}
               name={name}
               wood={wood}
+              names={names}
               class="plan-drawing-basic"
             />
             <MeasurePlan
@@ -175,6 +185,7 @@ export default function PlanSheet({
               door={door}
               name={name}
               wood={wood}
+              names={names}
               annotations
               class="plan-drawing-full"
             />
@@ -204,7 +215,7 @@ export default function PlanSheet({
                 ? figures(size)
                 : '— × — × —'}
           </span>
-          <span class="plan-hint">ancho × fondo × alto</span>
+          <span class="plan-hint">{axesText(names)}</span>
         </div>
         {control && woods.length > 0 && (
           <fieldset class="plan-cell plan-choices">
@@ -320,6 +331,7 @@ export default function PlanSheet({
           category={category}
           details={details}
           size={standard}
+          names={spaceNames({ shape, category })}
         />
       )}
     </div>
@@ -338,6 +350,8 @@ interface SpaceNeededProps {
     lowerShelf?: boolean;
   };
   size: Size;
+  /** "largo × ancho del comedor" or "largo de la pared × espacio al frente". */
+  names: SpaceNames;
 }
 
 /** The piece seen from above with the free space it needs around it. */
@@ -348,6 +362,7 @@ function SpaceNeeded({
   category,
   details,
   size,
+  names,
 }: SpaceNeededProps) {
   const clearance = getClearance({ shape, category, front: details.front });
   const required = getRequiredSpace(size, clearance);
@@ -363,7 +378,8 @@ function SpaceNeeded({
         <span class="space-figures font-figures">
           {required.widthCm} × {required.depthCm} cm
         </span>{' '}
-        (ancho × fondo), {around}.
+        ({formatMeters(required.widthCm)} × {formatMeters(required.depthCm)} m;{' '}
+        {names.axes}), {around}.
       </p>
       <div class={className}>
         <FitPlan

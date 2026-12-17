@@ -41,6 +41,7 @@ import {
   seatingLabel,
   type WoodId,
 } from './catalog';
+import { measureNames } from './measure-names';
 
 describe('fixed lists', () => {
   it('keep the order of their id tuples (CONTENIDO.md)', () => {
@@ -237,6 +238,12 @@ describe('dimensions', () => {
     expect(describeDimensions(sixSeats)).toBe(
       '180 cm de ancho, 90 de fondo y 76 de alto',
     );
+    expect(
+      describeDimensions(
+        sixSeats,
+        measureNames({ shape: 'table', category: 'comedores' }),
+      ),
+    ).toBe('180 cm de largo, 90 de ancho y 76 de alto');
   });
 
   it('getLargestDimensions takes the maximum of each measure on its own', () => {
