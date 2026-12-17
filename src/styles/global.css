@@ -83,6 +83,16 @@
     line-height: var(--text-body--line-height);
     font-kerning: normal;
     -webkit-font-smoothing: antialiased;
+    /* With the text at 200 % (D-55) a long word can be wider than a phone
+       ("construcción" in a heading, a tone name in a narrow cell): it breaks
+       instead of pushing the page sideways. Words that fit never break. */
+    overflow-wrap: anywhere;
+  }
+
+  /* In the big headings, the break takes a hyphen where Spanish allows. */
+  h1,
+  h2 {
+    hyphens: auto;
   }
 
   @media (width >= 48rem) {

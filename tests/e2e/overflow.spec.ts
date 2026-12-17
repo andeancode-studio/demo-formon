@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * No page may be wider than a 360 px phone, along its whole length. Pages
- * come from the sitemap of the build, so a new page is checked by itself.
- * Also with the text at 130 %, as on a phone with a larger font size: that
- * is how the measure plan went past the edge of the screen.
+ * No page may be wider than a phone, along its whole length. Pages come
+ * from the sitemap of the build, so a new page is checked by itself. Also
+ * with larger text, as on a phone with a larger font size: that is how the
+ * measure plan (130 %) and the header menu (200 %) went past the edge.
  */
 async function sitemapPaths(page: Page): Promise<string[]> {
   const index = await (await page.request.get('/sitemap-index.xml')).text();
@@ -38,24 +38,45 @@ async function overflowAlongThePage(page: Page): Promise<number> {
   });
 }
 
-test.describe('sin scroll horizontal a 360 px', () => {
-  test.use({ viewport: { width: 360, height: 800 } });
+/**
+ * The phone's text size, set before the first layout as a phone does:
+ * changing it after load leaves Chromium with a stale width until something
+ * else reflows. The script may run before <html> exists, so it waits for it.
+ */
+function setTextSize(size: string): void {
+  const apply = () => {
+    if (!document.documentElement) return false;
+    document.documentElement.style.fontSize = size;
+    return true;
+  };
+  if (apply()) return;
+  new MutationObserver((_, observer) => {
+    if (apply()) observer.disconnect();
+  }).observe(document, { childList: true });
+}
 
-  // The viewport is fixed here, so one browser profile is enough.
+// 130 %: a phone with a larger font. 200 %: the largest one, which many
+// older people use (WCAG 1.4.4); there the header menu wrapped off the
+// screen (D-55).
+const CASES = [
+  { width: 360, textSize: '100%' },
+  { width: 360, textSize: '130%' },
+  { width: 390, textSize: '200%' },
+] as const;
+
+test.describe('sin scroll horizontal en el celular', () => {
+  // The viewport is set here, so one browser profile is enough.
   test.skip(({ isMobile }) => isMobile, 'Basta con un perfil');
 
-  for (const textSize of ['100%', '130%']) {
-    test(`ninguna página del sitemap, con el texto al ${textSize}`, async ({
+  for (const { width, textSize } of CASES) {
+    test(`ninguna página del sitemap a ${width} px, con el texto al ${textSize}`, async ({
       page,
     }) => {
       // It walks the whole sitemap: alone it takes ~20 s, more next to the
       // other tests, so 30 s is too tight.
       test.setTimeout(90_000);
-      // Set before the first layout, as a phone does: changing it after load
-      // leaves Chromium with a stale width until something else reflows.
-      await page.addInitScript((size) => {
-        document.documentElement.style.fontSize = size;
-      }, textSize);
+      await page.setViewportSize({ width, height: 800 });
+      await page.addInitScript(setTextSize, textSize);
       const paths = await sitemapPaths(page);
       expect(paths.length).toBeGreaterThan(10);
       const wide: string[] = [];

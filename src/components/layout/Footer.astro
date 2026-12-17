@@ -26,10 +26,10 @@ const links = [
 ---
 
 <footer class="bg-nogal px-page pt-16 pb-28 text-aserrin md:pt-24">
-  <div class="grid items-end gap-10 lg:grid-cols-[1fr_minmax(0,37.5rem)] lg:gap-16">
+  <div class="grid grid-cols-[minmax(0,1fr)] items-end gap-10 lg:grid-cols-[1fr_minmax(0,37.5rem)] lg:gap-16">
     <div>
-      <a href="/" class="inline-block" aria-label="Formón, inicio">
-        <Logo tone="light" class="w-55 md:w-70" />
+      <a href="/" class="inline-block max-w-full" aria-label="Formón, inicio">
+        <Logo tone="light" class="w-55 max-w-full md:w-70" />
       </a>
       <nav aria-label="Pie de página" class="mt-8">
         <ul class="m-0 flex list-none flex-col p-0">
@@ -108,11 +108,27 @@ const links = [
     outline-color: #fff;
   }
 
-  /* The title block: a thick outer frame, thin inner lines. */
+  /* The title block: a thick outer frame, thin inner lines. On the phone a
+     wrapping row: with the text at 200 % the name no longer fits next to
+     the year and goes under it, instead of past the screen (D-55). */
   .cajetin {
-    display: grid;
-    grid-template-columns: 6rem 1fr;
+    display: flex;
+    flex-wrap: wrap;
     border: 2px solid var(--color-aserrin);
+  }
+
+  .cajetin > * {
+    flex: 1 1 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cajetin > .since {
+    flex: 0 0 6rem;
+  }
+
+  .cajetin > .name {
+    flex: 1 1 10rem;
   }
 
   .cajetin > * {
@@ -172,6 +188,7 @@ const links = [
 
   @media (width >= 48rem) {
     .cajetin {
+      display: grid;
       grid-template-columns: 7.5rem 1fr 1fr;
     }
 
