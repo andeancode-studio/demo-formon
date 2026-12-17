@@ -520,11 +520,21 @@ test.describe('cotizador en el celular (D-52)', () => {
       if (!barBox || !fieldBox) throw new Error('missing elements');
       expect(fieldBox.y + fieldBox.height).toBeLessThanOrEqual(barBox.y);
     };
-    // Focused from the top of the page, as Tab does (WCAG 2.4.11)…
+    // While the keyboard is open the bar steps aside (D-55): the keyboard
+    // takes the bottom of the screen, here as a shorter viewport…
     await page.evaluate(() => window.scrollTo(0, 0));
     await field.focus();
-    await clearOfBar();
-    // …and at the end of the page.
+    await expect(bar).toBeVisible();
+    const screen = page.viewportSize();
+    if (!screen) throw new Error('no viewport');
+    await page.setViewportSize({ width: screen.width, height: 470 });
+    await expect(bar).toBeHidden();
+    await expect(field).toBeInViewport();
+    // …and comes back when the keyboard closes, never over the field, even
+    // at the end of the page (WCAG 2.4.11).
+    await page.setViewportSize(screen);
+    await field.blur();
+    await expect(bar).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await clearOfBar();
   });

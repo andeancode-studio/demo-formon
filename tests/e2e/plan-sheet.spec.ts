@@ -1,0 +1,172 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * The plan sheet on a phone (D-55) and the measures in meters (D-56): the
+ * drawing stays in sight while its choices go by, the keyboard turns it
+ * into a strip, Enter moves to the next measure and never to the next step,
+ * and the dimension being written is marked.
+ */
+
+/** "Otra medida" of the classic dining table, in step 2 of the quote. */
+async function openOtherSize(page: Page) {
+  await page.goto('/cotizar?mueble=comedor-clasico&tamano=otra-medida');
+  await expect(page.locator('astro-island').first()).not.toHaveAttribute('ssr');
+  await expect(page.locator('.q-title')).toHaveText('Madera y tamaño');
+}
+
+/** The piece page, with its plan sheet awake (client:visible). */
+async function openPiece(page: Page, slug: string) {
+  await page.goto(`/catalogo/comedores/${slug}`);
+  await page.locator('#plano').scrollIntoViewIfNeeded();
+  await expect(page.locator('#plano astro-island')).not.toHaveAttribute('ssr');
+}
+
+const length = (page: Page) => page.getByLabel('Largo', { exact: true });
+const width = (page: Page) => page.getByLabel('Ancho', { exact: true });
+const height = (page: Page) => page.getByLabel('Alto', { exact: true });
+// The basic and the full drawing are both there; one is shown.
+const drawing = (page: Page) =>
+  page.locator('.plan-view-front .plan-svg:visible');
+
+/**
+ * The keyboard opens: the visible height drops to `height` (as when the
+ * keyboard covers the bottom of the screen). Returns how to close it.
+ */
+async function openKeyboard(page: Page, height: number) {
+  const screen = page.viewportSize();
+  if (!screen) throw new Error('no viewport');
+  await page.setViewportSize({ width: screen.width, height });
+  return () => page.setViewportSize(screen);
+}
+
+test.describe('la lámina y las medidas (D-55, D-56)', () => {
+  test('anuncia el dibujo nuevo al cambiar el tamaño o la puerta (U8)', async ({
+    page,
+  }) => {
+    await openPiece(page, 'comedor-clasico');
+    const sheet = page.locator('#plano');
+    await sheet.getByRole('radio', { name: /8 puestos/ }).check();
+    const live = sheet.locator('p[aria-live="polite"]');
+    await expect(live).toContainText('Dibujo actualizado: 220 × 100 × 76 cm');
+    await sheet.getByLabel('Comparar con una puerta').check();
+    await expect(live).toContainText('junto a una puerta');
+  });
+
+  test('acepta metros y dice cómo los entendió', async ({ page }) => {
+    await openOtherSize(page);
+    await length(page).fill('2,2');
+    await length(page).blur();
+    await expect(page.getByText('Entendimos 2,2 m = 220 cm')).toBeVisible();
+    // Centimeters need no notice.
+    await width(page).fill('100');
+    await width(page).blur();
+    await expect(page.getByText(/Entendimos .* = 100 cm/)).toHaveCount(0);
+  });
+
+  test('revisa la medida al salir del campo, sin abrir el resumen', async ({
+    page,
+  }) => {
+    await openOtherSize(page);
+    await length(page).fill('dos');
+    await length(page).blur();
+    await expect(
+      page.getByText(
+        'Escribe el largo con números: en metros (2,5) o en centímetros (250).',
+      ),
+    ).toBeVisible();
+    await expect(length(page)).toHaveAttribute('aria-invalid', 'true');
+    // The summary of errors only opens with "Siguiente" / "Continuar".
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+
+  test('Enter pasa a la medida siguiente y en la última solo cierra el teclado', async ({
+    page,
+  }) => {
+    await openOtherSize(page);
+    await length(page).fill('220');
+    await length(page).press('Enter');
+    await expect(width(page)).toBeFocused();
+    await width(page).fill('100');
+    await width(page).press('Enter');
+    await expect(height(page)).toBeFocused();
+    await expect(height(page)).toHaveAttribute('enterkeyhint', 'done');
+    await height(page).fill('76');
+    await height(page).press('Enter');
+    await expect(height(page)).not.toBeFocused();
+    // Still in the same step: Enter never moves on.
+    await expect(page.locator('.q-title')).toHaveText('Madera y tamaño');
+    await expect(height(page)).toHaveValue('76');
+  });
+
+  test('marca la cota de la medida que se escribe', async ({ page }) => {
+    await openOtherSize(page);
+    await length(page).fill('220');
+    await width(page).fill('100');
+    await height(page).fill('76');
+    const marked = drawing(page).locator('.plan-dimension-marked');
+    await width(page).focus();
+    await expect(marked).toHaveCount(1);
+    await expect(marked.locator('.plan-dim-mark')).toHaveCount(1);
+    await expect(marked).toContainText('100');
+    await width(page).blur();
+    await expect(marked).toHaveCount(0);
+  });
+});
+
+test.describe('la lámina en el celular (D-55)', () => {
+  test.skip(({ isMobile }) => !isMobile, 'Solo celular');
+
+  test('el dibujo sigue a la vista al elegir un tamaño abajo', async ({
+    page,
+  }) => {
+    await openPiece(page, 'comedor-clasico');
+    const option = page.locator('#plano').getByRole('radio', {
+      name: /8 puestos/,
+    });
+    await option.scrollIntoViewIfNeeded();
+    await option.check();
+    await expect(drawing(page)).toBeInViewport({ ratio: 1 });
+    // At most 38 % of the screen.
+    const box = await page.locator('.plan-view-front').boundingBox();
+    const screen = page.viewportSize();
+    if (!box || !screen) throw new Error('missing elements');
+    expect(box.height).toBeLessThanOrEqual(screen.height * 0.38 + 1);
+  });
+
+  test('con el teclado, el dibujo es una franja y la barra se aparta', async ({
+    page,
+  }) => {
+    await openOtherSize(page);
+    const bar = page.locator('.q-nav-bar');
+    await length(page).focus();
+    const closeKeyboard = await openKeyboard(page, 470);
+    await expect(bar).toBeHidden();
+    await expect(length(page)).toBeInViewport();
+    // A strip of 30 % of the visible height (141 px), 160 px at most.
+    await expect
+      .poll(
+        async () =>
+          (await page.locator('.plan-view-front').boundingBox())?.height,
+      )
+      .toBeLessThanOrEqual(142);
+    // Android's back button closes the keyboard and keeps the focus: the
+    // bar comes back all the same.
+    await closeKeyboard();
+    await expect(length(page)).toBeFocused();
+    await expect(bar).toBeVisible();
+  });
+
+  test('con poca altura visible, el dibujo vuelve a su lugar', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 340 });
+    await openOtherSize(page);
+    await length(page).focus();
+    await expect(page.locator('html')).toHaveAttribute('data-plan-short', '');
+    await expect(page.locator('.plan-view-front')).toHaveCSS(
+      'position',
+      'static',
+    );
+    await expect(length(page)).toBeInViewport();
+  });
+});
