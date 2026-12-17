@@ -1,7 +1,7 @@
 # Contenido — Demo Formón
 
 > El modelo de datos del catálogo y el contenido de la demo. Claude Code **no inventa** contenido que no esté aquí: si falta algo, se agrega primero en este documento.
-> Versión 1.9 · 17-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49). La v1.7 separa el acabado en tono y protección y simplifica las telas (§4, §4b y §9, D-51). La v1.8 (B5.1) agrega los puestos de la tarjeta (§6, D-54) y los textos del recorrido en el celular (§9, D-52 y D-53). La v1.9 agrega la línea de resultados del catálogo (§9, D-58).
+> Versión 2.0 · 17-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49). La v1.7 separa el acabado en tono y protección y simplifica las telas (§4, §4b y §9, D-51). La v1.8 (B5.1) agrega los puestos de la tarjeta (§6, D-54) y los textos del recorrido en el celular (§9, D-52 y D-53). La v1.9 agrega la línea de resultados del catálogo (§9, D-58). La v2.0 (B5.2) agrega el campo `seating` (§1 y §6, D-57) y las medidas en metros con nombres según el mueble (§9, D-56).
 
 ## 1. Modelo de datos: un mueble (`src/content/muebles/<slug>.json`)
 
@@ -23,6 +23,7 @@
 | `leadTimeWeeks` | `{ min, max }` | Sí | Ver §5 |
 | `upholstered` | boolean | No (por defecto `false`) | El mueble lleva cojines tapizados y el cotizador pide la tela (§4b, D-47). Solo el sofá y la poltrona |
 | `images` | `{ src: image(), alt, source, wood }[]` (1–3) | Sí | La primera es la portada; `alt` describe la imagen, no el producto en abstracto. `source`: `"photo"`, `"generated"` (IA, D-33) o `"placeholder"`; define el pie de foto (D-35). En las generadas, el `alt` describe el mueble sin llamarlo foto. `wood`: la madera que se ve en la imagen; debe estar en `woods`. La de la portada es la que la ficha marca al abrir, para que la foto y la madera elegida coincidan |
+| `seating` | `"benches"` | No; **solo con `shape: "table"`** | La planta de "Espacio que necesitas" dibuja bancas a lo largo y una silla en cada cabecera, en vez de sillas (D-57). Sin el campo, una mesa de comedor se dibuja con sillas |
 | `featured` | boolean | No (por defecto `false`) | Aparece en Inicio |
 
 Validaciones extra: `slug` único: el nombre del archivo es el slug y el build falla si no está en minúsculas con guiones (`slugFromFileName()` en `src/domain/catalog.ts`, usado como `generateId` del loader), así que dos muebles no pueden compartirlo; `priceFrom` entero > 0 o `null`; `widthCm`, `depthCm` y `heightCm` enteros entre 20 y 400; `leadTimeWeeks` enteros ≥ 1 y `min ≤ max`; sin maderas, tonos, protecciones ni etiquetas de tamaño repetidas dentro de un mueble; la `wood` de cada imagen está entre las `woods` del mueble. Los valores permitidos de `category`, `wood`, `tone` y `protection` salen de `src/domain/catalog.ts` (el esquema no los copia).
@@ -175,6 +176,7 @@ Notas: las camas suponen colchones colombianos (semidoble 120 × 190, doble 140 
 | `aparador` | `"front": ["door", "door", { "drawers": 3 }]`: 2 puertas y una columna de 3 cajones |
 | `mueble-tv` | `"front": ["door", "open", "door"]`: un entrepaño abierto entre 2 puertas |
 | `mesa-centro` | `"lowerShelf": true`: entrepaño abajo |
+| `comedor-tablon` | `"seating": "benches"`: dos bancas a lo largo y una silla en cada cabecera (D-57) |
 
 Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §2, y Samuel los revisa en el PR. **Imágenes (D-43):** las de los 16 muebles son generadas con IA (Gemini), una por mueble y tres en los 4 destacados, en `src/assets/muebles/` y registradas en `CREDITOS.md`.
 
@@ -249,7 +251,7 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 | Tono y protección | **Opcionales** ("No sé, recomiéndenme"). Si se eligen, deben existir (§4) y, en un mueble del catálogo, estar disponibles para él. El blanco envejecido con aceite da el error "El blanco envejecido solo se hace con laca. Elige laca mate." (el cotizador lo evita cambiando a laca mate) |
 | Tela | Solo en los muebles tapizados (§4b) y **opcional** ("Por definir"). En los demás muebles y en el proyecto a medida no se pide |
 | Medidas | Un tamaño estándar del mueble **o** medidas propias, estas solo si el mueble acepta `customSizes` y dentro de su rango (D-49, `domain/custom-size.ts`): "Escribe el ancho entre 110 y 310 cm." seguido de "Para 340 cm te sirve el Comedor de tablón con bancas." si otro mueble de la categoría la cubre, o de "Si necesitas otra medida, cuéntanos tu proyecto a medida.". En el proyecto a medida son **opcionales** (enteros de 20 a 400 cm) |
-| Espacio disponible | **Opcional:** ancho y fondo del espacio donde va el mueble, enteros de 50 a 1000 cm (como §10; acepta "320" y "320 cm"). Se puede dar solo uno de los dos |
+| Espacio disponible | **Opcional:** el largo de la pared y el espacio al frente (en comedores, el largo y el ancho del comedor), de 50 a 1000 cm, en metros o en centímetros (D-56). Se puede dar solo uno de los dos |
 | Cantidad | Entero de 1 a 20 |
 | Entrega | Una opción de la tabla anterior; las que piden el municipio exigen 2–60 caracteres |
 | Nombre | 2–60 caracteres |
@@ -282,6 +284,37 @@ Palabras del cliente, no del taller: "muestra", no "tablilla"; "el lugar", no "e
 | Tarjeta y paso 1 | Los puestos (§6): "6 u 8 puestos" |
 | Catálogo, bajo el filtro por madera (D-58) | Línea de resultados: "Todo el catálogo: 16 muebles" en `/catalogo`; "Comedores: 4 muebles" en una categoría; con una madera, "Comedores en cedro: 3 muebles" (la madera en minúscula). Un solo mueble: "1 mueble". Sin muebles en esa madera: "Ningún mueble de esta sección se hace en esa madera. Elige otra o mira todas." |
 
+### Medidas en metros o centímetros (D-56)
+
+`parseLengthCm` (`src/domain/length-input.ts`) lee lo que el cliente escribe en las medidas de "Otra medida", del proyecto a medida y del espacio:
+
+| Escribe | Se lee | Por qué |
+|---|---|---|
+| `2,5` · `2.5` · `2,5 m` · `2,50 mts` | 250 cm | Con coma o punto y hasta dos decimales; "m", "mt", "mts", "metro(s)" |
+| `3` | 300 cm | Sin unidad, 10 o menos son metros (ningún mueble ni espacio mide 10 cm) |
+| `250` · `250 cm` | 250 cm | Sin unidad y más de 10, centímetros enteros; "cm", "centímetro(s)" |
+| (vacío) | vacío | Cada pantalla decide si falta o es opcional |
+
+| Escribe | Error |
+|---|---|
+| `abc` | "Escribe {la medida} con números: en metros (2,5) o en centímetros (250)." |
+| `-3` | "Escribe {la medida} sin el signo menos." |
+| `0` | "{La medida} no puede ser 0: escríbela en metros (2,5) o en centímetros (250)." |
+| `10,5` · `250,5 cm` | "Los centímetros van sin decimales. Si son metros, agrega «m» (10,5 m)." |
+| `2,555` · `1.000` | "Escribe {la medida} en centímetros sin puntos (1000) o en metros con hasta dos decimales (2,55)." |
+
+Después de leerla, cada pantalla revisa el rango con los mensajes de siempre ("Escribe el largo entre 110 y 310 cm."). Al salir de un campo escrito en metros, debajo: **"Entendimos 2,5 m = 250 cm"** (`aria-live`). Encima de los campos: "Escríbelas en metros (2,5) o en centímetros (250)."
+
+**Nombres de las medidas según el mueble** (`measureNames` en `src/domain/measure-names.ts`):
+
+| Mueble | `widthCm` | `depthCm` | `heightCm` | En el rótulo y el mensaje |
+|---|---|---|---|---|
+| Mesa de comedor y mesa de centro (`table` de `comedores` o `salas`) | Largo · "de punta a punta" | Ancho | Alto | largo × ancho × alto |
+| Cama (`bed`) | Ancho · "de lado a lado, como el colchón" | Largo · "de la cabecera a los pies" | Alto | ancho × largo × alto |
+| El resto, consola incluida, y el proyecto a medida | Ancho | Fondo · "de la pared hacia adelante" | Alto | ancho × fondo × alto |
+
+**El espacio:** "Largo de la pared" y "Espacio al frente" con la ayuda "De la pared hacia adelante, hasta donde puede llegar el mueble"; en comedores, "Largo del comedor" y "Ancho del comedor". Las cifras del espacio en la página llevan también los metros: "360 × 270 cm (3,6 × 2,7 m)" (un decimal si alcanza, dos si hace falta; sin ceros de más).
+
 ### Modo demo (RF-08, D-48)
 
 Le habla al dueño del negocio, en "usted":
@@ -297,8 +330,8 @@ Etiquetas fijas, siempre en el mismo orden; las líneas opcionales vacías no sa
 Hola, Formón. Quiero cotizar este mueble de su página:
 
 *Comedor clásico*
-Tamaño: 6 puestos, 180 × 90 × 76 cm (ancho × fondo × alto)
-Espacio disponible: 320 × 400 cm (ancho × fondo)
+Tamaño: 6 puestos, 180 × 90 × 76 cm (largo × ancho × alto)
+Espacio disponible: 320 × 400 cm (largo × ancho del comedor)
 Madera: Flor morado (roble)
 Tono: Miel
 Protección: Laca mate
@@ -312,10 +345,11 @@ Comentarios: Es para la finca, lo necesitamos antes del 15 de diciembre.
 https://demo-formon.andeancode.workers.dev/catalogo/comedores/comedor-clasico
 ```
 
-- Con medidas propias: `Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)`. Si el cliente marcó la casilla, debajo: `Quiero que me asesoren con las medidas.` (D-49). Con la casilla, las medidas que falten salen por definir: `Tamaño: a medida, por definir` o `Tamaño: a medida, ancho 300 cm; lo demás por definir` (D-50).
+- **Los nombres de las medidas son los del mueble (D-56):** `(largo × ancho × alto)` en el comedor y la mesa de centro, `(ancho × largo × alto)` en la cama y `(ancho × fondo × alto)` en el resto y en el proyecto a medida.
+- Con medidas propias: `Tamaño: a medida, 200 × 95 × 76 cm (largo × ancho × alto)`. Si el cliente marcó la casilla, debajo: `Quiero que me asesoren con las medidas.` (D-49). Con la casilla, las medidas que falten salen por definir: `Tamaño: a medida, por definir` o `Tamaño: a medida, largo 300 cm; lo demás por definir` (D-50).
 - Tono y protección: si el cliente no eligió uno, `Tono: Que el taller me recomiende` (o `Protección: …`); si no eligió ninguno de los dos, una sola línea: `Acabado: Que el taller me recomiende` (D-51).
 - En los muebles tapizados, después de la protección: `Tela: Lino` o `Tela: Por definir`.
-- "Espacio disponible" solo sale si el cliente lo dio: `320 × 400 cm (ancho × fondo)`, `320 cm de ancho` o `400 cm de fondo`. Va después del tamaño (en el proyecto a medida, después de "Medidas").
+- "Espacio disponible" solo sale si el cliente lo dio, siempre en centímetros: `320 × 400 cm (largo de la pared × espacio al frente)`, `320 cm de largo de la pared` o `400 cm de espacio al frente`; en comedores, `320 × 400 cm (largo × ancho del comedor)`, `320 cm de largo del comedor` o `400 cm de ancho del comedor` (D-56). Va después del tamaño (en el proyecto a medida, después de "Medidas").
 - El enlace a la ficha va al final, para que WhatsApp muestre la vista previa con la imagen del mueble (solo en los muebles del catálogo).
 - "Precio en la página" solo sale si el mueble tiene precio para la madera elegida (si es `null`, no sale).
 
