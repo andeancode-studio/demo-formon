@@ -97,6 +97,8 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await link.click();
 
     await expect(page).toHaveURL(/\/cotizar\?mueble=comedor-clasico/);
+    // The server renders step 1; the island moves to step 2 once awake.
+    await expect(page.locator('astro-island')).not.toHaveAttribute('ssr');
     await expect(stepTitle(page)).toHaveText('Madera y tamaño');
     await expect(page.getByRole('radio', { name: 'Cedro' })).toBeChecked();
     await expect(page.getByRole('radio', { name: /^8 puestos/ })).toBeChecked();
