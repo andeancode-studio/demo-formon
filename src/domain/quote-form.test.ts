@@ -289,6 +289,19 @@ describe('the saved draft', () => {
     expect(initialStep(saved, {})).toBe(4);
     expect(initialStep(null, {})).toBe(1);
   });
+
+  // D-53: a draft of the same piece saved on step 1 used to win, and the
+  // customer landed on step 1 again after "Cotizar este mueble".
+  it('opens at least on step 2 when the saved draft has the same piece', () => {
+    const onStep = (step: 1 | 2 | 3) =>
+      ({ step, draft: choosePiece(EMPTY_DRAFT, comedor) }) as const;
+    const fromPage = { furnitureSlug: 'comedor-clasico' };
+    expect(initialStep(onStep(1), fromPage)).toBe(2);
+    expect(initialStep(onStep(2), fromPage)).toBe(2);
+    expect(initialStep(onStep(3), fromPage)).toBe(3);
+    // Without a piece in the URL, the saved step stays, even step 1.
+    expect(initialStep(onStep(1), {})).toBe(1);
+  });
 });
 
 describe('typedDimensions', () => {
