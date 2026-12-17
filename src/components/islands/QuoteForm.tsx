@@ -932,7 +932,7 @@ function ErrorSummary({
                 }
               }}
             >
-              {message}
+              {unitsTogether(message)}
             </a>
           </li>
         ))}
@@ -954,9 +954,17 @@ function FieldError({
       <span class="q-error-icon" aria-hidden="true">
         !
       </span>
-      {message}
+      {unitsTogether(message)}
     </p>
   );
+}
+
+/**
+ * A figure and its unit on the same line (a no-break space): never "120"
+ * at the end of a line and "cm." at the start of the next.
+ */
+function unitsTogether(text: string): string {
+  return text.replace(/(\d) (cm|m)\b/g, '$1\u00a0$2');
 }
 
 // ── Fields ───────────────────────────────────────────────────────────────────
@@ -1133,7 +1141,7 @@ function LengthField({
       </label>
       {hint && (
         <p class="q-hint" id={hintId}>
-          {hint}
+          {unitsTogether(hint)}
         </p>
       )}
       <input
@@ -1169,7 +1177,7 @@ function LengthField({
         <FieldError field={field} message={error} />
         {notice && (
           <p class="q-notice" id={noticeId}>
-            {notice}
+            {unitsTogether(notice)}
           </p>
         )}
       </div>
