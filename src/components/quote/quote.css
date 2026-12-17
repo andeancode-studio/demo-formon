@@ -148,6 +148,10 @@ button.q-step-link:hover .q-step-label {
   cursor: pointer;
 }
 
+.q-back-link:hover {
+  text-decoration-thickness: 2px;
+}
+
 /* Phone: only the numbers on the line; the step is said below it. */
 @media (width < 48rem) {
   .q-step-label {
