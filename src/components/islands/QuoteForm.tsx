@@ -811,8 +811,10 @@ function Progress({
       </ol>
       {/* Phone only: where you are and the way back (D-52). */}
       <div class="q-steps-now">
+        {/* "Paso 2 de 5: madera y tamaño" (D-52). Hidden from screen
+            readers: the list above already says the current step. */}
         <p aria-hidden="true">
-          Paso {step} de {LAST_STEP}
+          Paso {step} de {LAST_STEP}: {stepTitle(step, custom).toLowerCase()}
         </p>
         {step > 1 && (
           <button type="button" class="q-back-link" onClick={onBack}>
