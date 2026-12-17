@@ -366,6 +366,8 @@ export interface Furniture<TImage = unknown> {
   readonly front?: readonly FrontColumn[];
   /** A table with a shelf between its legs (D-42). */
   readonly lowerShelf?: boolean;
+  /** A dining table drawn with benches instead of chairs (D-57). */
+  readonly seating?: 'benches';
   readonly summary: string;
   readonly description: string;
   readonly woods: readonly WoodOption[];

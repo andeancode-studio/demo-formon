@@ -250,6 +250,13 @@
   stroke-width: 1.25;
 }
 
+/* Chairs and benches of a dining table (D-57): lighter than the table. */
+.fit-seat {
+  fill: var(--color-lavado-arriba);
+  stroke: var(--color-grafito-suave);
+  stroke-width: 1;
+}
+
 .fit-reference {
   fill: var(--color-papel);
   stroke: var(--color-grafito-suave);

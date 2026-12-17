@@ -42,6 +42,11 @@ import {
 } from '../../domain/measure-names';
 import { FitPlan } from '../plan/FitPlan';
 import { MeasurePlan } from '../plan/MeasurePlan';
+import {
+  describeSeats,
+  seatingOf,
+  type SeatingKind,
+} from '../../domain/seating';
 import '../plan/plan.css';
 
 interface Props {
@@ -52,6 +57,8 @@ interface Props {
   front?: readonly FrontColumn[];
   lowerShelf?: boolean;
   sizes: readonly Size[];
+  /** A dining table drawn with benches (D-57). */
+  seating?: 'benches';
   /** The floor plan "Espacio que necesitas" (the piece page). */
   spaceView?: boolean;
   /**
@@ -106,6 +113,7 @@ export default function PlanSheet({
   category,
   front,
   lowerShelf,
+  seating,
   sizes,
   spaceView = false,
   woods = [],
@@ -459,6 +467,7 @@ export default function PlanSheet({
           category={category}
           details={details}
           size={standard}
+          seating={seatingOf({ shape, category, seating })}
           names={spaceNames({ shape, category })}
         />
       )}
@@ -478,6 +487,7 @@ interface SpaceNeededProps {
     lowerShelf?: boolean;
   };
   size: Size;
+  seating: SeatingKind | null;
   /** "largo × ancho del comedor" or "largo de la pared × espacio al frente". */
   names: SpaceNames;
 }
@@ -490,6 +500,7 @@ function SpaceNeeded({
   category,
   details,
   size,
+  seating,
   names,
 }: SpaceNeededProps) {
   const clearance = getClearance({ shape, category, front: details.front });
@@ -511,12 +522,13 @@ function SpaceNeeded({
       </p>
       <div class={className}>
         <FitPlan
-          label={`Vista desde arriba de ${name} con el espacio libre que necesita: ${required.widthCm} × ${required.depthCm} cm, ${around}.`}
+          label={`Vista desde arriba de ${name}${seating ? `, con ${describeSeats(size, seating)},` : ''} con el espacio libre que necesita: ${required.widthCm} × ${required.depthCm} cm, ${around}.`}
           piece={size}
           shape={shape}
           details={details}
           clearance={clearance}
           space={null}
+          seating={seating}
         />
       </div>
     </section>

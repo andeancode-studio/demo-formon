@@ -76,6 +76,18 @@ export function FitPlan({ label, ...input }: Props) {
         />
       ))}
 
+      {plan.seats.map((seat) => (
+        <rect
+          key={`${seat.x},${seat.y}`}
+          class={`fit-seat fit-seat-${seat.kind}`}
+          x={seat.x}
+          y={seat.y}
+          width={seat.width}
+          height={seat.height}
+          rx={seat.kind === 'chair' ? 2 : 1}
+        />
+      ))}
+
       {plan.parts.map((part, index) => (
         <rect
           key={`${index}:${part.x},${part.y}`}

@@ -155,6 +155,83 @@ describe('computeFitPlan', () => {
     ).toThrow(RangeError);
   });
 
+  describe('seats (D-57)', () => {
+    const seated = (seating: 'chairs' | 'benches' | null, piece = classic) =>
+      computeFitPlan({
+        piece,
+        shape: 'table',
+        clearance: dining,
+        space: null,
+        seating,
+      });
+
+    it('draws no seats unless asked', () => {
+      expect(plan(null).seats).toEqual([]);
+      expect(seated(null).seats).toEqual([]);
+    });
+
+    it('draws the chairs around the table, a little under its top', () => {
+      const fit = seated('chairs');
+      expect(fit.seats).toHaveLength(6);
+      const top = fit.parts.at(-1);
+      expect(top).toBeDefined();
+      if (!top) return;
+      const back = fit.seats.filter((seat) => seat.y < top.y);
+      expect(back).toHaveLength(3);
+      for (const seat of back) {
+        expect(seat.y + seat.height).toBeGreaterThan(top.y);
+        expect(seat.width).toBeCloseTo(45 * fit.scale, 0);
+      }
+    });
+
+    it('draws two benches and the head chairs on a long table', () => {
+      const fit = seated('benches', {
+        widthCm: 240,
+        depthCm: 100,
+        heightCm: 76,
+      });
+      expect(fit.seats.map((seat) => seat.kind)).toEqual([
+        'bench',
+        'bench',
+        'chair',
+        'chair',
+      ]);
+    });
+
+    it('moves the free centimeters past the seats', () => {
+      const without = plan(null);
+      const withChairs = seated('chairs');
+      const label = (fit: FitPlan, index: number) => fit.zones[index]?.label;
+      // A 180 cm table has no chairs at the heads: the side label stays.
+      expect(label(withChairs, 0)?.x).toBe(label(without, 0)?.x);
+      const long = { widthCm: 220, depthCm: 100, heightCm: 76 };
+      expect(label(seated('chairs', long), 0)?.x).toBeLessThan(
+        label(seated(null, long), 0)?.x ?? 0,
+      );
+      // The back zone: further up.
+      const back = withChairs.zones.find(
+        (zone) => zone.label && zone.width > zone.height && zone.y < 100,
+      );
+      const backBefore = without.zones.find(
+        (zone) => zone.label && zone.width > zone.height && zone.y < 100,
+      );
+      expect(back?.label?.y).toBeLessThan(backBefore?.label?.y ?? 0);
+      // The labels stay clear of every seat.
+      for (const zone of withChairs.zones) {
+        if (!zone.label) continue;
+        const { x, y } = zone.label;
+        for (const seat of withChairs.seats) {
+          const inside =
+            x > seat.x &&
+            x < seat.x + seat.width &&
+            y > seat.y &&
+            y < seat.y + seat.height;
+          expect(inside).toBe(false);
+        }
+      }
+    });
+  });
+
   it('uses the paper of the measure plan by default', () => {
     expect(plan(null)).toMatchObject(FIT_PLAN_CANVAS);
   });

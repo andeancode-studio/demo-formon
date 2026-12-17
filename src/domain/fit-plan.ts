@@ -12,6 +12,14 @@
 import type { Dimensions } from './catalog';
 import { buildShape, type ShapeDetails, type ShapeId } from './furniture-shape';
 import type { Point, Segment } from './measure-plan';
+import {
+  CHAIR_CM,
+  TUCK_CM,
+  placeSeats,
+  seatReachCm,
+  type Seat,
+  type SeatingKind,
+} from './seating';
 import { getRequiredSpace, type Clearance, type Space } from './space-fit';
 
 export interface Rect {
@@ -58,6 +66,8 @@ export interface FitPlan {
   readonly zones: readonly FitPlanZone[];
   /** The piece seen from above, from the lowest part to the highest. */
   readonly parts: readonly (Rect & { readonly reference: boolean })[];
+  /** The chairs or benches around a dining table (D-57), under its top. */
+  readonly seats: readonly (Rect & { readonly kind: Seat['kind'] })[];
   /** The parts of the piece that go through the walls. */
   readonly overflow: readonly Rect[];
   readonly dimensions: readonly FitPlanDimension[];
@@ -70,6 +80,8 @@ export interface FitPlanInput {
   readonly clearance: Clearance;
   /** `null` before the customer types the space. */
   readonly space: Space | null;
+  /** How a dining table is sat at (D-57); nothing is drawn without it. */
+  readonly seating?: SeatingKind | null;
 }
 
 export interface FitCanvas {
@@ -179,11 +191,21 @@ export function computeFitPlan(
         bottom: space.depthCm ?? Infinity,
       }
     : { left: -Infinity, right: Infinity, top: -Infinity, bottom: Infinity };
+  const seating = input.seating ?? null;
+  const seatsCm = seating ? placeSeats(piece, seating) : [];
+  // How far the seats reach into the free space: at the heads, only where
+  // there is a chair; along the table, chairs or benches.
+  const reach = {
+    side: seatsCm.some((seat) => seat.x < 0) ? CHAIR_CM - TUCK_CM : 0,
+    front: seating ? seatReachCm(seating) : 0,
+  };
   const zones = freeSpaceZones(piece, clearance, px, py)
     .map((zone) => clipRect(zone, clip))
     .filter((zone): zone is CmRect => zone !== null)
     .map((zone) => {
-      const drawn = rect(zone.x, zone.y, zone.width, zone.height);
+      // The number goes in the free part of the zone, past the seats.
+      const free = pastSeats(zone, reach[zone.side]);
+      const drawn = rect(free.x, free.y, free.width, free.height);
       const freeCm = Math.floor(
         zone.side === 'side' ? zone.width : zone.height,
       );
@@ -219,7 +241,11 @@ export function computeFitPlan(
               anchor: 'middle',
             }
           : null;
-      return { ...drawn, label, note };
+      return {
+        ...rect(zone.x, zone.y, zone.width, zone.height),
+        label,
+        note,
+      };
     });
 
   // The piece from above: its parts from the lowest top to the highest, so
@@ -235,6 +261,11 @@ export function computeFitPlan(
       ),
       reference: part.reference ?? false,
     }));
+
+  const seats = seatsCm.map((seat) => ({
+    ...rect(px + seat.x, py + seat.y, seat.width, seat.depth),
+    kind: seat.kind,
+  }));
 
   // What goes through the walls.
   const overflow: Rect[] = [];
@@ -344,6 +375,7 @@ export function computeFitPlan(
         : null,
     zones,
     parts,
+    seats,
     overflow,
     dimensions,
   };
@@ -360,6 +392,8 @@ interface CmRect {
   readonly side: 'side' | 'front';
   /** Only one zone of each pair carries the number. */
   readonly labelled: boolean;
+  /** Which way the zone goes from the piece: -1 left or back, 1 right or front. */
+  readonly away: -1 | 1;
 }
 
 function freeSpaceZones(
@@ -381,6 +415,7 @@ function freeSpaceZones(
         height: d,
         side: 'side',
         labelled: true,
+        away: -1,
       },
       {
         x: px + w,
@@ -389,6 +424,7 @@ function freeSpaceZones(
         height: d,
         side: 'side',
         labelled: false,
+        away: 1,
       },
     );
   }
@@ -400,6 +436,7 @@ function freeSpaceZones(
       height: back,
       side: 'front',
       labelled: true,
+      away: -1,
     });
   }
   if (front > 0) {
@@ -410,9 +447,31 @@ function freeSpaceZones(
       height: front,
       side: 'front',
       labelled: true,
+      away: 1,
     });
   }
   return zones;
+}
+
+/** The part of a zone that the seats next to the piece leave free. */
+function pastSeats(zone: CmRect, seatReach: number): CmRect {
+  const reach = Math.min(
+    seatReach,
+    zone.side === 'side' ? zone.width : zone.height,
+  );
+  if (reach <= 0) return zone;
+  if (zone.side === 'side') {
+    return {
+      ...zone,
+      x: zone.away === 1 ? zone.x + reach : zone.x,
+      width: zone.width - reach,
+    };
+  }
+  return {
+    ...zone,
+    y: zone.away === 1 ? zone.y + reach : zone.y,
+    height: zone.height - reach,
+  };
 }
 
 function clipRect(
