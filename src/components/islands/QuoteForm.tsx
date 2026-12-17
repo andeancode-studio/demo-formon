@@ -113,6 +113,7 @@ interface Props {
 const STORAGE_KEY = 'formon:cotizacion';
 const CUSTOM_VALUE = 'a-medida';
 
+/** Desktop: the button says what comes next (DISENO.md §5). */
 const NEXT_LABELS: Readonly<Record<QuoteStep, string>> = {
   1: 'Continuar con la madera',
   2: 'Continuar con el acabado',
@@ -306,8 +307,8 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   });
 
   return (
-    <div ref={root} class="q-root">
-      <Progress step={step} custom={custom} onGo={goTo} />
+    <div ref={root} class="q-root" data-step={step}>
+      <Progress step={step} custom={custom} onGo={goTo} onBack={goBack} />
       {piece && step > 1 && (
         <PieceStrip piece={piece} always={step === LAST_STEP} />
       )}
@@ -628,16 +629,24 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
             />
           )}
 
-          <div class="q-nav">
+          {/* Phone: a bar fixed at the bottom while the step scrolls, with
+              "Siguiente" and the step that comes (D-52); "Paso anterior" is
+              up by the progress. Desktop: both buttons after the step. */}
+          <div
+            class={
+              step === LAST_STEP ? 'q-nav q-nav-review' : 'q-nav q-nav-bar'
+            }
+          >
             {step < LAST_STEP && (
-              <button type="submit" class="q-btn q-btn-primary">
-                {NEXT_LABELS[step]}
+              <button type="submit" class="q-btn q-btn-primary q-next">
+                <span class="q-next-wide">{NEXT_LABELS[step]}</span>
+                <NextOnPhone step={step} custom={custom} />
               </button>
             )}
             {step > 1 && (
               <button
                 type="button"
-                class="q-btn q-btn-outline"
+                class="q-btn q-btn-outline q-back-wide"
                 onClick={goBack}
               >
                 Volver al paso anterior
@@ -737,16 +746,32 @@ function placeQuestion(delivery: string): string {
   return region ? `¿En qué municipio del ${region}?` : '¿En qué municipio?';
 }
 
+/** "Siguiente" and, below, "Paso 3: acabado y cantidad" (D-52). */
+function NextOnPhone({ step, custom }: { step: QuoteStep; custom: boolean }) {
+  const next = step + 1;
+  if (!isQuoteStep(next)) return null;
+  return (
+    <span class="q-next-phone">
+      <span class="q-next-word">Siguiente</span>
+      <span class="q-next-step">
+        Paso {next}: {stepTitle(next, custom).toLowerCase()}
+      </span>
+    </span>
+  );
+}
+
 // ── Progress: a dimension line with a mark at each step ─────────────────────
 
 function Progress({
   step,
   custom,
   onGo,
+  onBack,
 }: {
   step: QuoteStep;
   custom: boolean;
   onGo: (step: QuoteStep) => void;
+  onBack: () => void;
 }) {
   return (
     <nav class="q-steps" aria-label="Pasos del pedido">
@@ -784,9 +809,17 @@ function Progress({
           );
         })}
       </ol>
-      <p class="q-steps-now" aria-hidden="true">
-        Paso {step} de {LAST_STEP}
-      </p>
+      {/* Phone only: where you are and the way back (D-52). */}
+      <div class="q-steps-now">
+        <p aria-hidden="true">
+          Paso {step} de {LAST_STEP}
+        </p>
+        {step > 1 && (
+          <button type="button" class="q-back-link" onClick={onBack}>
+            Paso anterior
+          </button>
+        )}
+      </div>
     </nav>
   );
 }
