@@ -90,6 +90,8 @@ const lowerFirst = (text: string) =>
       </li>
     ))}
   </ul>
+  {/* The samples are not buttons: say where the tone is chosen (D-54). */}
+  <p class="choose">Lo eliges al cotizar.</p>
 
   <h3 class="protections-title">Y encima, una protección</h3>
   <dl class="protections">
@@ -112,6 +114,11 @@ const lowerFirst = (text: string) =>
 </section>
 
 <style>
+  .choose {
+    margin: 1.25rem 0 0;
+    font-weight: 600;
+  }
+
   .lead {
     max-width: 56ch;
     margin: 0 0 2rem;

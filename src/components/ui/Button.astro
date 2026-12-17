@@ -1,7 +1,8 @@
 ---
 /**
  * Buttons (DISENO.md §7). `primary`: nogal, for the action of the page.
- * `secondary`: a tiza link. With `href` it renders a link; without, a button.
+ * `secondary`: a grafito frame on papel, for a second action that has to
+ * look tappable (D-54). With `href` it renders a link; without, a button.
  */
 import type { HTMLAttributes } from 'astro/types';
 
@@ -60,16 +61,16 @@ const classes = ['btn', variant, wide && 'wide', className];
   }
 
   .secondary {
-    min-height: 2.75rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--color-tiza);
+    min-height: 3rem;
+    padding-inline: 1.375rem;
+    border: 1.5px solid var(--color-grafito);
+    border-radius: 6px;
+    background: var(--color-papel);
+    color: var(--color-grafito);
   }
 
   .secondary:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    background: var(--color-aserrin);
   }
 
   .wide {
