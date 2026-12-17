@@ -25,7 +25,8 @@ async function sitemapPaths(page: Page): Promise<string[]> {
 async function overflowAlongThePage(page: Page): Promise<number> {
   return page.evaluate(async () => {
     let worst = 0;
-    for (let y = 0; y <= document.body.scrollHeight; y += 600) {
+    // One screen at a time: at 200 % the pages are twice as long.
+    for (let y = 0; y <= document.body.scrollHeight; y += innerHeight) {
       window.scrollTo(0, y);
       await new Promise((resolve) => setTimeout(resolve, 50));
       worst = Math.max(
@@ -72,9 +73,9 @@ test.describe('sin scroll horizontal en el celular', () => {
     test(`ninguna página del sitemap a ${width} px, con el texto al ${textSize}`, async ({
       page,
     }) => {
-      // It walks the whole sitemap: alone it takes ~20 s, more next to the
-      // other tests, so 30 s is too tight.
-      test.setTimeout(90_000);
+      // It walks the whole sitemap: alone it takes 20 s (100 %) to 45 s
+      // (200 %), twice as much next to the other tests.
+      test.setTimeout(180_000);
       await page.setViewportSize({ width, height: 800 });
       await page.addInitScript(setTextSize, textSize);
       const paths = await sitemapPaths(page);
