@@ -299,7 +299,7 @@ Palabras del cliente, no del taller: "muestra", no "tablilla"; "el lugar", no "e
 |---|---|
 | `abc` | "Escribe {la medida} con números: en metros (2,5) o en centímetros (250)." |
 | `-3` | "Escribe {la medida} sin el signo menos." |
-| `0` | "{La medida} no puede ser 0: escríbela en metros (2,5) o en centímetros (250)." |
+| `0` | "{La medida} no puede ser 0: escríbelo en metros (2,5) o en centímetros (250)." (todos los nombres son masculinos: "el largo", "el espacio al frente") |
 | `10,5` · `250,5 cm` | "Los centímetros van sin decimales. Si son metros, agrega «m» (10,5 m)." |
 | `2,555` · `1.000` | "Escribe {la medida} en centímetros sin puntos (1000) o en metros con hasta dos decimales (2,55)." |
 

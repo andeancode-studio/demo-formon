@@ -9,7 +9,7 @@
 
 import { isWoodId, type WoodId } from './catalog';
 import type { QuotableFurniture } from './quote';
-import { parseSpaceMeasure } from './space-fit';
+import { SPACE_MAX_CM, SPACE_MIN_CM } from './space-fit';
 
 export const QUOTE_PATH = '/cotizar';
 
@@ -69,11 +69,16 @@ export function parseQuoteParams(
   };
 }
 
-/** 50–1000 cm, like "¿Qué tamaño me cabe?"; anything else is ignored. */
+/**
+ * Whole centimeters from 50 to 1000, like "¿Qué tamaño me cabe?"; anything
+ * else is ignored. Only centimeters: the links are written by the site,
+ * and a "5" here must not become 5 m (D-56 is for what people type).
+ */
 function readSpace(raw: string): number | null {
-  if (raw === '') return null;
-  const parsed = parseSpaceMeasure(raw, 'depth');
-  return parsed.ok ? parsed.value : null;
+  const match = /^(\d+)\s*(?:cm)?$/i.exec(raw.trim());
+  if (!match) return null;
+  const value = Number(match[1]);
+  return value >= SPACE_MIN_CM && value <= SPACE_MAX_CM ? value : null;
 }
 
 export interface QuoteLink {

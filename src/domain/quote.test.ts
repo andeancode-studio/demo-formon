@@ -591,7 +591,7 @@ describe('validateQuote: space (D-48)', () => {
     expect(
       errorsOf(
         validateQuote(
-          { ...catalogDraft, spaceWidthCm: '2,5', spaceDepthCm: '1200' },
+          { ...catalogDraft, spaceWidthCm: 'abc', spaceDepthCm: '1200' },
           CATALOG,
         ),
       ),

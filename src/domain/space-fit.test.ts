@@ -113,7 +113,9 @@ describe('getRequiredSpace and describeClearance', () => {
 });
 
 describe('parseSpaceMeasure', () => {
-  it('reads whole centimeters, with or without "cm"', () => {
+  it('reads centimeters or meters (D-56)', () => {
+    expect(parseSpaceMeasure('3,2', 'width')).toEqual({ ok: true, value: 320 });
+    expect(parseSpaceMeasure('4 m', 'depth')).toEqual({ ok: true, value: 400 });
     expect(parseSpaceMeasure('320', 'width')).toEqual({ ok: true, value: 320 });
     expect(parseSpaceMeasure('  250 cm ', 'width')).toEqual({
       ok: true,
@@ -132,26 +134,31 @@ describe('parseSpaceMeasure', () => {
     expect(parseSpaceMeasure(String(SPACE_MAX_CM + 1), 'depth').ok).toBe(false);
   });
 
-  it('rejects meters, decimals and text with a message that says what to do', () => {
-    for (const raw of ['2,5', '2.5', '3 m', 'abc', '-200']) {
-      const result = parseSpaceMeasure(raw, 'width');
-      expect(result).toEqual({
-        ok: false,
-        error:
-          'Escribe el ancho en centímetros: un número entero entre 50 y 1000 (por ejemplo, 2,5 m son 250 cm).',
-      });
-    }
+  it('rejects what it cannot read with a message that says what to do', () => {
+    expect(parseSpaceMeasure('abc', 'width')).toEqual({
+      ok: false,
+      error:
+        'Escribe el ancho con números: en metros (2,5) o en centímetros (250).',
+    });
+    expect(parseSpaceMeasure('-200', 'depth')).toEqual({
+      ok: false,
+      error: 'Escribe el fondo sin el signo menos.',
+    });
+    expect(parseSpaceMeasure('20 m', 'width')).toEqual({
+      ok: false,
+      error: 'Escribe el ancho entre 50 y 1000 cm (de 0,5 a 10 m).',
+    });
     expect(parseSpaceMeasure('30', 'depth')).toEqual({
       ok: false,
       error:
-        'Escribe el fondo en centímetros: un número entero entre 50 y 1000, o déjalo vacío.',
+        'Escribe el fondo entre 50 y 1000 cm (de 0,5 a 10 m), o déjalo vacío.',
     });
   });
 
   it('requires the width and leaves the depth optional', () => {
     expect(parseSpaceMeasure('  ', 'width')).toEqual({
       ok: false,
-      error: 'Escribe el ancho de tu espacio en centímetros.',
+      error: 'Escribe el ancho de tu espacio.',
     });
     expect(parseSpaceMeasure('', 'depth')).toEqual({ ok: true, value: null });
   });
