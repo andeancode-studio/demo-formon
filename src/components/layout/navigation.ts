@@ -7,4 +7,7 @@ export const NAV_ITEMS = [
 
 export type NavId = (typeof NAV_ITEMS)[number]['id'];
 
+/** A page the header can mark as current: a section, or the quote form. */
+export type CurrentPage = NavId | 'cotizar';
+
 export const QUOTE_HREF = '/cotizar';

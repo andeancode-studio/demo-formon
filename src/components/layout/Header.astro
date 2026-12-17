@@ -3,15 +3,21 @@
  * Site header (DISENO.md §7): no hamburger. Desktop: logo, sections and the
  * quote button in one row. Mobile: logo and button, then the three sections
  * always visible. The current section is underlined and has aria-current.
+ * "Cotizar" keeps the context (D-53): on a piece page it carries the piece,
+ * and on the quote form it is marked as the current page.
  */
 import Logo from './Logo.astro';
-import { NAV_ITEMS, QUOTE_HREF, type NavId } from './navigation';
+import { NAV_ITEMS, QUOTE_HREF, type CurrentPage } from './navigation';
 
 interface Props {
-  current?: NavId;
+  current?: CurrentPage;
+  /** Where "Cotizar" leads; the piece page passes its own link. */
+  quoteHref?: string;
+  /** False on pages whose MobileActionBar already has the quote button. */
+  quoteOnMobile?: boolean;
 }
 
-const { current } = Astro.props;
+const { current, quoteHref = QUOTE_HREF, quoteOnMobile = true } = Astro.props;
 ---
 
 <header class="border-b border-linea px-page">
@@ -33,7 +39,11 @@ const { current } = Astro.props;
         ))}
       </ul>
     </nav>
-    <a href={QUOTE_HREF} class="quote">
+    <a
+      href={quoteHref}
+      class:list={['quote', { 'quote-desktop-only': !quoteOnMobile }]}
+      aria-current={current === 'cotizar' ? 'page' : undefined}
+    >
       Cotizar
     </a>
   </div>
@@ -108,6 +118,25 @@ const { current } = Astro.props;
 
   .quote:hover {
     background: color-mix(in srgb, var(--color-nogal) 85%, black);
+  }
+
+  /* On the quote form itself: a frame instead of the fill, so it reads as
+     "you are here" and not as a second action (D-53). */
+  .quote[aria-current='page'] {
+    border: 2px solid var(--color-nogal);
+    background: transparent;
+    color: var(--color-nogal);
+  }
+
+  .quote[aria-current='page']:hover {
+    background: var(--color-aserrin);
+  }
+
+  /* Below 64rem the page's fixed bar has the same button (MobileActionBar). */
+  @media (width < 64rem) {
+    .quote-desktop-only {
+      display: none;
+    }
   }
 
   @media (width >= 48rem) {

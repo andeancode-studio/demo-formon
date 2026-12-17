@@ -8,13 +8,20 @@ import { SHOP } from '../../domain/shop';
 import Logo from './Logo.astro';
 import { NAV_ITEMS, QUOTE_HREF } from './navigation';
 
+interface Props {
+  /** Where "Cotizar" leads; the piece page passes its own link (D-53). */
+  quoteHref?: string;
+}
+
+const { quoteHref = QUOTE_HREF } = Astro.props;
+
 /** Keeps "8:00 a. m." on one line (no-break spaces, U+00A0). */
 const keepTimeTogether = (text: string) =>
   text.replace(/ ([ap])\. m\./g, '\u00a0$1.\u00a0m.');
 
 const links = [
   ...NAV_ITEMS,
-  { id: 'cotizar', label: 'Cotizar', href: QUOTE_HREF },
+  { id: 'cotizar', label: 'Cotizar', href: quoteHref },
 ];
 ---
 

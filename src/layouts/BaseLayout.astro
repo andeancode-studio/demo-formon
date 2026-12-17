@@ -10,14 +10,19 @@ import Footer from '../components/layout/Footer.astro';
 import Header from '../components/layout/Header.astro';
 import Seo from '../components/layout/Seo.astro';
 import WhatsAppFab from '../components/layout/WhatsAppFab.astro';
-import type { NavId } from '../components/layout/navigation';
+import type { CurrentPage } from '../components/layout/navigation';
 import { buildStoreJsonLd, serializeJsonLd } from '../domain/structured-data';
 
 interface Props {
   title: string;
   description: string;
-  /** Section of the header to mark as current. */
-  current?: NavId;
+  /** Section of the header (or the quote form) to mark as current. */
+  current?: CurrentPage;
+  /**
+   * Where "Cotizar" in the header and the footer leads. The piece page
+   * passes "Cotizar este mueble", so they keep the piece (D-53).
+   */
+  quoteHref?: string;
   image?: string;
   noindex?: boolean;
   /**
@@ -32,6 +37,7 @@ const {
   title,
   description,
   current,
+  quoteHref,
   image,
   noindex = false,
   whatsappFab = 'always',
@@ -71,11 +77,17 @@ const storeJsonLd = serializeJsonLd(buildStoreJsonLd(Astro.site?.href ?? ''));
      * <head> marks <html> before the first paint and CSS hides it.
      */}
     <slot name="agency-banner" />
-    <Header current={current} />
+    {/* `desktop` means the page has a MobileActionBar, which already has
+        the quote button on the phone (D-53). */}
+    <Header
+      current={current}
+      quoteHref={quoteHref}
+      quoteOnMobile={whatsappFab !== 'desktop'}
+    />
     <main id="contenido" tabindex="-1">
       <slot />
     </main>
-    <Footer>
+    <Footer quoteHref={quoteHref}>
       <slot name="agency-card" slot="agency" />
     </Footer>
     {/* MobileActionBar on pages that have one (the piece, B4). */}
