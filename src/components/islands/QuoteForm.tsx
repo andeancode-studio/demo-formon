@@ -417,6 +417,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                       {draft.measureAdvice && (
                         <SpaceFields
                           fieldProps={fieldProps}
+                          folded={false}
                           hint="Si nos das el ancho y el fondo del lugar, te recomendamos la medida exacta. También puedes mandarnos una foto del espacio por WhatsApp."
                         />
                       )}
@@ -1151,14 +1152,46 @@ function ZoomIcon() {
   );
 }
 
-/** "Medidas de tu espacio" (optional, D-48). */
+/**
+ * "Medidas de tu espacio" (optional, D-48). Folded behind a button (D-52),
+ * so nobody fills it thinking it is required; it starts open when it has a
+ * value or an error, and when asking for help with the measures (D-50).
+ */
 function SpaceFields({
   fieldProps,
+  folded = true,
   hint = 'Si ya mediste la pared o el rincón donde va el mueble, el taller lo tiene en cuenta.',
 }: {
   fieldProps: FieldPropsOf;
+  folded?: boolean;
   hint?: string;
 }) {
+  const width = fieldProps('spaceWidthCm');
+  const depth = fieldProps('spaceDepthCm');
+  const used = Boolean(
+    width.value.trim() || depth.value.trim() || width.error || depth.error,
+  );
+  const [open, setOpen] = useState(!folded || used);
+  if (!open && !used) {
+    return (
+      <div class="q-group">
+        <button
+          type="button"
+          class="q-btn q-btn-outline q-space-open"
+          onClick={() => {
+            setOpen(true);
+            // The button is replaced by the fields: the focus goes to the
+            // first one, not to the top of the page.
+            requestAnimationFrame(() =>
+              document.getElementById(fieldId('spaceWidthCm'))?.focus(),
+            );
+          }}
+        >
+          ¿Ya mediste el lugar? Agrégalo (opcional)
+        </button>
+      </div>
+    );
+  }
   return (
     <fieldset class="q-group" id={fieldId('space')}>
       <legend class="q-label">

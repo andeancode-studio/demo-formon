@@ -771,6 +771,17 @@ button.q-step-link:hover .q-step-label {
   }
 }
 
+/* "¿Ya mediste el lugar?": the folded space fields (D-52). */
+.q-space-open {
+  text-align: center;
+}
+
+@media (width < 48rem) {
+  .q-space-open {
+    width: 100%;
+  }
+}
+
 /* From step 2 on, the phone skips the intro of the page, so the step starts
    higher; the title stays (D-52). */
 @media (width < 48rem) {
