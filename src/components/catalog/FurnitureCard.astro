@@ -10,6 +10,7 @@ import {
   getFurniturePath,
   getLowestPriceFrom,
   getWood,
+  seatingLabel,
 } from '../../domain/catalog';
 import { PRICE_ON_REQUEST, formatCop } from '../../domain/money';
 import WoodSwatch from '../ui/WoodSwatch.astro';
@@ -27,6 +28,8 @@ if (!cover) throw new Error(`${furniture.slug}: needs an image`);
 const price = getLowestPriceFrom(furniture);
 const woods = furniture.woods.map((option) => getWood(option.wood));
 const Heading = headingLevel;
+// "6 u 8 puestos": how many people fit, when the sizes say it (D-54).
+const seats = seatingLabel(furniture);
 // The dimension line under the photo: the width of the piece, or the range
 // of widths when it comes in several sizes.
 const widths = furniture.sizes.map((size) => size.widthCm);
@@ -54,6 +57,7 @@ const widthLabel =
       <span class="cota-figure font-figures">{widthText}</span>
     </span>
     <Heading class="name">{furniture.name}</Heading>
+    {seats && <span class="seats">{seats}</span>}
   </a>
   <p class="woods">
     <span class="sr-only">
@@ -130,6 +134,14 @@ const widthLabel =
     font-weight: 600;
     line-height: 1.3;
     text-wrap: balance;
+  }
+
+  .seats {
+    display: block;
+    margin-top: 0.125rem;
+    color: var(--color-grafito);
+    font-size: 1rem;
+    line-height: 1.4;
   }
 
   .link:hover .name {

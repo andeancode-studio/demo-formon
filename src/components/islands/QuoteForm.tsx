@@ -30,6 +30,7 @@ import {
   isProtectionId,
   isToneId,
   isWoodId,
+  seatingLabel,
   type CategoryId,
   type Tone,
 } from '../../domain/catalog';
@@ -1374,6 +1375,18 @@ function Quantity({
 
 // ── Step 1: the piece ────────────────────────────────────────────────────────
 
+/** The name and, when the sizes say it, the seats: "6 u 8 puestos" (D-54). */
+function PieceName({ piece }: { piece: QuoteFormPiece }) {
+  const seats = seatingLabel(piece);
+  if (!seats) return <span class="q-choice-name">{piece.name}</span>;
+  return (
+    <span class="q-choice-text">
+      <span class="q-choice-name">{piece.name}</span>
+      <span class="q-choice-description">{seats}</span>
+    </span>
+  );
+}
+
 function PieceStep({
   pieces,
   draft,
@@ -1429,7 +1442,7 @@ function PieceStep({
                     decoding="async"
                     class="q-piece-image"
                   />
-                  <span class="q-choice-name">{piece.name}</span>
+                  <PieceName piece={piece} />
                 </label>
               ))}
             </div>

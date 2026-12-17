@@ -538,6 +538,46 @@ export function formatDimensions(dimensions: Dimensions): string {
   return `${widthCm} × ${depthCm} × ${heightCm} cm`;
 }
 
+const SEATS_LABEL = /^(\d+) puestos?$/i;
+
+/**
+ * Spanish writes "u" instead of "o" before a word that sounds with "o":
+ * among numbers, the ones read as "ocho…" (8, 80–89, 800–899, 8 000…) and
+ * "once" (11, 11 000–11 999).
+ */
+function orBefore(seats: number): 'o' | 'u' {
+  const digits = String(seats);
+  return digits.startsWith('8') || seats === 11 || /^11\d{3}$/.test(digits)
+    ? 'u'
+    : 'o';
+}
+
+/**
+ * How many people fit, from the size labels "N puestos" (CONTENIDO.md §6,
+ * D-54): "4 puestos", "6 u 8 puestos", "4, 6 u 8 puestos". Null when no
+ * label says it, or when the name already does ("Comedor compacto 4
+ * puestos"), so it is never invented nor repeated.
+ */
+export function seatingLabel(
+  furniture: Pick<Furniture, 'name' | 'sizes'>,
+): string | null {
+  if (/\bpuestos?\b/i.test(furniture.name)) return null;
+  const seats = [
+    ...new Set(
+      furniture.sizes.flatMap((size) => {
+        const match = SEATS_LABEL.exec(size.label.trim());
+        return match ? [Number(match[1])] : [];
+      }),
+    ),
+  ].sort((a, b) => a - b);
+  const last = seats.at(-1);
+  if (last === undefined) return null;
+  const unit = last === 1 && seats.length === 1 ? 'puesto' : 'puestos';
+  if (seats.length === 1) return `${last} ${unit}`;
+  const rest = seats.slice(0, -1).join(', ');
+  return `${rest} ${orBefore(last)} ${last} ${unit}`;
+}
+
 /** "180 cm de ancho, 90 de fondo y 76 de alto": accessible text of the plan. */
 export function describeDimensions(dimensions: Dimensions): string {
   const { widthCm, depthCm, heightCm } = dimensions;

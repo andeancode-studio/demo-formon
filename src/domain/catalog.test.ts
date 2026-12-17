@@ -38,6 +38,7 @@ import {
   formatLeadTime,
   canProtect,
   tonesCanBeProtected,
+  seatingLabel,
   type WoodId,
 } from './catalog';
 
@@ -301,5 +302,62 @@ describe('the wood of the images', () => {
     );
     expect(coverWood({ woods, images: [] })).toBe('flor-morado');
     expect(coverWood({ woods: [], images: [] })).toBeUndefined();
+  });
+});
+
+describe('seatingLabel (D-54)', () => {
+  const size = (label: string) => ({
+    label,
+    widthCm: 180,
+    depthCm: 90,
+    heightCm: 76,
+  });
+  const piece = (labels: string[], name = 'Comedor clásico') => ({
+    name,
+    sizes: labels.map(size),
+  });
+
+  it('says the seats of one size', () => {
+    expect(seatingLabel(piece(['4 puestos']))).toBe('4 puestos');
+    expect(seatingLabel(piece(['1 puesto']))).toBe('1 puesto');
+  });
+
+  it('joins two sizes with "o", and with "u" before eight and eleven', () => {
+    expect(seatingLabel(piece(['2 puestos', '3 puestos']))).toBe(
+      '2 o 3 puestos',
+    );
+    expect(seatingLabel(piece(['8 puestos', '10 puestos']))).toBe(
+      '8 o 10 puestos',
+    );
+    expect(seatingLabel(piece(['6 puestos', '8 puestos']))).toBe(
+      '6 u 8 puestos',
+    );
+    expect(seatingLabel(piece(['10 puestos', '11 puestos']))).toBe(
+      '10 u 11 puestos',
+    );
+    expect(seatingLabel(piece(['12 puestos', '80 puestos']))).toBe(
+      '12 u 80 puestos',
+    );
+    expect(seatingLabel(piece(['12 puestos', '18 puestos']))).toBe(
+      '12 o 18 puestos',
+    );
+  });
+
+  it('lists three or more, sorted and without repeats', () => {
+    expect(
+      seatingLabel(piece(['8 puestos', '4 puestos', '6 puestos', '6 puestos'])),
+    ).toBe('4, 6 u 8 puestos');
+  });
+
+  it('ignores labels that are not seats', () => {
+    expect(seatingLabel(piece(['Estándar']))).toBeNull();
+    expect(seatingLabel(piece(['Semidoble', 'Doble']))).toBeNull();
+    expect(seatingLabel(piece(['160 cm', '6 puestos']))).toBe('6 puestos');
+  });
+
+  it('says nothing when the name already says the seats', () => {
+    expect(
+      seatingLabel(piece(['4 puestos'], 'Comedor compacto 4 puestos')),
+    ).toBeNull();
   });
 });
