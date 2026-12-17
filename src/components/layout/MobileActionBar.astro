@@ -45,7 +45,9 @@ const { href, label, whatsappMessage = GENERIC_WHATSAPP_MESSAGE } = Astro.props;
     display: flex;
     gap: 0.75rem;
     padding: 0.625rem 1.25rem calc(0.625rem + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--color-linea);
+    /* 2 px grafito, the same bar as the quote form's (D-52): a thin line
+       read as part of the browser and someone missed it. */
+    border-top: 2px solid var(--color-grafito);
     background: var(--color-plano);
   }
 
