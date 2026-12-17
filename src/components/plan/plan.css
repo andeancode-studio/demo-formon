@@ -88,6 +88,18 @@
   font-weight: 500;
 }
 
+/* The measure being written (D-55): a 2 px line and sawdust behind its
+   figure. Not underlined and without a control's border, so it does not
+   read as something to tap (D-54). */
+.plan-svg .plan-dimension-marked .plan-dim-line {
+  stroke-width: 2;
+}
+
+.plan-dim-mark {
+  fill: var(--color-aserrin);
+  stroke: none;
+}
+
 /* The plain drawing of a phone is drawn at about 0.7 of its size on a 360 px
    screen: larger figures there keep them near 15 px on screen and the "cm"
    at 12 px or more (D-55). */

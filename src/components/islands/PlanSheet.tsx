@@ -121,6 +121,8 @@ export default function PlanSheet({
   // drawing, D-44); it is followed here only to flash and to say it.
   const [pageWood, setPageWood] = useState<string | undefined>();
   const [announcement, setAnnouncement] = useState('');
+  // The measure of "Otra medida" being written, marked in the drawing (D-55).
+  const [writing, setWriting] = useState<keyof Dimensions | undefined>();
   const root = useRef<HTMLDivElement>(null);
 
   // The browser may already show another choice when the island wakes up:
@@ -186,6 +188,31 @@ export default function PlanSheet({
       page.removeAttribute('data-plan-short');
     };
   }, []);
+
+  // The fields of "Otra medida" say which measure they are (data-measure).
+  useEffect(() => {
+    const element = root.current;
+    if (!element || !control) return;
+    const MEASURES: readonly string[] = ['widthCm', 'depthCm', 'heightCm'];
+    const onFocus = (event: FocusEvent) => {
+      const measure =
+        event.target instanceof HTMLElement
+          ? event.target.dataset['measure']
+          : undefined;
+      setWriting(
+        measure && MEASURES.includes(measure)
+          ? (measure as keyof Dimensions)
+          : undefined,
+      );
+    };
+    const onBlur = () => setWriting(undefined);
+    element.addEventListener('focusin', onFocus);
+    element.addEventListener('focusout', onBlur);
+    return () => {
+      element.removeEventListener('focusin', onFocus);
+      element.removeEventListener('focusout', onBlur);
+    };
+  }, [control]);
 
   // The piece page's wood radios ("madera-<id>", WoodPicker).
   useEffect(() => {
@@ -270,6 +297,7 @@ export default function PlanSheet({
                 name={name}
                 wood={wood}
                 names={names}
+                highlight={writing}
                 class="plan-drawing-basic"
               />
               <MeasurePlan
@@ -281,6 +309,7 @@ export default function PlanSheet({
                 name={name}
                 wood={wood}
                 names={names}
+                highlight={writing}
                 annotations
                 class="plan-drawing-full"
               />

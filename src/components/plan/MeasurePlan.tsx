@@ -7,6 +7,7 @@
  * Strokes keep their width in screen pixels (non-scaling-stroke) while the
  * drawing and its figures grow with the screen. Styles: plan.css.
  */
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { describeDimensions, type Dimensions } from '../../domain/catalog';
 import type { MeasureNames } from '../../domain/measure-names';
 import type { ShapeDetails, ShapeId } from '../../domain/furniture-shape';
@@ -32,6 +33,12 @@ interface Props {
   /** The names of the measures in the description ("de largo", D-56). */
   names?: MeasureNames;
   /**
+   * The measure being written in "Otra medida": its dimension is marked
+   * with a thicker line and sawdust behind its figure, never like a link
+   * (D-54, D-55).
+   */
+  highlight?: keyof Dimensions;
+  /**
    * Paints the piece with a wood: the SVG patterns of WoodPatterns.astro
    * ("madera-<id>-frente"…). The piece page paints it with CSS instead, so it
    * works without JavaScript; the quote form, which has its own state, uses
@@ -39,6 +46,55 @@ interface Props {
    */
   wood?: string;
   class?: string;
+}
+
+/**
+ * The figure of a dimension. Marked, it gets a sawdust box behind it,
+ * measured from the text once drawn (its size comes from the CSS).
+ */
+function DimensionFigure({
+  label,
+  marked,
+}: {
+  label: { x: number; y: number; text: string; anchor: string };
+  marked: boolean;
+}) {
+  const text = useRef<SVGTextElement>(null);
+  const [box, setBox] = useState<{
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  } | null>(null);
+  useLayoutEffect(() => {
+    const bounds = marked ? text.current?.getBBox() : undefined;
+    // A hidden drawing (the other one of the pair) measures 0.
+    setBox(bounds && bounds.width > 0 ? bounds : null);
+  }, [marked, label.text, label.x, label.y]);
+  return (
+    <>
+      {box && (
+        <rect
+          class="plan-dim-mark"
+          x={box.x - 5}
+          y={box.y - 2}
+          width={box.width + 10}
+          height={box.height + 4}
+          rx={2}
+        />
+      )}
+      <text
+        ref={text}
+        x={label.x}
+        y={label.y}
+        text-anchor={label.anchor}
+        dominant-baseline="middle"
+      >
+        <tspan class="plan-figure">{label.text.replace(' cm', '')}</tspan>
+        <tspan class="plan-unit"> cm</tspan>
+      </text>
+    </>
+  );
 }
 
 const points = (list: readonly Point[]) =>
@@ -57,6 +113,7 @@ export function MeasurePlan({
   annotations = false,
   wood,
   names,
+  highlight,
   class: className,
 }: Props) {
   // The annotated drawing gets a taller sheet for its extra rows.
@@ -77,6 +134,11 @@ export function MeasurePlan({
     plan.dimensions.height,
     ...plan.chain,
   ];
+  // The main dimensions, in the order of `dims`.
+  const marked =
+    highlight === undefined
+      ? -1
+      : (['widthCm', 'depthCm', 'heightCm'] as const).indexOf(highlight);
   const bar = plan.scaleBar;
   const quarter = bar ? bar.length / 4 : 0;
   // Inline style beats the washes of plan.css; reference parts stay plain.
@@ -158,7 +220,13 @@ export function MeasurePlan({
       {dims.map((dim, index) => (
         <g
           key={`${dim.line.x1},${dim.line.y1},${dim.line.x2},${dim.line.y2}`}
-          class={index > 2 ? 'plan-dimension plan-chain' : 'plan-dimension'}
+          class={[
+            'plan-dimension',
+            index > 2 && 'plan-chain',
+            index === marked && 'plan-dimension-marked',
+          ]
+            .filter(Boolean)
+            .join(' ')}
         >
           <line class="plan-dim-line" {...dim.line} />
           {dim.extensions.map((line, lineIndex) => (
@@ -167,17 +235,7 @@ export function MeasurePlan({
           {dim.ticks.map((line, lineIndex) => (
             <line key={lineIndex} class="plan-tick" {...line} />
           ))}
-          <text
-            x={dim.label.x}
-            y={dim.label.y}
-            text-anchor={dim.label.anchor}
-            dominant-baseline="middle"
-          >
-            <tspan class="plan-figure">
-              {dim.label.text.replace(' cm', '')}
-            </tspan>
-            <tspan class="plan-unit"> cm</tspan>
-          </text>
+          <DimensionFigure label={dim.label} marked={index === marked} />
         </g>
       ))}
 
