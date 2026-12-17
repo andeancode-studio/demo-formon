@@ -1,7 +1,7 @@
 # Contenido — Demo Formón
 
 > El modelo de datos del catálogo y el contenido de la demo. Claude Code **no inventa** contenido que no esté aquí: si falta algo, se agrega primero en este documento.
-> Versión 1.8 · 17-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49). La v1.7 separa el acabado en tono y protección y simplifica las telas (§4, §4b y §9, D-51). La v1.8 (B5.1) agrega los puestos de la tarjeta (§6, D-54) y los textos del recorrido en el celular (§9, D-52 y D-53).
+> Versión 1.9 · 17-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49). La v1.7 separa el acabado en tono y protección y simplifica las telas (§4, §4b y §9, D-51). La v1.8 (B5.1) agrega los puestos de la tarjeta (§6, D-54) y los textos del recorrido en el celular (§9, D-52 y D-53). La v1.9 agrega la línea de resultados del catálogo (§9, D-58).
 
 ## 1. Modelo de datos: un mueble (`src/content/muebles/<slug>.json`)
 
@@ -280,6 +280,7 @@ Palabras del cliente, no del taller: "muestra", no "tablilla"; "el lugar", no "e
 | Ficha, bajo los tonos | "Lo eliges al cotizar." |
 | Ficha, celular, después de las medidas | "Ver el plano y el espacio que necesitas" (botón secundario) y "Cotizar este mueble" |
 | Tarjeta y paso 1 | Los puestos (§6): "6 u 8 puestos" |
+| Catálogo, bajo el filtro por madera (D-58) | Línea de resultados: "Todo el catálogo: 16 muebles" en `/catalogo`; "Comedores: 4 muebles" en una categoría; con una madera, "Comedores en cedro: 3 muebles" (la madera en minúscula). Un solo mueble: "1 mueble". Sin muebles en esa madera: "Ningún mueble de esta sección se hace en esa madera. Elige otra o mira todas." |
 
 ### Modo demo (RF-08, D-48)
 

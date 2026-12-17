@@ -26,18 +26,23 @@ interface Props {
 
 const { categories, all, groups, current } = Astro.props;
 const grouped = groups.length > 1;
+// What the results line says is shown: "Comedores: 4 muebles" (D-58).
+const scope = grouped
+  ? 'Todo el catálogo'
+  : (groups[0]?.category.name ?? 'Todo el catálogo');
+const total = groups.reduce((sum, group) => sum + group.pieces.length, 0);
 ---
 
 <div data-catalog>
   <CategoryNav categories={categories} all={all} current={current} />
 
   <div class="px-page mt-8">
-    <WoodFilter />
+    <WoodFilter scope={scope} total={total} />
   </div>
 
   {groups.map(({ category, pieces }, groupIndex) => (
     <section
-      class="group px-page"
+      class:list={['group px-page', { single: !grouped }]}
       data-category={category.id}
       aria-labelledby={grouped ? `categoria-${category.id}` : undefined}
     >
@@ -48,7 +53,7 @@ const grouped = groups.length > 1;
             class="font-heading m-0 text-h2 md:text-h2-lg"
           >
             <a
-              href={`/catalogo/${category.id}`}
+              href={`/catalogo/${category.id}#categorias`}
               data-keep-wood
               class="group-link"
             >
@@ -87,6 +92,11 @@ const grouped = groups.length > 1;
     margin-top: 3rem;
   }
 
+  /* One category: the results line is its title, right above the grid. */
+  .group.single {
+    margin-top: 1.25rem;
+  }
+
   .group[hidden] {
     display: none;
   }
@@ -117,13 +127,17 @@ const grouped = groups.length > 1;
     white-space: nowrap;
   }
 
+  /* A link to the category page: underlined like every link (D-54, D-58). */
   .group-link {
     color: inherit;
-    text-decoration: none;
+    text-decoration-color: var(--color-grafito-suave);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
   }
 
   .group-link:hover {
     color: var(--color-tiza);
+    text-decoration-color: currentColor;
   }
 
   .grid {
@@ -149,6 +163,10 @@ const grouped = groups.length > 1;
 
     .group {
       margin-top: 5rem;
+    }
+
+    .group.single {
+      margin-top: 1.5rem;
     }
   }
 

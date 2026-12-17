@@ -2,7 +2,7 @@
 
 > **Este documento es el punto de partida, no un techo (D-30).** Si con frontend-design se ve una forma de que el diseño quede claramente mejor, se propone con argumentos antes de construirla y, si se aprueba, primero se actualiza este archivo. No se negocian: accesibilidad AA, Lighthouse móvil en verde y contenido honesto.
 > Dirección visual del taller ficticio y cómo se ve cada página. Hecho con la skill **frontend-design** a partir del brief de `ALCANCE.md`. Claude Code debe usar esa skill **siguiendo este documento**: la skill aporta el criterio y este archivo, la marca.
-> Versión 2.7 · 17-dic-2026 (la 2.7 es la ronda móvil del recorrido, B5.1, D-52 a D-54: el botón "Siguiente" fijo abajo en el cotizador del celular, "Cotizar" que conserva el mueble y la regla de lo que se toca; la 2.6 agrega las muestras de tono en la ficha y el cotizador, D-51; la 2.5 agrega al cotizador la foto del mueble, la tablilla y los rangos de "Otra medida", D-49; la 2.4 fue el cotizador del B5, D-45 y D-46: pasos con la línea de cota, la lámina en el paso de madera y tamaño, campos para todas las edades, tiza roja para los errores y nota de pedido; la 2.3 fue la ronda de diseño del B4, D-44: el plano del taller fuera del plano, tablilla con la veta real, "Espacio que necesitas", ficha en dos columnas y preguntas por mueble; la 2.2 trajo las tarjetas 4:3 y el rótulo con tamaños, D-41 a D-43; la 2.1 fue la segunda ronda del B3, D-36; la 2.0 reemplazó a la 1.0: ver §9)
+> Versión 2.8 · 17-dic-2026 (la 2.8 agrega al B5.1 el catálogo en el celular, D-58: categorías subrayadas, la página de la categoría que abre en la franja y la línea de resultados; la 2.7 es la ronda móvil del recorrido, B5.1, D-52 a D-54: el botón "Siguiente" fijo abajo en el cotizador del celular, "Cotizar" que conserva el mueble y la regla de lo que se toca; la 2.6 agrega las muestras de tono en la ficha y el cotizador, D-51; la 2.5 agrega al cotizador la foto del mueble, la tablilla y los rangos de "Otra medida", D-49; la 2.4 fue el cotizador del B5, D-45 y D-46: pasos con la línea de cota, la lámina en el paso de madera y tamaño, campos para todas las edades, tiza roja para los errores y nota de pedido; la 2.3 fue la ronda de diseño del B4, D-44: el plano del taller fuera del plano, tablilla con la veta real, "Espacio que necesitas", ficha en dos columnas y preguntas por mueble; la 2.2 trajo las tarjetas 4:3 y el rótulo con tamaños, D-41 a D-43; la 2.1 fue la segunda ronda del B3, D-36; la 2.0 reemplazó a la 1.0: ver §9)
 
 ## 1. Brief
 
@@ -158,6 +158,8 @@ CELULAR (390)
 │ │Todo│Comed.│Salas │Alcob.│   │    sobre una línea de piso; nombre y número;
 │ └────┴──────┴──────┴──────┴─  │    la actual en tiza; se desliza en el celular
 │ ▬▭ Todos a la misma escala…   │  ← barra de 1 m
+│ Madera: [Todas][Pino][Flor]…  │  ← filtro por madera (controles con borde)
+│ Todo el catálogo: 16 muebles  │  ← línea de resultados (D-58)
 │ ─────────────────────────────  │  ← rótulo del grupo: línea gruesa,
 │ Comedores          4 muebles  │    nombre, descripción y número
 │ ┌──────────┐ ┌──────────┐     │
@@ -166,6 +168,8 @@ CELULAR (390)
 │ ⟋── 180 cm ──⟋ ⟋─ 120 cm ─⟋   │  ← cota del ancho bajo la foto
 │ Comedor      Comedor          │
 ```
+**Categorías en el celular (D-58).** Cada celda de la franja es un enlace a la página de su categoría, con el nombre subrayado; la actual lleva fondo `papel`, la raya `tiza` abajo y el nombre en `tiza`, sin subrayado. Los enlaces de la franja y de los títulos de grupo terminan en `#categorias`: en el celular (por debajo de 48 rem) la página nueva abre con la franja arriba y la franja se desliza hasta la categoría elegida, así que en la primera pantalla se ven la elección marcada, el filtro, la línea de resultados y la primera fila de muebles. En el escritorio abre desde arriba (la franja cabe en la primera pantalla). **Línea de resultados:** bajo el filtro, en 17 px y peso 650 `grafito`, siempre visible; dice qué se está viendo y cuántos ("Comedores: 4 muebles", "Comedores en cedro: 3 muebles") y cambia con el filtro (`aria-live`).
+
 Antes (v2.2):
 ```
 │ Catálogo                      │
@@ -216,7 +220,7 @@ Cotiza tu mueble (72)                               Cotiza tu mueble (44)
 ## 7. Componentes base
 
 - **Botón principal:** `nogal`, texto blanco, alto mínimo 48 px. El texto dice exactamente lo que pasa ("Cotizar este mueble", "Enviar pedido por WhatsApp").
-- **Enlace:** texto en `tiza`, **siempre subrayado** (D-54; en un celular no hay mouse). Excepción: los menús (encabezado y pie), que se reconocen por estar en fila o en lista. **Botón secundario:** borde de 1,5 px `grafito`, fondo `papel`, texto `grafito` en peso 600, alto mínimo de 48 px.
+- **Enlace:** texto en `tiza`, **siempre subrayado** (D-54; en un celular no hay mouse). Excepción: los menús (encabezado y pie), que se reconocen por estar en fila o en lista. **Las categorías de la franja de dibujos y los títulos de grupo del catálogo son enlaces** y van subrayados; la categoría actual no, porque ya está marcada (D-58). **Botón secundario:** borde de 1,5 px `grafito`, fondo `papel`, texto `grafito` en peso 600, alto mínimo de 48 px.
 - **Regla de lo que se toca (D-54):** lo tocable se reconoce por su **forma**, no por el color: subrayado (enlace), borde de control o fila de opción con su radio o casilla a la vista (control), `nogal` o borde (botón). Lo que no se toca no lleva ninguna de esas formas. **Las cifras fuera de un dibujo van en `grafito`** (las medidas del rótulo, "360 × 270 cm" de "Espacio que necesitas"); `tiza` queda para los trazos y las cifras **dentro** de un dibujo, para los enlaces y para lo elegido dentro de un control. **Cota resaltada** (B5.2): trazo de 2 px y fondo `aserrin` tras la cifra; nunca subrayado ni borde de control, para que no se lea como enlace.
 - **Foco del teclado:** contorno de 2 px en `tiza` con 2 px de separación, en **todo** elemento interactivo.
 - **Logo "La medida":** la palabra "Formón" va **dentro** de una cota, en el hueco donde un plano escribe la medida: líneas de referencia y remates oblicuos en `tiza`, palabra en `grafito` (en el pie, blanca con remates azul claro). Texto convertido a trazos en el SVG. **Favicon:** la F clara sobre `grafito`, entre dos líneas de referencia.
