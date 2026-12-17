@@ -113,12 +113,14 @@ const siteUrl = Astro.site?.href ?? '';
 <BaseLayout
   title="Cotiza tu mueble | Formón"
   description="Elige el mueble, la madera, el tamaño y la entrega, y envía tu pedido por WhatsApp. Sin pagar nada ni crear una cuenta."
+  current="cotizar"
   whatsappFab="never"
 >
   <WoodPatterns woods={WOOD_IDS} />
   <section class="px-page pt-10 pb-24 md:pt-16 md:pb-32">
     <h1 class="font-heading m-0 text-h1 md:text-h1-lg">Cotiza tu mueble</h1>
-    <p class="mt-5 mb-0 max-w-[52ch] text-lead md:text-lead-lg">
+    {/* Hidden on the phone from step 2 on (quote.css, D-52). */}
+    <p class="q-intro mt-5 mb-0 max-w-[52ch] text-lead md:text-lead-lg">
       Elige el mueble y sus detalles. Al final ves el mensaje completo y lo
       envías por WhatsApp. No pagas nada ni creas una cuenta.
     </p>

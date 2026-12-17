@@ -1,7 +1,7 @@
 # Contenido — Demo Formón
 
 > El modelo de datos del catálogo y el contenido de la demo. Claude Code **no inventa** contenido que no esté aquí: si falta algo, se agrega primero en este documento.
-> Versión 1.5 · 14-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49). La v1.7 separa el acabado en tono y protección y simplifica las telas (§4, §4b y §9, D-51).
+> Versión 1.9 · 17-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49). La v1.7 separa el acabado en tono y protección y simplifica las telas (§4, §4b y §9, D-51). La v1.8 (B5.1) agrega los puestos de la tarjeta (§6, D-54) y los textos del recorrido en el celular (§9, D-52 y D-53). La v1.9 agrega la línea de resultados del catálogo (§9, D-58).
 
 ## 1. Modelo de datos: un mueble (`src/content/muebles/<slug>.json`)
 
@@ -164,6 +164,8 @@ Nombres descriptivos, como los usa un taller del pueblo y como los busca la gent
 | `biblioteca` | 90 cm: 90 × 35 × 190 · 120 cm: 120 × 35 × 190 |
 | `butacos-barra` | Barra: 40 × 40 × 75 · Mesón: 40 × 40 × 65 (medidas de **un** butaco; se venden en par) |
 
+**Puestos (D-54):** la tarjeta del catálogo y el paso 1 del cotizador dicen cuántas personas caben, sacado **solo** de las etiquetas de tamaño que tienen la forma "N puestos" (no se inventa para los demás muebles). Un tamaño: "4 puestos"; dos: "6 u 8 puestos", "8 o 10 puestos", "2 o 3 puestos"; tres o más: "4, 6 u 8 puestos". Va "u" en vez de "o" delante de un número que suena con "o" (8, 11, de 80 a 89, y 8 000 en adelante si llegara a haberlo). No se muestra si el nombre del mueble ya dice "puestos" ("Comedor compacto 4 puestos"). La función es `seatingLabel` en `src/domain/catalog.ts`, con pruebas.
+
 Notas: las camas suponen colchones colombianos (semidoble 120 × 190, doble 140 × 190, queen 160 × 190, king 200 × 200). Los butacos "Barra" son para barras de 105–110 cm y los "Mesón" para mesones de cocina de 90 cm.
 
 **Composición (D-42), para que el plano coincida con las imágenes:**
@@ -264,7 +266,21 @@ Todos los textos se recortan (`trim`) antes de validar. Los mensajes de error di
 | `tamano` | `8 puestos` | Elige el tamaño por su etiqueta, si existe. `otra-medida` elige "Otra medida" si el mueble la acepta (D-49). Sin él, el primero |
 | `espacio-ancho`, `espacio-fondo` | `320` | Llenan "Medidas de tu espacio" (D-48). Un valor fuera de 50–1000 se ignora |
 
-La ficha arma el enlace "Cotizar este mueble" con la madera y el tamaño que el cliente tiene elegidos. "¿Qué tamaño me cabe?" (B6) usará `espacio-ancho` y `espacio-fondo`.
+La ficha arma el enlace "Cotizar este mueble" con la madera y el tamaño que el cliente tiene elegidos; en la ficha, el "Cotizar" del encabezado y el del pie usan el mismo enlace (D-53). Con `mueble`, el cotizador abre **como mínimo en el paso 2**, aunque el borrador guardado ya tenga ese mueble; si el borrador iba más adelante con el mismo mueble, sigue donde iba. "¿Qué tamaño me cabe?" (B6) usará `espacio-ancho` y `espacio-fondo`.
+
+### Textos del recorrido en el celular (D-52 a D-54)
+
+Palabras del cliente, no del taller: "muestra", no "tablilla"; "el lugar", no "el vano".
+
+| Dónde | Texto |
+|---|---|
+| Barra fija del cotizador, pasos 1 a 4 | Botón "Siguiente" y, debajo, el paso que viene: "Paso 2: madera y tamaño", "Paso 3: acabado y cantidad", "Paso 4: entrega y tus datos", "Paso 5: revisar y enviar". En el proyecto a medida, el paso 2 es "Paso 2: madera y medidas" (el nombre sale de `stepTitle`, en minúscula) |
+| Junto al progreso | "Paso 2 de 5: madera y tamaño" y el enlace "Paso anterior" (desde el paso 2). En el escritorio sigue "Volver al paso anterior" junto al botón |
+| Paso 2, medidas del espacio plegadas | Botón "¿Ya mediste el lugar? Agrégalo (opcional)". Abierto, el grupo sigue siendo "Medidas de tu espacio (opcional)" con su frase |
+| Ficha, bajo los tonos | "Lo eliges al cotizar." |
+| Ficha, celular, después de las medidas | "Ver el plano y el espacio que necesitas" (botón secundario) y "Cotizar este mueble" |
+| Tarjeta y paso 1 | Los puestos (§6): "6 u 8 puestos" |
+| Catálogo, bajo el filtro por madera (D-58) | Línea de resultados: "Todo el catálogo: 16 muebles" en `/catalogo`; "Comedores: 4 muebles" en una categoría; con una madera, "Comedores en cedro: 3 muebles" (la madera en minúscula). Un solo mueble: "1 mueble". Sin muebles en esa madera: "Ningún mueble de esta sección se hace en esa madera. Elige otra o mira todas." |
 
 ### Modo demo (RF-08, D-48)
 

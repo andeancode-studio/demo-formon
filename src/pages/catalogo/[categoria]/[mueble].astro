@@ -121,6 +121,7 @@ const productJsonLd = serializeJsonLd(
   title={`${furniture.name} en madera maciza | Formón`}
   description={furniture.summary}
   current="catalogo"
+  quoteHref={quoteHref}
   image={imageUrls[0]}
   whatsappFab="desktop"
 >
@@ -174,9 +175,16 @@ const productJsonLd = serializeJsonLd(
             </li>
           ))}
         </ul>
-        <a href="#plano" class="mt-1 inline-flex min-h-11 items-center">
+        <Button href="#plano" variant="secondary" wide class="mt-3">
           Ver el plano y el espacio que necesitas
-        </a>
+        </Button>
+      </div>
+      {/* Phone only (D-53): after reading the sizes, the next step is right
+          there too, not only in the fixed bar. */}
+      <div class="mt-8 lg:hidden">
+        <Button href={quoteHref} wide>
+          Cotizar este mueble
+        </Button>
       </div>
     </div>
     <section

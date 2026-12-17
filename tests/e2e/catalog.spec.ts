@@ -46,7 +46,7 @@ test.describe('catálogo (RF-01)', () => {
       .getByRole('link', { name: 'Comedores' })
       .click();
 
-    await expect(page).toHaveURL('/catalogo/comedores');
+    await expect(page).toHaveURL('/catalogo/comedores#categorias');
     await expect(
       page.getByRole('heading', { level: 1, name: 'Comedores' }),
     ).toBeVisible();
@@ -59,6 +59,30 @@ test.describe('catálogo (RF-01)', () => {
     await expect(
       page.getByRole('link', { name: 'Poltrona de descanso' }),
     ).toHaveCount(0);
+  });
+
+  test('al tocar una categoría se ve el resultado sin desplazarse (D-58)', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/catalogo');
+    const categories = page.getByRole('navigation', { name: 'Categorías' });
+    await categories.getByRole('link', { name: 'Auxiliares' }).click();
+    await expect(page).toHaveURL('/catalogo/auxiliares#categorias');
+
+    const current = categories.getByRole('link', { name: 'Auxiliares' });
+    const results = page.locator('[data-filter-status]');
+    await expect(results).toHaveText('Auxiliares: 4 muebles');
+    if (isMobile) {
+      // The strip opens at the top and slides to the chosen category; the
+      // results line and the first piece are on the same screen.
+      await expect(current).toBeInViewport({ ratio: 1 });
+      await expect(results).toBeInViewport();
+      await expect(visibleCards(page).first()).toBeInViewport();
+    } else {
+      // The desktop opens at the top, as before.
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    }
   });
 });
 
@@ -73,7 +97,9 @@ test.describe('filtro por madera (RF-02)', () => {
     await expect(
       page.getByRole('link', { name: 'Comedor compacto 4 puestos' }),
     ).toBeHidden();
-    await expect(page.getByText('Se ven 11 muebles en Cedro.')).toBeVisible();
+    await expect(page.locator('[data-filter-status]')).toHaveText(
+      'Todo el catálogo en cedro: 11 muebles',
+    );
     await expect(page).toHaveURL('/catalogo?madera=cedro');
     // The title block of each category counts what it shows.
     await expect(
@@ -99,7 +125,12 @@ test.describe('filtro por madera (RF-02)', () => {
       .getByRole('navigation', { name: 'Categorías' })
       .getByRole('link', { name: 'Auxiliares' })
       .click();
-    await expect(page).toHaveURL('/catalogo/auxiliares?madera=cedro');
+    await expect(page).toHaveURL(
+      '/catalogo/auxiliares?madera=cedro#categorias',
+    );
+    await expect(page.locator('[data-filter-status]')).toHaveText(
+      'Auxiliares en cedro: 1 mueble',
+    );
     await expect(visibleCards(page)).toHaveCount(1);
     await expect(
       page.getByRole('link', { name: 'Consola de pasillo' }),
@@ -129,10 +160,48 @@ test.describe('ficha del mueble (RF-03, RF-04)', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Aparador' }),
     ).toBeVisible();
-    // The desktop button or the phone bar: only one of them is shown.
+    // Desktop: under the price. Phone: in the page and in the bar (D-53).
+    const links = page.getByRole('link', { name: 'Cotizar este mueble' });
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute(
+        'href',
+        /^\/cotizar\?mueble=aparador(&|$)/,
+      );
+    }
+  });
+
+  test('toda la tarjeta lleva a la ficha y dice los puestos (D-54)', async ({
+    page,
+  }) => {
+    await page.goto('/catalogo/comedores');
+    const card = page.locator('[data-woods]', {
+      has: page.getByRole('link', { name: /^Comedor clásico/ }),
+    });
+    await expect(card).toContainText('6 u 8 puestos');
+    // The picture, not the name: the link covers the whole card.
+    await card.click({ position: { x: 24, y: 24 } });
+    await expect(page).toHaveURL('/catalogo/comedores/comedor-clasico');
+  });
+
+  test('"Cotizar" del encabezado y del pie lleva el mueble (D-53)', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/catalogo/comedores/comedor-clasico');
+    await chooseWood(page, 'Cedro');
+    const href = /^\/cotizar\?mueble=comedor-clasico&madera=cedro(&|$)/;
     await expect(
-      page.getByRole('link', { name: 'Cotizar este mueble' }),
-    ).toHaveAttribute('href', /^\/cotizar\?mueble=aparador(&|$)/);
+      page
+        .getByRole('contentinfo')
+        .getByRole('link', { name: 'Cotizar', exact: true }),
+    ).toHaveAttribute('href', href);
+
+    const header = page
+      .getByRole('banner')
+      .getByRole('link', { name: 'Cotizar', exact: true });
+    // On the phone the fixed bar already has it.
+    if (isMobile) await expect(header).toBeHidden();
+    else await expect(header).toHaveAttribute('href', href);
   });
 
   test('publica los datos del producto en JSON-LD', async ({ page }) => {

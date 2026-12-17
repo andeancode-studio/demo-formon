@@ -30,6 +30,7 @@ import {
   isProtectionId,
   isToneId,
   isWoodId,
+  seatingLabel,
   type CategoryId,
   type Tone,
 } from '../../domain/catalog';
@@ -112,6 +113,7 @@ interface Props {
 const STORAGE_KEY = 'formon:cotizacion';
 const CUSTOM_VALUE = 'a-medida';
 
+/** Desktop: the button says what comes next (DISENO.md §5). */
 const NEXT_LABELS: Readonly<Record<QuoteStep, string>> = {
   1: 'Continuar con la madera',
   2: 'Continuar con el acabado',
@@ -305,8 +307,8 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   });
 
   return (
-    <div ref={root} class="q-root">
-      <Progress step={step} custom={custom} onGo={goTo} />
+    <div ref={root} class="q-root" data-step={step}>
+      <Progress step={step} custom={custom} onGo={goTo} onBack={goBack} />
       {piece && step > 1 && (
         <PieceStrip piece={piece} always={step === LAST_STEP} />
       )}
@@ -415,6 +417,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                       {draft.measureAdvice && (
                         <SpaceFields
                           fieldProps={fieldProps}
+                          folded={false}
                           hint="Si nos das el ancho y el fondo del lugar, te recomendamos la medida exacta. También puedes mandarnos una foto del espacio por WhatsApp."
                         />
                       )}
@@ -627,16 +630,24 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
             />
           )}
 
-          <div class="q-nav">
+          {/* Phone: a bar fixed at the bottom while the step scrolls, with
+              "Siguiente" and the step that comes (D-52); "Paso anterior" is
+              up by the progress. Desktop: both buttons after the step. */}
+          <div
+            class={
+              step === LAST_STEP ? 'q-nav q-nav-review' : 'q-nav q-nav-bar'
+            }
+          >
             {step < LAST_STEP && (
-              <button type="submit" class="q-btn q-btn-primary">
-                {NEXT_LABELS[step]}
+              <button type="submit" class="q-btn q-btn-primary q-next">
+                <span class="q-next-wide">{NEXT_LABELS[step]}</span>
+                <NextOnPhone step={step} custom={custom} />
               </button>
             )}
             {step > 1 && (
               <button
                 type="button"
-                class="q-btn q-btn-outline"
+                class="q-btn q-btn-outline q-back-wide"
                 onClick={goBack}
               >
                 Volver al paso anterior
@@ -736,16 +747,32 @@ function placeQuestion(delivery: string): string {
   return region ? `¿En qué municipio del ${region}?` : '¿En qué municipio?';
 }
 
+/** "Siguiente" and, below, "Paso 3: acabado y cantidad" (D-52). */
+function NextOnPhone({ step, custom }: { step: QuoteStep; custom: boolean }) {
+  const next = step + 1;
+  if (!isQuoteStep(next)) return null;
+  return (
+    <span class="q-next-phone">
+      <span class="q-next-word">Siguiente</span>
+      <span class="q-next-step">
+        Paso {next}: {stepTitle(next, custom).toLowerCase()}
+      </span>
+    </span>
+  );
+}
+
 // ── Progress: a dimension line with a mark at each step ─────────────────────
 
 function Progress({
   step,
   custom,
   onGo,
+  onBack,
 }: {
   step: QuoteStep;
   custom: boolean;
   onGo: (step: QuoteStep) => void;
+  onBack: () => void;
 }) {
   return (
     <nav class="q-steps" aria-label="Pasos del pedido">
@@ -783,9 +810,19 @@ function Progress({
           );
         })}
       </ol>
-      <p class="q-steps-now" aria-hidden="true">
-        Paso {step} de {LAST_STEP}
-      </p>
+      {/* Phone only: where you are and the way back (D-52). */}
+      <div class="q-steps-now">
+        {/* "Paso 2 de 5: madera y tamaño" (D-52). Hidden from screen
+            readers: the list above already says the current step. */}
+        <p aria-hidden="true">
+          Paso {step} de {LAST_STEP}: {stepTitle(step, custom).toLowerCase()}
+        </p>
+        {step > 1 && (
+          <button type="button" class="q-back-link" onClick={onBack}>
+            Paso anterior
+          </button>
+        )}
+      </div>
     </nav>
   );
 }
@@ -1115,14 +1152,46 @@ function ZoomIcon() {
   );
 }
 
-/** "Medidas de tu espacio" (optional, D-48). */
+/**
+ * "Medidas de tu espacio" (optional, D-48). Folded behind a button (D-52),
+ * so nobody fills it thinking it is required; it starts open when it has a
+ * value or an error, and when asking for help with the measures (D-50).
+ */
 function SpaceFields({
   fieldProps,
+  folded = true,
   hint = 'Si ya mediste la pared o el rincón donde va el mueble, el taller lo tiene en cuenta.',
 }: {
   fieldProps: FieldPropsOf;
+  folded?: boolean;
   hint?: string;
 }) {
+  const width = fieldProps('spaceWidthCm');
+  const depth = fieldProps('spaceDepthCm');
+  const used = Boolean(
+    width.value.trim() || depth.value.trim() || width.error || depth.error,
+  );
+  const [open, setOpen] = useState(!folded || used);
+  if (!open && !used) {
+    return (
+      <div class="q-group">
+        <button
+          type="button"
+          class="q-btn q-btn-outline q-space-open"
+          onClick={() => {
+            setOpen(true);
+            // The button is replaced by the fields: the focus goes to the
+            // first one, not to the top of the page.
+            requestAnimationFrame(() =>
+              document.getElementById(fieldId('spaceWidthCm'))?.focus(),
+            );
+          }}
+        >
+          ¿Ya mediste el lugar? Agrégalo (opcional)
+        </button>
+      </div>
+    );
+  }
   return (
     <fieldset class="q-group" id={fieldId('space')}>
       <legend class="q-label">
@@ -1374,6 +1443,18 @@ function Quantity({
 
 // ── Step 1: the piece ────────────────────────────────────────────────────────
 
+/** The name and, when the sizes say it, the seats: "6 u 8 puestos" (D-54). */
+function PieceName({ piece }: { piece: QuoteFormPiece }) {
+  const seats = seatingLabel(piece);
+  if (!seats) return <span class="q-choice-name">{piece.name}</span>;
+  return (
+    <span class="q-choice-text">
+      <span class="q-choice-name">{piece.name}</span>
+      <span class="q-choice-description">{seats}</span>
+    </span>
+  );
+}
+
 function PieceStep({
   pieces,
   draft,
@@ -1429,7 +1510,7 @@ function PieceStep({
                     decoding="async"
                     class="q-piece-image"
                   />
-                  <span class="q-choice-name">{piece.name}</span>
+                  <PieceName piece={piece} />
                 </label>
               ))}
             </div>

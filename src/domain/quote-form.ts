@@ -355,16 +355,17 @@ export function readSavedQuote(json: string | null): SavedQuote | null {
 }
 
 /**
- * The step to open: the saved one, or the 2nd when the URL brings a piece
- * that is not the one saved (the customer comes from its page).
+ * The step to open. Without a piece in the URL, the saved one (or the 1st).
+ * With a piece the customer comes from its page, which already chose it:
+ * the 2nd, or the saved step if the draft of that same piece went further
+ * (D-53).
  */
 export function initialStep(
   saved: SavedQuote | null,
   prefill: QuotePrefill,
 ): QuoteStep {
-  const fromPiecePage =
-    prefill.furnitureSlug !== undefined &&
-    prefill.furnitureSlug !== saved?.draft.furnitureSlug;
-  if (fromPiecePage) return 2;
-  return saved?.step ?? 1;
+  const savedStep = saved?.step ?? 1;
+  if (prefill.furnitureSlug === undefined) return savedStep;
+  const samePiece = prefill.furnitureSlug === saved?.draft.furnitureSlug;
+  return samePiece && savedStep > 2 ? savedStep : 2;
 }

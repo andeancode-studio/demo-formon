@@ -7,6 +7,10 @@
  *
  * The drawing of each piece comes from domain/measure-plan.ts, like the
  * measure plan of the piece page, without its dimensions.
+ *
+ * Each cell is a link to its page, so its name is underlined (D-54); the
+ * links end in #categorias, so on the phone the new page opens with the
+ * strip at the top and the pieces right below it (D-58).
  */
 import type { CatalogFurniture } from '../../data/catalog-repository';
 import {
@@ -78,13 +82,16 @@ const drawings = entries.map((entry) => {
 // Graphic scale: 1 m in drawing units, as a share of the drawing width.
 const meter = drawings.find((d) => d.plan)?.plan?.scale ?? 0;
 const meterShare = (meter * 100) / CANVAS.width;
+
+/** Where the categories are: the target of the strip's own links (D-58). */
+const ANCHOR = 'categorias';
 ---
 
-<nav aria-label="Categorías" class="category-nav px-page">
+<nav id={ANCHOR} aria-label="Categorías" class="category-nav px-page">
   <ul class="strip">
     <li>
       <a
-        href="/catalogo"
+        href={`/catalogo#${ANCHOR}`}
         data-keep-wood
         class="cell"
         aria-current={current === undefined ? 'page' : undefined}
@@ -99,7 +106,7 @@ const meterShare = (meter * 100) / CANVAS.width;
     {drawings.map(({ category, count, plan, floor }) => (
       <li>
         <a
-          href={`/catalogo/${category.id}`}
+          href={`/catalogo/${category.id}#${ANCHOR}`}
           data-keep-wood
           class="cell"
           aria-current={category.id === current ? 'page' : undefined}
@@ -146,7 +153,34 @@ const meterShare = (meter * 100) / CANVAS.width;
   </p>
 </nav>
 
+<script>
+  // On the phone the strip slides sideways: bring the current category into
+  // view, or after tapping "Auxiliares" the choice is off screen (D-58).
+  const strip = document.querySelector<HTMLElement>('.category-nav .strip');
+  const current = strip?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (strip && current) {
+    const cell = current.getBoundingClientRect();
+    const box = strip.getBoundingClientRect();
+    if (cell.right > box.right) {
+      strip.scrollLeft += cell.right - box.right + cell.width / 2;
+    }
+  }
+</script>
+
 <style>
+  /* Phone: a link to #categorias puts the strip at the top, with the pieces
+     below it (D-58). Desktop: the strip already shows on the first screen,
+     so the margin keeps the page at its top. */
+  .category-nav {
+    scroll-margin-top: 0.75rem;
+  }
+
+  @media (width >= 48rem) {
+    .category-nav {
+      scroll-margin-top: 100vh;
+    }
+  }
+
   .strip {
     display: grid;
     grid-auto-columns: minmax(8.5rem, 1fr);
@@ -236,9 +270,14 @@ const meterShare = (meter * 100) / CANVAS.width;
     line-height: 0.8;
   }
 
+  /* A link: underlined, except the current one, which is already marked. */
   .name {
     font-weight: 600;
     line-height: 1.25;
+    text-decoration: underline;
+    text-decoration-color: var(--color-grafito-suave);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
 
   .count {
@@ -248,6 +287,7 @@ const meterShare = (meter * 100) / CANVAS.width;
 
   .cell:hover .name {
     color: var(--color-tiza);
+    text-decoration-color: currentColor;
   }
 
   .cell:hover .part polygon {
@@ -263,6 +303,7 @@ const meterShare = (meter * 100) / CANVAS.width;
   .cell[aria-current='page'] .name {
     color: var(--color-tiza);
     font-weight: 650;
+    text-decoration: none;
   }
 
   .cell[aria-current='page'] .part polygon {
