@@ -129,10 +129,48 @@ test.describe('ficha del mueble (RF-03, RF-04)', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Aparador' }),
     ).toBeVisible();
-    // The desktop button or the phone bar: only one of them is shown.
+    // Desktop: under the price. Phone: in the page and in the bar (D-53).
+    const links = page.getByRole('link', { name: 'Cotizar este mueble' });
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute(
+        'href',
+        /^\/cotizar\?mueble=aparador(&|$)/,
+      );
+    }
+  });
+
+  test('toda la tarjeta lleva a la ficha y dice los puestos (D-54)', async ({
+    page,
+  }) => {
+    await page.goto('/catalogo/comedores');
+    const card = page.locator('[data-woods]', {
+      has: page.getByRole('link', { name: /^Comedor clásico/ }),
+    });
+    await expect(card).toContainText('6 u 8 puestos');
+    // The picture, not the name: the link covers the whole card.
+    await card.click({ position: { x: 24, y: 24 } });
+    await expect(page).toHaveURL('/catalogo/comedores/comedor-clasico');
+  });
+
+  test('"Cotizar" del encabezado y del pie lleva el mueble (D-53)', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/catalogo/comedores/comedor-clasico');
+    await chooseWood(page, 'Cedro');
+    const href = /^\/cotizar\?mueble=comedor-clasico&madera=cedro(&|$)/;
     await expect(
-      page.getByRole('link', { name: 'Cotizar este mueble' }),
-    ).toHaveAttribute('href', /^\/cotizar\?mueble=aparador(&|$)/);
+      page
+        .getByRole('contentinfo')
+        .getByRole('link', { name: 'Cotizar', exact: true }),
+    ).toHaveAttribute('href', href);
+
+    const header = page
+      .getByRole('banner')
+      .getByRole('link', { name: 'Cotizar', exact: true });
+    // On the phone the fixed bar already has it.
+    if (isMobile) await expect(header).toBeHidden();
+    else await expect(header).toHaveAttribute('href', href);
   });
 
   test('publica los datos del producto en JSON-LD', async ({ page }) => {

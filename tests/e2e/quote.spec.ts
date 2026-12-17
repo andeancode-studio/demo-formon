@@ -12,8 +12,21 @@ async function openQuote(page: Page, url = '/cotizar') {
   await expect(page.locator('astro-island')).not.toHaveAttribute('ssr');
 }
 
+/**
+ * The main button of the step. On desktop it says what comes next
+ * ("Continuar con el acabado"); on the phone it is the bar's "Siguiente"
+ * with the next step under it (D-52), tested on its own below.
+ */
 const next = (page: Page, label: string) =>
-  page.getByRole('button', { name: label }).click();
+  page
+    .getByRole('button', { name: new RegExp(`^(${label}|Siguiente\\s*Paso)`) })
+    .click();
+
+/** "Volver al paso anterior" on desktop, "Paso anterior" on the phone. */
+const back = (page: Page) =>
+  page
+    .getByRole('button', { name: /^(Volver al paso anterior|Paso anterior)$/ })
+    .click();
 
 /** Step 4 with a known place and a name, then the review. */
 /** A radio of "¿De qué color la quieres?" or "¿Cómo la protegemos?" (D-51). */
@@ -73,7 +86,10 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
       .getByRole('radio', { name: /^8 puestos/ })
       .check();
 
-    const link = page.getByRole('link', { name: 'Cotizar este mueble' });
+    // The phone has it twice (in the page and in the bar), both alike.
+    const link = page
+      .getByRole('link', { name: 'Cotizar este mueble' })
+      .first();
     await expect(link).toHaveAttribute(
       'href',
       '/cotizar?mueble=comedor-clasico&madera=cedro&tamano=8+puestos',
@@ -250,7 +266,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await expect(page.getByLabel('Tu nombre')).toHaveValue('Laura');
 
     // "Volver al paso anterior" does the same as Atrás.
-    await page.getByRole('button', { name: 'Volver al paso anterior' }).click();
+    await back(page);
     await expect(stepTitle(page)).toHaveText('Acabado y cantidad');
   });
 
@@ -427,5 +443,89 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await expect(
       page.getByRole('link', { name: 'Escribir por WhatsApp' }),
     ).toHaveCount(0);
+  });
+});
+
+test.describe('recorrido del cotizador (D-52, D-53)', () => {
+  test('desde la ficha abre en el paso 2 aunque el borrador esté en el 1', async ({
+    page,
+  }) => {
+    await openQuote(page);
+    await page.getByRole('radio', { name: 'Comedor clásico' }).check();
+    await openQuote(page, '/cotizar?mueble=comedor-clasico');
+    await expect(stepTitle(page)).toHaveText('Madera y tamaño');
+  });
+
+  test('las medidas del espacio empiezan plegadas', async ({ page }) => {
+    await openQuote(page, '/cotizar?mueble=sofa-madera');
+    const space = page.getByRole('group', { name: /^Medidas de tu espacio/ });
+    await expect(space).toHaveCount(0);
+
+    await page
+      .getByRole('button', {
+        name: '¿Ya mediste el lugar? Agrégalo (opcional)',
+      })
+      .click();
+    await expect(space.getByLabel('Ancho')).toBeFocused();
+  });
+
+  test('"Cotizar" del encabezado se marca como la página actual', async ({
+    page,
+  }) => {
+    await openQuote(page);
+    await expect(
+      page
+        .getByRole('banner')
+        .getByRole('link', { name: 'Cotizar', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
+  });
+});
+
+test.describe('cotizador en el celular (D-52)', () => {
+  test.skip(({ isMobile }) => !isMobile, 'Solo celular');
+
+  test('la barra dice qué paso sigue y se ve sin desplazarse', async ({
+    page,
+  }) => {
+    await openQuote(page);
+    const bar = page.getByRole('button', { name: /^Siguiente/ });
+    await expect(bar).toContainText('Paso 2: madera y tamaño');
+    await expect(bar).toBeInViewport({ ratio: 1 });
+
+    await page.getByRole('radio', { name: 'Comedor clásico' }).check();
+    await bar.click();
+    await expect(stepTitle(page)).toHaveText('Madera y tamaño');
+    await expect(page.getByText('Paso 2 de 5: madera y tamaño')).toBeVisible();
+    await expect(bar).toContainText('Paso 3: acabado y cantidad');
+    // The introduction gives way to the step from step 2 on.
+    await expect(page.locator('.q-intro')).toBeHidden();
+
+    await page
+      .getByRole('button', { name: 'Paso anterior', exact: true })
+      .click();
+    await expect(stepTitle(page)).toHaveText('El mueble');
+  });
+
+  test('la barra no tapa el campo que se escribe', async ({ page }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico');
+    await next(page, 'Continuar con el acabado');
+    await next(page, 'Continuar con la entrega');
+    await expect(stepTitle(page)).toHaveText('Entrega y tus datos');
+
+    const bar = page.locator('.q-nav-bar');
+    const field = page.getByLabel('Tu nombre');
+    const clearOfBar = async () => {
+      const barBox = await bar.boundingBox();
+      const fieldBox = await field.boundingBox();
+      if (!barBox || !fieldBox) throw new Error('missing elements');
+      expect(fieldBox.y + fieldBox.height).toBeLessThanOrEqual(barBox.y);
+    };
+    // Focused from the top of the page, as Tab does (WCAG 2.4.11)…
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await field.focus();
+    await clearOfBar();
+    // …and at the end of the page.
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await clearOfBar();
   });
 });

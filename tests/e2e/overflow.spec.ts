@@ -48,6 +48,9 @@ test.describe('sin scroll horizontal a 360 px', () => {
     test(`ninguna página del sitemap, con el texto al ${textSize}`, async ({
       page,
     }) => {
+      // It walks the whole sitemap: alone it takes ~20 s, more next to the
+      // other tests, so 30 s is too tight.
+      test.setTimeout(90_000);
       // Set before the first layout, as a phone does: changing it after load
       // leaves Chromium with a stale width until something else reflows.
       await page.addInitScript((size) => {
