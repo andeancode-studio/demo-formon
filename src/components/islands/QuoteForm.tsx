@@ -234,6 +234,8 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
     stepChanges.current += 1;
   }, [step]);
 
+  useEffect(() => watchKeyboard(), []);
+
   useEffect(() => {
     if (ready) writeStorage(serializeSavedQuote({ draft, step }));
   }, [ready, draft, step]);
@@ -1037,6 +1039,48 @@ type FieldPropsOf = (field: QuoteField) => {
 
 type MeasureField =
   'widthCm' | 'depthCm' | 'heightCm' | 'spaceWidthCm' | 'spaceDepthCm';
+
+/** The fields that open the phone's keyboard (the same as in quote.css). */
+const TYPED_FIELD = "input[type='text'], textarea";
+
+/**
+ * Marks the page with `data-keyboard` while the phone's keyboard is open
+ * (D-55): a text field has the focus and the visible height is well below
+ * the tallest seen at this width. The focus alone is not enough: Android's
+ * back button closes the keyboard and leaves the focus in the field, and
+ * the bar with "Siguiente" must come back then. Returns the cleanup.
+ */
+function watchKeyboard(): () => void {
+  const viewport = window.visualViewport;
+  if (!viewport) return () => undefined;
+  const page = document.documentElement;
+  let width = 0;
+  let tallest = 0;
+  const update = () => {
+    if (innerWidth !== width) {
+      // A phone turned on its side starts over.
+      width = innerWidth;
+      tallest = 0;
+    }
+    // Times the scale, so zooming in with two fingers is not the keyboard.
+    const visible = viewport.height * viewport.scale;
+    tallest = Math.max(tallest, visible, innerHeight);
+    const typing = document.activeElement?.matches(TYPED_FIELD) ?? false;
+    page.toggleAttribute('data-keyboard', typing && visible < tallest * 0.8);
+  };
+  // After focusout the focus has not landed yet: read it on the next turn.
+  const later = () => setTimeout(update, 0);
+  update();
+  viewport.addEventListener('resize', update);
+  addEventListener('focusin', later);
+  addEventListener('focusout', later);
+  return () => {
+    viewport.removeEventListener('resize', update);
+    removeEventListener('focusin', later);
+    removeEventListener('focusout', later);
+    page.removeAttribute('data-keyboard');
+  };
+}
 
 interface LengthFieldProps {
   field: MeasureField;

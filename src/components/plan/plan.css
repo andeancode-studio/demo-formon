@@ -575,18 +575,20 @@
     top: var(--plan-view-top, 0px);
   }
 
-  /* The keyboard is open (a field of the sheet is being written): the
-     drawing becomes a strip, 30 % of the visible height and 160 px at most,
-     and the page keeps only that free at the top. */
-  html:has(.plan-stick-scope .q-input:focus) .plan-stick-scope {
+  /* The keyboard is open while a field of the sheet is being written
+     (QuoteForm's watchKeyboard marks it): the drawing becomes a strip, 30 %
+     of the visible height and 160 px at most, and the page keeps only that
+     free at the top. The focus alone does not shrink it: leaving a field
+     with a tap would move what is under the finger. */
+  html[data-keyboard]:has(.plan-stick-scope .q-input:focus) .plan-stick-scope {
     --plan-stick-height: var(--plan-strip, 160px);
   }
 
-  html:has(.plan-stick-scope .q-input:focus) .plan-view-front {
+  html[data-keyboard]:has(.plan-stick-scope .q-input:focus) .plan-view-front {
     padding-block: 0.375rem;
   }
 
-  html:has(.plan-stick-scope .q-input:focus) {
+  html[data-keyboard]:has(.plan-stick-scope .q-input:focus) {
     scroll-padding-top: calc(var(--plan-strip, 160px) + 0.75rem);
   }
 

@@ -763,10 +763,10 @@ button.q-step-link:hover .q-step-label {
     font-weight: 400;
   }
 
-  /* The keyboard is open (D-55): the bar steps aside while a field is
-     being written, so it does not cover it; the keyboard's own key moves
-     on. Leaving the field ("Listo") brings it back. */
-  .q-main:has(:is(input[type='text'], textarea):focus) .q-nav-bar {
+  /* The keyboard is open (D-55, QuoteForm's watchKeyboard): the bar steps
+     aside so it does not cover the field being written; the keyboard's own
+     key moves on. Closing the keyboard ("Listo") brings it back. */
+  html[data-keyboard] .q-nav-bar {
     display: none;
   }
 }
