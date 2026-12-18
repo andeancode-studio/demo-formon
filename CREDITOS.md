@@ -8,7 +8,14 @@ Licencias permitidas: Unsplash License (no Unsplash+), Pexels License, CC0, CC B
 
 | Archivo | Uso en el sitio | Autor | Fuente | Licencia | URL |
 |---|---|---|---|---|---|
-| | | | | | |
+| `src/assets/taller/taller-1.jpg` (recortada abajo para quitar la marca de la escuadra; 2000 px) | El taller: historia | Daniel Reche | Pexels | Licencia de Pexels | https://www.pexels.com/es-es/foto/manos-aficion-hobby-ocio-7109995/ |
+| `src/assets/taller/taller-2.jpg` (2000 px) | El taller: historia | Minh Đức | Unsplash | Licencia de Unsplash | https://unsplash.com/es/fotos/persona-marcando-madera-con-un-lapiz-IAR-l-Cq4Is |
+| `src/assets/taller/taller-3.jpg` (2000 px) | El taller: madera legal | Árpád Czapp | Unsplash | Licencia de Unsplash | https://unsplash.com/es/fotos/una-pila-de-tablones-de-madera-sentados-encima-de-una-mesa-47PzUnZ0_i8 |
+| `src/assets/trabajos/trabajo-1.jpg` (2000 px) | El taller: trabajo **de ejemplo** | adrian vieriu | Pexels | Licencia de Pexels | https://www.pexels.com/es-es/foto/madera-marron-de-madera-diseno-11643074/ |
+| `src/assets/trabajos/trabajo-2.jpg` (2000 px) | El taller: trabajo **de ejemplo** | Tahir Osman | Pexels | Licencia de Pexels | https://www.pexels.com/es-es/foto/casas-casa-de-madera-diseno-15758636/ |
+| `src/assets/trabajos/trabajo-3.jpg` (2000 px) | Inicio y El taller: trabajo **de ejemplo** | Sanju Pandita | Unsplash | Licencia de Unsplash | https://unsplash.com/es/fotos/una-cama-sentada-en-un-dormitorio-junto-a-dos-mesitas-de-noche-KFHsoQGT6uk |
+| `src/assets/trabajos/a-medida-cocina.jpg` (recortada a la izquierda para quitar la marca del lavaplatos; 2000 px) | Inicio y El taller: trabajo **de ejemplo** | Alex Tyson | Unsplash | Licencia de Unsplash | https://unsplash.com/es/fotos/una-cocina-con-gabinetes-de-madera-y-encimeras-blancas-qj1UJRoWfSo |
+| `src/assets/trabajos/a-medida-puerta.jpg` (2000 px de alto) | Inicio y El taller: trabajo **de ejemplo** | Meanwhile In San Diego | Unsplash | Licencia de Unsplash | https://unsplash.com/es/fotos/puerta-doble-de-madera-ornamentada-con-faroles-y-arbustos-verdes-VaGFsgeR1RM |
 
 ## Imágenes generadas con IA (D-33)
 
@@ -40,7 +47,7 @@ Generadas con Gemini. Los términos de Google no reclaman la propiedad del conte
 | `src/assets/muebles/sofa-madera-1.jpg` | Ficha y catálogo: Sofá de madera con cojines | Gemini (Google) | 8-dic-2026 |
 | `src/assets/muebles/sofa-madera-2.jpg` | Ficha y catálogo: Sofá de madera con cojines (vista 2) | Gemini (Google) | 8-dic-2026 |
 | `src/assets/muebles/sofa-madera-3.jpg` | Ficha y catálogo: Sofá de madera con cojines (vista 3) | Gemini (Google) | 8-dic-2026 |
-| `portada` (aún no está en el repositorio) | Portada de Inicio: llega en el B6 | Gemini (Google) | 8-dic-2026 |
+| `src/assets/portada.jpg` (reducida a 2000 px) | Portada de Inicio (B6a); el sitio la declara con "Imagen ilustrativa generada con IA" | Gemini (Google) | 8-dic-2026 |
 | `src/assets/maderas/cedro.jpg` (reducida a 800 px) | Textura de la madera: tablilla, muestras y relleno del plano (B4, D-44) | Gemini (Google) | 11-dic-2026 |
 | `src/assets/maderas/flor-morado.jpg` (reducida a 800 px) | Textura de la madera: tablilla, muestras y relleno del plano (B4, D-44) | Gemini (Google) | 11-dic-2026 |
 | `src/assets/maderas/nogal-cafetero.jpg` (reducida a 800 px) | Textura de la madera: tablilla, muestras y relleno del plano (B4, D-44) | Gemini (Google) | 11-dic-2026 |
@@ -56,4 +63,5 @@ Generadas con Gemini. Los términos de Google no reclaman la propiedad del conte
 
 | Recurso | Autor | Licencia | URL |
 |---|---|---|---|
+| Datos del mapa de El Retiro (`src/data/el-retiro-map.json`, base derivada) y el mapa dibujado de El taller e Inicio (D-65) | © colaboradores de OpenStreetMap | ODbL 1.0 (los datos); el mapa dibujado lleva la atribución visible | https://www.openstreetmap.org/copyright |
 | Ícono de WhatsApp (`src/assets/icons/whatsapp.svg`) | Simple Icons (la marca es de WhatsApp LLC; se usa solo para enlazar a WhatsApp) | CC0 1.0 | https://simpleicons.org/?q=whatsapp |
