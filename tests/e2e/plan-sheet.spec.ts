@@ -172,6 +172,18 @@ test.describe('la lámina en el celular (D-55)', () => {
 });
 
 test.describe('la lámina se explica sola (D-59)', () => {
+  test('la nota de la escala pasa a las preguntas de la ficha', async ({
+    page,
+  }) => {
+    await openPiece(page, 'comedor-clasico');
+    await expect(page.locator('#plano')).not.toContainText('escala real');
+    const question = page.getByText('¿El dibujo está a escala?');
+    await question.click();
+    await expect(
+      page.getByText('Lo que ves de frente está a escala.', { exact: false }),
+    ).toBeVisible();
+  });
+
   for (const where of ['ficha', 'cotizador'] as const) {
     test(`la puerta va junto al dibujo, con 44 px para el dedo (${where})`, async ({
       page,

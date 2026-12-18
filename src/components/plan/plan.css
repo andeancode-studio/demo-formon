@@ -368,12 +368,6 @@
   line-height: 1.45;
 }
 
-.plan-note {
-  color: var(--color-grafito-suave);
-  font-size: 1rem;
-  line-height: 1.45;
-}
-
 /* Sizes: one row per size, the whole row is the target (≥ 44 px). A
    legend sits on the fieldset's top edge; floated, it lines up with the
    titles of the other cells. */
@@ -735,10 +729,6 @@
     border-top: 0;
     border-left: 1.5px solid var(--color-grafito);
   }
-
-  .plan-note {
-    align-self: end;
-  }
 }
 
 /* Wide screens: both views side by side and the title block along the
@@ -781,23 +771,6 @@
     display: grid;
     align-content: center;
     padding: 1.25rem 1rem;
-  }
-
-  /* Bottom row: the door switch and the note, always below the others
-     (the empty ::before breaks the line). */
-  .plan-sheet-views .plan-sheet-block::before {
-    content: '';
-    flex-basis: 100%;
-    order: 1;
-  }
-
-  .plan-sheet-views .plan-note {
-    flex: 1 1 0;
-    order: 3;
-    align-self: stretch;
-    padding-block: 0.75rem;
-    border-top: 1px solid rgb(36 39 43 / 0.25);
-    border-right: 0;
   }
 }
 
@@ -919,15 +892,6 @@
 
   .plan-sheet-quote .plan-cell:nth-child(odd) {
     border-right: 1px solid rgb(36 39 43 / 0.25);
-  }
-
-  .plan-sheet-quote .plan-note {
-    grid-column: 1 / -1;
-    border-right: 0;
-  }
-
-  .plan-sheet-quote .plan-note {
-    border-top: 1px solid rgb(36 39 43 / 0.25);
   }
 
   .plan-empty {

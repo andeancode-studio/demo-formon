@@ -22,7 +22,7 @@ const answer = (piece: FaqPiece, question: string) =>
     ?.answer ?? '';
 
 describe('buildFurnitureFaq', () => {
-  it('asks the same six questions for every piece', () => {
+  it('asks the same seven questions for every piece', () => {
     expect(buildFurnitureFaq(table).map((entry) => entry.question)).toEqual([
       '¿Cuánto tarda en estar listo?',
       '¿Qué incluye el precio?',
@@ -30,7 +30,14 @@ describe('buildFurnitureFaq', () => {
       '¿Cómo cuido la madera?',
       '¿Cómo se paga?',
       '¿Tiene garantía?',
+      '¿El dibujo está a escala?',
     ]);
+  });
+
+  it('explains the drawing in the words of the customer (D-59)', () => {
+    const text = answer(table, '¿El dibujo está a escala?');
+    expect(text).toMatch(/^Sí\. Lo que ves de frente está a escala\./);
+    expect(text).not.toMatch(/ebanister|fondo/i);
   });
 
   it('takes the lead time from the piece', () => {

@@ -79,6 +79,13 @@ export function buildFurnitureFaq(piece: FaqPiece): FaqEntry[] {
       question: '¿Tiene garantía?',
       answer: 'Un año en estructura y ensambles.',
     },
+    // What the sheet used to say under the drawing (D-59), in the
+    // customer's words.
+    {
+      question: '¿El dibujo está a escala?',
+      answer:
+        'Sí. Lo que ves de frente está a escala. Lo que va hacia atrás se dibuja más corto para que veas el mueble completo; las medidas escritas son las reales. La línea punteada muestra todo el espacio que ocupa.',
+    },
   ];
 }
 

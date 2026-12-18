@@ -441,11 +441,6 @@ export default function PlanSheet({
               {choice === 'custom' && control?.customFields}
             </fieldset>
           )}
-          <p class="plan-cell plan-note">
-            El frente se dibuja a escala real y el fondo a la mitad, como en los
-            planos de ebanistería. La línea punteada es el espacio total que
-            ocupa.
-          </p>
         </div>
       </div>
       <p class="sr-only" aria-live="polite">
