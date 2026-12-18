@@ -54,3 +54,25 @@ describe('contrastRatio', () => {
     }
   });
 });
+
+// The reference colors follow the real wood, not the need to tell them
+// apart (D-60, CONTENIDO.md §3).
+describe('the reference colors of the woods', () => {
+  const swatch = (id: string) => WOODS.find((wood) => wood.id === id)?.swatch;
+  const lightness = (color: string | undefined) =>
+    contrastRatio(color ?? '#000000', '#000000');
+
+  it('paint the cedro reddish and lighter than the nogal cafetero', () => {
+    const cedro = swatch('cedro') ?? '';
+    expect(cedro).toBe('#B3704D');
+    expect(lightness(cedro)).toBeGreaterThan(
+      lightness(swatch('nogal-cafetero')),
+    );
+    // Reddish: more red than green, more green than blue.
+    const [red, green, blue] = [1, 3, 5].map((at) =>
+      Number.parseInt(cedro.slice(at, at + 2), 16),
+    );
+    expect(red).toBeGreaterThan(green ?? 0);
+    expect(green).toBeGreaterThan(blue ?? 0);
+  });
+});

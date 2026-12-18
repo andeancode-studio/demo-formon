@@ -293,7 +293,7 @@ test.describe('la madera se ve en el dibujo (D-60)', () => {
     // no white wash on it.
     const front = page.locator('pattern#madera-cedro-frente rect');
     await expect(front).toHaveCount(1);
-    await expect(front).toHaveAttribute('fill', '#9C5B3C');
+    await expect(front).toHaveAttribute('fill', '#B3704D');
     await expect(front).toHaveAttribute('opacity', '0.7');
     // Every figure keeps 4.5:1 over the wood with a papel halo.
     const figure = drawing(page).locator('.plan-figure').first();

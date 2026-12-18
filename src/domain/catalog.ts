@@ -99,7 +99,7 @@ const WOOD_DETAILS: Readonly<Record<WoodId, Omit<Wood, 'id'>>> = {
   },
   cedro: {
     name: 'Cedro',
-    swatch: '#9C5B3C',
+    swatch: '#B3704D',
     description: 'Aromática, estable y fácil de tallar; tono rojizo',
     // Same tier as flor morado and nogal cafetero (D-40).
     priceTier: 2,
