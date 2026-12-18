@@ -294,7 +294,7 @@ export default function PlanSheet({
           {/* Next to the drawing, inside the part that stays on top (D-59):
               small to the eye, 44 px for the finger. No drawing, no door. */}
           {size && (
-            <label class="plan-switch plan-door">
+            <label class="plan-switch plan-door-switch">
               <input
                 type="checkbox"
                 role="switch"

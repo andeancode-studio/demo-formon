@@ -156,6 +156,20 @@ test.describe('la lámina en el celular (D-55)', () => {
     await expect(bar).toBeVisible();
   });
 
+  test('con el teclado se oculta el interruptor, no la puerta dibujada', async ({
+    page,
+  }) => {
+    await openOtherSize(page);
+    await length(page).fill('220');
+    await width(page).fill('100');
+    await height(page).fill('76');
+    await page.getByRole('switch', { name: 'Comparar con una puerta' }).check();
+    await length(page).focus();
+    await openKeyboard(page, 470);
+    await expect(page.locator('.plan-door-switch')).toBeHidden();
+    await expect(drawing(page).locator('.plan-door')).toBeVisible();
+  });
+
   test('con poca altura visible, el dibujo vuelve a su lugar', async ({
     page,
   }) => {
@@ -203,7 +217,7 @@ test.describe('la lámina se explica sola (D-59)', () => {
       await door.evaluate((element) =>
         element.scrollIntoView({ block: 'center' }),
       );
-      const chip = await page.locator('.plan-door').boundingBox();
+      const chip = await page.locator('.plan-door-switch').boundingBox();
       if (!chip) throw new Error('no door chip');
       // 5 px above the chip still turns it on: the target is 44 px high.
       expect(chip.height).toBeLessThan(44);
