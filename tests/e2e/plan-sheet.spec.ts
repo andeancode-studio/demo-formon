@@ -283,3 +283,21 @@ test.describe('la lámina se explica sola (D-59)', () => {
     await expect(sheet.getByLabel('Comparar con una puerta')).toHaveCount(1);
   });
 });
+
+test.describe('la madera se ve en el dibujo (D-60)', () => {
+  test('las caras llevan el color de la madera y las cifras un halo', async ({
+    page,
+  }) => {
+    await openPiece(page, 'comedor-clasico');
+    // The front of cedro: its reference color over 70 % of the grain, and
+    // no white wash on it.
+    const front = page.locator('pattern#madera-cedro-frente rect');
+    await expect(front).toHaveCount(1);
+    await expect(front).toHaveAttribute('fill', '#9C5B3C');
+    await expect(front).toHaveAttribute('opacity', '0.7');
+    // Every figure keeps 4.5:1 over the wood with a papel halo.
+    const figure = drawing(page).locator('.plan-figure').first();
+    await expect(figure).toHaveCSS('paint-order', 'stroke');
+    await expect(figure).toHaveCSS('stroke', 'rgb(252, 252, 250)');
+  });
+});

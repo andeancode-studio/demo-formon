@@ -70,6 +70,15 @@
   stroke-width: 2;
 }
 
+/* Every word and figure of a drawing carries a papel halo (D-60): it may
+   fall on the wood, where tiza does not reach 4.5:1; on papel it is 6.9:1. */
+.plan-svg text {
+  paint-order: stroke fill;
+  stroke: var(--color-papel);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
 .plan-dimension text,
 .fit-dimension text,
 .fit-zone-label {
