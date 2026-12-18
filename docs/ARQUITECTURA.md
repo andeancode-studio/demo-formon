@@ -87,6 +87,7 @@ demo-formon/
 │   │   ├── catalogo/[categoria]/[mueble].astro
 │   │   ├── cotizar.astro · a-medida.astro · taller.astro · privacidad.astro · 404.astro
 │   ├── assets/                     # fotos que Astro optimiza
+│   ├── data/el-retiro-map.json     # calles del centro de El Retiro (OpenStreetMap, ODbL; D-65)
 │   └── styles/global.css           # Tailwind + variables de diseño
 ├── tests/
 │   ├── e2e/                        # pruebas Playwright (*.spec.ts) + axe
@@ -95,6 +96,7 @@ demo-formon/
 ├── vitest.config.ts · playwright.config.ts · lighthouserc.json
 ├── package.json · pnpm-lock.yaml · pnpm-workspace.yaml   # este último solo guarda configuración de pnpm 11
 ├── .nvmrc · .editorconfig · .gitattributes · .gitignore · .vscode/extensions.json
+├── scripts/fetch-town-map.mjs      # se corre una vez: baja el mapa de OpenStreetMap (D-65)
 └── README.md · CLAUDE.md · CREDITOS.md
 ```
 

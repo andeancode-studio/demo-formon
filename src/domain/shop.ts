@@ -12,6 +12,11 @@ export interface OpeningHours {
   readonly closes: string;
 }
 
+/** Keeps "8:00 a. m." on one line (no-break spaces, U+00A0). */
+export function keepTimeTogether(text: string): string {
+  return text.replace(/ ([ap])\. m\./g, ' $1. m.');
+}
+
 export const SHOP = {
   name: 'Formón',
   fullName: 'Formón · Taller de muebles',
@@ -21,6 +26,11 @@ export const SHOP = {
   region: 'Antioquia',
   /** D-20: no exact address, so it cannot be a real house or business. */
   addressNote: 'dirección de ejemplo',
+  /** The pin of the map: the main park of El Retiro (D-20, D-65). */
+  mapPin: { lat: 6.05735, lon: -75.50265 },
+  /** How to get there from Medellín (CONTENIDO.md §8, El taller). */
+  directions:
+    'Desde Medellín, por la vía Las Palmas, en cerca de una hora en carro.',
   deliveryArea: 'Medellín, el Valle de Aburrá y el Oriente antioqueño',
   deliveryTowns: [
     'Medellín',

@@ -1,21 +1,462 @@
 ---
-// Temporary home page: the real one arrives in B6 (DISENO.md §5).
-import BaseLayout from '../layouts/BaseLayout.astro';
+/**
+ * Home (ALCANCE.md §3, DISENO.md §5, D-63): the door of the site. Its job
+ * is that anyone knows in seconds what Formón is and their next step: see
+ * the pieces by category, get a quote, or ask for something made to measure.
+ */
+import WhatsAppIcon from '../assets/icons/whatsapp.svg';
+import cocina from '../assets/trabajos/a-medida-cocina.jpg';
+import puerta from '../assets/trabajos/a-medida-puerta.jpg';
+import cama from '../assets/trabajos/trabajo-3.jpg';
+import FurnitureCard from '../components/catalog/FurnitureCard.astro';
+import CategoryCards from '../components/home/CategoryCards.astro';
+import HomeHero from '../components/home/HomeHero.astro';
+import ProcessSteps from '../components/home/ProcessSteps.astro';
+import WorkPhotos from '../components/home/WorkPhotos.astro';
+import TownMap from '../components/map/TownMap.astro';
 import Button from '../components/ui/Button.astro';
+import ExampleNote from '../components/ui/ExampleNote.astro';
+import {
+  getAllFurniture,
+  getCategoriesWithCount,
+  getFeaturedFurniture,
+} from '../data/catalog-repository';
+import { getFurniturePath } from '../domain/catalog';
+import { SHOP, keepTimeTogether } from '../domain/shop';
+import { GENERIC_WHATSAPP_MESSAGE, buildWhatsAppUrl } from '../domain/whatsapp';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const [all, categories, featured] = await Promise.all([
+  getAllFurniture(),
+  getCategoriesWithCount(),
+  getFeaturedFurniture(),
+]);
+
+// The piece in the cover photo (D-64).
+const coverPiece = all.find((piece) => piece.slug === 'comedor-clasico');
+if (!coverPiece) throw new Error('The cover needs the comedor-clasico');
+// The table in the photo is the first size: "Comedor clásico, 6 puestos".
+const coverSize = coverPiece.sizes[0]?.label;
+const coverLabel = coverSize
+  ? `${coverPiece.name}, ${coverSize}`
+  : coverPiece.name;
+
+const DIFFERENTIALS = [
+  {
+    title: 'Madera seca e inmunizada',
+    text: 'Para que tu mueble no se tuerza ni se pique.',
+  },
+  {
+    title: 'A tu medida',
+    text: 'Ajustamos tamaños, maderas y acabados a tu espacio.',
+  },
+  {
+    title: 'Entrega en Medellín y el Oriente',
+    text: 'Llevamos e instalamos.',
+  },
+] as const;
+
+const WORK = [
+  {
+    src: cocina,
+    alt: 'Cocina con gabinetes de madera clara, puertas de arco y cajones.',
+    caption: 'Cocina integral',
+  },
+  {
+    src: puerta,
+    alt: 'Puerta doble de madera tallada en cuadros, entre dos faroles.',
+    caption: 'Puerta principal',
+    position: '50% 55%',
+  },
+  {
+    src: cama,
+    alt: 'Cama de madera con cabecero de esterilla y dos nocheros a los lados.',
+    caption: 'Cama con cabecero de esterilla',
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    quote:
+      'Les mandé las medidas del comedor por WhatsApp y me iban enviando fotos del avance. Llegó a la finca antes de diciembre.',
+    name: 'Luz Marina',
+    town: 'Llanogrande',
+  },
+  {
+    quote:
+      'Fuimos al taller a ver las maderas y escogimos el cedro para la cama. Quedó exacta para nuestra alcoba.',
+    name: 'Jorge',
+    town: 'Rionegro',
+  },
+] as const;
+
+const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
 ---
 
 <BaseLayout
-  title="Formón — en construcción"
-  description="Formón es un taller de muebles ficticio de El Retiro (Antioquia): una demo de AndeanCode que está en construcción."
+  title="Formón — Muebles en madera maciza, hechos en El Retiro"
+  description="Comedores, salas y alcobas en madera maciza, a la medida de tu casa o tu finca. Taller familiar en El Retiro desde 1988; enviamos a Medellín y al Oriente."
 >
-  <section class="px-page py-20 md:py-32">
-    <h1 class="font-heading m-0 text-h1 md:text-h1-lg">
-      Formón — en construcción
-    </h1>
-    <p class="mt-6 mb-10 max-w-[40ch] text-lead md:text-lead-lg">
-      Demo de un taller de muebles ficticio de El Retiro (Antioquia), hecha por
-      AndeanCode.
+  <HomeHero pieceHref={getFurniturePath(coverPiece)} pieceLabel={coverLabel} />
+
+  <section class="block first px-page" aria-labelledby="categorias-titulo">
+    <h2 id="categorias-titulo" class="font-heading heading">
+      ¿Qué mueble buscas?
+    </h2>
+    <CategoryCards categories={categories} all={all} />
+    <p class="more">
+      <a href="/catalogo" class="more-link">
+        Ver todo el catálogo ({all.length} muebles)
+      </a>
     </p>
-    <Button href="/cotizar">Cotizar mi mueble</Button>
+  </section>
+
+  <section class="block px-page" aria-labelledby="destacados-titulo">
+    <h2 id="destacados-titulo" class="font-heading heading">
+      Muebles destacados
+    </h2>
+    <ul class="featured">
+      {featured.map((furniture) => (
+        <FurnitureCard furniture={furniture} />
+      ))}
+    </ul>
+    <p class="note">
+      Las imágenes de los muebles son ilustrativas, generadas con IA.
+    </p>
+  </section>
+
+  <section class="block px-page" aria-labelledby="por-que-titulo">
+    <h2 id="por-que-titulo" class="font-heading heading">
+      Por qué comprar en <span translate="no">Formón</span>
+    </h2>
+    <ul class="cells">
+      {DIFFERENTIALS.map((item) => (
+        <li class="cell">
+          <h3 class="cell-title">{item.title}</h3>
+          <p class="cell-text">{item.text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="block px-page" aria-labelledby="proceso-titulo">
+    <h2 id="proceso-titulo" class="font-heading heading">
+      Así hacemos tu mueble
+    </h2>
+    <ProcessSteps />
+    <div class="cta">
+      <Button href="/cotizar">Cotizar mi mueble</Button>
+    </div>
+  </section>
+
+  <section class="block px-page" aria-labelledby="a-medida-titulo">
+    <h2 id="a-medida-titulo" class="font-heading heading">
+      Lo que no está en el catálogo, lo hacemos a medida
+    </h2>
+    <p class="intro">
+      Cocinas, clósets, puertas y muebles para espacios que no son estándar.
+    </p>
+    <WorkPhotos photos={WORK} layout="feature" />
+    <p class="more">
+      <a href="/a-medida" class="more-link">
+        Ver lo que hacemos a medida
+      </a>
+    </p>
+  </section>
+
+  <section class="block px-page" aria-labelledby="clientes-titulo">
+    <h2 id="clientes-titulo" class="font-heading heading">
+      Lo que dicen nuestros clientes
+    </h2>
+    <ul class="quotes">
+      {TESTIMONIALS.map((item) => (
+        <li>
+          <figure class="quote">
+            <blockquote>
+              <p>“{item.quote}”</p>
+            </blockquote>
+            <figcaption>
+              <span class="who">
+                {item.name}, {item.town}
+              </span>
+              <ExampleNote />
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="visit px-page" aria-labelledby="visita-titulo">
+    <div class="visit-copy">
+      <h2 id="visita-titulo" class="font-heading heading">
+        Visítanos en El Retiro
+      </h2>
+      <p class="intro">
+        Ven a ver las maderas y los muebles en el taller, o escríbenos y te
+        respondemos por WhatsApp.
+      </p>
+      <dl class="hours">
+        {SHOP.hours.map((hours) => {
+          const [days, time] = hours.label.split(', ');
+          return (
+            <div>
+              <dt>{days}</dt>
+              <dd class="font-figures">{time && keepTimeTogether(time)}</dd>
+            </div>
+          );
+        })}
+      </dl>
+      <div class="visit-actions">
+        <a href={whatsappHref} class="whatsapp">
+          <WhatsAppIcon
+            aria-hidden="true"
+            focusable="false"
+            width="22"
+            height="22"
+          />
+          Escríbenos por WhatsApp
+        </a>
+        <a href="/taller#visitanos" class="more-link">
+          Cómo llegar al taller
+        </a>
+      </div>
+    </div>
+    <TownMap
+      halfWidthM={210}
+      halfHeightM={150}
+      id="mapa-inicio"
+      class="visit-map"
+    />
   </section>
 </BaseLayout>
+
+<style>
+  .block {
+    margin-top: 5rem;
+  }
+
+  /* Right after the cover, so the first cards show in the first screen of
+     a phone (D-63). */
+  .block.first {
+    margin-top: 1.75rem;
+  }
+
+  .heading {
+    margin: 0 0 1.25rem;
+    /* Never wider than the screen with large text ("destacados"). */
+    font-size: min(var(--text-h2), 9vw);
+    line-height: var(--text-h2--line-height);
+    max-width: 22ch;
+  }
+
+  .first .heading {
+    font-size: min(1.75rem, 9vw);
+  }
+
+  .intro {
+    margin: -0.25rem 0 1.5rem;
+    max-width: 52ch;
+  }
+
+  .more {
+    margin: 1.75rem 0 0;
+  }
+
+  .more-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  /* Like the category cards: one column when the text is large. */
+  .featured {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: 2rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .note {
+    margin: 1.5rem 0 0;
+    color: var(--color-grafito-suave);
+    font-size: 0.9375rem;
+  }
+
+  /* The differentials as cells of a title block. */
+  .cells {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    border: 1.5px solid var(--color-grafito);
+    list-style: none;
+  }
+
+  .cell {
+    padding: 1rem 1.25rem;
+  }
+
+  .cell + .cell {
+    border-top: 1px solid var(--color-grafito);
+  }
+
+  .cell-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 650;
+    line-height: 1.2;
+  }
+
+  .cell-text {
+    margin: 0.375rem 0 0;
+  }
+
+  .cta {
+    margin-top: 0.5rem;
+  }
+
+  .quotes {
+    display: grid;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .quote {
+    margin: 0;
+    padding-top: 1rem;
+    border-top: 1.5px solid var(--color-grafito);
+  }
+
+  .quote blockquote {
+    margin: 0;
+  }
+
+  .quote p {
+    margin: 0;
+    max-width: 40ch;
+    font-size: 1.3125rem;
+    line-height: 1.4;
+  }
+
+  .quote figcaption {
+    display: grid;
+    gap: 0.375rem;
+    margin-top: 0.875rem;
+  }
+
+  .who {
+    font-weight: 650;
+  }
+
+  .visit {
+    display: grid;
+    gap: 2rem;
+    margin-top: 5rem;
+    padding-block: 3.5rem;
+    background: var(--color-aserrin);
+  }
+
+  .hours {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 1.75rem;
+  }
+
+  .hours div {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.75rem;
+  }
+
+  .hours dt {
+    font-weight: 650;
+  }
+
+  .hours dd {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .visit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .whatsapp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding: 0.5rem 1.375rem;
+    border-radius: 6px;
+    background: var(--color-nogal);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .whatsapp:hover {
+    background: color-mix(in srgb, var(--color-nogal) 85%, black);
+  }
+
+  .whatsapp svg {
+    fill: currentColor;
+  }
+
+  @media (width >= 48rem) {
+    .heading {
+      font-size: var(--text-h2-lg);
+      line-height: var(--text-h2-lg--line-height);
+      margin-bottom: 2rem;
+    }
+
+    .first .heading {
+      font-size: 2.25rem;
+    }
+
+    .cells {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .cell + .cell {
+      border-top: 0;
+      border-left: 1px solid var(--color-grafito);
+    }
+
+    .quotes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .block {
+      margin-top: 8rem;
+    }
+
+    .block.first {
+      margin-top: 4rem;
+    }
+
+    .featured {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .visit {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+      column-gap: 3rem;
+      margin-top: 8rem;
+      padding-block: 5rem;
+    }
+  }
+</style>

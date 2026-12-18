@@ -4,7 +4,8 @@
  * menu on one side, and the "cajetín" with the workshop data on the other.
  * The fictitious-business notice is the most visible cell (RNF-08).
  */
-import { SHOP } from '../../domain/shop';
+import { CATEGORIES } from '../../domain/catalog';
+import { SHOP, keepTimeTogether } from '../../domain/shop';
 import Logo from './Logo.astro';
 import { NAV_ITEMS, QUOTE_HREF } from './navigation';
 
@@ -14,10 +15,6 @@ interface Props {
 }
 
 const { quoteHref = QUOTE_HREF } = Astro.props;
-
-/** Keeps "8:00 a. m." on one line (no-break spaces, U+00A0). */
-const keepTimeTogether = (text: string) =>
-  text.replace(/ ([ap])\. m\./g, '\u00a0$1.\u00a0m.');
 
 const links = [
   ...NAV_ITEMS,
@@ -38,6 +35,22 @@ const links = [
               <a href={item.href} class="menu-link">
                 {item.label}
               </a>
+              {/* People use the footer as a menu: the categories are one
+                  tap away from any page (D-63). */}
+              {item.id === 'catalogo' && (
+                <ul class="categories">
+                  {CATEGORIES.map((category) => (
+                    <li>
+                      <a
+                        href={`/catalogo/${category.id}#categorias`}
+                        class="menu-link"
+                      >
+                        {category.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
         </ul>
@@ -102,6 +115,17 @@ const links = [
 
   .menu-link:hover {
     text-decoration: underline;
+  }
+
+  .categories {
+    margin: 0 0 0.25rem;
+    padding: 0 0 0 1rem;
+    border-left: 1px solid rgb(236 227 212 / 0.45);
+    list-style: none;
+  }
+
+  .categories .menu-link {
+    color: var(--color-aserrin);
   }
 
   footer :focus-visible {

@@ -12,3 +12,6 @@ pnpm-lock.yaml
 
 # Documentation is written by hand: Prettier must not rewrite it.
 *.md
+
+# Downloaded once from OpenStreetMap by scripts/fetch-town-map.mjs (D-65).
+src/data/el-retiro-map.json

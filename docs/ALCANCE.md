@@ -24,13 +24,13 @@ Demuestra el paquete **"Recomendado"** de AndeanCode (catálogo o landing, de $0
 
 | Ruta | Página | Qué muestra |
 |---|---|---|
-| `/` | Inicio | Foto principal, frase ("Muebles en madera maciza, hechos en El Retiro"), botones **Cotizar** y **Ver catálogo**; 3 diferenciales; las 4 categorías; el proceso en 4 pasos; 3 trabajos; 2 testimonios marcados "de ejemplo"; franja de ubicación con llamado a la acción |
+| `/` | Inicio | Foto principal con la cota animada, frase ("Muebles en madera maciza, hechos en El Retiro"), botones **Cotizar** y **Ver catálogo** (en el celular, "Cotizar" está en el encabezado y "Ver todo el catálogo" bajo las categorías; D-63); las 4 categorías como tarjetas; los muebles destacados; 3 diferenciales; el proceso en 4 pasos; 3 trabajos; 2 testimonios marcados "de ejemplo"; franja de ubicación con llamado a la acción |
 | `/catalogo` | Catálogo | Las 4 categorías y todos los muebles, con filtro por madera |
 | `/catalogo/[categoria]` | Categoría | Los muebles de esa categoría, con filtro por madera |
 | `/catalogo/[categoria]/[mueble]` | Ficha | 1–3 fotos, descripción, maderas (muestras de color) con su precio "desde", acabados ("Así se ve cada acabado", D-51), medidas estándar con el **plano de medidas**, tiempo de fabricación y el botón **Cotizar este mueble** |
 | `/cotizar` | Cotizador | Formulario por pasos que termina en WhatsApp. Acepta `?mueble=slug` (y la madera y el tamaño) para llegar con el mueble ya elegido, y las medidas del espacio (D-45) |
 | `/a-medida` | Hecho a medida | Cocinas, clósets y puertas con su galería; el proceso con tiempos; una guía corta de maderas; preguntas frecuentes |
-| `/taller` | El taller | Historia; galería de trabajos; horario, mapa estático, cómo llegar y zonas de envío |
+| `/taller` | El taller | Historia; madera legal; galería de trabajos; horario, mapa del pueblo con datos de OpenStreetMap (D-65), cómo llegar y zonas de envío |
 | `/privacidad` | Aviso de privacidad | Texto sencillo (Ley 1581): qué se guarda (nada en el sitio; analítica sin cookies; el código `?r=`) |
 | `/404` | No encontrada | Mensaje y enlaces al inicio y al catálogo |
 
