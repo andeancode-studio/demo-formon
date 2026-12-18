@@ -89,10 +89,16 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 **Incluye:** **primero, el menú del encabezado con la letra grande** (texto al 200 %, WCAG 1.4.4): hoy "Catálogo · A medida · El taller" y "Cotizar" se salen de la pantalla y obligan a desplazarse de lado; deben pasar a otra línea. Es prioridad porque muchos adultos mayores usan la letra grande en el celular. Después, el dibujo fijo arriba de la lámina en el celular mientras se eligen sus opciones, con reglas para el teclado abierto; medidas en metros o centímetros con coma o punto; nombres de las medidas según el tipo de mueble; el espacio también en metros; la cota que se escribe, resaltada; sillas y bancas en la planta de los comedores (campo `seating`); el aviso `aria-live` del dibujo y la instrucción de la lámina en 17 px. Decisiones: la lámina a la vista y el teclado (D-55), las medidas en metros con nombres según el mueble (D-56) y las sillas y bancas (D-57). Segunda ronda, antes del PR: la lámina más simple (D-59), la madera en las superficies del dibujo (D-60), el PC con la categoría y el dibujo a la vista (D-61) y un cotizador que no pierde a la persona (D-62).
 **Terminado cuando:** con el texto al 200 % ninguna página tiene scroll horizontal a 390 px (e2e); al cambiar la madera, el tamaño, la puerta o una medida en el celular, el dibujo se ve sin desplazarse; con el teclado abierto, el campo queda visible (prueba en un celular real); `pnpm verify` pasa. ☐
 
-## B6 · Inicio, A medida y El taller — `feat/content-pages`
+## B6a · Inicio y El taller — `feat/b6a-inicio-taller`
+**Por qué:** en pruebas, una persona cayó en el Inicio "en construcción" y no supo qué hacer (D-63). El B6 se divide (D-66).
+**Herramientas:** frontend-design → Playwright MCP (360, 390, 1366 × 768, 1920 × 1080, 2560 × 1440, zoom y letra al 200 %) → web-design-guidelines.
+**Incluye:** Inicio con las categorías en la primera pantalla del celular, los destacados, el proceso como cota encadenada, trabajos, testimonios y la franja de ubicación (D-63); la animación "del plano al mueble" (D-64); El taller con la historia, la madera legal, la galería, el mapa del pueblo con datos de OpenStreetMap y los envíos (D-65); las fotos reales del taller y los trabajos con su crédito (D-66); las categorías en el pie.
+**Terminado cuando:** las dos páginas están completas en los cinco tamaños, sin scroll horizontal con el zoom y la letra al 200 %, con 0 errores de axe y `pnpm verify` en verde. ☐
+
+## B6b · A medida — `feat/content-pages`
 **Herramientas:** frontend-design → Playwright MCP → web-design-guidelines.
-**Incluye:** las tres páginas con las secciones de `DISENO.md` §5 y los textos de `CONTENIDO.md` §7–§8; la **cota animada de la portada** (único movimiento automático, con `prefers-reduced-motion`); preguntas frecuentes con `<details>`; `StaticMap` con imagen de relleno. En A medida, **"¿Qué tamaño me cabe?"** (RF-13, D-44): el cliente elige el tipo de mueble y escribe su espacio; la página le dice el tamaño máximo con sus holguras (reutiliza `domain/space-fit.ts` y `domain/fit-plan.ts`) y lo lleva al cotizador.
-**Terminado cuando:** las 3 páginas están completas a 390 y 1440 px, con 0 errores de axe. ☐
+**Incluye:** A medida con las secciones de `DISENO.md` §5 y los textos de `CONTENIDO.md` §7; preguntas frecuentes con `<details>`. En A medida, **"¿Qué tamaño me cabe?"** (RF-13, D-44): el cliente elige el tipo de mueble y escribe su espacio; la página le dice el tamaño máximo con sus holguras (reutiliza `domain/space-fit.ts` y `domain/fit-plan.ts`) y lo lleva al cotizador.
+**Terminado cuando:** la página está completa a 390 y 1440 px, con 0 errores de axe. ☐
 
 ## B7 · Integración AndeanCode — `feat/agency-integration`
 **Herramientas:** Playwright MCP al final.

@@ -184,7 +184,7 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 
 ## 7. Textos de la marca
 
-**Frase principal:** Muebles en madera maciza, hechos a mano en El Retiro.
+**Frase principal:** Muebles en madera maciza, hechos en El Retiro. (Sin "a mano": se pidió quitarlo.)
 **Subtítulo:** Comedores, salas y alcobas a la medida de tu casa o tu finca. Te enviamos a Medellín y a todo el Oriente.
 **Botones de la portada:** "Cotizar mi mueble" y "Ver catálogo".
 
@@ -214,7 +214,19 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 - *¿Cómo se paga?* y *¿Tiene garantía?*: las respuestas de las preguntas de A medida.
 - *¿El dibujo está a escala?* (D-59, en todas las fichas, al final): "Sí. Lo que ves de frente está a escala. Lo que va hacia atrás se dibuja más corto para que veas el mueble completo; las medidas escritas son las reales. La línea punteada muestra todo el espacio que ocupa."
 
-**Testimonios (marcados "de ejemplo"):** 2, cortos, con nombre de pila y municipio (por ejemplo "Laura · Llanogrande"). Claude Code los redacta y Samuel los aprueba.
+**Testimonios (marcados "de ejemplo"):** 2, cortos, con nombre de pila y municipio. Redactados por Claude Code (B6a), pendientes de aprobación de Samuel:
+- "Les mandé las medidas del comedor por WhatsApp y me iban enviando fotos del avance. Llegó a la finca antes de diciembre." · Luz Marina, Llanogrande
+- "Fuimos al taller a ver las maderas y escogimos el cedro para la cama. Quedó exacta para nuestra alcoba." · Jorge, Rionegro
+
+**Inicio (B6a, D-63):**
+- Portada: la nota de la foto dice "Comedor clásico, 6 puestos" (enlace a su ficha) y el pie, "Imagen ilustrativa generada con IA".
+- Categorías: "¿Qué mueble buscas?"; cada tarjeta, el nombre, la descripción de §2 y "4 muebles". Debajo, "Ver todo el catálogo (16 muebles)".
+- Destacados: "Muebles destacados".
+- Diferenciales: "Por qué comprar en Formón".
+- Proceso: "Así hacemos tu mueble", con la duración de cada paso: "Hoy", "1–2 días hábiles", "2–6 semanas" y "El día de la entrega". Botón "Cotizar mi mueble".
+- Trabajos: "Lo que no está en el catálogo, lo hacemos a medida" y "Cocinas, clósets, puertas y muebles para espacios que no son estándar."; los trabajos: "Cocina integral", "Puerta principal" y "Cama con cabecero de esterilla", con "De ejemplo". Enlace "Ver lo que hacemos a medida".
+- Testimonios: "Lo que dicen nuestros clientes".
+- Ubicación: "Visítanos en El Retiro" y "Ven a ver las maderas y los muebles en el taller, o escríbenos y te respondemos por WhatsApp."; botón "Escríbenos por WhatsApp" y enlace "Cómo llegar al taller".
 
 ## 8. Datos del taller (ficticios)
 
@@ -227,7 +239,17 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 | Envíos | Medellín, Valle de Aburrá, El Retiro, La Ceja, Rionegro, Llanogrande y el resto del Oriente |
 | WhatsApp | Sin número (D-12) |
 | Redes | No se muestran (no hay redes reales) |
+| Coordenadas del pin | 6.05735, −75.50265: centro del "Parque Municipio de El Retiro" en OpenStreetMap (D-65) |
 | Aviso del pie (RNF-08, D-33) | Formón es un taller ficticio: una demo de AndeanCode. Las imágenes de los muebles son ilustrativas, generadas con IA. |
+
+### El taller (B6a)
+
+- **Título y entradilla:** "El taller" · "Un taller familiar en El Retiro desde 1988."
+- **Historia:** "Formón empezó en 1988, cuando un ebanista del pueblo abrió su propio taller en El Retiro, un municipio con larga tradición de ebanistas. Hoy lo llevan sus hijos." · "Cada mueble se hace por encargo y en madera maciza: lo dibujamos, marcamos la madera, la cortamos y lo armamos aquí, en el taller."
+- **Madera legal (D-66):** título "Madera legal". "Compramos la madera solo en depósitos que la venden con su salvoconducto, el permiso que demuestra que se cortó y se transportó con autorización. El cedro es una especie protegida: por eso solo lo compramos con esos permisos." Nota secundaria: "El cedro está en el Apéndice II de CITES, el acuerdo internacional que controla el comercio de especies protegidas."
+- **Galería:** "Trabajos del taller", con "De ejemplo".
+- **Visítanos:** el horario de arriba; "Cómo llegar": "Desde Medellín, por la vía Las Palmas, en cerca de una hora en carro."; nota del mapa: "El taller es ficticio: el pin marca el parque principal de El Retiro."; botones "Cómo llegar" (Google Maps), "Abrir en Waze" y "Ver en OpenStreetMap".
+- **Envíos:** "Hacemos envíos a" con los municipios de arriba y "El envío depende de la distancia y va en la cotización."
 
 ## 9. Cotizador
 
