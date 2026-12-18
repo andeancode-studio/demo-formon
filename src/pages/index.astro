@@ -244,13 +244,14 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
 
   .heading {
     margin: 0 0 1.25rem;
-    font-size: var(--text-h2);
+    /* Never wider than the screen with large text ("destacados"). */
+    font-size: min(var(--text-h2), 9vw);
     line-height: var(--text-h2--line-height);
     max-width: 22ch;
   }
 
   .first .heading {
-    font-size: 1.75rem;
+    font-size: min(1.75rem, 9vw);
   }
 
   .intro {
@@ -270,9 +271,10 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
     font-weight: 600;
   }
 
+  /* Like the category cards: one column when the text is large. */
   .featured {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
     gap: 2rem 1rem;
     margin: 0;
     padding: 0;

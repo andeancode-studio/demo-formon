@@ -64,9 +64,11 @@ const cards = categories.map((category) => ({
 </ul>
 
 <style>
+  /* Two columns on a phone; one when the text is large (9.5rem grows with
+     it), so "Comedores" never breaks in the middle. */
   .cards {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
     gap: 1.75rem 0.75rem;
     margin: 0;
     padding: 0;

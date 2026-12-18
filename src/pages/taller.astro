@@ -147,7 +147,7 @@ const WORK = [
         <div class="cell">
           <dt>Dónde</dt>
           <dd>
-            {SHOP.town}, {SHOP.region}
+            {SHOP.town}, {SHOP.region}{' '}
             <span class="soft">({SHOP.addressNote})</span>
           </dd>
         </div>
@@ -208,7 +208,7 @@ const WORK = [
 
   .title {
     margin: 0;
-    font-size: var(--text-h1);
+    font-size: min(var(--text-h1), 13vw);
     line-height: var(--text-h1--line-height);
   }
 
@@ -236,7 +236,7 @@ const WORK = [
 
   .heading {
     margin: 0 0 1.25rem;
-    font-size: var(--text-h2);
+    font-size: min(var(--text-h2), 9vw);
     line-height: var(--text-h2--line-height);
   }
 

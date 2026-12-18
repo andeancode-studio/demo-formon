@@ -91,7 +91,8 @@
 
   /* In the big headings, the break takes a hyphen where Spanish allows. */
   h1,
-  h2 {
+  h2,
+  h3 {
     hyphens: auto;
   }
 
