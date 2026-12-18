@@ -16,6 +16,7 @@ import {
 } from './catalog';
 import { customSizeRange, formatRange } from './custom-size';
 import type { ShapeId } from './furniture-shape';
+import { measureNames } from './measure-names';
 import { SHOP } from './shop';
 
 export interface FaqEntry {
@@ -89,10 +90,15 @@ export function buildFurnitureFaq(piece: FaqPiece): FaqEntry[] {
   ];
 }
 
-/** The range of "Otra medida" (D-49), so nobody asks for a 4 m sofa. */
+/**
+ * The range of "Otra medida" (D-49), so nobody asks for a 4 m sofa, with the
+ * names of the measures of this piece, as in the quote (D-56): the length
+ * of a table, the width of a bed, the depth of what goes against a wall.
+ */
 function customSizeAnswer(piece: FaqPiece): string {
   const range = customSizeRange(piece);
-  return `Sí. En el cotizador eliges "Otra medida" y escribes el ancho (${formatRange(range.widthCm)}), el fondo (${formatRange(range.depthCm)}) y el alto (${formatRange(range.heightCm)}). Te enviamos el diseño y el precio en 1 a 2 días hábiles. Si necesitas algo más grande o distinto, cuéntanos tu proyecto a medida.`;
+  const names = measureNames(piece);
+  return `Sí. En el cotizador eliges "Otra medida" y escribes ${names.widthCm.name} (${formatRange(range.widthCm)}), ${names.depthCm.name} (${formatRange(range.depthCm)}) y ${names.heightCm.name} (${formatRange(range.heightCm)}). Te enviamos el diseño y el precio en 1 a 2 días hábiles. Si necesitas algo más grande o distinto, cuéntanos tu proyecto a medida.`;
 }
 
 function careAnswer(piece: FaqPiece): string {

@@ -60,11 +60,27 @@ describe('buildFurnitureFaq', () => {
 
   it('offers custom sizes only when the piece takes them', () => {
     expect(answer(table, '¿Lo hacen a otra medida?')).toMatch(
-      /^Sí\. .*ancho \(entre 110 y 250 cm\), el fondo \(entre 80 y 110 cm\) y el alto \(entre 70 y 80 cm\)/,
+      /^Sí\. .*escribes el largo \(entre 110 y 250 cm\), el ancho \(entre 80 y 110 cm\) y el alto \(entre 70 y 80 cm\)/,
     );
     expect(
       answer({ ...table, customSizes: false }, '¿Lo hacen a otra medida?'),
     ).toMatch(/^Este mueble se hace en los tamaños de esta página/);
+  });
+
+  it('names the measures as the quote does for each piece (D-56)', () => {
+    const bed: FaqPiece = { ...table, category: 'alcobas', shape: 'bed' };
+    const sideboard: FaqPiece = {
+      ...table,
+      category: 'comedores',
+      shape: 'cabinet',
+    };
+    expect(answer(bed, '¿Lo hacen a otra medida?')).toMatch(
+      /escribes el ancho \(.*\), el largo \(.*\) y el alto/,
+    );
+    expect(answer(sideboard, '¿Lo hacen a otra medida?')).toMatch(
+      /escribes el ancho \(.*\), el fondo \(.*\) y el alto/,
+    );
+    expect(answer(table, '¿Lo hacen a otra medida?')).not.toContain('fondo');
   });
 
   it('explains the care of each protection of the piece, and only those', () => {
