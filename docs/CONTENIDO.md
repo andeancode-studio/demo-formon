@@ -1,7 +1,7 @@
 # Contenido — Demo Formón
 
 > El modelo de datos del catálogo y el contenido de la demo. Claude Code **no inventa** contenido que no esté aquí: si falta algo, se agrega primero en este documento.
-> Versión 2.0 · 17-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49). La v1.7 separa el acabado en tono y protección y simplifica las telas (§4, §4b y §9, D-51). La v1.8 (B5.1) agrega los puestos de la tarjeta (§6, D-54) y los textos del recorrido en el celular (§9, D-52 y D-53). La v1.9 agrega la línea de resultados del catálogo (§9, D-58). La v2.0 (B5.2) agrega el campo `seating` (§1 y §6, D-57) y las medidas en metros con nombres según el mueble (§9, D-56).
+> Versión 2.0 · 17-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49). La v1.7 separa el acabado en tono y protección y simplifica las telas (§4, §4b y §9, D-51). La v1.8 (B5.1) agrega los puestos de la tarjeta (§6, D-54) y los textos del recorrido en el celular (§9, D-52 y D-53). La v1.9 agrega la línea de resultados del catálogo (§9, D-58). La v2.0 (B5.2) agrega el campo `seating` (§1 y §6, D-57) y las medidas en metros con nombres según el mueble (§9, D-56). La v2.1 agrega la pregunta de la escala del dibujo (§7, D-59) y los textos de la lámina y del proyecto a medida (§9, D-59 y D-62).
 
 ## 1. Modelo de datos: un mueble (`src/content/muebles/<slug>.json`)
 
@@ -210,6 +210,7 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 - *¿Lo hacen a otra medida?* Si acepta `customSizes`: "Sí. En el cotizador escribe el ancho, el fondo y el alto que necesitas (de 20 a 400 cm) y te enviamos el diseño y el precio en 1 a 2 días hábiles." Si no: "Este mueble se hace en los tamaños de esta página. Si necesitas otra cosa, cuéntanos tu proyecto en A medida."
 - *¿Cómo cuido la madera?* "Límpiala según la protección.", una frase por cada protección del mueble (§4, columna Cuidado), "En todos, evita el sol directo de todo el día y el agua encharcada."; si se hace en pino: "El pino ya viene inmunizado contra insectos y humedad."; en los comedores: "En la mesa, usa individuales bajo las ollas calientes y seca lo que se riegue."
 - *¿Cómo se paga?* y *¿Tiene garantía?*: las respuestas de las preguntas de A medida.
+- *¿El dibujo está a escala?* (D-59, en todas las fichas, al final): "Sí. Lo que ves de frente está a escala. Lo que va hacia atrás se dibuja más corto para que veas el mueble completo; las medidas escritas son las reales. La línea punteada muestra todo el espacio que ocupa."
 
 **Testimonios (marcados "de ejemplo"):** 2, cortos, con nombre de pila y municipio (por ejemplo "Laura · Llanogrande"). Claude Code los redacta y Samuel los aprueba.
 
@@ -278,6 +279,10 @@ Palabras del cliente, no del taller: "muestra", no "tablilla"; "el lugar", no "e
 |---|---|
 | Barra fija del cotizador, pasos 1 a 4 | Botón "Siguiente" y, debajo, el paso que viene: "Paso 2: madera y tamaño", "Paso 3: acabado y cantidad", "Paso 4: entrega y tus datos", "Paso 5: revisar y enviar". En el proyecto a medida, el paso 2 es "Paso 2: madera y medidas" (el nombre sale de `stepTitle`, en minúscula) |
 | Junto al progreso | "Paso 2 de 5: madera y tamaño" y el enlace "Paso anterior" (desde el paso 2). En el escritorio sigue "Volver al paso anterior" junto al botón |
+| Lámina sin medidas (D-59) | Botón "Escribir mis medidas" en el lugar del dibujo; en el rótulo, "Medidas en centímetros: Por escribir" |
+| Lámina, muestra grande de la madera (D-59) | "Así es la veta real del cedro. Tócala para verla de cerca. En el plano, el color es solo una referencia." Nombre del botón: "Ver la veta del cedro de cerca" |
+| Lámina, junto al dibujo (D-59) | Interruptor "Comparar con una puerta" |
+| Paso 1, al llegar desde "Cuéntanos tu proyecto a medida" (D-62) | Sobre "Cuéntanos qué necesitas": "Elegiste un proyecto a medida. Revisa lo que escribimos y agrega lo que falte." |
 | Paso 2, medidas del espacio plegadas | Botón "¿Ya mediste el lugar? Agrégalo (opcional)". Abierto, el grupo sigue siendo "Medidas de tu espacio (opcional)" con su frase |
 | Ficha, bajo los tonos | "Lo eliges al cotizar." |
 | Ficha, celular, después de las medidas | "Ver el plano y el espacio que necesitas" (botón secundario) y "Cotizar este mueble" |
