@@ -512,6 +512,49 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     ).toHaveCount(0);
   });
 
+  test('Enter pasa al campo siguiente y nunca avanza de paso (D-62)', async ({
+    page,
+  }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico');
+    await next(page, 'Continuar con el acabado');
+
+    // "Cantidad", the only typed field of step 3: Enter closes the keyboard.
+    await tone(page, /^Miel/).check();
+    await protection(page, /^Laca mate/).check();
+    const quantity = page.getByLabel('Cantidad');
+    await expect(quantity).toHaveAttribute('enterkeyhint', 'done');
+    await quantity.fill('3');
+    await quantity.press('Enter');
+    await expect(quantity).not.toBeFocused();
+    await expect(quantity).toHaveValue('3');
+    await expect(stepTitle(page)).toHaveText('Acabado y cantidad');
+    await next(page, 'Continuar con la entrega');
+
+    // Step 4: the town goes on to the name, the name closes the keyboard.
+    await page
+      .getByRole('radio', { name: 'Otro municipio del Oriente' })
+      .check();
+    const town = page.getByLabel('¿En qué municipio del Oriente?');
+    const name = page.getByLabel('Tu nombre');
+    await expect(town).toHaveAttribute('enterkeyhint', 'next');
+    await town.fill('Guarne');
+    await town.press('Enter');
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAttribute('enterkeyhint', 'done');
+    await name.fill('Andrés');
+    await name.press('Enter');
+    await expect(name).not.toBeFocused();
+    await expect(stepTitle(page)).toHaveText('Entrega y tus datos');
+
+    // "Comentarios" has several lines: its Enter is a new line.
+    const comments = page.getByLabel('Comentarios');
+    await comments.fill('Para diciembre.');
+    await comments.press('Enter');
+    await comments.pressSequentially('Con seis sillas.');
+    await expect(comments).toHaveValue('Para diciembre.\nCon seis sillas.');
+    await expect(stepTitle(page)).toHaveText('Entrega y tus datos');
+  });
+
   test('no muestra el botón flotante de WhatsApp (D-48)', async ({ page }) => {
     await openQuote(page);
     await expect(

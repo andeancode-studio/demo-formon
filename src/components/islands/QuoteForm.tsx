@@ -726,6 +726,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                       label={placeQuestion(draft.delivery)}
                       autoComplete="address-level2"
                       spellCheck={false}
+                      next="name"
                     />
                   </div>
                 )}
@@ -1022,6 +1023,24 @@ function unitsTogether(text: string): string {
 
 // ── Fields ───────────────────────────────────────────────────────────────────
 
+/**
+ * The keyboard's Enter in a one-line field (D-55, D-62): "Siguiente" moves
+ * to the next field and, in the last one, Enter only closes the keyboard.
+ * It never sends the step: the button below does that.
+ */
+function enterMovesOn(next: QuoteField | undefined) {
+  return {
+    enterKeyHint: next ? ('next' as const) : ('done' as const),
+    onKeyDown: (event: KeyboardEvent) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      const field = event.currentTarget as HTMLElement;
+      if (next) document.getElementById(fieldId(next))?.focus();
+      else field.blur();
+    },
+  };
+}
+
 interface TextFieldProps {
   field: QuoteField;
   label: string;
@@ -1034,6 +1053,8 @@ interface TextFieldProps {
   autoComplete?: string;
   /** Off for proper names: the spell checker underlines them. */
   spellCheck?: boolean;
+  /** Where Enter goes; without it Enter closes the keyboard (one line). */
+  next?: QuoteField;
 }
 
 function TextField({
@@ -1047,6 +1068,7 @@ function TextField({
   multiline = false,
   autoComplete,
   spellCheck,
+  next,
 }: TextFieldProps) {
   const id = fieldId(field);
   const hintId = `${id}-ayuda`;
@@ -1083,6 +1105,7 @@ function TextField({
           type="text"
           autoComplete={autoComplete}
           spellcheck={spellCheck}
+          {...enterMovesOn(next)}
         />
       )}
       <FieldError field={field} message={error} />
@@ -1202,7 +1225,7 @@ function LengthField({
         name={field}
         type="text"
         inputMode="decimal"
-        enterKeyHint={next ? 'next' : 'done'}
+        {...enterMovesOn(next)}
         autoComplete="off"
         value={value}
         class={
@@ -1218,12 +1241,6 @@ function LengthField({
         onBlur={() => {
           setEditing(false);
           onBlur();
-        }}
-        onKeyDown={(event) => {
-          if (event.key !== 'Enter') return;
-          event.preventDefault();
-          if (next) document.getElementById(fieldId(next))?.focus();
-          else event.currentTarget.blur();
         }}
       />
       <div aria-live="polite">
@@ -1710,6 +1727,7 @@ function Quantity({
           }
           type="text"
           inputMode="numeric"
+          {...enterMovesOn(undefined)}
           value={value}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId('quantity') : undefined}
