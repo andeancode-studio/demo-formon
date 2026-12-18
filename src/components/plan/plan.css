@@ -368,15 +368,6 @@
   line-height: 1.45;
 }
 
-/* What to do with the sheet, said plainly: 17 px grafito (D-55). */
-.plan-instruction {
-  display: block;
-  margin: 0;
-  color: var(--color-grafito);
-  font-size: 1.0625rem;
-  line-height: 1.45;
-}
-
 .plan-note {
   color: var(--color-grafito-suave);
   font-size: 1rem;
@@ -436,28 +427,6 @@
 .plan-size:has(input:checked) {
   color: var(--color-tiza);
   font-weight: 600;
-}
-
-/* The woods: more labels of the radios above the page (WoodPicker), so the
-   visitor sees the drawing change. The chosen one is styled from there. */
-.plan-wood-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-  margin-top: 0.25rem;
-}
-
-.plan-wood {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  font-size: 0.9375rem;
-  cursor: pointer;
-}
-
-.plan-wood:hover {
-  color: var(--color-tiza);
 }
 
 .plan-wood-swatch {
@@ -726,7 +695,6 @@
     border-bottom: 0;
   }
 
-  .plan-sheet-views .plan-woods,
   .plan-sheet-views .plan-sizes {
     flex-basis: 15rem;
     flex-grow: 2;

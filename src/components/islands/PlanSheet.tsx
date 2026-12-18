@@ -62,9 +62,10 @@ interface Props {
   /** The floor plan "Espacio que necesitas" (the piece page). */
   spaceView?: boolean;
   /**
-   * The woods of the piece, as more labels of the page's wood radios
-   * (WoodPicker, ids "madera-<id>"): choosing one here paints the drawing,
-   * without JavaScript, and both lists stay in step.
+   * The woods of the piece. In the quote form they are the sheet's own
+   * radios; on the piece page the wood is chosen above the sheet
+   * (WoodPicker) and paints the drawing with CSS (D-59), and their names
+   * only go into "Dibujo actualizado…".
    */
   woods?: readonly PlanWood[];
   /** For the design lab: the size and the door drawn at first. */
@@ -388,30 +389,6 @@ export default function PlanSheet({
               ))}
               {control.woodDetail}
             </fieldset>
-          )}
-          {!control && woods.length > 0 && (
-            <div class="plan-cell plan-woods">
-              <span class="plan-key">Madera</span>
-              <span class="plan-instruction">
-                Elige una madera y mira cómo queda tu mueble.
-              </span>
-              <div class="plan-wood-list">
-                {woods.map((wood) => (
-                  <label
-                    key={wood.id}
-                    for={`madera-${wood.id}`}
-                    class="plan-wood"
-                  >
-                    <span
-                      class="plan-wood-swatch"
-                      style={wood.background}
-                      aria-hidden="true"
-                    />
-                    {wood.name}
-                  </label>
-                ))}
-              </div>
-            </div>
           )}
           {(sizes.length > 1 || control?.allowCustom) && (
             <fieldset class="plan-cell plan-sizes">

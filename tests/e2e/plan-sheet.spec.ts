@@ -172,6 +172,27 @@ test.describe('la lámina en el celular (D-55)', () => {
 });
 
 test.describe('la lámina se explica sola (D-59)', () => {
+  test('la ficha elige la madera arriba y la lámina la pinta', async ({
+    page,
+  }) => {
+    await openPiece(page, 'comedor-clasico');
+    const sheet = page.locator('#plano');
+    await expect(sheet.getByText('Madera', { exact: true })).toHaveCount(0);
+    await expect(sheet.getByRole('radio', { name: /Cedro/ })).toHaveCount(0);
+    await page
+      .getByRole('group', { name: 'Madera' })
+      .getByText('Cedro', { exact: true })
+      .click();
+    await expect(
+      drawing(page)
+        .locator('.plan-part:not(.plan-reference) .plan-front')
+        .first(),
+    ).toHaveCSS('fill', /madera-cedro-frente/);
+    await expect(sheet.locator('p[aria-live="polite"]')).toContainText(
+      'en cedro',
+    );
+  });
+
   test('"A la medida de tu espacio" llega a los campos sin abrir el teclado', async ({
     page,
   }) => {

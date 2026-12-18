@@ -260,20 +260,6 @@ test.describe('madera y preguntas de la ficha', () => {
     ).toBeChecked();
   });
 
-  test('las muestras del rótulo eligen la madera sin mover la página', async ({
-    page,
-  }) => {
-    await openPlan(page, URL);
-    const sample = page.locator('#plano').getByText('Cedro', { exact: true });
-    await sample.scrollIntoViewIfNeeded();
-    const before = await page.evaluate(() => window.scrollY);
-
-    await sample.click();
-
-    await expect(page.getByRole('radio', { name: 'Cedro' })).toBeChecked();
-    expect(await page.evaluate(() => window.scrollY)).toBe(before);
-  });
-
   test('"Así se ve cada acabado" sigue a la madera elegida (D-51)', async ({
     page,
   }) => {
