@@ -214,7 +214,7 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 - *¿Cómo se paga?* y *¿Tiene garantía?*: las respuestas de las preguntas de A medida.
 - *¿El dibujo está a escala?* (D-59, en todas las fichas, al final): "Sí. Lo que ves de frente está a escala. Lo que va hacia atrás se dibuja más corto para que veas el mueble completo; las medidas escritas son las reales. La línea punteada muestra todo el espacio que ocupa."
 
-**Testimonios (marcados "de ejemplo"):** 2, cortos, con nombre de pila y municipio. Redactados por Claude Code (B6a), pendientes de aprobación de Samuel:
+**Testimonios (marcados "de ejemplo"):** 2, cortos, con nombre de pila y municipio. Redactados por Claude Code (B6a) y aprobados por Samuel el 18-dic:
 - "Les mandé las medidas del comedor por WhatsApp y me iban enviando fotos del avance. Llegó a la finca antes de diciembre." · Luz Marina, Llanogrande
 - "Fuimos al taller a ver las maderas y escogimos el cedro para la cama. Quedó exacta para nuestra alcoba." · Jorge, Rionegro
 
