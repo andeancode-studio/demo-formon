@@ -327,6 +327,14 @@ button.q-step-link:hover .q-step-label {
 /* "Otra medida" inside the title block of the plan. */
 .q-custom-size {
   padding: 0.25rem 0 1rem;
+  scroll-margin-top: 1rem;
+}
+
+/* On a phone the drawing stays on top (D-55): the fields go below it. */
+@media (width < 48rem) {
+  .q-custom-size {
+    scroll-margin-top: calc(38svh + 1rem);
+  }
 }
 
 /* ── Choices: rows of a title block ───────────────────────────────────────── */

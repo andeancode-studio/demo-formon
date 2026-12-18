@@ -326,10 +326,24 @@ export default function PlanSheet({
               )}
             </div>
           ) : (
-            <p class="plan-empty">
-              Escribe {names.widthCm.name}, {names.depthCm.name} y{' '}
-              {names.heightCm.name}, y aquí verás tu mueble dibujado a escala.
-            </p>
+            // Without measures there is nothing to draw: the place of the
+            // drawing says where to write them (D-59), instead of an empty
+            // text that people tapped looking for the fields.
+            <div class="plan-empty">
+              <button
+                type="button"
+                class="plan-write"
+                onClick={() =>
+                  root.current
+                    ?.querySelector<HTMLInputElement>(
+                      '[data-measure="widthCm"]',
+                    )
+                    ?.focus()
+                }
+              >
+                Escribir mis medidas
+              </button>
+            </div>
           )}
         </div>
 
@@ -345,7 +359,7 @@ export default function PlanSheet({
                 ? 'Por definir'
                 : size
                   ? figures(size)
-                  : '— × — × —'}
+                  : 'Por escribir'}
             </span>
             <span class="plan-hint">{axesText(names)}</span>
           </div>
@@ -433,20 +447,22 @@ export default function PlanSheet({
               {choice === 'custom' && control?.customFields}
             </fieldset>
           )}
-          <div class="plan-cell">
-            <label class="plan-switch">
-              <input
-                type="checkbox"
-                role="switch"
-                checked={door}
-                onChange={(event) => {
-                  setDoor(event.currentTarget.checked);
-                  setChanged(true);
-                }}
-              />
-              <span>Comparar con una puerta</span>
-            </label>
-          </div>
+          {size && (
+            <div class="plan-cell">
+              <label class="plan-switch">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={door}
+                  onChange={(event) => {
+                    setDoor(event.currentTarget.checked);
+                    setChanged(true);
+                  }}
+                />
+                <span>Comparar con una puerta</span>
+              </label>
+            </div>
+          )}
           <p class="plan-cell plan-note">
             El frente se dibuja a escala real y el fondo a la mitad, como en los
             planos de ebanistería. La línea punteada es el espacio total que

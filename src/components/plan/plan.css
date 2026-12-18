@@ -830,16 +830,33 @@
   outline-color: var(--color-tiza);
 }
 
-/* Before the custom measures are valid: what to do, where the drawing goes. */
+/* Before the custom measures are valid: where the drawing goes, a button
+   to the fields (D-59), on the dashed outline of a drawing to come. */
 .plan-empty {
   display: grid;
   place-items: center;
   min-height: 12rem;
   margin: 0;
   padding: 1rem;
-  color: var(--color-grafito-suave);
-  text-align: center;
-  text-wrap: balance;
+  border: 1px dashed rgb(36 39 43 / 0.35);
+}
+
+.plan-write {
+  min-height: 3rem;
+  padding: 0.5rem 1.25rem;
+  border: 1.5px solid var(--color-grafito);
+  border-radius: 6px;
+  background: var(--color-papel);
+  color: var(--color-grafito);
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms;
+}
+
+.plan-write:hover {
+  background: var(--color-aserrin);
 }
 
 /* Desktop: the drawing across the whole sheet, the title block below in two

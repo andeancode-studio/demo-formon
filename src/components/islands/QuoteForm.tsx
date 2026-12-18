@@ -191,6 +191,9 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   const focusAfterRender = useRef<'heading' | 'summary' | null>(null);
   // Position in the history entries this page added (0 = the first).
   const historyIndex = useRef(0);
+  // Arrived with "Otra medida" (the piece page's "A la medida de tu
+  // espacio", D-59): the page goes down to the measures once it is drawn.
+  const toMeasures = useRef(false);
   // A finger or the mouse is down, and how many times the step changed:
   // see `checkOnLeave`.
   const pressing = useRef(false);
@@ -204,6 +207,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
     setDraft(applyPrefill(saved?.draft ?? EMPTY_DRAFT, prefill, pieces));
     setStep(first);
     history.replaceState({ quoteStep: first, index: 0 }, '');
+    toMeasures.current = prefill.customSize === true && first === 2;
     setReady(true);
 
     // The browser's (or the phone's) back button: the previous step.
@@ -233,6 +237,18 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   useEffect(() => {
     stepChanges.current += 1;
   }, [step]);
+
+  // Down to the fields, without the focus: on a phone it would open the
+  // keyboard before the customer asks for it (D-59).
+  useEffect(() => {
+    if (!ready || !toMeasures.current) return;
+    toMeasures.current = false;
+    requestAnimationFrame(() =>
+      document
+        .querySelector('.q-custom-size')
+        ?.scrollIntoView({ block: 'start' }),
+    );
+  }, [ready]);
 
   useEffect(() => watchKeyboard(), []);
 

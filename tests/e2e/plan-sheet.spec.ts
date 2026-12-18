@@ -170,3 +170,41 @@ test.describe('la lámina en el celular (D-55)', () => {
     await expect(length(page)).toBeInViewport();
   });
 });
+
+test.describe('la lámina se explica sola (D-59)', () => {
+  test('"A la medida de tu espacio" llega a los campos sin abrir el teclado', async ({
+    page,
+  }) => {
+    await page.goto('/catalogo/comedores/comedor-clasico');
+    await page
+      .getByRole('link', {
+        name: 'También lo hacemos a la medida de tu espacio',
+      })
+      .click();
+    await expect(page).toHaveURL(/tamano=otra-medida/);
+    await expect(page.locator('astro-island').first()).not.toHaveAttribute(
+      'ssr',
+    );
+    await expect(length(page)).toBeInViewport();
+    await expect(length(page)).not.toBeFocused();
+  });
+
+  test('sin medidas, un botón lleva al largo y no hay puerta', async ({
+    page,
+  }) => {
+    await openOtherSize(page);
+    const sheet = page.locator('.plan-sheet');
+    await expect(sheet.getByText('Por escribir')).toBeVisible();
+    await expect(sheet.getByLabel('Comparar con una puerta')).toHaveCount(0);
+    await sheet.getByRole('button', { name: 'Escribir mis medidas' }).click();
+    await expect(length(page)).toBeFocused();
+
+    await length(page).fill('220');
+    await width(page).fill('100');
+    await height(page).fill('76');
+    await expect(
+      sheet.getByRole('button', { name: 'Escribir mis medidas' }),
+    ).toHaveCount(0);
+    await expect(sheet.getByLabel('Comparar con una puerta')).toHaveCount(1);
+  });
+});
