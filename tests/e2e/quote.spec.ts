@@ -345,6 +345,30 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     );
   });
 
+  test('el proyecto a medida llega a su recuadro, ya elegido (D-62)', async ({
+    page,
+  }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico&tamano=otra-medida');
+    await page.getByLabel('Largo', { exact: true }).fill('180');
+    await page
+      .getByRole('button', { name: 'Cuéntanos tu proyecto a medida' })
+      .click();
+    await expect(stepTitle(page)).toHaveText('El mueble');
+
+    const option = page.getByRole('radio', { name: /^Un proyecto a medida/ });
+    const notice = page.getByText(
+      'Elegiste un proyecto a medida. Revisa lo que escribimos y agrega lo que falte.',
+    );
+    const box = page.getByLabel('Cuéntanos qué necesitas');
+    await expect(option).toBeChecked();
+    await expect(option).toBeInViewport();
+    await expect(notice).toBeInViewport();
+    await expect(box).toBeInViewport();
+    // The focus goes to the notice, not to the box (no keyboard unasked).
+    await expect(notice).toBeFocused();
+    await expect(box).not.toBeFocused();
+  });
+
   test('la casilla de asesoría agrega su línea al mensaje (D-49)', async ({
     page,
   }) => {

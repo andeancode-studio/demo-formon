@@ -325,6 +325,31 @@ button.q-step-link:hover .q-step-label {
 }
 
 /* "Otra medida" inside the title block of the plan. */
+/* "Elegiste un proyecto a medida…" (D-62): what happened, next to the box. */
+.q-notice-box {
+  margin: 0.5rem 0 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--color-tiza);
+  background: var(--color-papel);
+  color: var(--color-grafito);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.q-notice-box:focus {
+  outline: none;
+}
+
+.q-notice-box:focus-visible {
+  outline: 2px solid var(--color-tiza);
+  outline-offset: 2px;
+}
+
+.q-step-custom {
+  scroll-margin-top: 1rem;
+}
+
 .q-custom-size {
   padding: 0.25rem 0 1rem;
   scroll-margin-top: 1rem;

@@ -188,7 +188,11 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   const summary = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const woodDialog = useRef<HTMLDialogElement>(null);
-  const focusAfterRender = useRef<'heading' | 'summary' | null>(null);
+  const focusAfterRender = useRef<
+    'heading' | 'summary' | 'custom-notice' | null
+  >(null);
+  // Arrived at the custom project from "Otra medida" (D-62): step 1 says it.
+  const [customNotice, setCustomNotice] = useState(false);
   // Position in the history entries this page added (0 = the first).
   const historyIndex = useRef(0);
   // Arrived with "Otra medida" (the piece page's "A la medida de tu
@@ -259,6 +263,16 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   // After a step change, the new title; after a failed "Continuar", the
   // list of errors. Screen readers start reading there.
   useEffect(() => {
+    // From "Otra medida" to the custom project (D-62): down to the chosen
+    // option, the notice and the box, and the focus on the notice. Not on
+    // the box: on a phone it would open the keyboard unasked.
+    if (focusAfterRender.current === 'custom-notice') {
+      const notice = document.getElementById(CUSTOM_NOTICE_ID);
+      notice?.closest('.q-step-custom')?.scrollIntoView({ block: 'start' });
+      notice?.focus({ preventScroll: true });
+      focusAfterRender.current = null;
+      return;
+    }
     const target =
       focusAfterRender.current === 'summary'
         ? summary.current
@@ -414,12 +428,14 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
               onPiece={(next) => {
                 setDraft((current) => choosePiece(current, next));
                 setErrors({});
+                setCustomNotice(false);
               }}
               onCustom={() => {
                 setDraft((current) => chooseCustom(current));
                 setErrors({});
               }}
               description={fieldProps('description')}
+              notice={customNotice}
             />
           )}
 
@@ -518,6 +534,8 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                             toCustomProject(current, piece),
                           );
                           goTo(1);
+                          setCustomNotice(true);
+                          focusAfterRender.current = 'custom-notice';
                         }}
                       />
                     </div>
@@ -1707,6 +1725,8 @@ function PieceName({ piece }: { piece: QuoteFormPiece }) {
   );
 }
 
+const CUSTOM_NOTICE_ID = 'cotizar-aviso-a-medida';
+
 function PieceStep({
   pieces,
   draft,
@@ -1714,6 +1734,7 @@ function PieceStep({
   onPiece,
   onCustom,
   description,
+  notice,
 }: {
   pieces: readonly QuoteFormPiece[];
   draft: QuoteDraft;
@@ -1721,6 +1742,8 @@ function PieceStep({
   onPiece: (piece: QuoteFormPiece) => void;
   onCustom: () => void;
   description: ReturnType<FieldPropsOf>;
+  /** Came from "Otra medida": the project was chosen for the customer. */
+  notice: boolean;
 }) {
   const custom = draft.itemKind === 'custom';
   const byCategory = (id: CategoryId) =>
@@ -1769,7 +1792,7 @@ function PieceStep({
           </div>
         ))}
         <div
-          class="q-category"
+          class="q-category q-step-custom"
           role="group"
           aria-labelledby="cotizar-categoria-a-medida"
         >
@@ -1797,6 +1820,12 @@ function PieceStep({
         </div>
         <FieldError field="furnitureSlug" message={error} />
       </fieldset>
+      {custom && notice && (
+        <p class="q-notice-box" id={CUSTOM_NOTICE_ID} tabIndex={-1}>
+          Elegiste un proyecto a medida. Revisa lo que escribimos y agrega lo
+          que falte.
+        </p>
+      )}
       {custom && (
         <TextField
           {...description}
