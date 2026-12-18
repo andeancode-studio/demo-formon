@@ -291,6 +291,23 @@ export default function PlanSheet({
           never covers "Espacio que necesitas" (D-55). */}
       <div class="plan-stick-scope">
         <div class="plan-view plan-view-front">
+          {/* Next to the drawing, inside the part that stays on top (D-59):
+              small to the eye, 44 px for the finger. No drawing, no door. */}
+          {size && (
+            <label class="plan-switch plan-door">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={door}
+                onChange={(event) => {
+                  setDoor(event.currentTarget.checked);
+                  setChanged(true);
+                }}
+              />
+              <DoorIcon />
+              <span>Comparar con una puerta</span>
+            </label>
+          )}
           {/* Two drawings: the plain one for narrow screens, the annotated
             one (chained dimensions and callouts) where it is readable.
             CSS shows one (plan.css, container query); the other is
@@ -424,22 +441,6 @@ export default function PlanSheet({
               {choice === 'custom' && control?.customFields}
             </fieldset>
           )}
-          {size && (
-            <div class="plan-cell">
-              <label class="plan-switch">
-                <input
-                  type="checkbox"
-                  role="switch"
-                  checked={door}
-                  onChange={(event) => {
-                    setDoor(event.currentTarget.checked);
-                    setChanged(true);
-                  }}
-                />
-                <span>Comparar con una puerta</span>
-              </label>
-            </div>
-          )}
           <p class="plan-cell plan-note">
             El frente se dibuja a escala real y el fondo a la mitad, como en los
             planos de ebanistería. La línea punteada es el espacio total que
@@ -465,6 +466,25 @@ export default function PlanSheet({
         />
       )}
     </div>
+  );
+}
+
+function DoorIcon() {
+  return (
+    <svg
+      class="plan-door-icon"
+      viewBox="0 0 16 20"
+      width="12"
+      height="15"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect x="1.5" y="1" width="13" height="18" rx="0.5" />
+      <circle cx="11" cy="10.5" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
   );
 }
 

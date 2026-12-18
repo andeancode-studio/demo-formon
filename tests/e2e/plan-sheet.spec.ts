@@ -172,6 +172,34 @@ test.describe('la lámina en el celular (D-55)', () => {
 });
 
 test.describe('la lámina se explica sola (D-59)', () => {
+  for (const where of ['ficha', 'cotizador'] as const) {
+    test(`la puerta va junto al dibujo, con 44 px para el dedo (${where})`, async ({
+      page,
+    }) => {
+      if (where === 'ficha') await openPiece(page, 'comedor-clasico');
+      else {
+        await page.goto('/cotizar?mueble=comedor-clasico');
+        await expect(page.locator('astro-island').first()).not.toHaveAttribute(
+          'ssr',
+        );
+      }
+      const door = page.locator('.plan-view-front').getByRole('switch', {
+        name: 'Comparar con una puerta',
+      });
+      await expect(door).toBeVisible();
+      // In the middle of the screen, so there is room above the chip.
+      await door.evaluate((element) =>
+        element.scrollIntoView({ block: 'center' }),
+      );
+      const chip = await page.locator('.plan-door').boundingBox();
+      if (!chip) throw new Error('no door chip');
+      // 5 px above the chip still turns it on: the target is 44 px high.
+      expect(chip.height).toBeLessThan(44);
+      await page.mouse.click(chip.x + chip.width / 2, chip.y - 5);
+      await expect(door).toBeChecked();
+    });
+  }
+
   test('la ficha elige la madera arriba y la lámina la pinta', async ({
     page,
   }) => {
