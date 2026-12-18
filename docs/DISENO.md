@@ -101,7 +101,7 @@ Seis colores con nombre de taller, más dos de apoyo. Contrastes verificados con
 - **Diferenciales:** tres celdas de rótulo (marco `grafito`, título en 650, texto debajo).
 - **Proceso:** una **cota encadenada**: una línea `tiza` con remates oblicuos entre pasos; sobre cada tramo, la duración en cifras condensadas `grafito` y debajo el número, el título y el texto. En el celular, la cota es vertical a la izquierda.
 - **Trabajos y testimonios:** fotos 3:2 sin radio con su pie y la nota "De ejemplo" (§7); los testimonios en 21 px, con el nombre y el municipio debajo.
-- **Ubicación:** franja `aserrin` con el minimapa, el horario, "Escríbenos por WhatsApp" (verde `#128C7E`) y "Cómo llegar al taller".
+- **Ubicación:** franja `aserrin` con el minimapa, el horario, "Escríbenos por WhatsApp" (botón `nogal` con el ícono de WhatsApp: el texto blanco sobre `#128C7E` no llega a 4,5:1) y "Cómo llegar al taller".
 
 **El taller (B6a).** Título y entradilla, taller-1 a sangre en el celular (3:2), la historia con taller-2 y taller-3, "Madera legal" en una celda con borde izquierdo `tiza`, la galería (3:2, dos columnas en el PC), "Visítanos" (horario en celdas, el mapa del pueblo y los botones) y los envíos.
 - **Mapa del pueblo (D-65):** lámina `papel` con marco `grafito` como el plano de medidas. Calles en `grafito` (las principales más gruesas) sobre fondo `papel`, el parque principal relleno `aserrin` con rayado `tiza`, la iglesia en `linea`, el pin `tiza` (círculo con cruz de replanteo) con la etiqueta "Parque principal" y halo `papel`, la flecha del norte y una escala gráfica de 100 m. Abajo a la derecha, "© colaboradores de OpenStreetMap" enlazado.

@@ -247,7 +247,7 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 - **Título y entradilla:** "El taller" · "Un taller familiar en El Retiro desde 1988."
 - **Historia:** "Formón empezó en 1988, cuando un ebanista del pueblo abrió su propio taller en El Retiro, un municipio con larga tradición de ebanistas. Hoy lo llevan sus hijos." · "Cada mueble se hace por encargo y en madera maciza: lo dibujamos, marcamos la madera, la cortamos y lo armamos aquí, en el taller."
 - **Madera legal (D-66):** título "Madera legal". "Compramos la madera solo en depósitos que la venden con su salvoconducto, el permiso que demuestra que se cortó y se transportó con autorización. El cedro es una especie protegida: por eso solo lo compramos con esos permisos." Nota secundaria: "El cedro está en el Apéndice II de CITES, el acuerdo internacional que controla el comercio de especies protegidas."
-- **Galería:** "Trabajos del taller", con "De ejemplo".
+- **Galería:** "Trabajos del taller": "Cama con cabecero de esterilla", "Aparador", "Cocina integral", "Puerta principal" y "Escalera", cada uno con "De ejemplo".
 - **Visítanos:** el horario de arriba; "Cómo llegar": "Desde Medellín, por la vía Las Palmas, en cerca de una hora en carro."; nota del mapa: "El taller es ficticio: el pin marca el parque principal de El Retiro."; botones "Cómo llegar" (Google Maps), "Abrir en Waze" y "Ver en OpenStreetMap".
 - **Envíos:** "Hacemos envíos a" con los municipios de arriba y "El envío depende de la distancia y va en la cotización."
 
