@@ -639,9 +639,10 @@
     scroll-padding-top: calc(var(--plan-strip, 160px) + 0.75rem);
   }
 
-  /* Under 360 px of visible height (a short phone with the keyboard, a
-     phone on its side) a drawing on top would leave no room: it goes back
-     to its place in the sheet. */
+  /* Under 360 px of visible height (a short phone with the keyboard), or on
+     a screen lower than 30 rem (a phone on its side, a laptop at 200 %
+     zoom), a drawing on top would be too small: it goes back to its place
+     in the sheet (PlanSheet marks it, domain/sticky-drawing decides). */
   html[data-plan-short] .plan-stick-scope .plan-view-front {
     position: static;
   }

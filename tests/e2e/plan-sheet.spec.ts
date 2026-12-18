@@ -183,6 +183,36 @@ test.describe('la lámina en el celular (D-55)', () => {
     );
     await expect(length(page)).toBeInViewport();
   });
+
+  test('en una pantalla baja, el dibujo no va fijo (D-55)', async ({
+    page,
+  }) => {
+    // A phone on its side: 400 px visible, but lower than 30 rem (480 px).
+    await page.setViewportSize({ width: 740, height: 400 });
+    await openOtherSize(page);
+    await expect(page.locator('html')).toHaveAttribute('data-plan-short', '');
+    await expect(page.locator('.plan-view-front')).toHaveCSS(
+      'position',
+      'static',
+    );
+    // The whole drawing, the door with it.
+    await length(page).fill('220');
+    await width(page).fill('100');
+    await height(page).fill('76');
+    await height(page).blur();
+    await expect(page.getByLabel('Comparar con una puerta')).toBeVisible();
+    await expect(page.locator('.plan-view-front')).toHaveCSS(
+      'position',
+      'static',
+    );
+    // Upright again: on top once more.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('html')).not.toHaveAttribute('data-plan-short');
+    await expect(page.locator('.plan-view-front')).toHaveCSS(
+      'position',
+      'sticky',
+    );
+  });
 });
 
 test.describe('la lámina se explica sola (D-59)', () => {

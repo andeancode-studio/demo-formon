@@ -40,6 +40,7 @@ import {
   spaceNames,
   type SpaceNames,
 } from '../../domain/measure-names';
+import { drawingStaysOnTop } from '../../domain/sticky-drawing';
 import { FitPlan } from '../plan/FitPlan';
 import { MeasurePlan } from '../plan/MeasurePlan';
 import {
@@ -154,13 +155,22 @@ export default function PlanSheet({
   // The keyboard of a phone (D-55, plan.css). What is visible of the page is
   // the visual viewport: the keyboard takes the rest. The drawing becomes a
   // strip of 30 % of it (160 px at most), follows its top (an iPhone pans
-  // the page under the keyboard), and stops staying on top below 360 px.
+  // the page under the keyboard), and stops staying on top when it would
+  // be too small: little visible, or a low screen (domain/sticky-drawing).
   // The field being written, with its error, is kept in sight under it.
   useEffect(() => {
     const view = window.visualViewport;
     const page = document.documentElement;
+    // The screen without the keyboard: the tallest seen at this width.
+    let tallest = 0;
+    let width = window.innerWidth;
     const measure = () => {
       const height = view?.height ?? window.innerHeight;
+      if (window.innerWidth !== width) {
+        width = window.innerWidth;
+        tallest = 0;
+      }
+      tallest = Math.max(tallest, height, window.innerHeight);
       page.style.setProperty(
         '--plan-strip',
         `${Math.round(Math.min(height * 0.3, 160))}px`,
@@ -169,7 +179,14 @@ export default function PlanSheet({
         '--plan-view-top',
         `${Math.round(view?.offsetTop ?? 0)}px`,
       );
-      page.toggleAttribute('data-plan-short', height < 360);
+      page.toggleAttribute(
+        'data-plan-short',
+        !drawingStaysOnTop({
+          visiblePx: height,
+          screenPx: tallest,
+          remPx: Number.parseFloat(getComputedStyle(page).fontSize) || 16,
+        }),
+      );
     };
     const keepFieldInSight = () => {
       const field = document.activeElement?.closest(
