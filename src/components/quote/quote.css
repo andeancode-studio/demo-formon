@@ -182,6 +182,14 @@ button.q-step-link:hover .q-step-label {
   min-width: 0;
 }
 
+/* The sheet of step 2 measures its own room on PC (D-61, plan.css). Not on
+   .q-main: a container holds fixed boxes, and the phone bar is one. */
+@media (width >= 48rem) {
+  .q-sheet {
+    container: quote-sheet / inline-size;
+  }
+}
+
 @media (width >= 64rem) {
   .q-layout {
     grid-template-columns: minmax(0, 1fr) 21rem;

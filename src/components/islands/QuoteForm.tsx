@@ -450,109 +450,118 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                 Toca una madera o un tamaño y mira cómo cambia tu mueble en el
                 plano.
               </p>
-              <PlanSheet
-                slug={piece.slug}
-                name={piece.name}
-                shape={piece.shape}
-                category={piece.category}
-                front={piece.front}
-                lowerShelf={piece.lowerShelf}
-                sizes={piece.sizes}
-                woods={woods.filter((wood) =>
-                  piece.woods.some((option) => option.wood === wood.id),
-                )}
-                control={{
-                  wood: draft.wood,
-                  onWoodChange: (wood) => update({ wood: wood }),
-                  size:
-                    draft.sizeKind === 'custom'
-                      ? 'custom'
-                      : Math.max(
-                          0,
-                          piece.sizes.findIndex(
-                            (size) => size.label === draft.sizeLabel,
+              {/* The container of the sheet on PC (D-61). */}
+              <div class="q-sheet">
+                <PlanSheet
+                  slug={piece.slug}
+                  name={piece.name}
+                  shape={piece.shape}
+                  category={piece.category}
+                  front={piece.front}
+                  lowerShelf={piece.lowerShelf}
+                  sizes={piece.sizes}
+                  woods={woods.filter((wood) =>
+                    piece.woods.some((option) => option.wood === wood.id),
+                  )}
+                  control={{
+                    wood: draft.wood,
+                    onWoodChange: (wood) => update({ wood: wood }),
+                    size:
+                      draft.sizeKind === 'custom'
+                        ? 'custom'
+                        : Math.max(
+                            0,
+                            piece.sizes.findIndex(
+                              (size) => size.label === draft.sizeLabel,
+                            ),
                           ),
-                        ),
-                  onSizeChange: (choice: PlanSizeChoice) => {
-                    update(
-                      choice === 'custom'
-                        ? { sizeKind: 'custom' }
-                        : {
-                            sizeKind: 'standard',
-                            sizeLabel: piece.sizes[choice]?.label ?? '',
-                          },
-                    );
-                  },
-                  allowCustom: piece.customSizes,
-                  // With help and no measures, the first size as a
-                  // reference (D-50).
-                  customDimensions:
-                    typedDimensions(draft) ??
-                    (draft.measureAdvice ? (piece.sizes[0] ?? null) : null),
-                  referenceNote:
-                    draft.measureAdvice && !typedDimensions(draft)
-                      ? 'Dibujo de referencia: la medida final la definimos contigo.'
-                      : undefined,
-                  customFields: (
-                    <div class="q-custom-size">
-                      <DimensionFields
-                        fieldProps={fieldProps}
-                        names={measureNames(piece)}
-                        range={range}
-                        optional={draft.measureAdvice}
-                      />
-                      <label class="q-check">
-                        <input
-                          type="checkbox"
-                          name="asesoria-medidas"
-                          checked={draft.measureAdvice}
-                          onChange={(event) =>
-                            update({
-                              measureAdvice: event.currentTarget.checked,
-                            })
-                          }
-                        />
-                        <span>Quiero que me asesoren con las medidas</span>
-                      </label>
-                      {draft.measureAdvice && (
-                        <SpaceFields
+                    onSizeChange: (choice: PlanSizeChoice) => {
+                      update(
+                        choice === 'custom'
+                          ? { sizeKind: 'custom' }
+                          : {
+                              sizeKind: 'standard',
+                              sizeLabel: piece.sizes[choice]?.label ?? '',
+                            },
+                      );
+                    },
+                    allowCustom: piece.customSizes,
+                    // With help and no measures, the first size as a
+                    // reference (D-50).
+                    customDimensions:
+                      typedDimensions(draft) ??
+                      (draft.measureAdvice ? (piece.sizes[0] ?? null) : null),
+                    referenceNote:
+                      draft.measureAdvice && !typedDimensions(draft)
+                        ? 'Dibujo de referencia: la medida final la definimos contigo.'
+                        : undefined,
+                    customFields: (
+                      <div class="q-custom-size">
+                        <DimensionFields
                           fieldProps={fieldProps}
-                          names={spaceNames(piece)}
-                          folded={false}
-                          hint="Si nos das las medidas del lugar, te recomendamos la medida exacta. También puedes mandarnos una foto del espacio por WhatsApp."
+                          names={measureNames(piece)}
+                          range={range}
+                          optional={draft.measureAdvice}
                         />
-                      )}
-                      <SizeWayOut
-                        other={suggestOtherPiece(draft, piece, pieces)}
-                        onOther={(other) => {
-                          setDraft((current) => moveMeasuresTo(current, other));
-                          setErrors({});
-                          // The button goes away: the focus stays on the form.
-                          requestAnimationFrame(() =>
-                            document
-                              .getElementById(fieldId('widthCm'))
-                              ?.focus(),
-                          );
-                        }}
-                        onCustom={() => {
-                          // The entry left keeps the piece, the new one the
-                          // project: "Atrás" brings the piece back (D-62).
-                          const project = toCustomProject(draft, piece);
-                          history.replaceState(
-                            stepHistoryState(step, historyIndex.current, draft),
-                            '',
-                          );
-                          setDraft(project);
-                          goTo(1, project);
-                          setCustomNotice(true);
-                          focusAfterRender.current = 'custom-notice';
-                        }}
-                      />
-                    </div>
-                  ),
-                  woodDetail: board(true),
-                }}
-              />
+                        <label class="q-check">
+                          <input
+                            type="checkbox"
+                            name="asesoria-medidas"
+                            checked={draft.measureAdvice}
+                            onChange={(event) =>
+                              update({
+                                measureAdvice: event.currentTarget.checked,
+                              })
+                            }
+                          />
+                          <span>Quiero que me asesoren con las medidas</span>
+                        </label>
+                        {draft.measureAdvice && (
+                          <SpaceFields
+                            fieldProps={fieldProps}
+                            names={spaceNames(piece)}
+                            folded={false}
+                            hint="Si nos das las medidas del lugar, te recomendamos la medida exacta. También puedes mandarnos una foto del espacio por WhatsApp."
+                          />
+                        )}
+                        <SizeWayOut
+                          other={suggestOtherPiece(draft, piece, pieces)}
+                          onOther={(other) => {
+                            setDraft((current) =>
+                              moveMeasuresTo(current, other),
+                            );
+                            setErrors({});
+                            // The button goes away: the focus stays on the form.
+                            requestAnimationFrame(() =>
+                              document
+                                .getElementById(fieldId('widthCm'))
+                                ?.focus(),
+                            );
+                          }}
+                          onCustom={() => {
+                            // The entry left keeps the piece, the new one the
+                            // project: "Atrás" brings the piece back (D-62).
+                            const project = toCustomProject(draft, piece);
+                            history.replaceState(
+                              stepHistoryState(
+                                step,
+                                historyIndex.current,
+                                draft,
+                              ),
+                              '',
+                            );
+                            setDraft(project);
+                            goTo(1, project);
+                            setCustomNotice(true);
+                            focusAfterRender.current = 'custom-notice';
+                          }}
+                        />
+                      </div>
+                    ),
+                    woodDetail: board(true),
+                  }}
+                />
+              </div>
               <FieldError field="sizeLabel" message={errors.sizeLabel} />
               <FieldError field="wood" message={errors.wood} />
               {/* With help, the space is next to the box (D-50). */}

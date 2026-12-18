@@ -301,3 +301,55 @@ test.describe('la madera se ve en el dibujo (D-60)', () => {
     await expect(figure).toHaveCSS('stroke', 'rgb(252, 252, 250)');
   });
 });
+
+test.describe('el dibujo acompaña los controles en PC (D-61)', () => {
+  test.skip(({ isMobile }) => isMobile, 'Solo escritorio');
+  test.use({ viewport: { width: 1366, height: 768 } });
+
+  test('en el cotizador, el dibujo sigue a la vista al bajar a los campos', async ({
+    page,
+  }) => {
+    await openOtherSize(page);
+    const sheet = page.locator('.plan-sheet');
+    const front = page.locator('.plan-view-front');
+    // Down to the last measure and to the way out under the fields: the
+    // sheet has gone up past the top of the screen, the drawing has not.
+    for (const target of [
+      height(page),
+      page.getByRole('button', { name: 'Cuéntanos tu proyecto a medida' }),
+    ]) {
+      await target.scrollIntoViewIfNeeded();
+      await expect(front).toBeInViewport({ ratio: 1 });
+      expect((await sheet.boundingBox())?.y ?? 0).toBeLessThan(0);
+    }
+    // The drawing and the fields side by side.
+    const drawingBox = await front.boundingBox();
+    const fieldBox = await height(page).boundingBox();
+    expect(drawingBox && fieldBox && drawingBox.x < fieldBox.x).toBe(true);
+  });
+
+  test('en la ficha se ven juntos los dibujos y "Tamaño"', async ({ page }) => {
+    // The bed has four sizes, the most of the catalog.
+    for (const path of [
+      '/catalogo/comedores/comedor-clasico',
+      '/catalogo/alcobas/cama-cabecero-listones',
+    ]) {
+      await page.goto(path);
+      // Awake first: the door chip comes with the island.
+      await page.locator('#plano').scrollIntoViewIfNeeded();
+      await expect(page.locator('#plano astro-island')).not.toHaveAttribute(
+        'ssr',
+      );
+      const sheet = page.locator('#plano .plan-sheet');
+      // 8 px above the sheet: the whole sheet fits a 768 px screen.
+      await sheet.evaluate((element) =>
+        window.scrollBy(0, element.getBoundingClientRect().top - 8),
+      );
+      await expect(sheet).toBeInViewport({ ratio: 1 });
+      await expect(sheet.locator('.plan-view-space svg')).toBeInViewport();
+      await expect(sheet.getByRole('group', { name: 'Tamaño' })).toBeInViewport(
+        { ratio: 1 },
+      );
+    }
+  });
+});

@@ -774,6 +774,37 @@
     flex-grow: 2;
   }
 
+  /* Three sizes or more go in two columns, in reading order: one column
+     made the bed's sheet taller than a 1366 × 768 screen, and the drawings
+     and "Tamaño" have to be seen together (D-61). */
+  .plan-sheet-views
+    .plan-sheet-block:has(.plan-size:nth-of-type(3))
+    > .plan-cell:first-child {
+    flex: 1 1 12rem;
+  }
+
+  .plan-sheet-views .plan-sizes:has(.plan-size:nth-of-type(3)) {
+    display: grid;
+    flex: 3 1 30rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    column-gap: 1.5rem;
+  }
+
+  .plan-sheet-views .plan-sizes:has(.plan-size:nth-of-type(3)) legend {
+    grid-column: 1 / -1;
+  }
+
+  .plan-sheet-views
+    .plan-sizes:has(.plan-size:nth-of-type(3))
+    .plan-size:nth-of-type(2) {
+    border-top: 0;
+  }
+
+  .plan-sheet-views .plan-size-label {
+    white-space: nowrap;
+  }
+
   /* The front view sits in the middle of its half, like the floor plan,
      with a thinner margin so the drawing is as large as it can be. */
   .plan-sheet-views .plan-view-front {
@@ -905,6 +936,50 @@
 
   .plan-empty {
     min-height: 20rem;
+  }
+}
+
+/* PC, with room in the form (D-61): the drawing on the left, the title
+   block in one column on the right. The drawing stays in sight while the
+   customer goes down the choices and the fields, and is never taller than
+   the screen, so it is seen whole at 1366 × 768. QuoteForm's .q-sheet is
+   the container, from a 48rem screen on. */
+@container quote-sheet (width >= 40rem) {
+  .plan-sheet-quote {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 20rem);
+    grid-template-areas: 'front block';
+  }
+
+  .plan-sheet-quote .plan-view-front {
+    position: sticky;
+    top: 1rem;
+    display: grid;
+    align-self: start;
+    align-content: center;
+    max-height: calc(100svh - 2rem);
+    padding: 1.5rem;
+  }
+
+  .plan-sheet-quote .plan-view-front .plan-svg {
+    max-height: calc(100svh - 7rem);
+  }
+
+  .plan-sheet-quote .plan-view-front:has(.plan-reference-note) .plan-svg {
+    max-height: calc(100svh - 10rem);
+  }
+
+  .plan-sheet-quote .plan-sheet-block {
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 0;
+    border-left: 1.5px solid var(--color-grafito);
+  }
+
+  .plan-sheet-quote .plan-cell:nth-child(odd) {
+    border-right: 0;
+  }
+
+  .plan-sheet-quote .plan-empty {
+    min-height: min(20rem, calc(100svh - 6rem));
   }
 }
 
