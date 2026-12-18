@@ -16,7 +16,7 @@ import trabajo3 from '../assets/trabajos/trabajo-3.jpg';
 import WorkPhotos from '../components/home/WorkPhotos.astro';
 import TownMap from '../components/map/TownMap.astro';
 import Button from '../components/ui/Button.astro';
-import { SHOP } from '../domain/shop';
+import { SHOP, keepTimeTogether } from '../domain/shop';
 import { mapLinks } from '../domain/town-map';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -156,7 +156,9 @@ const WORK = [
           return (
             <div class="cell">
               <dt>{days}</dt>
-              <dd class="font-figures time">{time}</dd>
+              <dd class="font-figures time">
+                {time && keepTimeTogether(time)}
+              </dd>
             </div>
           );
         })}

@@ -22,7 +22,7 @@ import {
   getFeaturedFurniture,
 } from '../data/catalog-repository';
 import { getFurniturePath } from '../domain/catalog';
-import { SHOP } from '../domain/shop';
+import { SHOP, keepTimeTogether } from '../domain/shop';
 import { GENERIC_WHATSAPP_MESSAGE, buildWhatsAppUrl } from '../domain/whatsapp';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -127,7 +127,7 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
 
   <section class="block px-page" aria-labelledby="por-que-titulo">
     <h2 id="por-que-titulo" class="font-heading heading">
-      Por qué comprar en Formón
+      Por qué comprar en <span translate="no">Formón</span>
     </h2>
     <ul class="cells">
       {DIFFERENTIALS.map((item) => (
@@ -202,7 +202,7 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
           return (
             <div>
               <dt>{days}</dt>
-              <dd class="font-figures">{time}</dd>
+              <dd class="font-figures">{time && keepTimeTogether(time)}</dd>
             </div>
           );
         })}

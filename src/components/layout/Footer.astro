@@ -5,7 +5,7 @@
  * The fictitious-business notice is the most visible cell (RNF-08).
  */
 import { CATEGORIES } from '../../domain/catalog';
-import { SHOP } from '../../domain/shop';
+import { SHOP, keepTimeTogether } from '../../domain/shop';
 import Logo from './Logo.astro';
 import { NAV_ITEMS, QUOTE_HREF } from './navigation';
 
@@ -15,10 +15,6 @@ interface Props {
 }
 
 const { quoteHref = QUOTE_HREF } = Astro.props;
-
-/** Keeps "8:00 a. m." on one line (no-break spaces, U+00A0). */
-const keepTimeTogether = (text: string) =>
-  text.replace(/ ([ap])\. m\./g, '\u00a0$1.\u00a0m.');
 
 const links = [
   ...NAV_ITEMS,

@@ -12,6 +12,11 @@ export interface OpeningHours {
   readonly closes: string;
 }
 
+/** Keeps "8:00 a. m." on one line (no-break spaces, U+00A0). */
+export function keepTimeTogether(text: string): string {
+  return text.replace(/ ([ap])\. m\./g, ' $1. m.');
+}
+
 export const SHOP = {
   name: 'Formón',
   fullName: 'Formón · Taller de muebles',
