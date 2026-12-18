@@ -1328,7 +1328,12 @@ function PieceStrip({
   );
 }
 
-/** The board of the chosen wood, with its real grain (RF-14). */
+/**
+ * The board of the chosen wood, with its real grain (RF-14). With a
+ * close-up, the board itself opens it, with a magnifier in its corner
+ * (D-59): it is not one of the wood radios, so changing the wood never
+ * opens the close-up.
+ */
 function WoodBoard({
   wood,
   planNote,
@@ -1338,24 +1343,30 @@ function WoodBoard({
   planNote: boolean;
   onZoom: () => void;
 }) {
+  const woodName = wood.name.toLowerCase();
+  const notes = [
+    `Así es la veta real del ${woodName}.`,
+    wood.zoom ? 'Tócala para verla de cerca.' : '',
+    planNote ? 'En el plano, el color es solo una referencia.' : '',
+  ];
   return (
     <div class="q-board">
-      <span class="q-board-face" style={wood.board} aria-hidden="true" />
-      <p class="q-board-note">
-        {planNote
-          ? `Así es la veta real del ${wood.name.toLowerCase()}. En el plano, el color es solo una referencia.`
-          : `Así es la veta real del ${wood.name.toLowerCase()}.`}
-      </p>
-      {wood.zoom && (
+      {wood.zoom ? (
         <button
           type="button"
-          class="q-btn q-btn-outline q-board-zoom"
+          class="q-board-face q-board-zoom"
+          style={wood.board}
+          aria-label={`Ver la veta del ${woodName} de cerca`}
           onClick={onZoom}
         >
-          <ZoomIcon />
-          Ver la madera de cerca
+          <span class="q-board-loupe">
+            <ZoomIcon />
+          </span>
         </button>
+      ) : (
+        <span class="q-board-face" style={wood.board} aria-hidden="true" />
       )}
+      <p class="q-board-note">{notes.filter(Boolean).join(' ')}</p>
     </div>
   );
 }

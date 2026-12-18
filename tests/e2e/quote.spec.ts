@@ -429,13 +429,29 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
         : page.locator('.q-summary-photo');
     await expect(piece).toBeVisible();
 
-    await page.getByRole('button', { name: 'Ver la madera de cerca' }).click();
+    // The board of the chosen wood opens the close-up (D-59).
+    await page
+      .getByRole('button', { name: 'Ver la veta del nogal cafetero de cerca' })
+      .click();
     const dialog = page.getByRole('dialog', {
       name: 'Nogal cafetero, de cerca',
     });
     await expect(dialog.getByRole('img')).toBeVisible();
     await dialog.getByRole('button', { name: 'Cerrar' }).click();
     await expect(dialog).toBeHidden();
+  });
+
+  test('cambiar de madera no abre el zoom (D-59)', async ({ page }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico');
+    await page.getByRole('radio', { name: 'Cedro' }).check();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByText('Tócala para verla de cerca.')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Ver la veta del cedro de cerca' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /Ver la madera de cerca/ }),
+    ).toHaveCount(0);
   });
 
   test('no muestra el botón flotante de WhatsApp (D-48)', async ({ page }) => {

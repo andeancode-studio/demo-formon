@@ -1118,12 +1118,39 @@ button.q-step-link:hover .q-step-label {
   line-height: 1.45;
 }
 
+/* The board opens the close-up (D-59): a magnifier in a papel circle in
+   its corner says so; the whole board is the target. */
 .q-board-zoom {
+  position: relative;
   width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+  touch-action: manipulation;
 }
 
-.q-board-zoom svg {
-  flex: none;
+.q-board-loupe {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.875rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid var(--color-grafito);
+  border-radius: 50%;
+  background: var(--color-papel);
+  color: var(--color-grafito);
+  transition: transform 150ms;
+}
+
+.q-board-zoom:hover .q-board-loupe {
+  transform: scale(1.08);
+}
+
+.q-board-zoom:focus-visible {
+  outline: 2px solid var(--color-tiza);
+  outline-offset: 2px;
 }
 
 /* ── "Otra medida": the range of each measure, and the way out (D-49) ───── */
