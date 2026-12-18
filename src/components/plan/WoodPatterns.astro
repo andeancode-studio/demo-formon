@@ -2,13 +2,19 @@
 /**
  * The grain of each wood as SVG patterns, so the measure plan and the floor
  * plan can be painted with the chosen wood (WoodPicker.astro picks one with
- * CSS). Three per wood, one for each face of the drawing: the grain under a
- * light wash, like colored pencil on the drawing paper, lighter on top and
- * darker on the side. Hidden; only the patterns are used.
+ * CSS). Three per wood, one for each face of the drawing: the grain, its
+ * reference color over 70 % of it, so the wood shows on the surfaces, and
+ * the wash of the face (D-60, domain/wood-faces.ts). Hidden; only the
+ * patterns are used.
  */
 import { getImage } from 'astro:assets';
 import { getWoodTexture } from '../../data/wood-textures';
-import type { WoodId } from '../../domain/catalog';
+import { getWood, type WoodId } from '../../domain/catalog';
+import {
+  FACE_WASHES,
+  WOOD_TINT_OPACITY,
+  type DrawingFace,
+} from '../../domain/wood-faces';
 
 interface Props {
   woods: readonly WoodId[];
@@ -16,11 +22,7 @@ interface Props {
 
 const { woods } = Astro.props;
 const SIZE = 160;
-const FACES = [
-  { id: 'frente', wash: '#fcfcfa', opacity: 0.42 },
-  { id: 'arriba', wash: '#fcfcfa', opacity: 0.6 },
-  { id: 'lado', wash: '#24272b', opacity: 0.12 },
-] as const;
+const FACES: readonly DrawingFace[] = ['frente', 'arriba', 'lado'];
 
 const patterns = (
   await Promise.all(
@@ -34,7 +36,7 @@ const patterns = (
         fit: 'cover',
         format: 'webp',
       });
-      return { id, src: image.src };
+      return { id, src: image.src, swatch: getWood(id).swatch };
     }),
   )
 ).filter((pattern) => pattern !== null);
@@ -49,10 +51,10 @@ const patterns = (
     class="absolute"
   >
     <defs>
-      {patterns.map(({ id, src }) =>
+      {patterns.map(({ id, src, swatch }) =>
         FACES.map((face) => (
           <pattern
-            id={`madera-${id}-${face.id}`}
+            id={`madera-${id}-${face}`}
             width={SIZE}
             height={SIZE}
             patternUnits="userSpaceOnUse"
@@ -66,9 +68,17 @@ const patterns = (
             <rect
               width={SIZE}
               height={SIZE}
-              fill={face.wash}
-              opacity={face.opacity}
+              fill={swatch}
+              opacity={WOOD_TINT_OPACITY}
             />
+            {FACE_WASHES[face].opacity > 0 && (
+              <rect
+                width={SIZE}
+                height={SIZE}
+                fill={FACE_WASHES[face].color}
+                opacity={FACE_WASHES[face].opacity}
+              />
+            )}
           </pattern>
         )),
       )}

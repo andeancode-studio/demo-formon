@@ -85,6 +85,8 @@ const muebles = defineCollection({
         shape: z.enum(SHAPE_IDS),
         front: z.array(frontColumn).min(1).max(MAX_FRONT_COLUMNS).optional(),
         lowerShelf: z.boolean().optional(),
+        // A dining table drawn with benches instead of chairs (D-57).
+        seating: z.literal('benches').optional(),
         summary,
         description: z.string().trim().min(1),
         woods: z
@@ -167,6 +169,13 @@ const muebles = defineCollection({
         {
           message: '"lowerShelf" solo se usa con shape "table".',
           path: ['lowerShelf'],
+        },
+      )
+      .refine(
+        (piece) => piece.seating === undefined || piece.shape === 'table',
+        {
+          message: '"seating" solo se usa con shape "table".',
+          path: ['seating'],
         },
       ),
 });

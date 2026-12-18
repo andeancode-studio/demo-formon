@@ -11,7 +11,10 @@ import {
   chooseTone,
   protectionAllowed,
   readSavedQuote,
+  readStepState,
+  restoresDraft,
   serializeSavedQuote,
+  stepHistoryState,
   stepErrors,
   stepTitle,
   moveMeasuresTo,
@@ -318,8 +321,19 @@ describe('typedDimensions', () => {
       heightCm: 76,
     });
     expect(typedDimensions({ ...draft, heightCm: '' })).toBeNull();
-    expect(typedDimensions({ ...draft, widthCm: '2,5' })).toBeNull();
+    expect(typedDimensions({ ...draft, widthCm: '2,555' })).toBeNull();
     expect(typedDimensions({ ...draft, depthCm: '401' })).toBeNull();
+  });
+
+  it('draws meters too (D-56)', () => {
+    expect(
+      typedDimensions({
+        ...EMPTY_DRAFT,
+        widthCm: '2,5',
+        depthCm: '0.95',
+        heightCm: '76 cm',
+      }),
+    ).toEqual({ widthCm: 250, depthCm: 95, heightCm: 76 });
   });
 });
 
@@ -342,7 +356,7 @@ describe('toCustomProject', () => {
       furnitureSlug: '',
       sizeLabel: '',
       description:
-        'Comedor clásico de 350 × 100 × 76 cm (ancho × fondo × alto).',
+        'Comedor clásico de 350 × 100 × 76 cm (largo × ancho × alto).',
     });
   });
 
@@ -392,5 +406,41 @@ describe('moveMeasuresTo', () => {
 
   it('takes the cover wood when the other piece does not offer it', () => {
     expect(moveMeasuresTo(long, tablon).wood).toBe('flor-morado');
+  });
+});
+
+describe('the history of the steps (D-62)', () => {
+  const withComedor = choosePiece(EMPTY_DRAFT, comedor);
+  const project = toCustomProject(withComedor, comedor);
+
+  it('keeps a draft only where it is asked for', () => {
+    expect(stepHistoryState(2, 1)).toEqual({ quoteStep: 2, index: 1 });
+    expect(readStepState(stepHistoryState(2, 1, withComedor))).toEqual({
+      quoteStep: 2,
+      index: 1,
+      draft: withComedor,
+    });
+  });
+
+  it('ignores what is not a step of the form', () => {
+    expect(readStepState(null)).toBeNull();
+    expect(readStepState('2')).toBeNull();
+    expect(readStepState({ quoteStep: 9, index: 0 })).toBeNull();
+    expect(readStepState({ quoteStep: 2, index: '1' })).toBeNull();
+    // A broken draft is dropped, the step stays.
+    expect(readStepState({ quoteStep: 2, index: 1, saved: '{' })).toEqual({
+      quoteStep: 2,
+      index: 1,
+    });
+  });
+
+  it('brings the piece back only across the swap', () => {
+    const entry = readStepState(stepHistoryState(2, 1, withComedor));
+    if (!entry) throw new Error('no entry');
+    expect(restoresDraft(project, entry)).toBe(true);
+    // Back within the same piece: what was written since stays.
+    const edited = { ...withComedor, wood: 'cedro' };
+    expect(restoresDraft(edited, entry)).toBe(false);
+    expect(restoresDraft(project, { quoteStep: 2, index: 1 })).toBe(false);
   });
 });

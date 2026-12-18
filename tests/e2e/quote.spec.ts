@@ -133,7 +133,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
       'Hola, Formón. Quiero cotizar este mueble de su página:',
     );
     expect(message).toContain(
-      'Tamaño: 6 puestos, 180 × 90 × 76 cm (ancho × fondo × alto)',
+      'Tamaño: 6 puestos, 180 × 90 × 76 cm (largo × ancho × alto)',
     );
     expect(message).toContain('Madera: Nogal cafetero');
     expect(message).toContain('Tono: Miel\nProtección: Laca mate');
@@ -213,8 +213,8 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
       '/cotizar?mueble=sofa-madera&espacio-ancho=320&espacio-fondo=400',
     );
     const space = page.getByRole('group', { name: /^Medidas de tu espacio/ });
-    await expect(space.getByLabel('Ancho')).toHaveValue('320');
-    await expect(space.getByLabel('Fondo')).toHaveValue('400');
+    await expect(space.getByLabel('Largo de la pared')).toHaveValue('320');
+    await expect(space.getByLabel('Espacio al frente')).toHaveValue('400');
     await next(page, 'Continuar con el acabado');
 
     await tone(page, /^Natural/).check();
@@ -228,7 +228,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     const message = await sentMessage(page);
     expect(message).toContain('Tela: Antifluido');
     expect(message).toContain(
-      'Espacio disponible: 320 × 400 cm (ancho × fondo)',
+      'Espacio disponible: 320 × 400 cm (largo de la pared × espacio al frente)',
     );
   });
 
@@ -300,8 +300,8 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
       page.getByRole('radio', { name: /^Otra medida/ }),
     ).toBeChecked();
     await expect(page.getByText('Entre 110 y 310')).toBeVisible();
-    await page.getByLabel('Ancho', { exact: true }).first().fill('340');
-    await page.getByLabel('Fondo', { exact: true }).first().fill('100');
+    await page.getByLabel('Largo', { exact: true }).fill('340');
+    await page.getByLabel('Ancho', { exact: true }).fill('100');
     await page.getByLabel('Alto', { exact: true }).fill('76');
 
     await expect(page.getByText('Para esa medida te sirve el')).toContainText(
@@ -309,16 +309,14 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     );
     await next(page, 'Continuar con el acabado');
     await expect(page.getByRole('alert')).toContainText(
-      'Escribe el ancho entre 110 y 310 cm. Para 340 cm te sirve el Comedor de tablón con bancas.',
+      'Escribe el largo entre 110 y 310 cm. Para 340 cm te sirve el Comedor de tablón con bancas.',
     );
     await page
       .getByRole('button', {
         name: 'Cotizar el Comedor de tablón con bancas con estas medidas',
       })
       .click();
-    await expect(page.getByLabel('Ancho', { exact: true }).first()).toHaveValue(
-      '340',
-    );
+    await expect(page.getByLabel('Largo', { exact: true })).toHaveValue('340');
     await next(page, 'Continuar con el acabado');
     await expect(stepTitle(page)).toHaveText('Acabado y cantidad');
   });
@@ -327,8 +325,8 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     page,
   }) => {
     await openQuote(page, '/cotizar?mueble=comedor-clasico&tamano=otra-medida');
-    await page.getByLabel('Ancho', { exact: true }).first().fill('180');
-    await page.getByLabel('Fondo', { exact: true }).first().fill('90');
+    await page.getByLabel('Largo', { exact: true }).fill('180');
+    await page.getByLabel('Ancho', { exact: true }).fill('90');
     await page.getByLabel('Alto', { exact: true }).fill('110');
     await next(page, 'Continuar con el acabado');
     await expect(page.getByRole('alert')).toContainText(
@@ -343,7 +341,65 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
       page.getByRole('radio', { name: /^Un proyecto a medida/ }),
     ).toBeChecked();
     await expect(page.getByLabel('Cuéntanos qué necesitas')).toHaveValue(
-      'Comedor clásico de 180 × 90 × 110 cm (ancho × fondo × alto).',
+      'Comedor clásico de 180 × 90 × 110 cm (largo × ancho × alto).',
+    );
+  });
+
+  test('el proyecto a medida llega a su recuadro, ya elegido (D-62)', async ({
+    page,
+  }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico&tamano=otra-medida');
+    await page.getByLabel('Largo', { exact: true }).fill('180');
+    await page
+      .getByRole('button', { name: 'Cuéntanos tu proyecto a medida' })
+      .click();
+    await expect(stepTitle(page)).toHaveText('El mueble');
+
+    const option = page.getByRole('radio', { name: /^Un proyecto a medida/ });
+    const notice = page.getByText(
+      'Elegiste un proyecto a medida. Revisa lo que escribimos y agrega lo que falte.',
+    );
+    const box = page.getByLabel('Cuéntanos qué necesitas');
+    await expect(option).toBeChecked();
+    await expect(option).toBeInViewport();
+    await expect(notice).toBeInViewport();
+    await expect(box).toBeInViewport();
+    // The focus goes to the notice, not to the box (no keyboard unasked).
+    await expect(notice).toBeFocused();
+    await expect(box).not.toBeFocused();
+  });
+
+  test('Atrás devuelve el comedor después del proyecto a medida (D-62)', async ({
+    page,
+  }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico&tamano=otra-medida');
+    await page.getByRole('radio', { name: 'Cedro' }).check();
+    await page.getByLabel('Largo', { exact: true }).fill('180');
+    await page.getByLabel('Ancho', { exact: true }).fill('90');
+    await page.getByLabel('Alto', { exact: true }).fill('110');
+    await page
+      .getByRole('button', { name: 'Cuéntanos tu proyecto a medida' })
+      .click();
+    await expect(
+      page.getByRole('radio', { name: /^Un proyecto a medida/ }),
+    ).toBeChecked();
+
+    // The phone's back button: exactly where the customer was.
+    await page.goBack();
+    await expect(stepTitle(page)).toHaveText('Madera y tamaño');
+    await expect(page.locator('.plan-name')).toHaveText('Comedor clásico');
+    await expect(page.getByRole('radio', { name: 'Cedro' })).toBeChecked();
+    await expect(
+      page.getByRole('radio', { name: /^Otra medida/ }),
+    ).toBeChecked();
+    await expect(page.getByLabel('Largo', { exact: true })).toHaveValue('180');
+    await expect(page.getByLabel('Alto', { exact: true })).toHaveValue('110');
+
+    // And forward again, the project as it was left.
+    await page.goForward();
+    await expect(stepTitle(page)).toHaveText('El mueble');
+    await expect(page.getByLabel('Cuéntanos qué necesitas')).toHaveValue(
+      'Comedor clásico de 180 × 90 × 110 cm (largo × ancho × alto).',
     );
   });
 
@@ -351,8 +407,8 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     page,
   }) => {
     await openQuote(page, '/cotizar?mueble=comedor-clasico&tamano=otra-medida');
-    await page.getByLabel('Ancho', { exact: true }).first().fill('200');
-    await page.getByLabel('Fondo', { exact: true }).first().fill('95');
+    await page.getByLabel('Largo', { exact: true }).fill('200');
+    await page.getByLabel('Ancho', { exact: true }).fill('95');
     await page.getByLabel('Alto', { exact: true }).fill('76');
     await page
       .getByRole('checkbox', { name: 'Quiero que me asesoren con las medidas' })
@@ -363,7 +419,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await finishDelivery(page, 'Medellín', 'Laura');
 
     expect(await sentMessage(page)).toContain(
-      'Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)\nQuiero que me asesoren con las medidas.',
+      'Tamaño: a medida, 200 × 95 × 76 cm (largo × ancho × alto)\nQuiero que me asesoren con las medidas.',
     );
   });
 
@@ -382,7 +438,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     ).toBeVisible();
     await page
       .getByRole('group', { name: /^Medidas de tu espacio/ })
-      .getByLabel('Ancho')
+      .getByLabel('Largo del comedor')
       .fill('320');
 
     await next(page, 'Continuar con el acabado');
@@ -394,7 +450,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     expect(lines.slice(3, 6)).toEqual([
       'Tamaño: a medida, por definir',
       'Quiero que me asesoren con las medidas.',
-      'Espacio disponible: 320 cm de ancho',
+      'Espacio disponible: 320 cm de largo del comedor',
     ]);
   });
 
@@ -431,13 +487,72 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
         : page.locator('.q-summary-photo');
     await expect(piece).toBeVisible();
 
-    await page.getByRole('button', { name: 'Ver la madera de cerca' }).click();
+    // The board of the chosen wood opens the close-up (D-59).
+    await page
+      .getByRole('button', { name: 'Ver la veta del nogal cafetero de cerca' })
+      .click();
     const dialog = page.getByRole('dialog', {
       name: 'Nogal cafetero, de cerca',
     });
     await expect(dialog.getByRole('img')).toBeVisible();
     await dialog.getByRole('button', { name: 'Cerrar' }).click();
     await expect(dialog).toBeHidden();
+  });
+
+  test('cambiar de madera no abre el zoom (D-59)', async ({ page }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico');
+    await page.getByRole('radio', { name: 'Cedro' }).check();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByText('Tócala para verla de cerca.')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Ver la veta del cedro de cerca' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /Ver la madera de cerca/ }),
+    ).toHaveCount(0);
+  });
+
+  test('Enter pasa al campo siguiente y nunca avanza de paso (D-62)', async ({
+    page,
+  }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico');
+    await next(page, 'Continuar con el acabado');
+
+    // "Cantidad", the only typed field of step 3: Enter closes the keyboard.
+    await tone(page, /^Miel/).check();
+    await protection(page, /^Laca mate/).check();
+    const quantity = page.getByLabel('Cantidad');
+    await expect(quantity).toHaveAttribute('enterkeyhint', 'done');
+    await quantity.fill('3');
+    await quantity.press('Enter');
+    await expect(quantity).not.toBeFocused();
+    await expect(quantity).toHaveValue('3');
+    await expect(stepTitle(page)).toHaveText('Acabado y cantidad');
+    await next(page, 'Continuar con la entrega');
+
+    // Step 4: the town goes on to the name, the name closes the keyboard.
+    await page
+      .getByRole('radio', { name: 'Otro municipio del Oriente' })
+      .check();
+    const town = page.getByLabel('¿En qué municipio del Oriente?');
+    const name = page.getByLabel('Tu nombre');
+    await expect(town).toHaveAttribute('enterkeyhint', 'next');
+    await town.fill('Guarne');
+    await town.press('Enter');
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAttribute('enterkeyhint', 'done');
+    await name.fill('Andrés');
+    await name.press('Enter');
+    await expect(name).not.toBeFocused();
+    await expect(stepTitle(page)).toHaveText('Entrega y tus datos');
+
+    // "Comentarios" has several lines: its Enter is a new line.
+    const comments = page.getByLabel('Comentarios');
+    await comments.fill('Para diciembre.');
+    await comments.press('Enter');
+    await comments.pressSequentially('Con seis sillas.');
+    await expect(comments).toHaveValue('Para diciembre.\nCon seis sillas.');
+    await expect(stepTitle(page)).toHaveText('Entrega y tus datos');
   });
 
   test('no muestra el botón flotante de WhatsApp (D-48)', async ({ page }) => {
@@ -468,7 +583,7 @@ test.describe('recorrido del cotizador (D-52, D-53)', () => {
         name: '¿Ya mediste el lugar? Agrégalo (opcional)',
       })
       .click();
-    await expect(space.getByLabel('Ancho')).toBeFocused();
+    await expect(space.getByLabel('Largo de la pared')).toBeFocused();
   });
 
   test('"Cotizar" del encabezado se marca como la página actual', async ({
@@ -522,11 +637,21 @@ test.describe('cotizador en el celular (D-52)', () => {
       if (!barBox || !fieldBox) throw new Error('missing elements');
       expect(fieldBox.y + fieldBox.height).toBeLessThanOrEqual(barBox.y);
     };
-    // Focused from the top of the page, as Tab does (WCAG 2.4.11)…
+    // While the keyboard is open the bar steps aside (D-55): the keyboard
+    // takes the bottom of the screen, here as a shorter viewport…
     await page.evaluate(() => window.scrollTo(0, 0));
     await field.focus();
-    await clearOfBar();
-    // …and at the end of the page.
+    await expect(bar).toBeVisible();
+    const screen = page.viewportSize();
+    if (!screen) throw new Error('no viewport');
+    await page.setViewportSize({ width: screen.width, height: 470 });
+    await expect(bar).toBeHidden();
+    await expect(field).toBeInViewport();
+    // …and comes back when the keyboard closes, never over the field, even
+    // at the end of the page (WCAG 2.4.11).
+    await page.setViewportSize(screen);
+    await field.blur();
+    await expect(bar).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await clearOfBar();
   });

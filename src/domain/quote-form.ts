@@ -21,6 +21,8 @@ import type {
   QuoteField,
 } from './quote';
 import type { QuotePrefill } from './quote-url';
+import { parseLengthCm } from './length-input';
+import { axesText, measureNames } from './measure-names';
 
 export const QUOTE_STEPS = [
   { title: 'El mueble' },
@@ -188,13 +190,14 @@ export function chooseCustom(draft: QuoteDraft): QuoteDraft {
  */
 export function toCustomProject(
   draft: QuoteDraft,
-  piece: Pick<FormPiece, 'name'>,
+  piece: Pick<FormPiece, 'name' | 'shape' | 'category'>,
 ): QuoteDraft {
-  const measures = [draft.widthCm, draft.depthCm, draft.heightCm].map((raw) =>
-    raw.trim(),
-  );
-  const typed = measures.every((raw) => /^\d+$/.test(raw))
-    ? ` de ${measures.join(' × ')} cm (ancho × fondo × alto)`
+  const measures = [draft.widthCm, draft.depthCm, draft.heightCm].map((raw) => {
+    const reading = parseLengthCm(raw);
+    return reading.kind === 'ok' ? reading.cm : null;
+  });
+  const typed = measures.every((cm) => cm !== null)
+    ? ` de ${measures.join(' × ')} cm (${axesText(measureNames(piece))})`
     : '';
   return {
     ...draft,
@@ -238,16 +241,16 @@ export function applyPrefill(
 }
 
 /**
- * The custom measures as typed, when all three are whole centimeters in
- * range: the plan draws them while the customer types (DISENO.md §5).
+ * The custom measures as typed, when all three can be read (meters or
+ * centimeters, D-56) and are in range: the plan draws them while the
+ * customer types (DISENO.md §5).
  */
 export function typedDimensions(draft: QuoteDraft): Dimensions | null {
   const read = (raw: string) => {
-    const text = raw.trim();
-    if (!/^\d+$/.test(text)) return null;
-    const value = Number(text);
-    return value >= MIN_DIMENSION_CM && value <= MAX_DIMENSION_CM
-      ? value
+    const reading = parseLengthCm(raw);
+    if (reading.kind !== 'ok') return null;
+    return reading.cm >= MIN_DIMENSION_CM && reading.cm <= MAX_DIMENSION_CM
+      ? reading.cm
       : null;
   };
   const widthCm = read(draft.widthCm);
@@ -368,4 +371,52 @@ export function initialStep(
   if (prefill.furnitureSlug === undefined) return savedStep;
   const samePiece = prefill.furnitureSlug === saved?.draft.furnitureSlug;
   return samePiece && savedStep > 2 ? savedStep : 2;
+}
+
+// ── The history of the steps ─────────────────────────────────────────────────
+
+/**
+ * The state of a step's entry in the browser history. `draft` is kept only
+ * where the piece is swapped for a custom project (D-62): the entry left
+ * keeps the piece, the new one the project, so "Atrás" brings back exactly
+ * what was there (the piece, its wood, its size and what was written).
+ */
+export interface StepState {
+  readonly quoteStep: QuoteStep;
+  readonly index: number;
+  readonly draft?: QuoteDraft;
+}
+
+/** What goes into `history.pushState` / `replaceState`. */
+export function stepHistoryState(
+  quoteStep: QuoteStep,
+  index: number,
+  draft?: QuoteDraft,
+): { quoteStep: QuoteStep; index: number; saved?: string } {
+  return draft
+    ? {
+        quoteStep,
+        index,
+        saved: serializeSavedQuote({ draft, step: quoteStep }),
+      }
+    : { quoteStep, index };
+}
+
+/** Reads a history entry back; anything else in the history gives `null`. */
+export function readStepState(state: unknown): StepState | null {
+  if (typeof state !== 'object' || state === null) return null;
+  const { quoteStep, index, saved } = state as Record<string, unknown>;
+  if (!isQuoteStep(quoteStep) || typeof index !== 'number') return null;
+  const draft =
+    typeof saved === 'string' ? readSavedQuote(saved)?.draft : undefined;
+  return draft ? { quoteStep, index, draft } : { quoteStep, index };
+}
+
+/**
+ * Whether coming back to an entry brings its draft back: only across the
+ * swap, from the project to the piece or the other way. Within the same
+ * kind, "Atrás" keeps what was written since (D-45).
+ */
+export function restoresDraft(current: QuoteDraft, entry: StepState): boolean {
+  return entry.draft !== undefined && entry.draft.itemKind !== current.itemKind;
 }

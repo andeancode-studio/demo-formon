@@ -182,6 +182,14 @@ button.q-step-link:hover .q-step-label {
   min-width: 0;
 }
 
+/* The sheet of step 2 measures its own room on PC (D-61, plan.css). Not on
+   .q-main: a container holds fixed boxes, and the phone bar is one. */
+@media (width >= 48rem) {
+  .q-sheet {
+    container: quote-sheet / inline-size;
+  }
+}
+
 @media (width >= 64rem) {
   .q-layout {
     grid-template-columns: minmax(0, 1fr) 21rem;
@@ -292,51 +300,73 @@ button.q-step-link:hover .q-step-label {
 }
 
 /* Measures: condensed figures with "cm" inside the field. */
-.q-input-unit {
-  position: relative;
-  display: block;
-}
-
-.q-input-unit .q-input {
-  padding-right: 2.75rem;
-  font-size: 1.375rem;
-  font-stretch: 72%;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-.q-unit {
-  position: absolute;
-  top: 50%;
-  right: 1rem;
-  color: var(--color-grafito-suave);
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
+/* The measures one under the other (D-56): each with its name, what the
+   name means, its error and "Entendimos…" right below, where the eye is. */
 .q-dims {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.q-dims-two {
-  grid-template-columns: repeat(2, minmax(0, 9rem));
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .q-dims .q-field {
   margin-top: 0;
 }
 
-/* "Otra medida" inside the title block of the plan. */
-.q-custom-size {
-  padding: 0.25rem 0 1rem;
+.q-dims-intro {
+  margin: 0;
 }
 
-@media (width >= 64rem) {
-  .q-dims:not(.q-dims-two) {
-    max-width: 30rem;
+/* Figures, as wide as a measure needs: "2,55" or "1000". */
+.q-input-length {
+  max-width: 11rem;
+  font-size: 1.375rem;
+  font-stretch: 72%;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* "Entendimos 2,5 m = 250 cm": what the site read, in plain grafito. */
+.q-notice {
+  margin: 0.5rem 0 0;
+  color: var(--color-grafito);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* "Otra medida" inside the title block of the plan. */
+/* "Elegiste un proyecto a medida…" (D-62): what happened, next to the box. */
+.q-notice-box {
+  margin: 0.5rem 0 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--color-tiza);
+  background: var(--color-papel);
+  color: var(--color-grafito);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.q-notice-box:focus {
+  outline: none;
+}
+
+.q-notice-box:focus-visible {
+  outline: 2px solid var(--color-tiza);
+  outline-offset: 2px;
+}
+
+.q-step-custom {
+  scroll-margin-top: 1rem;
+}
+
+.q-custom-size {
+  padding: 0.25rem 0 1rem;
+  scroll-margin-top: 1rem;
+}
+
+/* On a phone the drawing stays on top (D-55): the fields go below it. */
+@media (width < 48rem) {
+  .q-custom-size {
+    scroll-margin-top: calc(38svh + 1rem);
   }
 }
 
@@ -773,6 +803,13 @@ button.q-step-link:hover .q-step-label {
     font-size: 0.9375rem;
     font-weight: 400;
   }
+
+  /* The keyboard is open (D-55, QuoteForm's watchKeyboard): the bar steps
+     aside so it does not cover the field being written; the keyboard's own
+     key moves on. Closing the keyboard ("Listo") brings it back. */
+  html[data-keyboard] .q-nav-bar {
+    display: none;
+  }
 }
 
 /* "¿Ya mediste el lugar?": the folded space fields (D-52). */
@@ -1114,12 +1151,39 @@ button.q-step-link:hover .q-step-label {
   line-height: 1.45;
 }
 
+/* The board opens the close-up (D-59): a magnifier in a papel circle in
+   its corner says so; the whole board is the target. */
 .q-board-zoom {
+  position: relative;
   width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+  touch-action: manipulation;
 }
 
-.q-board-zoom svg {
-  flex: none;
+.q-board-loupe {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.875rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid var(--color-grafito);
+  border-radius: 50%;
+  background: var(--color-papel);
+  color: var(--color-grafito);
+  transition: transform 150ms;
+}
+
+.q-board-zoom:hover .q-board-loupe {
+  transform: scale(1.08);
+}
+
+.q-board-zoom:focus-visible {
+  outline: 2px solid var(--color-tiza);
+  outline-offset: 2px;
 }
 
 /* ── "Otra medida": the range of each measure, and the way out (D-49) ───── */
@@ -1147,14 +1211,6 @@ button.q-step-link:hover .q-step-label {
   margin: 0 0 1rem;
   border-radius: 2px;
   object-fit: cover;
-}
-
-/* A phone has no room for three measures side by side inside the plan:
-   one under the other, each as wide as a number needs. */
-@media (width < 30rem) {
-  .q-dims:not(.q-dims-two) {
-    grid-template-columns: minmax(0, 11rem);
-  }
 }
 
 /* Another piece of the catalog for the measures typed (D-49). */

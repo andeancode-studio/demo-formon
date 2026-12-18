@@ -9,8 +9,9 @@
  * measure plan of the piece page, without its dimensions.
  *
  * Each cell is a link to its page, so its name is underlined (D-54); the
- * links end in #categorias, so on the phone the new page opens with the
- * strip at the top and the pieces right below it (D-58).
+ * links end in #categorias, so the new page opens with the strip at the
+ * top and the pieces right below it, on the phone (D-58) and on the
+ * desktop (D-61).
  */
 import type { CatalogFurniture } from '../../data/catalog-repository';
 import {
@@ -168,17 +169,12 @@ const ANCHOR = 'categorias';
 </script>
 
 <style>
-  /* Phone: a link to #categorias puts the strip at the top, with the pieces
-     below it (D-58). Desktop: the strip already shows on the first screen,
-     so the margin keeps the page at its top. */
+  /* A link to #categorias puts the strip at the top, with the filter, the
+     results line and the first pieces below it: on the phone (D-58) and,
+     since D-61, on the desktop too (at 1366 × 768 the first piece was just
+     under the screen). */
   .category-nav {
     scroll-margin-top: 0.75rem;
-  }
-
-  @media (width >= 48rem) {
-    .category-nav {
-      scroll-margin-top: 100vh;
-    }
   }
 
   .strip {

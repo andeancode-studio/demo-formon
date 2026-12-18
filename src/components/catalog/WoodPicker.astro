@@ -52,8 +52,6 @@ const rules = [
     ({ wood: id }) =>
       `[data-wood-picker]${checked(id)} [data-price="${id}"]{display:inline}` +
       `[data-wood-picker]${checked(id)} [data-board="${id}"]{display:block}` +
-      `:root${checked(id)} .plan-wood[for="madera-${id}"]{font-weight:650;color:var(--color-tiza)}` +
-      `:root${checked(id)} .plan-wood[for="madera-${id}"] .plan-wood-swatch{outline-color:var(--color-tiza)}` +
       (getWoodTexture(id)
         ? `:root${checked(id)} .plan-part:not(.plan-reference) .plan-front{fill:url(#madera-${id}-frente)}` +
           `:root${checked(id)} .plan-part:not(.plan-reference) .plan-top{fill:url(#madera-${id}-arriba)}` +
@@ -101,8 +99,6 @@ const rules = [
     <legend class="key">Madera</legend>
     {options.map((option) => (
       <label class="row">
-        {/* The plan's title block has more labels for these radios
-            (PlanSheet); the name comes from here only. */}
         <input
           type="radio"
           name="madera"
@@ -167,16 +163,6 @@ const rules = [
     margin: 1rem 0 0;
     padding: 0;
     border: 0;
-  }
-
-  /* Hidden, and fixed to the screen: the plan's title block has labels for
-     these radios, and choosing a wood there focuses the radio. A radio that
-     scrolls with the page would make the browser jump up to it, away from
-     the drawing; a fixed one is always "in view", so the page stays put. */
-  .wood-input {
-    position: fixed;
-    top: 0;
-    left: 0;
   }
 
   .row {

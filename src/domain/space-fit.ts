@@ -8,6 +8,11 @@
 
 import type { CategoryId, Dimensions } from './catalog';
 import type { FrontColumn, ShapeId } from './furniture-shape';
+import {
+  formatMeters,
+  lengthErrorMessage,
+  parseLengthCm,
+} from './length-input';
 
 export const SPACE_MIN_CM = 50;
 export const SPACE_MAX_CM = 1000;
@@ -134,28 +139,40 @@ export type ParsedSpace =
   | { readonly ok: true; readonly value: number | null }
   | { readonly ok: false; readonly error: string };
 
-const SPACE_ERRORS: Readonly<Record<SpaceField, string>> = {
-  width: `Escribe el ancho en centímetros: un número entero entre ${SPACE_MIN_CM} y ${SPACE_MAX_CM} (por ejemplo, 2,5 m son 250 cm).`,
-  depth: `Escribe el fondo en centímetros: un número entero entre ${SPACE_MIN_CM} y ${SPACE_MAX_CM}, o déjalo vacío.`,
+const SPACE_NAMES: Readonly<Record<SpaceField, string>> = {
+  width: 'el ancho',
+  depth: 'el fondo',
+};
+
+const SPACE_RANGE = `entre ${SPACE_MIN_CM} y ${SPACE_MAX_CM} cm (de ${formatMeters(SPACE_MIN_CM)} a ${formatMeters(SPACE_MAX_CM)} m)`;
+
+const SPACE_RANGE_ERRORS: Readonly<Record<SpaceField, string>> = {
+  width: `Escribe el ancho ${SPACE_RANGE}.`,
+  depth: `Escribe el fondo ${SPACE_RANGE}, o déjalo vacío.`,
 };
 
 /**
- * Reads a measure of the space: whole centimeters from 50 to 1000, with or
- * without "cm". The width is required; an empty depth means "not given".
+ * Reads a measure of the space, from 50 to 1000 cm, in meters or centimeters
+ * (D-56, `parseLengthCm`). The width is required; an empty depth means "not
+ * given".
  */
 export function parseSpaceMeasure(raw: string, field: SpaceField): ParsedSpace {
-  const text = raw.trim().replace(/\s*cm\.?$/i, '');
-  if (text === '') {
+  const reading = parseLengthCm(raw);
+  if (reading.kind === 'empty') {
     return field === 'depth'
       ? { ok: true, value: null }
-      : { ok: false, error: 'Escribe el ancho de tu espacio en centímetros.' };
+      : { ok: false, error: 'Escribe el ancho de tu espacio.' };
   }
-  if (!/^\d+$/.test(text)) return { ok: false, error: SPACE_ERRORS[field] };
-  const value = Number(text);
-  if (value < SPACE_MIN_CM || value > SPACE_MAX_CM) {
-    return { ok: false, error: SPACE_ERRORS[field] };
+  if (reading.kind === 'error') {
+    return {
+      ok: false,
+      error: lengthErrorMessage(reading.reason, SPACE_NAMES[field]),
+    };
   }
-  return { ok: true, value };
+  if (reading.cm < SPACE_MIN_CM || reading.cm > SPACE_MAX_CM) {
+    return { ok: false, error: SPACE_RANGE_ERRORS[field] };
+  }
+  return { ok: true, value: reading.cm };
 }
 
 // ── The check ────────────────────────────────────────────────────────────────

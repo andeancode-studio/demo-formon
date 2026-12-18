@@ -70,6 +70,15 @@
   stroke-width: 2;
 }
 
+/* Every word and figure of a drawing carries a papel halo (D-60): it may
+   fall on the wood, where tiza does not reach 4.5:1; on papel it is 6.9:1. */
+.plan-svg text {
+  paint-order: stroke fill;
+  stroke: var(--color-papel);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
 .plan-dimension text,
 .fit-dimension text,
 .fit-zone-label {
@@ -84,8 +93,42 @@
 }
 
 .plan-unit {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
+}
+
+/* The measure being written (D-55): a 2 px line and sawdust behind its
+   figure. Not underlined and without a control's border, so it does not
+   read as something to tap (D-54). */
+.plan-svg .plan-dimension-marked .plan-dim-line {
+  stroke-width: 2;
+}
+
+.plan-dim-mark {
+  fill: var(--color-aserrin);
+  stroke: none;
+}
+
+/* The plain drawing of a phone is drawn at about 0.7 of its size on a 360 px
+   screen: larger figures there keep them near 15 px on screen and the "cm"
+   at 12 px or more (D-55). */
+.plan-drawing-basic .plan-figure {
+  font-size: 22px;
+}
+
+.plan-drawing-basic .plan-unit {
+  font-size: 18px;
+}
+
+/* The same for the floor plan in a narrow sheet. */
+@container (width < 30rem) {
+  .fit-svg .plan-figure {
+    font-size: 22px;
+  }
+
+  .fit-svg .plan-unit {
+    font-size: 18px;
+  }
 }
 
 .plan-scale-bar .plan-dark {
@@ -160,14 +203,23 @@
 }
 
 /* The drawing fades in when the visitor changes the size or the door
-   (DISENO.md §6: ≈ 250 ms; reduced motion turns it off globally). */
+   (DISENO.md §6: ≈ 250 ms), with a short flash of sawdust behind it, so a
+   change is noticed (D-55). Reduced motion turns both off globally. */
 .plan-redraw {
-  animation: plan-redraw 250ms ease-out;
+  animation:
+    plan-redraw 250ms ease-out,
+    plan-flash 600ms ease-out;
 }
 
 @keyframes plan-redraw {
   from {
     opacity: 0.25;
+  }
+}
+
+@keyframes plan-flash {
+  from {
+    background-color: var(--color-aserrin);
   }
 }
 
@@ -205,6 +257,13 @@
   fill: var(--color-lavado-arriba);
   stroke: var(--color-grafito);
   stroke-width: 1.25;
+}
+
+/* Chairs and benches of a dining table (D-57): lighter than the table. */
+.fit-seat {
+  fill: var(--color-lavado-arriba);
+  stroke: var(--color-grafito-suave);
+  stroke-width: 1;
 }
 
 .fit-reference {
@@ -275,13 +334,15 @@
   border-bottom: 0;
 }
 
+/* The labels of the title block, at least 16 px (D-55): people of 50 and
+   60 could not read them at 13. */
 .plan-key {
   display: block;
   margin-bottom: 0.25rem;
   padding: 0;
   color: var(--color-grafito-suave);
-  font-size: 0.8125rem;
-  font-stretch: 80%;
+  font-size: 1rem;
+  font-stretch: 85%;
 }
 
 .plan-name {
@@ -312,13 +373,7 @@
   display: block;
   margin: 0;
   color: var(--color-grafito-suave);
-  font-size: 0.875rem;
-  line-height: 1.45;
-}
-
-.plan-note {
-  color: var(--color-grafito-suave);
-  font-size: 0.875rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 
@@ -375,28 +430,6 @@
 .plan-size:has(input:checked) {
   color: var(--color-tiza);
   font-weight: 600;
-}
-
-/* The woods: more labels of the radios above the page (WoodPicker), so the
-   visitor sees the drawing change. The chosen one is styled from there. */
-.plan-wood-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-  margin-top: 0.25rem;
-}
-
-.plan-wood {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  font-size: 0.9375rem;
-  cursor: pointer;
-}
-
-.plan-wood:hover {
-  color: var(--color-tiza);
 }
 
 .plan-wood-swatch {
@@ -456,6 +489,59 @@
   transform: translateX(1.125rem);
 }
 
+/* "Comparar con una puerta" next to the drawing (D-59): a small chip in the
+   top corner of the front view, inside the part that stays on top. Small
+   to the eye (14 px), 44 px for the finger (the ::before around it). The
+   view keeps room above the drawing for it. */
+.plan-view-front {
+  position: relative;
+}
+
+.plan-sheet .plan-view-front:has(> .plan-door-switch) {
+  padding-top: 2.75rem;
+}
+
+.plan-door-switch {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.625rem 0.25rem 0.375rem;
+  border: 1px solid rgb(36 39 43 / 0.3);
+  border-radius: 999px;
+  background: var(--color-papel);
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.plan-door-switch::before {
+  content: '';
+  position: absolute;
+  inset: -0.375rem -0.25rem;
+}
+
+.plan-door-switch input {
+  width: 2.125rem;
+  height: 1.25rem;
+}
+
+.plan-door-switch input::after {
+  top: 2px;
+  left: 2px;
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+.plan-door-switch input:checked::after {
+  transform: translateX(0.875rem);
+}
+
+.plan-door-icon {
+  flex: none;
+}
+
 /* ── Two views on one sheet ───────────────────────────────────────────────── */
 
 /* Phone: the front view, the title block (with the sizes) and the floor
@@ -463,6 +549,107 @@
 .plan-view {
   min-width: 0;
   padding: 1.5rem 0.875rem 0.75rem;
+}
+
+/* Desktop: the scope is not a box, the sheet's grid places its children. */
+.plan-stick-scope {
+  display: contents;
+}
+
+/* ── The drawing in sight on a phone (D-55) ──────────────────────────────────
+   Below 48rem the front view stays at the top of the screen while the
+   customer goes through the choices of its sheet, at most 38 % of the
+   screen high, and leaves with the title block (its scope). The page keeps
+   that height free at the top while a choice of the sheet has the focus,
+   so the focused field is never under the drawing (WCAG 2.4.11). */
+@media (width < 48rem) {
+  .plan-stick-scope {
+    --plan-stick-height: 38svh;
+    display: block;
+  }
+
+  .plan-stick-scope .plan-view-front {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    max-height: var(--plan-stick-height);
+    padding: 0.75rem 0.875rem 0.5rem;
+    border-bottom: 1.5px solid var(--color-grafito);
+    background: var(--color-papel);
+  }
+
+  .plan-stick-scope .plan-view-front .plan-svg {
+    max-height: calc(var(--plan-stick-height) - 1.25rem);
+  }
+
+  .plan-stick-scope .plan-view-front:has(.plan-reference-note) .plan-svg {
+    max-height: calc(var(--plan-stick-height) - 3.5rem);
+  }
+
+  /* The door chip takes 2 rem more above the drawing. */
+  .plan-stick-scope .plan-view-front:has(> .plan-door-switch) .plan-svg {
+    max-height: calc(var(--plan-stick-height) - 3.25rem);
+  }
+
+  .plan-stick-scope
+    .plan-view-front:has(> .plan-door-switch):has(.plan-reference-note)
+    .plan-svg {
+    max-height: calc(var(--plan-stick-height) - 5.5rem);
+  }
+
+  .plan-stick-scope .plan-sheet-block {
+    border-top: 0;
+  }
+
+  html:has(.plan-stick-scope:focus-within) {
+    scroll-padding-top: calc(38svh + 1rem);
+  }
+
+  /* An iPhone pans the page under its keyboard: the drawing follows the
+     top of what is visible (PlanSheet measures it). */
+  .plan-stick-scope .plan-view-front {
+    top: var(--plan-view-top, 0px);
+  }
+
+  /* The keyboard is open while a field of the sheet is being written
+     (QuoteForm's watchKeyboard marks it): the drawing becomes a strip, 30 %
+     of the visible height and 160 px at most, and the page keeps only that
+     free at the top. The focus alone does not shrink it: leaving a field
+     with a tap would move what is under the finger. */
+  html[data-keyboard]:has(.plan-stick-scope .q-input:focus) .plan-stick-scope {
+    --plan-stick-height: var(--plan-strip, 160px);
+  }
+
+  html[data-keyboard]:has(.plan-stick-scope .q-input:focus) .plan-view-front {
+    padding-block: 0.375rem;
+  }
+
+  /* While writing, no door: the strip is all drawing. */
+  html[data-keyboard]:has(.plan-stick-scope .q-input:focus) .plan-door-switch {
+    display: none;
+  }
+
+  html[data-keyboard]:has(.plan-stick-scope .q-input:focus)
+    .plan-view-front
+    .plan-svg {
+    max-height: calc(var(--plan-stick-height) - 0.75rem);
+  }
+
+  html[data-keyboard]:has(.plan-stick-scope .q-input:focus) {
+    scroll-padding-top: calc(var(--plan-strip, 160px) + 0.75rem);
+  }
+
+  /* Under 360 px of visible height (a short phone with the keyboard), or on
+     a screen lower than 30 rem (a phone on its side, a laptop at 200 %
+     zoom), a drawing on top would be too small: it goes back to its place
+     in the sheet (PlanSheet marks it, domain/sticky-drawing decides). */
+  html[data-plan-short] .plan-stick-scope .plan-view-front {
+    position: static;
+  }
+
+  html[data-plan-short]:has(.plan-stick-scope:focus-within) {
+    scroll-padding-top: 0.75rem;
+  }
 }
 
 .plan-view-space {
@@ -552,10 +739,6 @@
     border-top: 0;
     border-left: 1.5px solid var(--color-grafito);
   }
-
-  .plan-note {
-    align-self: end;
-  }
 }
 
 /* Wide screens: both views side by side and the title block along the
@@ -587,10 +770,40 @@
     border-bottom: 0;
   }
 
-  .plan-sheet-views .plan-woods,
   .plan-sheet-views .plan-sizes {
     flex-basis: 15rem;
     flex-grow: 2;
+  }
+
+  /* Three sizes or more go in two columns, in reading order: one column
+     made the bed's sheet taller than a 1366 × 768 screen, and the drawings
+     and "Tamaño" have to be seen together (D-61). */
+  .plan-sheet-views
+    .plan-sheet-block:has(.plan-size:nth-of-type(3))
+    > .plan-cell:first-child {
+    flex: 1 1 12rem;
+  }
+
+  .plan-sheet-views .plan-sizes:has(.plan-size:nth-of-type(3)) {
+    display: grid;
+    flex: 3 1 30rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    column-gap: 1.5rem;
+  }
+
+  .plan-sheet-views .plan-sizes:has(.plan-size:nth-of-type(3)) legend {
+    grid-column: 1 / -1;
+  }
+
+  .plan-sheet-views
+    .plan-sizes:has(.plan-size:nth-of-type(3))
+    .plan-size:nth-of-type(2) {
+    border-top: 0;
+  }
+
+  .plan-sheet-views .plan-size-label {
+    white-space: nowrap;
   }
 
   /* The front view sits in the middle of its half, like the floor plan,
@@ -599,30 +812,6 @@
     display: grid;
     align-content: center;
     padding: 1.25rem 1rem;
-  }
-
-  /* Bottom row: the door switch and the note, always below the others
-     (the empty ::before breaks the line). */
-  .plan-sheet-views .plan-sheet-block::before {
-    content: '';
-    flex-basis: 100%;
-    order: 1;
-  }
-
-  .plan-sheet-views .plan-cell:has(.plan-switch) {
-    flex: 0 0 auto;
-    order: 2;
-    padding-block: 0;
-    border-top: 1px solid rgb(36 39 43 / 0.25);
-  }
-
-  .plan-sheet-views .plan-note {
-    flex: 1 1 0;
-    order: 3;
-    align-self: stretch;
-    padding-block: 0.75rem;
-    border-top: 1px solid rgb(36 39 43 / 0.25);
-    border-right: 0;
   }
 }
 
@@ -691,16 +880,33 @@
   outline-color: var(--color-tiza);
 }
 
-/* Before the custom measures are valid: what to do, where the drawing goes. */
+/* Before the custom measures are valid: where the drawing goes, a button
+   to the fields (D-59), on the dashed outline of a drawing to come. */
 .plan-empty {
   display: grid;
   place-items: center;
   min-height: 12rem;
   margin: 0;
   padding: 1rem;
-  color: var(--color-grafito-suave);
-  text-align: center;
-  text-wrap: balance;
+  border: 1px dashed rgb(36 39 43 / 0.35);
+}
+
+.plan-write {
+  min-height: 3rem;
+  padding: 0.5rem 1.25rem;
+  border: 1.5px solid var(--color-grafito);
+  border-radius: 6px;
+  background: var(--color-papel);
+  color: var(--color-grafito);
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms;
+}
+
+.plan-write:hover {
+  background: var(--color-aserrin);
 }
 
 /* Desktop: the drawing across the whole sheet, the title block below in two
@@ -729,18 +935,52 @@
     border-right: 1px solid rgb(36 39 43 / 0.25);
   }
 
-  .plan-sheet-quote .plan-cell:has(.plan-switch),
-  .plan-sheet-quote .plan-note {
-    grid-column: 1 / -1;
+  .plan-empty {
+    min-height: 20rem;
+  }
+}
+
+/* PC, with room in the form (D-61): the drawing on the left, the title
+   block in one column on the right. The drawing stays in sight while the
+   customer goes down the choices and the fields, and is never taller than
+   the screen, so it is seen whole at 1366 × 768. QuoteForm's .q-sheet is
+   the container, from a 48rem screen on. */
+@container quote-sheet (width >= 40rem) {
+  .plan-sheet-quote {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 20rem);
+    grid-template-areas: 'front block';
+  }
+
+  .plan-sheet-quote .plan-view-front {
+    position: sticky;
+    top: 1rem;
+    display: grid;
+    align-self: start;
+    align-content: center;
+    max-height: calc(100svh - 2rem);
+    padding: 1.5rem;
+  }
+
+  .plan-sheet-quote .plan-view-front .plan-svg {
+    max-height: calc(100svh - 7rem);
+  }
+
+  .plan-sheet-quote .plan-view-front:has(.plan-reference-note) .plan-svg {
+    max-height: calc(100svh - 10rem);
+  }
+
+  .plan-sheet-quote .plan-sheet-block {
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 0;
+    border-left: 1.5px solid var(--color-grafito);
+  }
+
+  .plan-sheet-quote .plan-cell:nth-child(odd) {
     border-right: 0;
   }
 
-  .plan-sheet-quote .plan-note {
-    border-top: 1px solid rgb(36 39 43 / 0.25);
-  }
-
-  .plan-empty {
-    min-height: 20rem;
+  .plan-sheet-quote .plan-empty {
+    min-height: min(20rem, calc(100svh - 6rem));
   }
 }
 

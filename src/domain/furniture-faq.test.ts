@@ -22,7 +22,7 @@ const answer = (piece: FaqPiece, question: string) =>
     ?.answer ?? '';
 
 describe('buildFurnitureFaq', () => {
-  it('asks the same six questions for every piece', () => {
+  it('asks the same seven questions for every piece', () => {
     expect(buildFurnitureFaq(table).map((entry) => entry.question)).toEqual([
       '¿Cuánto tarda en estar listo?',
       '¿Qué incluye el precio?',
@@ -30,7 +30,14 @@ describe('buildFurnitureFaq', () => {
       '¿Cómo cuido la madera?',
       '¿Cómo se paga?',
       '¿Tiene garantía?',
+      '¿El dibujo está a escala?',
     ]);
+  });
+
+  it('explains the drawing in the words of the customer (D-59)', () => {
+    const text = answer(table, '¿El dibujo está a escala?');
+    expect(text).toMatch(/^Sí\. Lo que ves de frente está a escala\./);
+    expect(text).not.toMatch(/ebanister|fondo/i);
   });
 
   it('takes the lead time from the piece', () => {
@@ -53,11 +60,27 @@ describe('buildFurnitureFaq', () => {
 
   it('offers custom sizes only when the piece takes them', () => {
     expect(answer(table, '¿Lo hacen a otra medida?')).toMatch(
-      /^Sí\. .*ancho \(entre 110 y 250 cm\), el fondo \(entre 80 y 110 cm\) y el alto \(entre 70 y 80 cm\)/,
+      /^Sí\. .*escribes el largo \(entre 110 y 250 cm\), el ancho \(entre 80 y 110 cm\) y el alto \(entre 70 y 80 cm\)/,
     );
     expect(
       answer({ ...table, customSizes: false }, '¿Lo hacen a otra medida?'),
     ).toMatch(/^Este mueble se hace en los tamaños de esta página/);
+  });
+
+  it('names the measures as the quote does for each piece (D-56)', () => {
+    const bed: FaqPiece = { ...table, category: 'alcobas', shape: 'bed' };
+    const sideboard: FaqPiece = {
+      ...table,
+      category: 'comedores',
+      shape: 'cabinet',
+    };
+    expect(answer(bed, '¿Lo hacen a otra medida?')).toMatch(
+      /escribes el ancho \(.*\), el largo \(.*\) y el alto/,
+    );
+    expect(answer(sideboard, '¿Lo hacen a otra medida?')).toMatch(
+      /escribes el ancho \(.*\), el fondo \(.*\) y el alto/,
+    );
+    expect(answer(table, '¿Lo hacen a otra medida?')).not.toContain('fondo');
   });
 
   it('explains the care of each protection of the piece, and only those', () => {

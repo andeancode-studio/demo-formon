@@ -16,6 +16,13 @@ import {
   type ToneId,
   type WoodId,
 } from './catalog';
+import {
+  axesText,
+  measureNames,
+  spaceNames,
+  type MeasureNames,
+  type NamedPiece,
+} from './measure-names';
 import { formatPriceFrom } from './money';
 import {
   fabricName,
@@ -38,7 +45,6 @@ export const GENERIC_WHATSAPP_MESSAGE =
 const TO_BE_DEFINED = 'Por definir';
 /** With "Otra medida", when the customer asks for help (D-49). */
 const MEASURE_ADVICE = 'Quiero que me asesoren con las medidas.';
-const AXES = '(ancho × fondo × alto)';
 
 export interface QuoteMessageOptions {
   /** Absolute site URL (e.g. https://demo-formon.andeancode.workers.dev). With it,
@@ -57,17 +63,19 @@ export function buildQuoteMessage(
   return lines.filter((line): line is string => line !== null).join('\n');
 }
 
-const OPEN_MEASURE_NAMES = {
-  widthCm: 'ancho',
-  depthCm: 'fondo',
-  heightCm: 'alto',
-} as const;
-
-/** "por definir", or "ancho 300 cm; lo demás por definir" (D-50). */
-function openMeasuresText(measures: OpenDimensions): string {
-  const typed = (Object.keys(OPEN_MEASURE_NAMES) as (keyof OpenDimensions)[])
+/** "por definir", or "largo 300 cm; lo demás por definir" (D-50, D-56). */
+function openMeasuresText(
+  measures: OpenDimensions,
+  names: MeasureNames,
+): string {
+  const keys: readonly (keyof OpenDimensions)[] = [
+    'widthCm',
+    'depthCm',
+    'heightCm',
+  ];
+  const typed = keys
     .filter((key) => measures[key] !== null)
-    .map((key) => `${OPEN_MEASURE_NAMES[key]} ${measures[key]} cm`);
+    .map((key) => `${names[key].short} ${measures[key]} cm`);
   return typed.length === 0
     ? 'por definir'
     : `${typed.join(' y ')}; lo demás por definir`;
@@ -76,14 +84,18 @@ function openMeasuresText(measures: OpenDimensions): string {
 /** Each element is one line; `''` is a blank line and `null` is skipped. */
 type Lines = (string | null)[];
 
+/** "(largo × ancho × alto)": the measures as the customer named them (D-56). */
+const axes = (names: MeasureNames) => `(${axesText(names)})`;
+
 function catalogLines(quote: CatalogQuote, siteUrl?: string): Lines {
-  const { size } = quote;
+  const { size, furniture } = quote;
+  const names = measureNames(furniture);
   const sizeText =
     size.kind === 'standard'
-      ? `${size.label}, ${formatDimensions(size.dimensions)} ${AXES}`
+      ? `${size.label}, ${formatDimensions(size.dimensions)} ${axes(names)}`
       : size.kind === 'custom'
-        ? `a medida, ${formatDimensions(size.dimensions)} ${AXES}`
-        : `a medida, ${openMeasuresText(size.measures)}`;
+        ? `a medida, ${formatDimensions(size.dimensions)} ${axes(names)}`
+        : `a medida, ${openMeasuresText(size.measures, names)}`;
   const advice =
     size.kind === 'advice' || (size.kind === 'custom' && size.advice);
 
@@ -93,7 +105,7 @@ function catalogLines(quote: CatalogQuote, siteUrl?: string): Lines {
     `*${quote.furniture.name}*`,
     `Tamaño: ${sizeText}`,
     advice ? MEASURE_ADVICE : null,
-    spaceLine(quote.space),
+    spaceLine(quote.space, furniture),
     `Madera: ${woodName(quote.wood)}`,
     ...finishLines(quote),
     quote.furniture.upholstered ? `Tela: ${fabricName(quote.fabric)}` : null,
@@ -114,7 +126,7 @@ function customLines(quote: CustomQuote): Lines {
   const measures =
     quote.dimensions === null
       ? TO_BE_DEFINED
-      : `${formatDimensions(quote.dimensions)} ${AXES}`;
+      : `${formatDimensions(quote.dimensions)} ${axes(measureNames())}`;
 
   return [
     `Hola, ${SHOP_NAME}. Quiero cotizar un *proyecto a medida*:`,
@@ -167,16 +179,23 @@ function finishLines(quote: {
   ];
 }
 
-/** "Espacio disponible: 320 × 400 cm (ancho × fondo)", if given (D-48). */
-function spaceLine(space: QuoteSpace | null): string | null {
+/**
+ * "Espacio disponible: 320 × 400 cm (largo × ancho del comedor)", if given
+ * (D-48), named after where the piece goes and always in centimeters (D-56).
+ */
+function spaceLine(
+  space: QuoteSpace | null,
+  piece?: NamedPiece,
+): string | null {
   if (space === null) return null;
   const { widthCm, depthCm } = space;
+  const names = spaceNames(piece);
   const text =
     widthCm !== null && depthCm !== null
-      ? `${widthCm} × ${depthCm} cm (ancho × fondo)`
+      ? `${widthCm} × ${depthCm} cm (${names.axes})`
       : widthCm !== null
-        ? `${widthCm} cm de ancho`
-        : `${depthCm} cm de fondo`;
+        ? `${widthCm} cm de ${names.widthCm.short}`
+        : `${depthCm} cm de ${names.depthCm.short}`;
   return `Espacio disponible: ${text}`;
 }
 

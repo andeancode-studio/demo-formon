@@ -8,6 +8,7 @@
  */
 
 import type { FrontColumn, ShapeId } from './furniture-shape';
+import { measureNames, type MeasureNames } from './measure-names';
 
 // ── Limits shared with the content schema and the quote validation ──────────
 
@@ -98,7 +99,7 @@ const WOOD_DETAILS: Readonly<Record<WoodId, Omit<Wood, 'id'>>> = {
   },
   cedro: {
     name: 'Cedro',
-    swatch: '#9C5B3C',
+    swatch: '#B3704D',
     description: 'Aromática, estable y fácil de tallar; tono rojizo',
     // Same tier as flor morado and nogal cafetero (D-40).
     priceTier: 2,
@@ -365,6 +366,8 @@ export interface Furniture<TImage = unknown> {
   readonly front?: readonly FrontColumn[];
   /** A table with a shelf between its legs (D-42). */
   readonly lowerShelf?: boolean;
+  /** A dining table drawn with benches instead of chairs (D-57). */
+  readonly seating?: 'benches';
   readonly summary: string;
   readonly description: string;
   readonly woods: readonly WoodOption[];
@@ -578,8 +581,14 @@ export function seatingLabel(
   return `${rest} ${orBefore(last)} ${last} ${unit}`;
 }
 
-/** "180 cm de ancho, 90 de fondo y 76 de alto": accessible text of the plan. */
-export function describeDimensions(dimensions: Dimensions): string {
+/**
+ * "180 cm de largo, 90 de ancho y 76 de alto": accessible text of the plan,
+ * with the names of the piece's measures (D-56).
+ */
+export function describeDimensions(
+  dimensions: Dimensions,
+  names: MeasureNames = measureNames(),
+): string {
   const { widthCm, depthCm, heightCm } = dimensions;
-  return `${widthCm} cm de ancho, ${depthCm} de fondo y ${heightCm} de alto`;
+  return `${widthCm} cm de ${names.widthCm.short}, ${depthCm} de ${names.depthCm.short} y ${heightCm} de ${names.heightCm.short}`;
 }

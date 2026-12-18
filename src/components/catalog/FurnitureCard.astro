@@ -15,6 +15,7 @@ import {
   getWood,
   seatingLabel,
 } from '../../domain/catalog';
+import { measureNames } from '../../domain/measure-names';
 import { PRICE_ON_REQUEST, formatCop } from '../../domain/money';
 import WoodSwatch from '../ui/WoodSwatch.astro';
 
@@ -40,10 +41,12 @@ const narrowest = Math.min(...widths);
 const widest = Math.max(...widths);
 const widthText =
   narrowest === widest ? `${widest} cm` : `${narrowest}–${widest} cm`;
+// "de largo" for a table, "de ancho" for the rest (D-56).
+const along = `de ${measureNames(furniture).widthCm.short}`;
 const widthLabel =
   narrowest === widest
-    ? `${widest} cm de ancho`
-    : `De ${narrowest} a ${widest} cm de ancho`;
+    ? `${widest} cm ${along}`
+    : `De ${narrowest} a ${widest} cm ${along}`;
 ---
 
 <li class="card" data-woods={woods.map((wood) => wood.id).join(' ')}>

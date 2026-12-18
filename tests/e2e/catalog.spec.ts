@@ -61,9 +61,8 @@ test.describe('catálogo (RF-01)', () => {
     ).toHaveCount(0);
   });
 
-  test('al tocar una categoría se ve el resultado sin desplazarse (D-58)', async ({
+  test('al tocar una categoría se ve el resultado sin desplazarse (D-58, D-61)', async ({
     page,
-    isMobile,
   }) => {
     await page.goto('/catalogo');
     const categories = page.getByRole('navigation', { name: 'Categorías' });
@@ -73,16 +72,12 @@ test.describe('catálogo (RF-01)', () => {
     const current = categories.getByRole('link', { name: 'Auxiliares' });
     const results = page.locator('[data-filter-status]');
     await expect(results).toHaveText('Auxiliares: 4 muebles');
-    if (isMobile) {
-      // The strip opens at the top and slides to the chosen category; the
-      // results line and the first piece are on the same screen.
-      await expect(current).toBeInViewport({ ratio: 1 });
-      await expect(results).toBeInViewport();
-      await expect(visibleCards(page).first()).toBeInViewport();
-    } else {
-      // The desktop opens at the top, as before.
-      expect(await page.evaluate(() => window.scrollY)).toBe(0);
-    }
+    // The strip opens at the top (on the phone it slides to the chosen
+    // category); the results line and the first piece are on the same
+    // screen, on the phone and on the desktop.
+    await expect(current).toBeInViewport({ ratio: 1 });
+    await expect(results).toBeInViewport();
+    await expect(visibleCards(page).first()).toBeInViewport();
   });
 });
 
@@ -258,20 +253,6 @@ test.describe('madera y preguntas de la ficha', () => {
     await expect(
       woods.getByRole('radio', { name: 'Nogal cafetero' }),
     ).toBeChecked();
-  });
-
-  test('las muestras del rótulo eligen la madera sin mover la página', async ({
-    page,
-  }) => {
-    await openPlan(page, URL);
-    const sample = page.locator('#plano').getByText('Cedro', { exact: true });
-    await sample.scrollIntoViewIfNeeded();
-    const before = await page.evaluate(() => window.scrollY);
-
-    await sample.click();
-
-    await expect(page.getByRole('radio', { name: 'Cedro' })).toBeChecked();
-    expect(await page.evaluate(() => window.scrollY)).toBe(before);
   });
 
   test('"Así se ve cada acabado" sigue a la madera elegida (D-51)', async ({

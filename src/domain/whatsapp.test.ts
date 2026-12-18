@@ -14,6 +14,7 @@ const catalogQuote: CatalogQuote = {
     slug: 'comedor-clasico',
     name: 'Comedor clásico',
     category: 'comedores',
+    shape: 'table',
     upholstered: false,
   },
   wood: 'flor-morado',
@@ -55,7 +56,7 @@ describe('buildQuoteMessage: catalog piece', () => {
         'Hola, Formón. Quiero cotizar este mueble de su página:',
         '',
         '*Comedor clásico*',
-        'Tamaño: 6 puestos, 180 × 90 × 76 cm (ancho × fondo × alto)',
+        'Tamaño: 6 puestos, 180 × 90 × 76 cm (largo × ancho × alto)',
         'Madera: Flor morado (roble)',
         'Tono: Miel',
         'Protección: Laca mate',
@@ -92,7 +93,7 @@ describe('buildQuoteMessage: catalog piece', () => {
       },
     });
     expect(message).toContain(
-      'Tamaño: a medida, 200 × 95 × 76 cm (ancho × fondo × alto)\nMadera:',
+      'Tamaño: a medida, 200 × 95 × 76 cm (largo × ancho × alto)\nMadera:',
     );
   });
 
@@ -106,7 +107,7 @@ describe('buildQuoteMessage: catalog piece', () => {
       },
     });
     expect(message).toContain(
-      '(ancho × fondo × alto)\nQuiero que me asesoren con las medidas.\nMadera:',
+      '(largo × ancho × alto)\nQuiero que me asesoren con las medidas.\nMadera:',
     );
   });
 
@@ -124,7 +125,7 @@ describe('buildQuoteMessage: catalog piece', () => {
       'Quiero que me asesoren con las medidas.',
     ]);
     expect(lines(300)[3]).toBe(
-      'Tamaño: a medida, ancho 300 cm; lo demás por definir',
+      'Tamaño: a medida, largo 300 cm; lo demás por definir',
     );
   });
 
@@ -212,6 +213,7 @@ describe('buildQuoteMessage: fabric and space (D-47, D-48)', () => {
       name: 'Sofá de madera con cojines',
       category: 'salas',
       upholstered: true,
+      shape: 'sofa',
     },
   };
 
@@ -231,21 +233,28 @@ describe('buildQuoteMessage: fabric and space (D-47, D-48)', () => {
       ...catalogQuote,
       space: { widthCm: 320, depthCm: 400 },
     }).split('\n');
-    expect(lines[4]).toBe('Espacio disponible: 320 × 400 cm (ancho × fondo)');
+    expect(lines[4]).toBe(
+      'Espacio disponible: 320 × 400 cm (largo × ancho del comedor)',
+    );
     expect(lines[3]).toMatch(/^Tamaño:/);
     expect(
       buildQuoteMessage({
         ...catalogQuote,
         space: { widthCm: 320, depthCm: null },
       }),
-    ).toContain('Espacio disponible: 320 cm de ancho');
+    ).toContain('Espacio disponible: 320 cm de largo del comedor');
+    expect(
+      buildQuoteMessage({ ...sofa, space: { widthCm: 320, depthCm: 400 } }),
+    ).toContain(
+      'Tamaño: 6 puestos, 180 × 90 × 76 cm (ancho × fondo × alto)\nEspacio disponible: 320 × 400 cm (largo de la pared × espacio al frente)',
+    );
     expect(
       buildQuoteMessage({
         ...customQuote,
         space: { widthCm: null, depthCm: 400 },
       }),
     ).toContain(
-      'Medidas: 240 × 60 × 230 cm (ancho × fondo × alto)\nEspacio disponible: 400 cm de fondo',
+      'Medidas: 240 × 60 × 230 cm (ancho × fondo × alto)\nEspacio disponible: 400 cm de espacio al frente',
     );
   });
 });
