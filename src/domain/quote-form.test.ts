@@ -11,7 +11,10 @@ import {
   chooseTone,
   protectionAllowed,
   readSavedQuote,
+  readStepState,
+  restoresDraft,
   serializeSavedQuote,
+  stepHistoryState,
   stepErrors,
   stepTitle,
   moveMeasuresTo,
@@ -403,5 +406,41 @@ describe('moveMeasuresTo', () => {
 
   it('takes the cover wood when the other piece does not offer it', () => {
     expect(moveMeasuresTo(long, tablon).wood).toBe('flor-morado');
+  });
+});
+
+describe('the history of the steps (D-62)', () => {
+  const withComedor = choosePiece(EMPTY_DRAFT, comedor);
+  const project = toCustomProject(withComedor, comedor);
+
+  it('keeps a draft only where it is asked for', () => {
+    expect(stepHistoryState(2, 1)).toEqual({ quoteStep: 2, index: 1 });
+    expect(readStepState(stepHistoryState(2, 1, withComedor))).toEqual({
+      quoteStep: 2,
+      index: 1,
+      draft: withComedor,
+    });
+  });
+
+  it('ignores what is not a step of the form', () => {
+    expect(readStepState(null)).toBeNull();
+    expect(readStepState('2')).toBeNull();
+    expect(readStepState({ quoteStep: 9, index: 0 })).toBeNull();
+    expect(readStepState({ quoteStep: 2, index: '1' })).toBeNull();
+    // A broken draft is dropped, the step stays.
+    expect(readStepState({ quoteStep: 2, index: 1, saved: '{' })).toEqual({
+      quoteStep: 2,
+      index: 1,
+    });
+  });
+
+  it('brings the piece back only across the swap', () => {
+    const entry = readStepState(stepHistoryState(2, 1, withComedor));
+    if (!entry) throw new Error('no entry');
+    expect(restoresDraft(project, entry)).toBe(true);
+    // Back within the same piece: what was written since stays.
+    const edited = { ...withComedor, wood: 'cedro' };
+    expect(restoresDraft(edited, entry)).toBe(false);
+    expect(restoresDraft(project, { quoteStep: 2, index: 1 })).toBe(false);
   });
 });

@@ -369,6 +369,40 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await expect(box).not.toBeFocused();
   });
 
+  test('Atrás devuelve el comedor después del proyecto a medida (D-62)', async ({
+    page,
+  }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico&tamano=otra-medida');
+    await page.getByRole('radio', { name: 'Cedro' }).check();
+    await page.getByLabel('Largo', { exact: true }).fill('180');
+    await page.getByLabel('Ancho', { exact: true }).fill('90');
+    await page.getByLabel('Alto', { exact: true }).fill('110');
+    await page
+      .getByRole('button', { name: 'Cuéntanos tu proyecto a medida' })
+      .click();
+    await expect(
+      page.getByRole('radio', { name: /^Un proyecto a medida/ }),
+    ).toBeChecked();
+
+    // The phone's back button: exactly where the customer was.
+    await page.goBack();
+    await expect(stepTitle(page)).toHaveText('Madera y tamaño');
+    await expect(page.locator('.plan-name')).toHaveText('Comedor clásico');
+    await expect(page.getByRole('radio', { name: 'Cedro' })).toBeChecked();
+    await expect(
+      page.getByRole('radio', { name: /^Otra medida/ }),
+    ).toBeChecked();
+    await expect(page.getByLabel('Largo', { exact: true })).toHaveValue('180');
+    await expect(page.getByLabel('Alto', { exact: true })).toHaveValue('110');
+
+    // And forward again, the project as it was left.
+    await page.goForward();
+    await expect(stepTitle(page)).toHaveText('El mueble');
+    await expect(page.getByLabel('Cuéntanos qué necesitas')).toHaveValue(
+      'Comedor clásico de 180 × 90 × 110 cm (largo × ancho × alto).',
+    );
+  });
+
   test('la casilla de asesoría agrega su línea al mensaje (D-49)', async ({
     page,
   }) => {

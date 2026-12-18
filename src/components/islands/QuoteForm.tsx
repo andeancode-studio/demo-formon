@@ -69,6 +69,9 @@ import {
   moveMeasuresTo,
   protectionAllowed,
   readSavedQuote,
+  readStepState,
+  restoresDraft,
+  stepHistoryState,
   serializeSavedQuote,
   stepErrors,
   stepTitle,
@@ -159,20 +162,6 @@ function writeStorage(value: string | null): void {
   }
 }
 
-/** The state of the history entry of each step. */
-interface StepState {
-  readonly quoteStep: QuoteStep;
-  readonly index: number;
-}
-
-function readStepState(state: unknown): StepState | null {
-  if (typeof state !== 'object' || state === null) return null;
-  const { quoteStep, index } = state as Record<string, unknown>;
-  return isQuoteStep(quoteStep) && typeof index === 'number'
-    ? { quoteStep, index }
-    : null;
-}
-
 export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   const [draft, setDraft] = useState<QuoteDraft>(EMPTY_DRAFT);
   const [step, setStep] = useState<QuoteStep>(1);
@@ -210,7 +199,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
     const first = initialStep(saved, prefill);
     setDraft(applyPrefill(saved?.draft ?? EMPTY_DRAFT, prefill, pieces));
     setStep(first);
-    history.replaceState({ quoteStep: first, index: 0 }, '');
+    history.replaceState(stepHistoryState(first, 0), '');
     toMeasures.current = prefill.customSize === true && first === 2;
     setReady(true);
 
@@ -219,6 +208,11 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
       const state = readStepState(event.state);
       if (!state) return;
       historyIndex.current = state.index;
+      // Across the swap of the piece for a custom project, the draft of
+      // that moment comes back (D-62).
+      setDraft((current) =>
+        state.draft && restoresDraft(current, state) ? state.draft : current,
+      );
       setStep(state.quoteStep);
       setErrors({});
       setBlurErrors({});
@@ -259,6 +253,17 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   useEffect(() => {
     if (ready) writeStorage(serializeSavedQuote({ draft, step }));
   }, [ready, draft, step]);
+
+  // An entry that keeps a draft (D-62) follows what is written while it is
+  // the current one, so "Atrás" and "Adelante" bring back the latest.
+  useEffect(() => {
+    const entry = readStepState(history.state);
+    if (!entry?.draft || entry.draft.itemKind !== draft.itemKind) return;
+    history.replaceState(
+      stepHistoryState(entry.quoteStep, entry.index, draft),
+      '',
+    );
+  }, [draft]);
 
   // After a step change, the new title; after a failed "Continuar", the
   // list of errors. Screen readers start reading there.
@@ -311,9 +316,9 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
     setBlurErrors(keepOthers);
   };
 
-  const goTo = (next: QuoteStep) => {
+  const goTo = (next: QuoteStep, keep?: QuoteDraft) => {
     historyIndex.current += 1;
-    history.pushState({ quoteStep: next, index: historyIndex.current }, '');
+    history.pushState(stepHistoryState(next, historyIndex.current, keep), '');
     setStep(next);
     setErrors({});
     setBlurErrors({});
@@ -329,7 +334,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
     }
     const previous = step - 1;
     if (!isQuoteStep(previous)) return;
-    history.replaceState({ quoteStep: previous, index: 0 }, '');
+    history.replaceState(stepHistoryState(previous, 0), '');
     setStep(previous);
     setErrors({});
     setBlurErrors({});
@@ -530,10 +535,15 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                           );
                         }}
                         onCustom={() => {
-                          setDraft((current) =>
-                            toCustomProject(current, piece),
+                          // The entry left keeps the piece, the new one the
+                          // project: "Atrás" brings the piece back (D-62).
+                          const project = toCustomProject(draft, piece);
+                          history.replaceState(
+                            stepHistoryState(step, historyIndex.current, draft),
+                            '',
                           );
-                          goTo(1);
+                          setDraft(project);
+                          goTo(1, project);
                           setCustomNotice(true);
                           focusAfterRender.current = 'custom-notice';
                         }}
