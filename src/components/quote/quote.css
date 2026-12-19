@@ -354,7 +354,8 @@ button.q-step-link:hover .q-step-label {
   outline-offset: 2px;
 }
 
-.q-step-custom {
+.q-step-custom,
+.q-step-custom .q-choice {
   scroll-margin-top: 1rem;
 }
 

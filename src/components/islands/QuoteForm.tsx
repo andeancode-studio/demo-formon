@@ -323,7 +323,11 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
     // the box: on a phone it would open the keyboard unasked.
     if (focusAfterRender.current === 'custom-notice') {
       const notice = document.getElementById(CUSTOM_NOTICE_ID);
-      notice?.closest('.q-step-custom')?.scrollIntoView({ block: 'start' });
+      // From the chosen row down: with four projects, the group's title
+      // would leave the box under the bar on a phone.
+      document
+        .querySelector('.q-step-custom .q-choice:has(input:checked)')
+        ?.scrollIntoView({ block: 'start' });
       notice?.focus({ preventScroll: true });
       focusAfterRender.current = null;
       return;
