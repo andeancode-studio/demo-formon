@@ -137,6 +137,8 @@ const points = (Object.keys(t.points) as PanelPointId[]).map((id) => {
     margin: 0;
     padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
     overflow-y: auto;
+    /* Scrolling the sheet to its end does not scroll the page behind. */
+    overscroll-behavior: contain;
     border: 0;
     border-radius: 10px 10px 0 0;
     background: var(--color-andean-paramo);
@@ -189,11 +191,16 @@ const points = (Object.keys(t.points) as PanelPointId[]).map((id) => {
     margin: 0;
     font-size: 1.5rem;
     line-height: 1.15;
+    /* Words break only when one alone does not fit (at 200 %, the site's
+       "anywhere" cut the title letter by letter). */
+    overflow-wrap: break-word;
   }
 
+  /* In px: decorative, it does not grow with the text. */
   .title :global(.symbol) {
-    width: 2.5rem;
-    height: 2.5rem;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
     margin-left: -0.375rem;
   }
 
