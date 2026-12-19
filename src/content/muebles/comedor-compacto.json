@@ -7,15 +7,15 @@
   "woods": [
     {
       "wood": "pino-patula",
-      "priceFrom": null
+      "priceFrom": 1850000
     },
     {
       "wood": "flor-morado",
-      "priceFrom": null
+      "priceFrom": 2350000
     },
     {
       "wood": "nogal-cafetero",
-      "priceFrom": null
+      "priceFrom": 2450000
     }
   ],
   "tones": ["natural", "miel", "nogal", "wengue", "blanco-envejecido"],
