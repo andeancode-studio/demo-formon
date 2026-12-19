@@ -438,6 +438,24 @@ const hatch = `${id}-hatch`;
   }
 
   /* ── Interactive (D-71) ─────────────────────────────────────────────── */
+  /* The credit stays right under the map; the buttons and card follow. */
+  .interactive {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .interactive .credit {
+    order: 1;
+  }
+
+  .interactive .zoom {
+    order: 2;
+  }
+
+  .interactive .card {
+    order: 3;
+  }
+
   .pin-button {
     z-index: 2;
     padding: 0;
