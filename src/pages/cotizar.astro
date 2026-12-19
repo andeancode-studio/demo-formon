@@ -5,6 +5,7 @@
  * the island reads the URL in the browser (?mueble=…, D-45).
  */
 import { getImage } from 'astro:assets';
+import QuoteDemoNote from '../agency/QuoteDemoNote.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import QuoteForm, {
   type QuoteFormPiece,
@@ -124,7 +125,11 @@ const siteUrl = Astro.site?.href ?? '';
       Elige el mueble y sus detalles. Al final ves el mensaje completo y lo
       envías por WhatsApp. No pagas nada ni creas una cuenta.
     </p>
-    <QuoteForm client:load pieces={pieces} woods={woods} siteUrl={siteUrl} />
+    <QuoteForm client:load pieces={pieces} woods={woods} siteUrl={siteUrl}>
+      {/* The agency's words in the demo-mode dialog (RF-08, D-76). */}
+      <QuoteDemoNote slot="agency-intro" part="intro" />
+      <QuoteDemoNote slot="agency-cta" part="cta" />
+    </QuoteForm>
     <noscript>
       <p class="mt-10 max-w-[52ch] text-lead">
         El cotizador necesita JavaScript. Si no puedes activarlo, escríbenos por

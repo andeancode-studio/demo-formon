@@ -1,0 +1,36 @@
+---
+/**
+ * The agency part of the quote form's demo-mode dialog (RF-08,
+ * AGENCIA-TEXTOS.md §5): Musgo's BookingDialogNote. cotizar.astro passes it
+ * to QuoteForm as two slots, so the island receives static HTML and never
+ * imports the agency's texts or its email link (ARQUITECTURA.md §8.2.1).
+ *
+ * `intro`: the title and the text, with the ids the dialog points to.
+ * `cta`: "¿Le gustaría algo así? Conversemos", after a thin line.
+ */
+import { AGENCY_TEXTS, agencyCtaHref } from './texts';
+
+interface Props {
+  part: 'intro' | 'cta';
+}
+
+const { part } = Astro.props;
+const t = AGENCY_TEXTS.dialog;
+---
+
+{part === 'intro' ? (
+  <>
+    <h2 id="cotizar-demo-titulo" class="q-dialog-title font-heading">
+      {t.title}
+    </h2>
+    <p id="cotizar-demo-texto" class="q-dialog-text">
+      {t.note}
+    </p>
+  </>
+) : (
+  <p class="q-dialog-agency">
+    <a href={agencyCtaHref()} data-agency-cta="dialog">
+      {t.cta}
+    </a>
+  </p>
+)}

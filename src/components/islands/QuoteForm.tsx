@@ -159,6 +159,13 @@ interface Props {
   woods: readonly QuoteWood[];
   /** Absolute site URL, for the link to the piece in the message. */
   siteUrl: string;
+  /**
+   * The agency's words in the demo-mode dialog (RF-08), as static HTML from
+   * cotizar.astro: the title and the text, and the "Conversemos" link. The
+   * island never imports src/agency/ (ARQUITECTURA.md §8.2.1).
+   */
+  agencyIntro?: ComponentChildren;
+  agencyCta?: ComponentChildren;
 }
 
 /** Desktop: the button says what comes next (DISENO.md §5). */
@@ -212,7 +219,13 @@ function writeStorage(value: string | null): void {
   }
 }
 
-export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
+export default function QuoteForm({
+  pieces,
+  woods,
+  siteUrl,
+  agencyIntro,
+  agencyCta,
+}: Props) {
   const [draft, setDraft] = useState<QuoteDraft>(EMPTY_DRAFT);
   const [step, setStep] = useState<QuoteStep>(1);
   const [errors, setErrors] = useState<QuoteErrors>({});
@@ -876,14 +889,8 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
         aria-labelledby="cotizar-demo-titulo"
         aria-describedby="cotizar-demo-texto"
       >
-        {/* RF-08: for the owner of the business, in "usted" (D-48). */}
-        <h2 id="cotizar-demo-titulo" class="q-dialog-title font-heading">
-          Así le llega el pedido al taller
-        </h2>
-        <p id="cotizar-demo-texto" class="q-dialog-text">
-          En su sitio, este pedido le llega directo a usted. Aquí puede
-          enviárselo a usted mismo para ver cómo llega.
-        </p>
+        {/* RF-08: for the owner of the business, in "usted" (D-48, D-76). */}
+        {agencyIntro}
         <div class="q-dialog-actions">
           <a
             class="q-btn q-btn-primary"
@@ -907,6 +914,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
             Volver al pedido
           </button>
         </div>
+        {agencyCta}
       </dialog>
 
       <dialog
