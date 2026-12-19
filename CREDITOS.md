@@ -58,7 +58,7 @@ Generadas con Gemini. Los términos de Google no reclaman la propiedad del conte
 
 ## Imágenes derivadas (B8, D-80)
 
-Las **imágenes de vista previa al compartir** (1200 × 630, JPEG) y las versiones AVIF y WebP de cada tamaño las genera `astro build` a partir de los archivos de arriba: no son imágenes nuevas y llevan el crédito de su original. Los **íconos** (`public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) son del proyecto: la F del logo dibujada para Formón (`DISENO.md` §7).
+Las **imágenes de vista previa al compartir** (1200 × 630, JPEG) y las versiones AVIF y WebP de cada tamaño las genera `astro build` a partir de los archivos de arriba: no son imágenes nuevas y llevan el crédito de su original. Los **íconos** (`public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, generados con `scripts/make-icons.mjs`) son del proyecto: la F del logo dibujada para Formón (`DISENO.md` §7).
 
 ## Fuentes
 

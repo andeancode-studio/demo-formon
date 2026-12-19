@@ -88,6 +88,8 @@ const storeJsonLd = serializeJsonLd(buildStoreJsonLd(Astro.site?.href ?? ''));
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {/* The icon of "Add to home screen" on Android (D-80). */}
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#f7f7f4" />
     <script type="application/ld+json" set:html={storeJsonLd} />
     {/* Page data for search engines, e.g. the Product of a piece. */}
