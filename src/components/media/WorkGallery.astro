@@ -1,0 +1,652 @@
+---
+/**
+ * Galería de trabajos (D-70, DISENO.md §7): on the PC, groups of three with
+ * one large image and two small ones beside it, the side alternating; on a
+ * tablet, two columns; on a phone, a horizontal carousel with scroll-snap
+ * where the next one peeks in, "1 de 3" and Anterior / Siguiente.
+ *
+ * Each image is a button that opens it large in a native <dialog>: Escape,
+ * the phone's back button and "Cerrar" close it; the arrows and buttons go
+ * to the next one. The large version is only downloaded when opened.
+ * A small script, no Preact (D-41): it only listens and swaps sources.
+ */
+import { Image, getImage } from 'astro:assets';
+import type { WorkImage } from '../../data/work';
+import { getWood } from '../../domain/catalog';
+import ExampleNote from '../ui/ExampleNote.astro';
+import WoodSwatch from '../ui/WoodSwatch.astro';
+
+interface Props {
+  works: readonly WorkImage[];
+  /** Unique on the page: names the dialog and its parts. */
+  id: string;
+  /** What the carousel shows, for screen readers: "Trabajos del taller". */
+  label: string;
+}
+
+const { works, id, label } = Astro.props;
+
+/** Wood and place in one sentence, for the dialog and the button. */
+const detail = (work: WorkImage) =>
+  [getWood(work.wood).name, work.place].filter(Boolean).join('. ');
+
+// The large versions: built now, set on the <img> only when it opens.
+const large = await Promise.all(
+  works.map(async (work) => {
+    const image = await getImage({
+      src: work.src,
+      widths: [1000, 1500, 2000],
+      sizes: '(min-aspect-ratio: 3/2) 140vh, 100vw',
+      format: 'webp',
+    });
+    return {
+      src: image.src,
+      srcset: image.srcSet.attribute,
+      alt: work.alt,
+      caption: work.caption,
+      detail: detail(work),
+    };
+  }),
+);
+
+/** The place of each image in the PC's groups of three (DISENO.md §7). */
+const layout = (index: number) => {
+  const group = Math.floor(index / 3);
+  const inGroup = index % 3;
+  const bigOnRight = group % 2 === 1;
+  const row = group * 2 + 1;
+  return {
+    big: inGroup === 0,
+    style: `--row: ${inGroup === 2 ? row + 1 : row}`,
+    side: bigOnRight ? 'right' : 'left',
+  };
+};
+const total = works.length;
+---
+
+<div class="gallery" data-gallery={id}>
+  <ul class="track" aria-label={label} data-track>
+    {works.map((work, index) => {
+      const place = layout(index);
+      return (
+        <li
+          class:list={[
+            'item',
+            place.big ? 'big' : 'small',
+            `side-${place.side}`,
+          ]}
+          style={place.style}
+          data-item
+        >
+          <figure class="figure">
+            <button
+              type="button"
+              class="open"
+              data-open={index}
+              aria-haspopup="dialog"
+              aria-label={`Ver en grande: ${work.caption}`}
+            >
+              <Image
+                src={work.src}
+                alt={work.alt}
+                widths={[400, 640, 960, 1280, 1600]}
+                sizes={
+                  place.big
+                    ? '(min-width: 64rem) 52rem, (min-width: 48rem) 92vw, 84vw'
+                    : '(min-width: 64rem) 26rem, (min-width: 48rem) 46vw, 84vw'
+                }
+                loading="lazy"
+                decoding="async"
+                class="photo"
+                style={
+                  work.position
+                    ? `object-position: ${work.position}`
+                    : undefined
+                }
+              />
+              <span class="loupe" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22">
+                  <circle cx="10.5" cy="10.5" r="6.5" />
+                  <path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6" />
+                </svg>
+              </span>
+            </button>
+            <figcaption class="caption">
+              <span class="name">{work.caption}</span>
+              <span class="wood">
+                <WoodSwatch wood={getWood(work.wood)} size="sm" />
+                {getWood(work.wood).name}
+              </span>
+              {work.place && <span class="place">{work.place}</span>}
+              <ExampleNote>De ejemplo, imagen generada con IA</ExampleNote>
+            </figcaption>
+          </figure>
+        </li>
+      );
+    })}
+  </ul>
+
+  {total > 1 && (
+    <div class="pager">
+      <button type="button" class="pager-button" data-step="-1" disabled>
+        Anterior
+      </button>
+      <p class="count font-figures" aria-live="polite" data-count>
+        1 de {total}
+      </p>
+      <button type="button" class="pager-button" data-step="1">
+        Siguiente
+      </button>
+    </div>
+  )}
+
+  <dialog class="lightbox" aria-labelledby={`${id}-titulo`} data-dialog>
+    <div class="lb-image-box">
+      <img
+        class="lb-image"
+        width="1500"
+        height="1000"
+        alt=""
+        decoding="async"
+        data-lb-image
+      />
+    </div>
+    <div class="lb-bar">
+      <div class="lb-text">
+        <p class="lb-caption" id={`${id}-titulo`} data-lb-caption></p>
+        <p class="lb-detail" data-lb-detail></p>
+        <p class="lb-note">De ejemplo, imagen generada con IA</p>
+      </div>
+      <p class="lb-count font-figures" aria-live="polite" data-lb-count></p>
+      <div class="lb-actions">
+        {total > 1 && (
+          <>
+            <button type="button" class="lb-button" data-lb-step="-1">
+              Anterior
+            </button>
+            <button type="button" class="lb-button" data-lb-step="1">
+              Siguiente
+            </button>
+          </>
+        )}
+        <button type="button" class="lb-button lb-close" data-lb-close>
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script
+    type="application/json"
+    data-large
+    set:html={JSON.stringify(large).replace(/</g, '\\u003c')}
+  />
+</div>
+
+<script>
+  interface Large {
+    src: string;
+    srcset: string;
+    alt: string;
+    caption: string;
+    detail: string;
+  }
+
+  const HISTORY_KEY = 'formonGallery';
+
+  function setUpGallery(root: HTMLElement) {
+    const id = root.dataset.gallery ?? '';
+    const track = root.querySelector<HTMLElement>('[data-track]');
+    const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+    const count = root.querySelector<HTMLElement>('[data-count]');
+    const steps = [...root.querySelectorAll<HTMLButtonElement>('[data-step]')];
+    const dialog = root.querySelector<HTMLDialogElement>('[data-dialog]');
+    const image = root.querySelector<HTMLImageElement>('[data-lb-image]');
+    const caption = root.querySelector<HTMLElement>('[data-lb-caption]');
+    const detail = root.querySelector<HTMLElement>('[data-lb-detail]');
+    const lbCount = root.querySelector<HTMLElement>('[data-lb-count]');
+    const data = root.querySelector<HTMLScriptElement>('[data-large]');
+    if (!track || !dialog || !image || !data) return;
+    const large = JSON.parse(data.textContent ?? '[]') as Large[];
+    const total = large.length;
+
+    // ── The phone's carousel: which one is in view, and the buttons ─────────
+    let current = 0;
+    const showCount = (index: number) => {
+      current = index;
+      if (count) count.textContent = `${index + 1} de ${total}`;
+      steps.forEach((button) => {
+        const step = Number(button.dataset.step);
+        button.disabled = index + step < 0 || index + step >= total;
+      });
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            showCount(items.indexOf(entry.target as HTMLElement));
+          }
+        }
+      },
+      { root: track, threshold: 0.6 },
+    );
+    items.forEach((item) => observer.observe(item));
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    steps.forEach((button) =>
+      button.addEventListener('click', () => {
+        const target = items[current + Number(button.dataset.step)];
+        if (!target) return;
+        track.scrollTo({
+          left: target.offsetLeft - track.offsetLeft,
+          behavior: reduce.matches ? 'auto' : 'smooth',
+        });
+      }),
+    );
+
+    // ── The dialog ─────────────────────────────────────────────────────────
+    let shown = 0;
+    const show = (index: number) => {
+      const item = large[index];
+      if (!item) return;
+      shown = index;
+      image.srcset = item.srcset;
+      image.sizes = '(min-aspect-ratio: 3/2) 140vh, 100vw';
+      image.src = item.src;
+      image.alt = item.alt;
+      if (caption) caption.textContent = item.caption;
+      if (detail) detail.textContent = item.detail;
+      if (lbCount) lbCount.textContent = `${index + 1} de ${total}`;
+      root
+        .querySelectorAll<HTMLButtonElement>('[data-lb-step]')
+        .forEach((button) => {
+          const step = Number(button.dataset.lbStep);
+          button.disabled = index + step < 0 || index + step >= total;
+        });
+    };
+    const isOurs = (state: unknown) =>
+      typeof state === 'object' &&
+      state !== null &&
+      (state as Record<string, unknown>)[HISTORY_KEY] === id;
+
+    const open = (index: number) => {
+      show(index);
+      dialog.showModal();
+      // The phone's back button closes it (D-70): an entry of its own.
+      history.pushState({ ...history.state, [HISTORY_KEY]: id }, '');
+    };
+    const close = () => {
+      if (isOurs(history.state)) history.back();
+      else dialog.close();
+    };
+
+    root
+      .querySelectorAll<HTMLButtonElement>('[data-open]')
+      .forEach((button) =>
+        button.addEventListener('click', () =>
+          open(Number(button.dataset.open)),
+        ),
+      );
+    root
+      .querySelector('[data-lb-close]')
+      ?.addEventListener('click', () => close());
+    root
+      .querySelectorAll<HTMLButtonElement>('[data-lb-step]')
+      .forEach((button) =>
+        button.addEventListener('click', () =>
+          show(shown + Number(button.dataset.lbStep)),
+        ),
+      );
+    // Escape goes through the history too, so "Atrás" is not left over.
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      close();
+    });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') show(Math.min(total - 1, shown + 1));
+      if (event.key === 'ArrowLeft') show(Math.max(0, shown - 1));
+    });
+    // A tap on the dark backdrop, outside the image and the bar, closes it.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) close();
+    });
+    addEventListener('popstate', () => {
+      if (dialog.open && !isOurs(history.state)) dialog.close();
+    });
+  }
+
+  document
+    .querySelectorAll<HTMLElement>('[data-gallery]')
+    .forEach(setUpGallery);
+</script>
+
+<style>
+  .gallery {
+    --gap: 0.75rem;
+  }
+
+  .track {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .figure {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin: 0;
+  }
+
+  .open {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: var(--color-aserrin);
+    cursor: zoom-in;
+  }
+
+  .open:focus-visible {
+    outline: 3px solid var(--color-tiza);
+    outline-offset: 3px;
+  }
+
+  .photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  /* The magnifier, like the large wood sample's (D-59). */
+  .loupe {
+    position: absolute;
+    right: 0.625rem;
+    bottom: 0.625rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--color-papel);
+    box-shadow: 0 1px 3px rgb(36 39 43 / 0.3);
+    color: var(--color-grafito);
+  }
+
+  .loupe svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .open:hover .loupe {
+    color: var(--color-tiza);
+  }
+
+  .caption {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.625rem;
+  }
+
+  .name {
+    font-size: 1.0625rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .wood {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .place {
+    color: var(--color-grafito-suave);
+  }
+
+  .caption :global(p) {
+    margin-top: 0.25rem;
+  }
+
+  /* ── Phone: a carousel where the next one peeks in ───────────────────── */
+  @media (width < 48rem) {
+    .track {
+      display: flex;
+      gap: var(--gap);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .item {
+      flex: 0 0 84%;
+      scroll-snap-align: start;
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+  }
+
+  .pager-button {
+    min-width: 6.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1.5px solid var(--color-grafito);
+    border-radius: 6px;
+    background: var(--color-papel);
+    color: var(--color-grafito);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .pager-button:disabled {
+    border-color: var(--color-linea);
+    color: var(--color-grafito-suave);
+    cursor: default;
+  }
+
+  .pager-button:focus-visible {
+    outline: 3px solid var(--color-tiza);
+    outline-offset: 2px;
+  }
+
+  .count {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  @media (width >= 48rem) {
+    .pager {
+      display: none;
+    }
+  }
+
+  /* ── Tablet: two columns, the first across ───────────────────────────── */
+  @media (48rem <= width < 64rem) {
+    .track {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem 1.5rem;
+    }
+
+    .item:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ── PC: one large and two small, alternating the side ───────────────── */
+  @media (width >= 64rem) {
+    .track {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 2rem 1.5rem;
+    }
+
+    .big {
+      grid-row: var(--row) / span 2;
+    }
+
+    .small {
+      grid-row: var(--row);
+    }
+
+    .big.side-left {
+      grid-column: 1 / 9;
+    }
+
+    .small.side-left {
+      grid-column: 9 / 13;
+    }
+
+    .big.side-right {
+      grid-column: 5 / 13;
+    }
+
+    .small.side-right {
+      grid-column: 1 / 5;
+    }
+
+    /* The large one is as tall as the two small ones together. */
+    .big .open {
+      flex: 1;
+      min-height: 16rem;
+    }
+
+    /* Out of the flow: the small ones set the height, the large one fills. */
+    .big .photo {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+  }
+
+  /* ── The dialog: the whole image over graphite ───────────────────────── */
+  .lightbox {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--color-grafito);
+    color: #fff;
+  }
+
+  .lightbox[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .lightbox::backdrop {
+    background: rgb(36 39 43 / 0.9);
+  }
+
+  .lb-image-box {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    padding: 1rem 1rem 0;
+  }
+
+  .lb-image {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: contain;
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  .lb-bar {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem max(1rem, env(safe-area-inset-left))
+      max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .lb-text p {
+    margin: 0;
+  }
+
+  .lb-caption {
+    font-size: 1.125rem;
+    font-weight: 650;
+  }
+
+  .lb-detail,
+  .lb-note {
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .lb-note {
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .lb-count {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .lb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .lb-button {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    border: 1.5px solid #fff;
+    border-radius: 6px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .lb-button:disabled {
+    border-color: rgb(255 255 255 / 0.35);
+    color: rgb(255 255 255 / 0.55);
+    cursor: default;
+  }
+
+  .lb-close {
+    margin-left: auto;
+    background: #fff;
+    color: var(--color-grafito);
+  }
+
+  .lb-button:focus-visible {
+    outline: 3px solid var(--color-tiza-clara);
+    outline-offset: 2px;
+  }
+
+  @media (width >= 48rem) {
+    .lb-bar {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      padding-inline: 2rem;
+    }
+  }
+</style>

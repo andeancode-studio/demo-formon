@@ -8,54 +8,15 @@ import { Image } from 'astro:assets';
 import taller1 from '../assets/taller/taller-1.jpg';
 import taller2 from '../assets/taller/taller-2.jpg';
 import taller3 from '../assets/taller/taller-3.jpg';
-import closet from '../assets/trabajos/a-medida-closet.jpeg';
-import cocina from '../assets/trabajos/a-medida-cocina.jpeg';
-import puerta from '../assets/trabajos/a-medida-puerta.jpeg';
-import trabajo1 from '../assets/trabajos/trabajo-1.jpeg';
-import trabajo2 from '../assets/trabajos/trabajo-2.jpeg';
-import trabajo3 from '../assets/trabajos/trabajo-3.jpeg';
-import WorkPhotos from '../components/home/WorkPhotos.astro';
 import TownMap from '../components/map/TownMap.astro';
+import WorkGallery from '../components/media/WorkGallery.astro';
 import Button from '../components/ui/Button.astro';
+import { WORK } from '../data/work';
 import { SHOP, keepTimeTogether } from '../domain/shop';
 import { mapLinks } from '../domain/town-map';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const links = mapLinks(SHOP.mapPin);
-
-const WORK = [
-  {
-    src: cocina,
-    alt: 'Cocina con isla y muebles de madera de puertas lisas hasta el techo, abierta a un jardín por ventanales.',
-    caption: 'Cocina abierta con isla',
-  },
-  {
-    src: trabajo1,
-    alt: 'Aparador largo de madera con puertas corredizas, una de ellas de listones, sobre patas finas, en un comedor con ventanales a un jardín.',
-    caption: 'Aparador moderno',
-  },
-  {
-    src: trabajo2,
-    alt: 'Escalera de peldaños gruesos de madera que salen del muro, con baranda negra, en un hall de doble altura con un ventanal a las montañas.',
-    caption: 'Escalera flotante',
-  },
-  {
-    src: trabajo3,
-    alt: 'Cama baja de madera con un cabecero ancho de esterilla y nocheros flotantes, en una alcoba con vista a la ciudad y a las montañas.',
-    caption: 'Cama de plataforma con cabecero de esterilla',
-  },
-  {
-    src: closet,
-    alt: 'Vestier de madera oscura con puertas de listones verticales, repisas con ropa doblada, cajones y un perchero.',
-    caption: 'Vestier con puertas de listones',
-  },
-  {
-    src: puerta,
-    alt: 'Puerta principal alta de madera con un tirador vertical negro, en una casa de concreto rodeada de plantas y con montañas al fondo.',
-    caption: 'Puerta principal pivotante',
-    position: '30% 50%',
-  },
-];
 ---
 
 <BaseLayout
@@ -107,7 +68,11 @@ const WORK = [
     />
   </section>
 
-  <section class="block legal px-page" aria-labelledby="madera-titulo">
+  <section
+    id="madera-legal"
+    class="block legal px-page"
+    aria-labelledby="madera-titulo"
+  >
     <Image
       src={taller3}
       alt="Tablones de madera apilados y marcados con tiza."
@@ -137,7 +102,18 @@ const WORK = [
     <h2 id="trabajos-titulo" class="font-heading heading">
       Trabajos del taller
     </h2>
-    <WorkPhotos photos={WORK} layout="gallery" />
+    <WorkGallery
+      works={[
+        WORK.kitchen,
+        WORK.sideboard,
+        WORK.stairs,
+        WORK.bed,
+        WORK.closet,
+        WORK.door,
+      ]}
+      id="trabajos-taller"
+      label="Trabajos del taller"
+    />
   </section>
 
   <section

@@ -5,15 +5,12 @@
  * the pieces by category, get a quote, or ask for something made to measure.
  */
 import WhatsAppIcon from '../assets/icons/whatsapp.svg';
-import cocina from '../assets/trabajos/a-medida-cocina.jpeg';
-import puerta from '../assets/trabajos/a-medida-puerta.jpeg';
-import cama from '../assets/trabajos/trabajo-3.jpeg';
 import FurnitureCard from '../components/catalog/FurnitureCard.astro';
 import CategoryCards from '../components/home/CategoryCards.astro';
 import HomeHero from '../components/home/HomeHero.astro';
 import ProcessSteps from '../components/home/ProcessSteps.astro';
-import WorkPhotos from '../components/home/WorkPhotos.astro';
 import TownMap from '../components/map/TownMap.astro';
+import WorkGallery from '../components/media/WorkGallery.astro';
 import Button from '../components/ui/Button.astro';
 import ExampleNote from '../components/ui/ExampleNote.astro';
 import {
@@ -21,6 +18,7 @@ import {
   getCategoriesWithCount,
   getFeaturedFurniture,
 } from '../data/catalog-repository';
+import { WORK } from '../data/work';
 import { getFurniturePath } from '../domain/catalog';
 import { SHOP, keepTimeTogether } from '../domain/shop';
 import { GENERIC_WHATSAPP_MESSAGE, buildWhatsAppUrl } from '../domain/whatsapp';
@@ -55,25 +53,6 @@ const DIFFERENTIALS = [
     text: 'Llevamos e instalamos.',
   },
 ] as const;
-
-const WORK = [
-  {
-    src: cocina,
-    alt: 'Cocina con isla y muebles de madera de puertas lisas hasta el techo, abierta a un jardín por ventanales.',
-    caption: 'Cocina abierta con isla',
-  },
-  {
-    src: puerta,
-    alt: 'Puerta principal alta de madera con un tirador vertical negro, en una casa de concreto rodeada de plantas y con montañas al fondo.',
-    caption: 'Puerta principal pivotante',
-    position: '30% 50%',
-  },
-  {
-    src: cama,
-    alt: 'Cama baja de madera con un cabecero ancho de esterilla y nocheros flotantes, en una alcoba con vista a la ciudad y a las montañas.',
-    caption: 'Cama de plataforma con cabecero de esterilla',
-  },
-];
 
 const TESTIMONIALS = [
   {
@@ -157,7 +136,11 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
       Somos un taller de tradición y también hacemos diseños modernos: cocinas,
       clósets, puertas y muebles para la finca o el apartamento.
     </p>
-    <WorkPhotos photos={WORK} layout="feature" />
+    <WorkGallery
+      works={[WORK.kitchen, WORK.door, WORK.bed]}
+      id="trabajos-inicio"
+      label="Trabajos a medida"
+    />
     <p class="more">
       <a href="/a-medida" class="more-link">
         Ver lo que hacemos a medida
