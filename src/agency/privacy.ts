@@ -5,9 +5,7 @@
  * its sentence here fails that test.
  */
 import { QUOTE_DRAFT_STORAGE_KEY } from '../domain/quote-form';
-
-/** Set when the visitor closes the demo banner (D-77). */
-export const BANNER_CLOSED_KEY = 'agency.bannerClosed';
+import { BANNER_CLOSED_KEY } from './banner-state';
 
 export const SESSION_STORAGE_ITEMS = [
   {

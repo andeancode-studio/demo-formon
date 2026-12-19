@@ -165,6 +165,15 @@ const DIM_Y = 367;
     object-fit: cover;
   }
 
+  /* Narrow phones (360 px): a wider crop leaves room for the AndeanCode
+     banner, so the first categories still peek in (D-63, D-77). The
+     drawing uses the same crop (slice = cover), so it stays on the table. */
+  @media (width < 24rem) {
+    .figure {
+      aspect-ratio: 5 / 3;
+    }
+  }
+
   .drawing path {
     fill: none;
     stroke-linecap: round;

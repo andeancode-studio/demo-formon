@@ -5,6 +5,8 @@
  */
 import { Font } from 'astro:assets';
 import '../styles/global.css';
+import { BANNER_RESTORE_SCRIPT } from '../agency/banner-state';
+import DemoBanner from '../agency/DemoBanner.astro';
 import Analytics from '../components/layout/Analytics.astro';
 import Footer from '../components/layout/Footer.astro';
 import Header from '../components/layout/Header.astro';
@@ -51,6 +53,8 @@ const storeJsonLd = serializeJsonLd(buildStoreJsonLd(Astro.site?.href ?? ''));
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Before anything is painted: keeps the closed banner hidden (D-77). */}
+    <script is:inline set:html={BANNER_RESTORE_SCRIPT} />
     <Font cssVariable="--font-archivo" preload />
     <Seo
       title={title}
@@ -71,12 +75,11 @@ const storeJsonLd = serializeJsonLd(buildStoreJsonLd(Astro.site?.href ?? ''));
       Saltar al contenido
     </a>
     {/*
-     * B7: the AndeanCode banner goes here, above the header. Closing it is
-     * a layout shift caused by the visitor (it does not count as CLS); to
-     * keep it closed on the next page without a jump, a tiny script in
-     * <head> marks <html> before the first paint and CSS hides it.
+     * The AndeanCode banner, above the header (D-76). Closing it is a
+     * layout shift caused by the visitor (it does not count as CLS); on the
+     * next page the script in <head> hides it before the first paint.
      */}
-    <slot name="agency-banner" />
+    <DemoBanner />
     {/* `desktop` means the page has a MobileActionBar, which already has
         the quote button on the phone (D-53). */}
     <Header
