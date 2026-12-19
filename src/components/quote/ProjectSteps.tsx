@@ -243,21 +243,34 @@ function DimLine({
   );
   const mx = (x1 + x2) / 2;
   const my = (y1 + y2) / 2;
-  const textX = vertical ? mx + side * 8 : mx;
-  const textY = vertical ? my + 5 : my + (side < 0 ? -8 : 18);
+  // On a vertical line the text turns and runs along it, as on a plan: it
+  // never leaves the drawing, however long the name.
+  const text = vertical ? (
+    <text
+      x={mx + (side < 0 ? -7 : 18)}
+      y={my}
+      transform={`rotate(-90 ${mx + (side < 0 ? -7 : 18)} ${my})`}
+      text-anchor="middle"
+      class="q-guide-text"
+    >
+      {dim.text}
+    </text>
+  ) : (
+    <text
+      x={mx}
+      y={my + (side < 0 ? -8 : 18)}
+      text-anchor="middle"
+      class="q-guide-text"
+    >
+      {dim.text}
+    </text>
+  );
   return (
     <g class={dim.active ? 'q-guide-dim q-guide-dim-active' : 'q-guide-dim'}>
       <line x1={x1} y1={y1} x2={x2} y2={y2} class="q-guide-line" />
       {tick(x1, y1)}
       {tick(x2, y2)}
-      <text
-        x={textX}
-        y={textY}
-        text-anchor={vertical ? (side < 0 ? 'end' : 'start') : 'middle'}
-        class="q-guide-text"
-      >
-        {dim.text}
-      </text>
+      {text}
     </g>
   );
 }
