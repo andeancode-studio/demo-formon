@@ -56,6 +56,63 @@ test.describe('el taller', () => {
     await expect(page).toHaveURL(/\/taller\/?$/);
   });
 
+  test('la ampliada se pasa con las flechas pequeñas y deslizando (D-75)', async ({
+    page,
+  }) => {
+    await page.goto('/taller');
+    const gallery = page.getByRole('region', { name: 'Trabajos del taller' });
+    const open = gallery.getByRole('button', {
+      name: 'Ver en grande: Cocina abierta con isla',
+    });
+    await open.scrollIntoViewIfNeeded();
+    await open.click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('1 de 6');
+    // At the first image there is nothing before: dimmed, not gone.
+    const before = dialog.getByRole('button', { name: 'Imagen anterior' });
+    await expect(before).toHaveAttribute('aria-disabled', 'true');
+
+    await dialog.getByRole('button', { name: 'Imagen siguiente' }).click();
+    await expect(dialog).toContainText('2 de 6');
+    await expect(
+      page.getByRole('dialog', { name: 'Aparador moderno' }),
+    ).toBeVisible();
+    await expect(before).not.toHaveAttribute('aria-disabled');
+
+    // A finger slides the strip: the count and the caption follow it.
+    await dialog
+      .locator('[data-lb-track]')
+      .evaluate((strip) => strip.scrollTo({ left: strip.clientWidth * 3 }));
+    await expect(dialog).toContainText('4 de 6');
+    await expect(
+      page.getByRole('dialog', {
+        name: 'Cama de plataforma con cabecero de esterilla',
+      }),
+    ).toBeVisible();
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog).toContainText('3 de 6');
+  });
+
+  test.describe('en el celular', () => {
+    test.skip(({ isMobile }) => !isMobile, 'El carrusel es del celular');
+
+    test('el carrusel pasa con las flechas pequeñas (D-75)', async ({
+      page,
+    }) => {
+      await page.goto('/taller');
+      const gallery = page.getByRole('region', {
+        name: 'Trabajos del taller',
+      });
+      const next = gallery.getByRole('button', { name: 'Imagen siguiente' });
+      await next.scrollIntoViewIfNeeded();
+      await expect(gallery.locator('[data-count]')).toHaveText('1 de 6');
+      await next.click();
+      await expect(gallery.locator('[data-count]')).toHaveText('2 de 6');
+    });
+  });
+
   test('el pin abre el horario y Cómo llegar; la escala cambia (D-71)', async ({
     page,
   }) => {
