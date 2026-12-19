@@ -5,9 +5,9 @@
  * the pieces by category, get a quote, or ask for something made to measure.
  */
 import WhatsAppIcon from '../assets/icons/whatsapp.svg';
-import cocina from '../assets/trabajos/a-medida-cocina.jpg';
-import puerta from '../assets/trabajos/a-medida-puerta.jpg';
-import cama from '../assets/trabajos/trabajo-3.jpg';
+import cocina from '../assets/trabajos/a-medida-cocina.jpeg';
+import puerta from '../assets/trabajos/a-medida-puerta.jpeg';
+import cama from '../assets/trabajos/trabajo-3.jpeg';
 import FurnitureCard from '../components/catalog/FurnitureCard.astro';
 import CategoryCards from '../components/home/CategoryCards.astro';
 import HomeHero from '../components/home/HomeHero.astro';
@@ -59,19 +59,19 @@ const DIFFERENTIALS = [
 const WORK = [
   {
     src: cocina,
-    alt: 'Cocina con gabinetes de madera clara, puertas de arco y cajones.',
-    caption: 'Cocina integral',
+    alt: 'Cocina con isla y muebles de madera de puertas lisas hasta el techo, abierta a un jardín por ventanales.',
+    caption: 'Cocina abierta con isla',
   },
   {
     src: puerta,
-    alt: 'Puerta doble de madera tallada en cuadros, entre dos faroles.',
-    caption: 'Puerta principal',
-    position: '50% 55%',
+    alt: 'Puerta principal alta de madera con un tirador vertical negro, en una casa de concreto rodeada de plantas y con montañas al fondo.',
+    caption: 'Puerta principal pivotante',
+    position: '30% 50%',
   },
   {
     src: cama,
-    alt: 'Cama de madera con cabecero de esterilla y dos nocheros a los lados.',
-    caption: 'Cama con cabecero de esterilla',
+    alt: 'Cama baja de madera con un cabecero ancho de esterilla y nocheros flotantes, en una alcoba con vista a la ciudad y a las montañas.',
+    caption: 'Cama de plataforma con cabecero de esterilla',
   },
 ];
 
@@ -154,7 +154,8 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
       Lo que no está en el catálogo, lo hacemos a medida
     </h2>
     <p class="intro">
-      Cocinas, clósets, puertas y muebles para espacios que no son estándar.
+      Somos un taller de tradición y también hacemos diseños modernos: cocinas,
+      clósets, puertas y muebles para la finca o el apartamento.
     </p>
     <WorkPhotos photos={WORK} layout="feature" />
     <p class="more">
