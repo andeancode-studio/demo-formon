@@ -387,16 +387,16 @@ describe('validateQuote: fields of every quote', () => {
     });
   });
 
-  it('allows 400 characters of comments in "Otro mueble" (D-78)', () => {
+  it('allows 350 characters of comments in "Otro mueble" (D-78)', () => {
     expect(commentsMax(catalogDraft)).toBe(500);
-    expect(commentsMax(customDraft)).toBe(400);
+    expect(commentsMax(customDraft)).toBe(350);
     expect(commentsMax({ ...customDraft, projectKind: 'cocina' })).toBe(500);
     expect(
       errorsOf(
-        validateQuote({ ...customDraft, comments: 'a'.repeat(401) }, CATALOG),
+        validateQuote({ ...customDraft, comments: 'a'.repeat(351) }, CATALOG),
       ),
     ).toEqual({
-      comments: 'Resume los comentarios en 400 caracteres o menos.',
+      comments: 'Resume los comentarios en 350 caracteres o menos.',
     });
   });
 

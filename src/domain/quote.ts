@@ -80,7 +80,7 @@ export const QUOTE_LIMITS = {
   name: { min: 2, max: 60 },
   description: { min: 10, max: 500 },
   /** "Otro mueble" already has a description of up to 500 (D-78). */
-  comments: { max: 500, maxWithDescription: 400 },
+  comments: { max: 500, maxWithDescription: 350 },
   deliveryPlace: { min: 2, max: 60 },
 } as const;
 

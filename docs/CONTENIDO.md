@@ -321,7 +321,7 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 | Piso (D-78) | **Opcional**, solo con ascensor o escaleras: entero de 1 a 60 ("Escribe el piso con números, entre 1 y 60, o déjalo vacío.") |
 | Para cuándo (D-78) | **Opcional** en los muebles del catálogo y en el proyecto a medida: una de las opciones de "¿Para cuándo lo necesitas?" (§11) o "Todavía no sé" (vacío) |
 | Nombre | 2–60 caracteres |
-| Comentarios | Opcionales, máximo 500 caracteres; **400 en "Otro mueble"**, que ya lleva una descripción de hasta 500 (D-78: así el enlace de WhatsApp no pasa de 2 048 caracteres) |
+| Comentarios | Opcionales, máximo 500 caracteres; **350 en "Otro mueble"**, que ya lleva una descripción de hasta 500 (D-78: así el enlace de WhatsApp no pasa de 2 048 caracteres) |
 
 Todos los textos se recortan (`trim`) antes de validar. Los mensajes de error dicen qué hacer ("Escribe tu nombre (entre 2 y 60 caracteres).").
 
@@ -484,7 +484,7 @@ Puedo mandarles fotos del espacio por este chat.
 - **Quiero que me recomienden** (solo si hay algo): `- El estilo y el diseño` (sin ninguno de los dos), o `- El estilo` o `- El diseño`, y `- La madera`. "Otro mueble" no tiene pregunta de diseño: solo `- El estilo`.
 - **Entrega e instalación** y **Comentarios**, como en el mueble. Cierra con `Puedo mandarles fotos del espacio por este chat.`
 
-**La longitud (D-78).** El enlace completo de `wa.me` (con el texto codificado con `encodeURIComponent`: una tilde ocupa 6 caracteres y un espacio, 3) debe medir **1 200 caracteres o menos en el caso típico** y **2 048 o menos en el peor**: todos los campos de texto en su máximo con un texto realista en español (nombre y municipio de 60, comentarios de 500, y en "Otro mueble" descripción de 500 y comentarios de 400). Lo revisa `src/domain/whatsapp.test.ts`.
+**La longitud (D-78).** El enlace completo de `wa.me` (con el texto codificado con `encodeURIComponent`: una tilde ocupa 6 caracteres y un espacio, 3) debe medir **1 200 caracteres o menos en el caso típico** y **2 048 o menos en el peor**: todos los campos de texto en su máximo con un texto realista en español (nombre y municipio de 60, comentarios de 500, y en "Otro mueble" descripción de 500 y comentarios de 350). Lo revisa `src/domain/whatsapp.test.ts`.
 
 ### El asistente del proyecto a medida (en el cotizador, D-67)
 
@@ -524,7 +524,7 @@ Fuera del rango: "Escribe el largo de la pared 1 entre 50 y 1000 cm (de 0,5 a 10
 
 - "¿En qué madera?", las 4 maderas con su muestra y "No sé, recomiéndenme" ("Te aconsejamos según el lugar y el uso").
 
-**Paso 4, "Para cuándo y tus datos".** "¿Para cuándo lo necesitas?": Lo antes posible · En uno o dos meses · En tres meses o más · Todavía no sé (la que viene elegida), con "Un proyecto a medida tarda de 2 a 8 semanas desde que apruebas el diseño." Después, "¿Dónde lo instalamos?" (las opciones de entrega de §9), "¿Cómo es la entrada?" y "¿En qué piso?" (D-78, §9), "Tu nombre" y "Comentarios" ("Cualquier detalle que debamos saber."; en "Otro mueble", hasta 400 caracteres).
+**Paso 4, "Para cuándo y tus datos".** "¿Para cuándo lo necesitas?": Lo antes posible · En uno o dos meses · En tres meses o más · Todavía no sé (la que viene elegida), con "Un proyecto a medida tarda de 2 a 8 semanas desde que apruebas el diseño." Después, "¿Dónde lo instalamos?" (las opciones de entrega de §9), "¿Cómo es la entrada?" y "¿En qué piso?" (D-78, §9), "Tu nombre" y "Comentarios" ("Cualquier detalle que debamos saber."; en "Otro mueble", hasta 350 caracteres).
 
 **Paso 5.** La nota de pedido y, debajo, "Después de enviarlo, mándanos fotos del espacio" · "En el mismo chat de WhatsApp, toca el clip o la cámara y elige las fotos. Con ellas te cotizamos mejor."
 
