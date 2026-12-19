@@ -20,6 +20,22 @@ export const AGENCY_TEXTS = {
   panel: {
     title: 'Qué tiene este sitio',
     intro: 'Lo que este sitio de demostración podría hacer por su negocio.',
+    /** Formón's points (AGENCIA-TEXTOS.md §3.2): only what v1.0 does. */
+    points: {
+      speed: 'Carga rápida en su celular',
+      whatsapp: 'Sus clientes cotizan por WhatsApp con un mensaje listo',
+      plan: 'Cada mueble con el plano de sus medidas',
+      prices: 'Precios de referencia a la vista en cada mueble',
+      custom: 'Un asistente para pedir cocinas, clósets y puertas a medida',
+      sharing: 'Se ve bien al compartirlo en WhatsApp y redes',
+      accessible: 'Accesible para todas las personas',
+      privacy: 'Sin cookies ni rastreadores invasivos',
+    },
+    /** With the speed measured in B9 (config.ts `demoSpeed`). */
+    speedMeasured: (seconds: string) =>
+      `Lo principal aparece en ${seconds} segundos en su celular`,
+    speedNote: (date: string) =>
+      `Mediana de PageSpeed Insights (Google) en un celular de gama media emulado, con 4G lenta, en tres páginas del sitio. Medido el ${date}.`,
     cta: `Hablemos de su sitio con ${name}`,
     privacy: 'Aviso de privacidad',
     close: 'Cerrar',
@@ -40,6 +56,8 @@ export const AGENCY_TEXTS = {
     subject: `Un sitio como la ${agency.demo.label} de ${name}`,
   },
 } as const;
+
+export type PanelPointId = keyof typeof AGENCY_TEXTS.panel.points;
 
 /**
  * Where every agency call to action goes: the agency's site when it

@@ -43,6 +43,15 @@ const t = AGENCY_TEXTS.banner;
     </a>
     <button
       type="button"
+      popovertarget="demo-panel"
+      aria-controls="demo-panel"
+      data-demo-panel-button
+      class="link panel-button"
+    >
+      {t.panel}
+    </button>
+    <button
+      type="button"
       hidden
       data-agency-banner-close
       aria-label={t.close}
@@ -138,6 +147,17 @@ const t = AGENCY_TEXTS.banner;
     align-items: center;
     min-height: 2.75rem;
     flex-shrink: 0;
+  }
+
+  .panel-button {
+    flex-shrink: 0;
+    min-height: 2.75rem;
+    padding: 0 0.25rem;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
   }
 
   .close {

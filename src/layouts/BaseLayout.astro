@@ -7,12 +7,14 @@ import { Font } from 'astro:assets';
 import '../styles/global.css';
 import { BANNER_RESTORE_SCRIPT } from '../agency/banner-state';
 import DemoBanner from '../agency/DemoBanner.astro';
+import DemoPanel from '../agency/DemoPanel.astro';
 import Analytics from '../components/layout/Analytics.astro';
 import Footer from '../components/layout/Footer.astro';
 import Header from '../components/layout/Header.astro';
 import Seo from '../components/layout/Seo.astro';
 import WhatsAppFab from '../components/layout/WhatsAppFab.astro';
 import type { CurrentPage } from '../components/layout/navigation';
+import { getFurniturePath } from '../domain/catalog';
 import { buildStoreJsonLd, serializeJsonLd } from '../domain/structured-data';
 
 interface Props {
@@ -44,6 +46,19 @@ const {
   noindex = false,
   whatsappFab = 'always',
 } = Astro.props;
+
+// Where each point of "Qué tiene este sitio" can be seen (AGENCIA-TEXTOS.md §3.2).
+const featured = getFurniturePath({
+  slug: 'comedor-clasico',
+  category: 'comedores',
+});
+const panelLinks = {
+  whatsapp: '/cotizar?mueble=comedor-clasico',
+  plan: `${featured}#plano`,
+  prices: '/catalogo',
+  custom: '/cotizar?proyecto=cocina',
+  privacy: '/privacidad',
+};
 
 const storeJsonLd = serializeJsonLd(buildStoreJsonLd(Astro.site?.href ?? ''));
 ---
@@ -98,6 +113,7 @@ const storeJsonLd = serializeJsonLd(buildStoreJsonLd(Astro.site?.href ?? ''));
     {whatsappFab !== 'never' && (
       <WhatsAppFab desktopOnly={whatsappFab === 'desktop'} />
     )}
+    <DemoPanel links={panelLinks} />
     <Analytics />
   </body>
 </html>
