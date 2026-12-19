@@ -16,7 +16,6 @@ import {
   FABRICS,
   PROTECTIONS,
   TONES,
-  WOODS,
   formatDimensions,
   getDeliveryOption,
   getFabric,
@@ -36,17 +35,34 @@ import {
 } from '../../domain/catalog';
 import type { FrontColumn, ShapeId } from '../../domain/furniture-shape';
 import {
+  KITCHEN_LAYOUTS,
+  DOOR_PLACES,
+  PROJECTS,
+  PROJECT_STYLES,
+  PROJECT_TIMES,
+  asksQuantity,
+  findDesign,
+  getProject,
+  isDoorPlace,
+  isKitchenLayout,
+  isProjectKind,
+  isProjectStyle,
+  isProjectTime,
+  projectMeasures,
+  type ProjectKind,
+} from '../../domain/custom-project';
+import {
   customSizeRange,
   type CustomSizeRange,
   type MeasureRange,
 } from '../../domain/custom-size';
-import { lengthNotice, parseLengthCm } from '../../domain/length-input';
 import {
   measureNames,
   spaceNames,
   type MeasureNames,
   type SpaceNames,
 } from '../../domain/measure-names';
+import { formatMeters, parseLengthCm } from '../../domain/length-input';
 import { formatPriceFrom } from '../../domain/money';
 import {
   suggestOtherPiece,
@@ -87,6 +103,25 @@ import {
   buildWhatsAppUrl,
 } from '../../domain/whatsapp';
 import ToneBoard from '../finish/ToneBoard';
+import {
+  Choices,
+  FieldError,
+  LengthField,
+  METERS_OR_CENTIMETERS,
+  TextField,
+  capitalize,
+  enterMovesOn,
+  errorId,
+  fieldId,
+  unitsTogether,
+  type FieldPropsOf,
+} from '../quote/fields';
+import {
+  ImagineStep,
+  PhotosTip,
+  PlaceStep,
+  WhenChoices,
+} from '../quote/ProjectSteps';
 import '../quote/quote.css';
 import PlanSheet, { type PlanSizeChoice, type PlanWood } from './PlanSheet';
 
@@ -121,7 +156,6 @@ interface Props {
 }
 
 const STORAGE_KEY = 'formon:cotizacion';
-const CUSTOM_VALUE = 'a-medida';
 
 /** Desktop: the button says what comes next (DISENO.md §5). */
 const NEXT_LABELS: Readonly<Record<QuoteStep, string>> = {
@@ -139,9 +173,21 @@ const EDIT_LABELS: Readonly<Record<1 | 2 | 3 | 4, string>> = {
   4: 'Cambiar la entrega o tus datos',
 };
 
-/** Ids of the fields, for labels, error links and aria-describedby. */
-const fieldId = (field: QuoteField | 'space') => `cotizar-${field}`;
-const errorId = (field: QuoteField) => `cotizar-${field}-error`;
+/** The same buttons in the custom project's assistant (CONTENIDO.md §11). */
+const CUSTOM_NEXT_LABELS: Readonly<Record<QuoteStep, string>> = {
+  1: 'Continuar con el lugar',
+  2: 'Continuar con el estilo',
+  3: 'Continuar con la fecha',
+  4: 'Revisar el pedido',
+  5: '',
+};
+
+const CUSTOM_EDIT_LABELS: Readonly<Record<1 | 2 | 3 | 4, string>> = {
+  1: 'Cambiar el proyecto',
+  2: 'Cambiar el lugar o las medidas',
+  3: 'Cambiar el estilo o la madera',
+  4: 'Cambiar la fecha o tus datos',
+};
 
 // ── sessionStorage, wrapped: private modes and full storage throw ───────────
 
@@ -187,6 +233,9 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   // Arrived with "Otra medida" (the piece page's "A la medida de tu
   // espacio", D-59): the page goes down to the measures once it is drawn.
   const toMeasures = useRef(false);
+  // Arrived from A medida (?proyecto=a-medida or otro, D-67): the page goes
+  // down to the group "A medida" of step 1.
+  const toProjects = useRef(false);
   // A finger or the mouse is down, and how many times the step changed:
   // see `checkOnLeave`.
   const pressing = useRef(false);
@@ -201,6 +250,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
     setStep(first);
     history.replaceState(stepHistoryState(first, 0), '');
     toMeasures.current = prefill.customSize === true && first === 2;
+    toProjects.current = prefill.project !== undefined && first === 1;
     setReady(true);
 
     // The browser's (or the phone's) back button: the previous step.
@@ -239,12 +289,12 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   // Down to the fields, without the focus: on a phone it would open the
   // keyboard before the customer asks for it (D-59).
   useEffect(() => {
-    if (!ready || !toMeasures.current) return;
+    if (!ready || !(toMeasures.current || toProjects.current)) return;
+    const selector = toMeasures.current ? '.q-custom-size' : '.q-step-custom';
     toMeasures.current = false;
+    toProjects.current = false;
     requestAnimationFrame(() =>
-      document
-        .querySelector('.q-custom-size')
-        ?.scrollIntoView({ block: 'start' }),
+      document.querySelector(selector)?.scrollIntoView({ block: 'start' }),
     );
   }, [ready]);
 
@@ -290,6 +340,8 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   }, [step, errors]);
 
   const custom = draft.itemKind === 'custom';
+  const projectKind: ProjectKind | undefined =
+    custom && isProjectKind(draft.projectKind) ? draft.projectKind : undefined;
   const piece = custom
     ? undefined
     : pieces.find((item) => item.slug === draft.furnitureSlug);
@@ -344,7 +396,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   const result = validateQuote(draft, pieces);
 
   const continueFrom = () => {
-    const own = result.ok ? {} : stepErrors(result.errors, step);
+    const own = result.ok ? {} : stepErrors(result.errors, step, custom);
     if (Object.keys(own).length > 0) {
       setErrors(own);
       focusAfterRender.current = 'summary';
@@ -357,13 +409,13 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   // The review needs a valid quote; if something changed, back to the step.
   useEffect(() => {
     if (!ready || step !== LAST_STEP || result.ok) return;
-    const broken = firstStepWithErrors(result.errors);
+    const broken = firstStepWithErrors(result.errors, custom);
     if (broken) {
       setStep(broken);
-      setErrors(stepErrors(result.errors, broken));
+      setErrors(stepErrors(result.errors, broken, custom));
       focusAfterRender.current = 'summary';
     }
-  }, [ready, step, result]);
+  }, [ready, step, result, custom]);
 
   const message = result.ok ? buildQuoteMessage(result.quote, { siteUrl }) : '';
   const whatsappUrl = buildWhatsAppUrl(message);
@@ -435,8 +487,8 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                 setErrors({});
                 setCustomNotice(false);
               }}
-              onCustom={() => {
-                setDraft((current) => chooseProject(current, 'otro'));
+              onProject={(kind) => {
+                setDraft((current) => chooseProject(current, kind));
                 setErrors({});
               }}
               description={fieldProps('description')}
@@ -575,48 +627,35 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
           )}
 
           {step === 2 && custom && (
-            <>
-              <Choices
-                name="madera"
-                field="wood"
-                legend="Madera"
-                hint="Si no sabes cuál, el taller te aconseja."
-                value={draft.wood}
-                error={errors.wood}
-                onChange={(value) => update({ wood: value })}
-                options={[
-                  {
-                    value: '',
-                    label: 'Por definir',
-                    description: 'Quiero que el taller me aconseje',
-                  },
-                  ...WOODS.map((wood) => ({
-                    value: wood.id,
-                    label: wood.name,
-                    description: `${wood.description}.`,
-                    swatch: woods.find((item) => item.id === wood.id)
-                      ?.background,
-                  })),
-                ]}
-              />
-              {board(false)}
-              <fieldset class="q-group">
-                <legend class="q-label">
-                  Medidas del mueble <span class="q-optional">(opcional)</span>
-                </legend>
-                <p class="q-hint">
-                  Si ya las tienes. Si no, el taller te ayuda a tomarlas.
-                </p>
-                <DimensionFields
-                  fieldProps={fieldProps}
-                  names={measureNames()}
+            <PlaceStep
+              draft={draft}
+              errors={{ ...blurErrors, ...errors }}
+              fieldProps={fieldProps}
+              onChange={update}
+            >
+              {projectKind && asksQuantity(projectKind) && (
+                <Quantity
+                  label="¿Cuántas puertas?"
+                  value={draft.quantity}
+                  error={errors.quantity}
+                  onInput={(value) => update({ quantity: value })}
                 />
-              </fieldset>
-              <SpaceFields fieldProps={fieldProps} names={spaceNames()} />
-            </>
+              )}
+            </PlaceStep>
           )}
 
-          {step === 3 && (
+          {step === 3 && custom && (
+            <ImagineStep
+              draft={draft}
+              errors={errors}
+              woodSwatches={Object.fromEntries(
+                woods.map((wood) => [wood.id, wood.background]),
+              )}
+              onChange={update}
+            />
+          )}
+
+          {step === 3 && !custom && (
             <>
               <ToneChoices
                 tones={
@@ -705,10 +744,17 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
 
           {step === 4 && (
             <>
+              {custom && (
+                <WhenChoices
+                  value={draft.projectWhen}
+                  error={errors.projectWhen}
+                  onChange={(value) => update({ projectWhen: value })}
+                />
+              )}
               <Choices
                 name="entrega"
                 field="delivery"
-                legend="¿Dónde entregamos?"
+                legend={custom ? '¿Dónde lo instalamos?' : '¿Dónde entregamos?'}
                 columns
                 value={draft.delivery}
                 error={errors.delivery}
@@ -740,7 +786,11 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                 {...fieldProps('comments')}
                 label="Comentarios"
                 optional
-                hint="Para cuándo lo necesitas, si es para la finca o cualquier detalle."
+                hint={
+                  custom
+                    ? 'Cualquier detalle que debamos saber.'
+                    : 'Para cuándo lo necesitas, si es para la finca o cualquier detalle.'
+                }
                 multiline
               />
             </>
@@ -749,9 +799,12 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
           {step === LAST_STEP && result.ok && (
             <Review
               message={message}
+              editLabels={custom ? CUSTOM_EDIT_LABELS : EDIT_LABELS}
               onSend={() => dialog.current?.showModal()}
               onEdit={goTo}
-            />
+            >
+              {custom && <PhotosTip />}
+            </Review>
           )}
 
           {/* Phone: a bar fixed at the bottom while the step scrolls, with
@@ -764,7 +817,9 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
           >
             {step < LAST_STEP && (
               <button type="submit" class="q-btn q-btn-primary q-next">
-                <span class="q-next-wide">{NEXT_LABELS[step]}</span>
+                <span class="q-next-wide">
+                  {(custom ? CUSTOM_NEXT_LABELS : NEXT_LABELS)[step]}
+                </span>
                 <NextOnPhone step={step} custom={custom} />
               </button>
             )}
@@ -995,134 +1050,7 @@ function ErrorSummary({
   );
 }
 
-function FieldError({
-  field,
-  message,
-}: {
-  field: QuoteField;
-  message: string | undefined;
-}) {
-  if (!message) return null;
-  return (
-    <p class="q-error" id={errorId(field)}>
-      <span class="q-error-icon" aria-hidden="true">
-        !
-      </span>
-      {unitsTogether(message)}
-    </p>
-  );
-}
-
-/**
- * A figure and its unit on the same line (a no-break space): never "120"
- * at the end of a line and "cm." at the start of the next.
- */
-function unitsTogether(text: string): string {
-  return text.replace(/(\d) (cm|m)\b/g, '$1\u00a0$2');
-}
-
 // ── Fields ───────────────────────────────────────────────────────────────────
-
-/**
- * The keyboard's Enter in a one-line field (D-55, D-62): "Siguiente" moves
- * to the next field and, in the last one, Enter only closes the keyboard.
- * It never sends the step: the button below does that.
- */
-function enterMovesOn(next: QuoteField | undefined) {
-  return {
-    enterKeyHint: next ? ('next' as const) : ('done' as const),
-    onKeyDown: (event: KeyboardEvent) => {
-      if (event.key !== 'Enter') return;
-      event.preventDefault();
-      const field = event.currentTarget as HTMLElement;
-      if (next) document.getElementById(fieldId(next))?.focus();
-      else field.blur();
-    },
-  };
-}
-
-interface TextFieldProps {
-  field: QuoteField;
-  label: string;
-  value: string;
-  error: string | undefined;
-  onInput: (value: string) => void;
-  hint?: string;
-  optional?: boolean;
-  multiline?: boolean;
-  autoComplete?: string;
-  /** Off for proper names: the spell checker underlines them. */
-  spellCheck?: boolean;
-  /** Where Enter goes; without it Enter closes the keyboard (one line). */
-  next?: QuoteField;
-}
-
-function TextField({
-  field,
-  label,
-  value,
-  error,
-  onInput,
-  hint,
-  optional = false,
-  multiline = false,
-  autoComplete,
-  spellCheck,
-  next,
-}: TextFieldProps) {
-  const id = fieldId(field);
-  const hintId = `${id}-ayuda`;
-  const describedBy =
-    [hint ? hintId : '', error ? errorId(field) : '']
-      .filter(Boolean)
-      .join(' ') || undefined;
-  const common = {
-    id,
-    name: field,
-    value,
-    class: error ? 'q-input q-input-invalid' : 'q-input',
-    'aria-invalid': error ? true : undefined,
-    'aria-describedby': describedBy,
-    onInput: (event: Event) =>
-      onInput((event.currentTarget as HTMLInputElement).value),
-  };
-  return (
-    <div class="q-field">
-      <label htmlFor={id} class="q-label">
-        {label}
-        {optional && <span class="q-optional"> (opcional)</span>}
-      </label>
-      {hint && (
-        <p class="q-hint" id={hintId}>
-          {hint}
-        </p>
-      )}
-      {multiline ? (
-        <textarea {...common} rows={4} class={`${common.class} q-textarea`} />
-      ) : (
-        <input
-          {...common}
-          type="text"
-          autoComplete={autoComplete}
-          spellcheck={spellCheck}
-          {...enterMovesOn(next)}
-        />
-      )}
-      <FieldError field={field} message={error} />
-    </div>
-  );
-}
-
-type FieldPropsOf = (field: QuoteField) => {
-  error: string | undefined;
-  field: QuoteField;
-  value: string;
-  onInput: (value: string) => void;
-  onBlur: () => void;
-};
-
-type MeasureField =
-  'widthCm' | 'depthCm' | 'heightCm' | 'spaceWidthCm' | 'spaceDepthCm';
 
 /** The fields that open the phone's keyboard (the same as in quote.css). */
 const TYPED_FIELD = "input[type='text'], textarea";
@@ -1165,98 +1093,6 @@ function watchKeyboard(): () => void {
     page.removeAttribute('data-keyboard');
   };
 }
-
-interface LengthFieldProps {
-  field: MeasureField;
-  label: string;
-  /** Under the label: what the name means and the range. */
-  hint?: string;
-  value: string;
-  error: string | undefined;
-  onInput: (value: string) => void;
-  onBlur: () => void;
-  optional?: boolean;
-  /** The measure the phone's "Siguiente" key goes to; none on the last. */
-  next?: MeasureField;
-}
-
-/**
- * A measure in meters or centimeters (D-56): the keyboard with a comma and
- * a point, checked when the customer leaves it, and "Entendimos 2,5 m =
- * 250 cm" under it. On the phone the key says "Siguiente" and moves to the
- * next measure; on the last one it says "Listo" and only closes the
- * keyboard, so the bar with "Siguiente" comes back: Enter never moves to the
- * next step, as many people tap it just to close the keyboard (D-55).
- */
-function LengthField({
-  field,
-  label,
-  hint,
-  value,
-  error,
-  onInput,
-  onBlur,
-  optional = false,
-  next,
-}: LengthFieldProps) {
-  const [editing, setEditing] = useState(false);
-  const id = fieldId(field);
-  const hintId = `${id}-ayuda`;
-  const noticeId = `${id}-aviso`;
-  // Said once the customer leaves the field, not at every key.
-  const notice = editing || error ? null : lengthNotice(parseLengthCm(value));
-  const describedBy =
-    [hint ? hintId : '', error ? errorId(field) : '', notice ? noticeId : '']
-      .filter(Boolean)
-      .join(' ') || undefined;
-  return (
-    <div class="q-field q-field-measure">
-      <label htmlFor={id} class="q-label">
-        {label}
-        {optional && <span class="q-optional"> (opcional)</span>}
-      </label>
-      {hint && (
-        <p class="q-hint" id={hintId}>
-          {unitsTogether(hint)}
-        </p>
-      )}
-      <input
-        id={id}
-        name={field}
-        type="text"
-        inputMode="decimal"
-        {...enterMovesOn(next)}
-        autoComplete="off"
-        value={value}
-        class={
-          error
-            ? 'q-input q-input-length q-input-invalid'
-            : 'q-input q-input-length'
-        }
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        data-measure={field}
-        onInput={(event) => onInput(event.currentTarget.value)}
-        onFocus={() => setEditing(true)}
-        onBlur={() => {
-          setEditing(false);
-          onBlur();
-        }}
-      />
-      <div aria-live="polite">
-        <FieldError field={field} message={error} />
-        {notice && (
-          <p class="q-notice" id={noticeId}>
-            {unitsTogether(notice)}
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
-
-const METERS_OR_CENTIMETERS =
-  'Escríbelas en metros (2,5) o en centímetros (250).';
 
 /**
  * The three measures of the piece, named as the customer reads them (D-56:
@@ -1512,102 +1348,6 @@ function SpaceFields({
   );
 }
 
-interface ChoiceOption {
-  value: string;
-  label: string;
-  description?: string;
-  /** Inline style of a wood sample. */
-  swatch?: string;
-  /** Shown, but it cannot be chosen (the description says why). */
-  disabled?: boolean;
-}
-
-/** Radio buttons as rows of a title block (DISENO.md §7). */
-function Choices({
-  name,
-  field,
-  legend,
-  hint,
-  options,
-  value,
-  error,
-  columns = false,
-  note,
-  onChange,
-}: {
-  name: string;
-  field: QuoteField;
-  legend: string;
-  hint?: string;
-  options: readonly ChoiceOption[];
-  value: string;
-  error: string | undefined;
-  columns?: boolean;
-  /** A change the form made by itself, read aloud (aria-live). */
-  note?: string;
-  onChange: (value: string) => void;
-}) {
-  const hintId = `${fieldId(field)}-ayuda`;
-  return (
-    <fieldset
-      class="q-group"
-      id={fieldId(field)}
-      aria-describedby={
-        [hint ? hintId : '', error ? errorId(field) : '']
-          .filter(Boolean)
-          .join(' ') || undefined
-      }
-    >
-      <legend class="q-label q-label-big">{legend}</legend>
-      {hint && (
-        <p class="q-hint" id={hintId}>
-          {hint}
-        </p>
-      )}
-      <div
-        class={[
-          'q-choices',
-          columns ? 'q-choices-columns' : '',
-          error ? 'q-choices-invalid' : '',
-        ].join(' ')}
-      >
-        {options.map((option) => (
-          <label
-            key={option.value}
-            class={option.disabled ? 'q-choice q-choice-disabled' : 'q-choice'}
-          >
-            <input
-              type="radio"
-              name={`cotizar-${name}`}
-              value={option.value}
-              checked={option.value === value}
-              disabled={option.disabled}
-              onChange={() => onChange(option.value)}
-            />
-            {option.swatch && (
-              <span
-                class="plan-wood-swatch q-swatch"
-                style={option.swatch}
-                aria-hidden="true"
-              />
-            )}
-            <span class="q-choice-text">
-              <span class="q-choice-name">{option.label}</span>
-              {option.description && (
-                <span class="q-choice-description">{option.description}</span>
-              )}
-            </span>
-          </label>
-        ))}
-      </div>
-      <p class="q-auto-note" aria-live="polite">
-        {note}
-      </p>
-      <FieldError field={field} message={error} />
-    </fieldset>
-  );
-}
-
 /**
  * "¿De qué color la quieres?" (D-51): each tone painted over the chosen
  * wood, as planks to pick, and "No sé, recomiéndenme".
@@ -1690,10 +1430,12 @@ const lowerFirst = (text: string) =>
 
 /** How many: big − and + buttons around the number. */
 function Quantity({
+  label = 'Cantidad',
   value,
   error,
   onInput,
 }: {
+  label?: string;
   value: string;
   error: string | undefined;
   onInput: (value: string) => void;
@@ -1704,7 +1446,7 @@ function Quantity({
   return (
     <div class="q-field">
       <label htmlFor={fieldId('quantity')} class="q-label q-label-big">
-        Cantidad
+        {label}
       </label>
       <div class="q-quantity">
         <button
@@ -1769,7 +1511,7 @@ function PieceStep({
   draft,
   error,
   onPiece,
-  onCustom,
+  onProject,
   description,
   notice,
 }: {
@@ -1777,7 +1519,7 @@ function PieceStep({
   draft: QuoteDraft;
   error: string | undefined;
   onPiece: (piece: QuoteFormPiece) => void;
-  onCustom: () => void;
+  onProject: (kind: ProjectKind) => void;
   description: ReturnType<FieldPropsOf>;
   /** Came from "Otra medida": the project was chosen for the customer. */
   notice: boolean;
@@ -1836,23 +1578,24 @@ function PieceStep({
           <p class="q-category-title" id="cotizar-categoria-a-medida">
             A medida
           </p>
-          <div class="q-choices">
-            <label class="q-choice">
-              <input
-                type="radio"
-                name="cotizar-mueble"
-                value={CUSTOM_VALUE}
-                checked={custom}
-                onChange={onCustom}
-              />
-              <span class="q-choice-text">
-                <span class="q-choice-name">Un proyecto a medida</span>
-                <span class="q-choice-description">
-                  Cocina, clóset, puerta u otro mueble que no está en el
-                  catálogo.
+          <div class="q-choices q-choices-columns">
+            {PROJECTS.map((project) => (
+              <label key={project.id} class="q-choice">
+                <input
+                  type="radio"
+                  name="cotizar-mueble"
+                  value={`proyecto-${project.id}`}
+                  checked={custom && draft.projectKind === project.id}
+                  onChange={() => onProject(project.id)}
+                />
+                <span class="q-choice-text">
+                  <span class="q-choice-name">{project.name}</span>
+                  <span class="q-choice-description">
+                    {project.description}
+                  </span>
                 </span>
-              </span>
-            </label>
+              </label>
+            ))}
           </div>
         </div>
         <FieldError field="furnitureSlug" message={error} />
@@ -1863,11 +1606,11 @@ function PieceStep({
           que falte.
         </p>
       )}
-      {custom && (
+      {custom && draft.projectKind === 'otro' && (
         <TextField
           {...description}
-          label="Cuéntanos qué necesitas"
-          hint="Qué mueble es, para qué espacio y cualquier detalle. Por ejemplo: clóset de tres cuerpos con puertas corredizas para la alcoba principal."
+          label="¿Qué mueble necesitas?"
+          hint="Qué es, para qué espacio y cualquier detalle. Por ejemplo: un escritorio de pared a pared para el estudio."
           multiline
         />
       )}
@@ -1891,7 +1634,7 @@ function OrderSummary({
   /** Step 3 was reached: an empty tone or protection is a choice. */
   finishAsked: boolean;
 }) {
-  const toDefine = custom ? 'Por definir' : PENDING;
+  if (custom) return <ProjectSummary draft={draft} />;
   const size = piece?.sizes.find((item) => item.label === draft.sizeLabel);
   const dimensions =
     draft.sizeKind === 'custom' ? typedDimensions(draft) : size;
@@ -1901,16 +1644,16 @@ function OrderSummary({
   const rows: { key: string; value: ComponentChildren; pending?: boolean }[] = [
     {
       key: 'Mueble',
-      value: custom ? 'Proyecto a medida' : (piece?.name ?? PENDING),
-      pending: !custom && !piece,
+      value: piece?.name ?? PENDING,
+      pending: !piece,
     },
     {
       key: 'Madera',
-      value: isWoodId(draft.wood) ? getWood(draft.wood).name : toDefine,
+      value: isWoodId(draft.wood) ? getWood(draft.wood).name : PENDING,
       pending: !isWoodId(draft.wood),
     },
     {
-      key: custom ? 'Medidas' : 'Tamaño',
+      key: 'Tamaño',
       value: dimensions ? (
         <>
           {draft.sizeKind === 'standard' && size ? `${size.label} ` : ''}
@@ -1922,7 +1665,7 @@ function OrderSummary({
         // Help with the measures (D-50): the workshop defines them.
         'A medida, por definir'
       ) : (
-        toDefine
+        PENDING
       ),
       pending:
         !dimensions && !(draft.sizeKind === 'custom' && draft.measureAdvice),
@@ -2004,8 +1747,110 @@ function OrderSummary({
   );
 }
 
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
+/** "Tu pedido" of a custom project: what the assistant asked so far. */
+function ProjectSummary({ draft }: { draft: QuoteDraft }) {
+  const kind = isProjectKind(draft.projectKind) ? draft.projectKind : undefined;
+  const layout = isKitchenLayout(draft.kitchenLayout)
+    ? draft.kitchenLayout
+    : '';
+  const measures = kind
+    ? projectMeasures(kind, layout).flatMap((measure) => {
+        const reading = parseLengthCm(draft[measure.field]);
+        return reading.kind === 'ok' &&
+          reading.cm >= measure.min &&
+          reading.cm <= measure.max
+          ? [`${measure.short} ${formatMeters(reading.cm)} m`]
+          : [];
+      })
+    : [];
+  const design = kind ? findDesign(kind, draft.projectDesign) : undefined;
+  const delivery = isDeliveryId(draft.delivery)
+    ? getDeliveryOption(draft.delivery)
+    : undefined;
+  const rows: { key: string; value: string; pending?: boolean }[] = [
+    {
+      key: 'Proyecto',
+      value: kind ? getProject(kind).name : PENDING,
+      pending: !kind,
+    },
+    ...(kind === 'cocina' && isKitchenLayout(draft.kitchenLayout)
+      ? [
+          {
+            key: 'Forma',
+            value:
+              KITCHEN_LAYOUTS.find((item) => item.id === draft.kitchenLayout)
+                ?.name ?? '',
+          },
+        ]
+      : []),
+    ...(kind === 'puerta' && isDoorPlace(draft.doorPlace)
+      ? [
+          {
+            key: 'Va',
+            value:
+              DOOR_PLACES.find((item) => item.id === draft.doorPlace)?.name ??
+              '',
+          },
+        ]
+      : []),
+    {
+      key: 'Medidas',
+      value:
+        measures.length > 0 ? capitalize(measures.join('; ')) : 'Por definir',
+      pending: measures.length === 0,
+    },
+    {
+      key: 'Estilo',
+      value: isProjectStyle(draft.projectStyle)
+        ? (PROJECT_STYLES.find((item) => item.id === draft.projectStyle)
+            ?.name ?? '')
+        : RECOMMEND,
+      pending: !isProjectStyle(draft.projectStyle),
+    },
+    ...(design ? [{ key: 'Diseño', value: design.name }] : []),
+    {
+      key: 'Madera',
+      value: isWoodId(draft.wood) ? getWood(draft.wood).name : RECOMMEND,
+      pending: !isWoodId(draft.wood),
+    },
+    ...(kind && asksQuantity(kind)
+      ? [{ key: 'Cantidad', value: draft.quantity.trim() || PENDING }]
+      : []),
+    {
+      key: 'Para cuándo',
+      value: isProjectTime(draft.projectWhen)
+        ? (PROJECT_TIMES.find((item) => item.id === draft.projectWhen)?.name ??
+          '')
+        : 'Todavía no sé',
+      pending: !isProjectTime(draft.projectWhen),
+    },
+    {
+      key: 'Instalación',
+      value: delivery
+        ? delivery.kind === 'ask-place' && draft.deliveryPlace.trim()
+          ? draft.deliveryPlace.trim()
+          : delivery.name
+        : PENDING,
+      pending: !delivery,
+    },
+  ];
+  return (
+    <aside class="q-summary" aria-labelledby="cotizar-resumen">
+      <p class="q-summary-title" id="cotizar-resumen">
+        Tu proyecto
+      </p>
+      <dl>
+        {rows.map((row) => (
+          <div key={row.key}>
+            <dt>{row.key}</dt>
+            <dd class={row.pending ? 'q-summary-pending' : undefined}>
+              {row.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </aside>
+  );
 }
 
 // ── Step 5: the order note ───────────────────────────────────────────────────
@@ -2025,12 +1870,17 @@ function boldParts(line: string): ComponentChildren {
 
 function Review({
   message,
+  editLabels,
   onSend,
   onEdit,
+  children,
 }: {
   message: string;
+  editLabels: Readonly<Record<1 | 2 | 3 | 4, string>>;
   onSend: () => void;
   onEdit: (step: QuoteStep) => void;
+  /** Under the button: the tip to send photos of a project (D-67). */
+  children?: ComponentChildren;
 }) {
   return (
     <>
@@ -2071,6 +1921,7 @@ function Review({
             Se abre WhatsApp con el mensaje listo. Tú eliges el chat y lo
             envías.
           </p>
+          {children}
           <ul class="q-edit">
             {([1, 2, 3, 4] as const).map((step) => (
               <li key={step}>
@@ -2079,7 +1930,7 @@ function Review({
                   class="q-link"
                   onClick={() => onEdit(step)}
                 >
-                  {EDIT_LABELS[step]}
+                  {editLabels[step]}
                 </button>
               </li>
             ))}

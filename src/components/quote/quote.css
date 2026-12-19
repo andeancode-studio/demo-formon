@@ -1268,3 +1268,265 @@ button.q-step-link:hover .q-step-label {
     margin-top: 1.5rem;
   }
 }
+
+/* ── The custom project's assistant (D-67, DISENO.md §5) ──────────────────── */
+
+/* A small drawing in a row: the plan of each kitchen layout. */
+.q-choice-figure {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--color-grafito);
+}
+
+.q-choice:has(input:checked) .q-choice-figure {
+  color: var(--color-tiza);
+}
+
+/* The designs: cells with the drawing on top, two by two. The radio stays
+   next to the name. */
+.q-choices-sketches {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* The lines between cells are the gap over a darker background. */
+  gap: 1px;
+  background: rgb(36 39 43 / 0.2);
+}
+
+/* An odd last cell takes the whole row: no empty grey hole. */
+.q-choices-sketches .q-choice:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.q-choices-sketches .q-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'figure figure'
+    'radio text';
+  align-items: start;
+  gap: 0.5rem 0.625rem;
+  padding: 0.75rem;
+  border-bottom: 0;
+  background: var(--color-papel);
+}
+
+.q-choices-sketches .q-choice input {
+  grid-area: radio;
+  margin-top: 0.25rem;
+}
+
+.q-choices-sketches .q-choice-figure {
+  grid-area: figure;
+  padding: 0.375rem;
+  border: 1px solid rgb(36 39 43 / 0.15);
+  border-radius: 4px;
+  background: var(--color-plano);
+}
+
+.q-choices-sketches .q-choice-text {
+  grid-area: text;
+  padding: 0;
+}
+
+.q-choices-sketches .q-choice:has(input:checked) {
+  box-shadow: inset 0 4px 0 var(--color-tiza);
+}
+
+.q-choices-sketches .q-choice:has(input:checked) .q-choice-figure {
+  border-color: var(--color-tiza);
+  background: #fff;
+}
+
+/* The drawings, in pencil: graphite lines, tiza when chosen. */
+.q-design {
+  display: block;
+  width: 100%;
+  max-width: 9rem;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.q-design-thin {
+  stroke-width: 1;
+}
+
+.q-design-fill {
+  fill: var(--color-lavado-arriba);
+}
+
+.q-design-unsure {
+  fill: currentColor;
+  stroke: none;
+  font-size: 2.25rem;
+  font-weight: 600;
+}
+
+.q-layout-icon {
+  display: block;
+}
+
+.q-layout-icon .q-guide-wall {
+  fill: currentColor;
+}
+
+.q-layout-icon .q-guide-body {
+  fill: var(--color-lavado-arriba);
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+/* "Así se mide": a small sheet like the plan's, with the measures that
+   are asked and the one being typed in tiza. */
+.q-guide {
+  position: relative;
+  margin: 0.75rem 0 1rem;
+  padding: 0.875rem 1rem 0.75rem;
+  border: 1.5px solid var(--color-grafito);
+  background: var(--color-papel);
+}
+
+.q-guide::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgb(36 39 43 / 0.18);
+  pointer-events: none;
+}
+
+.q-guide-title {
+  margin: 0 0 0.25rem;
+  color: var(--color-grafito);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.q-guide-drawing {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.q-guide-note {
+  margin: 0.25rem 0 0;
+  color: var(--color-grafito-suave);
+  font-size: 0.9375rem;
+}
+
+.q-guide-wall {
+  fill: var(--color-grafito);
+}
+
+.q-guide-wall-face {
+  fill: var(--color-aserrin);
+  stroke: var(--color-grafito);
+  stroke-width: 1;
+}
+
+.q-guide-body {
+  fill: var(--color-lavado-frente);
+  stroke: var(--color-grafito);
+  stroke-width: 1.5;
+}
+
+.q-guide-top {
+  fill: var(--color-lavado-arriba);
+  stroke: var(--color-grafito);
+  stroke-width: 1.5;
+}
+
+.q-guide-side {
+  fill: var(--color-lavado-lado);
+  stroke: var(--color-grafito);
+  stroke-width: 1.5;
+}
+
+.q-guide-piece {
+  stroke: var(--color-grafito);
+  stroke-width: 1;
+}
+
+.q-guide-floor {
+  stroke: var(--color-grafito-suave);
+  stroke-width: 1;
+  stroke-dasharray: 6 4;
+}
+
+.q-guide-number {
+  fill: var(--color-grafito);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.q-guide-small {
+  fill: var(--color-grafito-suave);
+  font-size: 13px;
+}
+
+.q-guide-line,
+.q-guide-tick {
+  stroke: var(--color-grafito);
+  stroke-width: 1;
+}
+
+.q-guide-text {
+  fill: var(--color-grafito);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.q-guide-dim-active .q-guide-line,
+.q-guide-dim-active .q-guide-tick {
+  stroke: var(--color-tiza);
+  stroke-width: 2.5;
+}
+
+.q-guide-dim-active .q-guide-text {
+  fill: var(--color-tiza);
+}
+
+/* Step 5: send the photos in the same chat. */
+.q-photos {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-top: 1.25rem;
+  padding: 0.875rem 1rem;
+  border-left: 3px solid var(--color-tiza);
+  background: var(--color-papel);
+  color: var(--color-grafito);
+}
+
+.q-photos svg {
+  flex: none;
+  margin-top: 0.125rem;
+}
+
+.q-photos-clip {
+  fill: none;
+  stroke: var(--color-tiza);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.q-photos-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.q-photos-text {
+  margin: 0.25rem 0 0;
+  color: var(--color-grafito-suave);
+  font-size: 1rem;
+  line-height: 1.45;
+}
