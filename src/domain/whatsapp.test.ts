@@ -26,7 +26,7 @@ const catalogQuote: CatalogQuote = {
     label: '6 puestos',
     dimensions: { widthCm: 180, depthCm: 90, heightCm: 76 },
   },
-  priceFrom: 1_850_000,
+  priceFrom: 3_650_000,
   space: null,
   quantity: 1,
   delivery: { option: 'llanogrande', place: null },
@@ -64,7 +64,7 @@ describe('buildQuoteMessage: catalog piece', () => {
         'Tono: Miel',
         'Protección: Laca mate',
         'Cantidad: 1',
-        'Precio en la página: desde $ 1.850.000',
+        'Precio de referencia: desde $3.650.000',
         'Entrega en: Llanogrande',
         '',
         'Nombre: Laura Restrepo',
@@ -72,6 +72,27 @@ describe('buildQuoteMessage: catalog piece', () => {
         '',
         'https://demo-formon.andeancode.workers.dev/catalogo/comedores/comedor-clasico',
       ].join('\n'),
+    );
+  });
+
+  it('says "cada uno" when there are several (D-72)', () => {
+    const message = buildQuoteMessage({ ...catalogQuote, quantity: 2 });
+    expect(message).toContain(
+      'Precio de referencia: desde $3.650.000 cada uno',
+    );
+  });
+
+  it('says the price is that of the standard size with own measures', () => {
+    const message = buildQuoteMessage({
+      ...catalogQuote,
+      size: {
+        kind: 'custom',
+        dimensions: { widthCm: 200, depthCm: 95, heightCm: 76 },
+        advice: false,
+      },
+    });
+    expect(message).toContain(
+      'Precio de referencia: desde $3.650.000 en el tamaño estándar',
     );
   });
 
