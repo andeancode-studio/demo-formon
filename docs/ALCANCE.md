@@ -1,7 +1,7 @@
 # Alcance — Demo Formón
 
 > Qué hace la demo, qué no hace y cuándo está terminada. Si algo cambia, primero se cambia aquí (y se registra en `DECISIONES.md`) y después en el código.
-> Versión 1.4 · 14-dic-2026 · Responsable: Samuel Giraldo Villada
+> Versión 1.5 · 18-dic-2026 · Responsable: Samuel Giraldo Villada
 
 ## 1. Objetivo
 
@@ -28,13 +28,13 @@ Demuestra el paquete **"Recomendado"** de AndeanCode (catálogo o landing, de $0
 | `/catalogo` | Catálogo | Las 4 categorías y todos los muebles, con filtro por madera |
 | `/catalogo/[categoria]` | Categoría | Los muebles de esa categoría, con filtro por madera |
 | `/catalogo/[categoria]/[mueble]` | Ficha | 1–3 fotos, descripción, maderas (muestras de color) con su precio "desde", acabados ("Así se ve cada acabado", D-51), medidas estándar con el **plano de medidas**, tiempo de fabricación y el botón **Cotizar este mueble** |
-| `/cotizar` | Cotizador | Formulario por pasos que termina en WhatsApp. Acepta `?mueble=slug` (y la madera y el tamaño) para llegar con el mueble ya elegido, y las medidas del espacio (D-45) |
-| `/a-medida` | Hecho a medida | Cocinas, clósets y puertas con su galería; el proceso con tiempos; una guía corta de maderas; preguntas frecuentes |
-| `/taller` | El taller | Historia; madera legal; galería de trabajos; horario, mapa del pueblo con datos de OpenStreetMap (D-65), cómo llegar y zonas de envío |
+| `/cotizar` | Cotizador | Formulario por pasos que termina en WhatsApp. Acepta `?mueble=slug` (y la madera y el tamaño) para llegar con el mueble ya elegido, y las medidas del espacio (D-45). Con `?proyecto=` (cocina, clóset, puerta u otro) abre el asistente del proyecto a medida (D-67) |
+| `/a-medida` | Hecho a medida | Cocinas, clósets y puertas con su galería (las imágenes se amplían al tocarlas) y un botón que abre el asistente de cada proyecto; más trabajos a medida; el proceso con tiempos; una guía corta de maderas; preguntas frecuentes (D-68) |
+| `/taller` | El taller | Historia; madera legal; galería de trabajos (D-70); horario, mapa del pueblo con datos de OpenStreetMap que se puede tocar (D-65, D-71), cómo llegar y zonas de envío |
 | `/privacidad` | Aviso de privacidad | Texto sencillo (Ley 1581): qué se guarda (nada en el sitio; analítica sin cookies; el código `?r=`) |
 | `/404` | No encontrada | Mensaje y enlaces al inicio y al catálogo |
 
-En todas las páginas: encabezado con menú, **botón flotante de WhatsApp**, pie de página con "negocio ficticio, fotos de ejemplo", **franja de AndeanCode** y **panel "Qué tiene este sitio"**.
+En todas las páginas: encabezado con menú (en el celular, el botón "☰ Menú"; D-69), **botón flotante de WhatsApp**, pie de página con "negocio ficticio, fotos de ejemplo", **franja de AndeanCode** y **panel "Qué tiene este sitio"**.
 
 ## 4. Requisitos funcionales
 
@@ -46,7 +46,7 @@ En todas las páginas: encabezado con menú, **botón flotante de WhatsApp**, pi
 | RF-03b | Plano de medidas | En la ficha y en el paso de medidas del cotizador se ve un dibujo con el ancho, el fondo y el alto, en proporción real, que cambia al elegir un tamaño o escribir medidas propias. Las medidas también están en texto |
 | RF-03c | Silueta del mueble | El plano dibuja la silueta del tipo de mueble (mesa, gabinete, cajonera, cama, sofá, banca o biblioteca) con su envolvente punteada, para cualquier medida entre 20 y 400 cm (D-34) |
 | RF-04 | Cotizar desde la ficha | El botón lleva a `/cotizar?mueble=slug` con ese mueble ya elegido |
-| RF-05 | Cotizador | Pide: mueble o "proyecto a medida" (con descripción), madera, tono y protección (D-51), tela (solo en los muebles tapizados, opcional; D-47), medidas (estándar o propias, dentro del rango de cada mueble; D-49), medidas del espacio (opcionales; D-48), cantidad, municipio de entrega, nombre y comentarios. Valida lo obligatorio con mensajes claros. Llega con el mueble, la madera y el tamaño elegidos en la ficha, y con las medidas del espacio desde A medida (D-45) |
+| RF-05 | Cotizador | Pide: mueble o "proyecto a medida" (cocina, clóset, puerta u otro mueble, con el asistente guiado de D-67), madera, tono y protección (D-51), tela (solo en los muebles tapizados, opcional; D-47), medidas (estándar o propias, dentro del rango de cada mueble; D-49), medidas del espacio (opcionales; D-48), cantidad, municipio de entrega, nombre y comentarios. Valida lo obligatorio con mensajes claros. Llega con el mueble, la madera y el tamaño elegidos en la ficha, y con las medidas del espacio desde A medida (D-45) |
 | RF-06 | Vista previa del mensaje | Antes de enviar, muestra el texto exacto que llegará por WhatsApp |
 | RF-07 | Envío por WhatsApp | Abre `wa.me` con el mensaje codificado. Sin número configurado, usa `https://wa.me/?text=` (el visitante elige el chat) |
 | RF-08 | Aviso de modo demo | Antes de abrir WhatsApp, un diálogo le explica al dueño del negocio, en "usted" (D-48): "En su sitio, este pedido le llega directo a usted. Aquí puede enviárselo a usted mismo para ver cómo llega" |
@@ -56,7 +56,7 @@ En todas las páginas: encabezado con menú, **botón flotante de WhatsApp**, pi
 | RF-12 | Código de prospecto | Si la URL trae `?r=CODIGO`, se guarda durante la visita y se reporta con los 4 eventos de `ARQUITECTURA.md` §8 |
 | RF-13 | Espacio que necesitas y "¿Qué tamaño me cabe?" (D-44) | **En la ficha:** un bloque fijo con la vista en planta del mueble y el espacio libre recomendado alrededor (`CONTENIDO.md` §10), con las medidas escritas sobre el dibujo y la frase "Para usarlo cómodo necesitas un espacio de 360 × 270 cm". Cambia con el tamaño elegido y se ve sin JavaScript. **En A medida (B6):** el cliente elige el tipo de mueble y escribe el ancho (y, si quiere, el fondo) de su espacio en cm; la página dibuja el espacio y le dice el tamaño máximo que le cabe con sus holguras, con un enlace al cotizador. Con valores fuera de 50–1000 cm muestra un error claro |
 | RF-14 | Tablilla de madera | Al tocar una madera se ve su textura real en grande (B4, D-44) y se puede ampliar en un diálogo que se cierra con botón y con `Esc` (B8). Si la madera aún no tiene textura, se muestra su color |
-| RF-15 | Zoom de fotos | Las fotos del mueble se pueden ampliar sin perder nitidez. La versión grande se descarga **solo al ampliar** (el rendimiento en el celular no cambia); se cierra con botón y con `Esc` |
+| RF-15 | Zoom de fotos | Las fotos del mueble se pueden ampliar sin perder nitidez (las galerías de trabajos y de A medida ya lo hacen desde el B6b, D-70). La versión grande se descarga **solo al ampliar** (el rendimiento en el celular no cambia); se cierra con botón y con `Esc` |
 
 ## 5. Requisitos no funcionales
 
