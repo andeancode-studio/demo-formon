@@ -24,11 +24,16 @@ interface Props {
 
 const { scope, total } = Astro.props;
 
-// One rule per wood: when it is checked, hide the cards without it.
-const rules = WOODS.map(
-  (wood) =>
-    `[data-catalog]:has(input[name="madera"][value="${wood.id}"]:checked) [data-woods]:not([data-woods~="${wood.id}"]){display:none}`,
-).join('');
+// One rule per wood: when it is checked, hide the cards without it, and the
+// cards show the price in that wood instead of their lowest one (D-72).
+const rules = WOODS.map((wood) => {
+  const on = `[data-catalog]:has(input[name="madera"][value="${wood.id}"]:checked)`;
+  return (
+    `${on} [data-woods]:not([data-woods~="${wood.id}"]){display:none}` +
+    `${on} [data-card-price=""]{display:none}` +
+    `${on} [data-card-price="${wood.id}"]{display:inline}`
+  );
+}).join('');
 ---
 
 <style is:inline set:html={rules}></style>

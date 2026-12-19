@@ -5,12 +5,16 @@
  * Radio buttons shown as wood samples (DISENO.md §7); CSS :has() shows the
  * price and the board of the chosen wood, and paints the measure plan with
  * it, so it works without JavaScript. "A cotizar" when the price is null
- * (D-14).
+ * (D-14). Under the price, the one line that says it is a reference (D-72).
  */
 import { getImage } from 'astro:assets';
 import { getWoodTexture } from '../../data/wood-textures';
 import { getWood, type WoodId, type WoodOption } from '../../domain/catalog';
-import { PRICE_ON_REQUEST, formatCop } from '../../domain/money';
+import {
+  PRICE_ON_REQUEST,
+  REFERENCE_PRICE_NOTE,
+  formatCop,
+} from '../../domain/money';
 import WoodSwatch from '../ui/WoodSwatch.astro';
 
 interface Props {
@@ -65,18 +69,26 @@ const rules = [
 <style is:inline set:html={rules}></style>
 
 <div data-wood-picker>
-  <p class="price-block">
-    <span class="key">Precio</span>
-    <span class="price font-figures" aria-live="polite">
+  {/* One figure and one line (D-72): the figure changes with the wood. */}
+  <div class="price-block">
+    <p class="price" aria-live="polite">
       {options.map((option) => (
         <span data-price={option.wood.id}>
-          {option.priceFrom === null
-            ? PRICE_ON_REQUEST
-            : `Desde ${formatCop(option.priceFrom)}`}
+          {option.priceFrom === null ? (
+            <span class="figure">{PRICE_ON_REQUEST}</span>
+          ) : (
+            <>
+              <span class="from">Desde</span>{' '}
+              <span class="figure font-figures">
+                {formatCop(option.priceFrom)}
+              </span>
+            </>
+          )}
         </span>
       ))}
-    </span>
-  </p>
+    </p>
+    <p class="price-note">{REFERENCE_PRICE_NOTE}</p>
+  </div>
 
   {/* Right under the price: "Cotizar" on desktop (the page fills it). */}
   <slot name="after-price" />
@@ -137,9 +149,33 @@ const rules = [
   }
 
   .price {
-    font-size: 2rem;
-    font-weight: 600;
+    margin: 0;
+    color: var(--color-grafito);
     line-height: 1.1;
+  }
+
+  .from {
+    font-size: 1.0625rem;
+  }
+
+  .figure {
+    font-size: 1.625rem;
+    font-weight: 600;
+  }
+
+  /* The one line of what changes the final price, quiet under the figure. */
+  .price-note {
+    max-width: 34ch;
+    margin: 0.375rem 0 0;
+    color: var(--color-grafito-suave);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  @media (width >= 48rem) {
+    .figure {
+      font-size: 1.875rem;
+    }
   }
 
   /* The board: a cut plank of the chosen wood, with its edge below. */
