@@ -1,23 +1,35 @@
 ---
 /**
- * Site header (DISENO.md §7, D-69). Desktop (from 48 rem): logo, sections
- * and the quote button in one row. Phone: the logo, "Cotizar" and a
- * "☰ Menú" button with the word written, which opens a full-screen modal
- * <dialog>: the 4 categories, A medida, El taller, Cotizar and WhatsApp as
- * large rows. The dialog keeps the focus inside, Escape and "Cerrar" close
- * it, and the button says whether it is open (aria-expanded).
- * With large text (200 %, D-55) nothing leaves the screen: the buttons
- * drop under the logo. "Cotizar" keeps the context (D-53): on a piece page
- * it carries the piece, and on the quote form it is marked as current.
+ * Site header (DISENO.md §7, D-69, D-73, D-74). Desktop (from 48 rem): logo,
+ * the sections (Inicio first) and the quote button in one row. Phone: the
+ * logo, "Cotizar" and "☰ Menú" on top and, under them, the same sections in
+ * one line that slides sideways with large text (D-73), so nobody has to
+ * open the menu to find them.
+ *
+ * The menu is a full-screen modal <dialog> (D-74): the four sections with
+ * what each one has and "Estás aquí" on the current one; Catálogo and A
+ * medida unfold their pages with a "+" button of their own; after a thick
+ * line, the two actions: "Cotizar mi mueble" and WhatsApp. The dialog keeps
+ * the focus inside, Escape and "Cerrar" close it, and the button says
+ * whether it is open (aria-expanded).
+ *
+ * With large text (200 %, D-55) nothing leaves the screen: the buttons drop
+ * under the logo. "Cotizar" keeps the context (D-53): on a piece page it
+ * carries the piece, and on the quote form it is marked as current.
  */
 import WhatsAppIcon from '../../assets/icons/whatsapp.svg';
-import { CATEGORIES } from '../../domain/catalog';
+import { getCategoriesWithCount } from '../../data/catalog-repository';
 import {
   GENERIC_WHATSAPP_MESSAGE,
   buildWhatsAppUrl,
 } from '../../domain/whatsapp';
 import Logo from './Logo.astro';
-import { NAV_ITEMS, QUOTE_HREF, type CurrentPage } from './navigation';
+import {
+  NAV_ITEMS,
+  QUOTE_HREF,
+  type CurrentPage,
+  type NavId,
+} from './navigation';
 
 interface Props {
   current?: CurrentPage;
@@ -28,24 +40,99 @@ interface Props {
 }
 
 const { current, quoteHref = QUOTE_HREF, quoteOnMobile = true } = Astro.props;
-const path = Astro.url.pathname.replace(/\/$/, '');
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
+const categories = await getCategoriesWithCount();
+const total = categories.reduce((sum, category) => sum + category.count, 0);
+const pieces = (count: number) =>
+  count === 1 ? '1 mueble' : `${count} muebles`;
 
-/** The rows of the phone's menu after the categories. */
-const SECTION_ROWS = [
+interface SubRow {
+  readonly label: string;
+  readonly href: string;
+  /** The current page is this one or below it. */
+  readonly here: boolean;
+  /** The current page is this very one. */
+  readonly page?: boolean;
+  readonly count?: string;
+}
+
+interface MenuSection {
+  readonly id: NavId;
+  readonly text: string;
+  readonly children?: {
+    /** The name of the "+" button, for screen readers. */
+    readonly toggle: string;
+    readonly rows: readonly SubRow[];
+  };
+}
+
+/** What each section has, and what unfolds under it (CONTENIDO.md §11). */
+const MENU: readonly MenuSection[] = [
+  { id: 'inicio', text: 'Muebles destacados y cómo trabajamos' },
+  {
+    id: 'catalogo',
+    text: `${total} muebles en madera maciza`,
+    children: {
+      toggle: 'Ver las categorías del catálogo',
+      rows: [
+        ...categories.map((category) => {
+          const href = `/catalogo/${category.id}`;
+          return {
+            label: category.name,
+            href: `${href}#categorias`,
+            here: path === href || path.startsWith(`${href}/`),
+            page: path === href,
+            count: pieces(category.count),
+          };
+        }),
+        { label: 'Ver todo el catálogo', href: '/catalogo', here: false },
+      ],
+    },
+  },
   {
     id: 'a-medida',
-    label: 'A medida',
     text: 'Cocinas, clósets y puertas',
-    href: '/a-medida',
+    children: {
+      toggle: 'Ver los proyectos a medida',
+      rows: [
+        { label: 'Cocinas', href: '/a-medida#cocinas', here: false },
+        {
+          label: 'Clósets y vestieres',
+          href: '/a-medida#closets',
+          here: false,
+        },
+        { label: 'Puertas', href: '/a-medida#puertas', here: false },
+        { label: '¿Otro mueble?', href: '/a-medida#otro-mueble', here: false },
+      ],
+    },
   },
-  {
-    id: 'taller',
-    label: 'El taller',
-    text: 'Nuestra historia, horario y cómo llegar',
-    href: '/taller',
-  },
-] as const;
+  { id: 'taller', text: 'Nuestra historia, horario y cómo llegar' },
+];
+
+const sections = MENU.map((section) => {
+  const item = NAV_ITEMS.find((nav) => nav.id === section.id);
+  if (!item) throw new Error(`Menu section without a page: ${section.id}`);
+  const inSection = current === section.id;
+  const childHere = section.children?.rows.some((row) => row.here) ?? false;
+  return {
+    ...section,
+    ...item,
+    inSection,
+    // "Estás aquí" goes on the most precise row: a category, or the section.
+    tagHere: inSection && !childHere,
+    // Open where the visitor is, so their place shows at once.
+    open: inSection && section.children !== undefined,
+  };
+});
+
+/** aria-current of a section: the page itself, or a page inside it. */
+const sectionCurrent = (href: string, inSection: boolean) =>
+  path === href ? 'page' : inSection ? 'true' : undefined;
+
+// On A medida the quote button starts a project, not a piece (D-67).
+const quoteLabel =
+  current === 'a-medida' ? 'Cotizar mi proyecto' : 'Cotizar mi mueble';
 ---
 
 <header class="border-b border-linea px-page">
@@ -53,13 +140,19 @@ const SECTION_ROWS = [
     <a href="/" class="home" aria-label="Formón, inicio">
       <Logo class="w-28 max-w-full sm:w-37.5 md:w-45" />
     </a>
-    <nav aria-label="Principal" class="sections">
+    <nav aria-label="Secciones" class="sections" data-sections>
       <ul>
         {NAV_ITEMS.map((item) => (
           <li>
             <a
               href={item.href}
-              aria-current={item.id === current ? 'page' : undefined}
+              aria-current={
+                item.id === current
+                  ? path === item.href
+                    ? 'page'
+                    : 'true'
+                  : undefined
+              }
             >
               {item.label}
             </a>
@@ -99,65 +192,94 @@ const SECTION_ROWS = [
         Cerrar
       </button>
     </div>
-    <nav aria-labelledby="menu-titulo" class="menu-nav">
-      <p class="menu-group" id="menu-catalogo">
-        Catálogo
-      </p>
-      <ul class="menu-rows" aria-labelledby="menu-catalogo">
-        {CATEGORIES.map((category) => {
-          const href = `/catalogo/${category.id}`;
-          return (
-            <li>
+    <nav aria-labelledby="menu-titulo">
+      <ul class="menu-list">
+        {sections.map((section) => (
+          <li class="menu-item">
+            <div class:list={['menu-line', { 'is-here': section.inSection }]}>
               <a
-                href={`${href}#categorias`}
-                class="menu-row"
-                aria-current={path === href ? 'page' : undefined}
+                href={section.href}
+                class="menu-link"
+                aria-current={sectionCurrent(section.href, section.inSection)}
               >
-                <span class="row-name">{category.name}</span>
-                <span class="row-text">{category.description}</span>
+                <span class="row-name">{section.label}</span>
+                <span class="row-text">{section.text}</span>
               </a>
-            </li>
-          );
-        })}
-        <li>
-          <a
-            href="/catalogo"
-            class="menu-row"
-            aria-current={path === '/catalogo' ? 'page' : undefined}
-          >
-            <span class="row-name">Ver todo el catálogo</span>
-          </a>
-        </li>
-      </ul>
-      <ul class="menu-rows menu-sections">
-        {SECTION_ROWS.map((row) => (
-          <li>
-            <a
-              href={row.href}
-              class="menu-row"
-              aria-current={current === row.id ? 'page' : undefined}
-            >
-              <span class="row-name">{row.label}</span>
-              <span class="row-text">{row.text}</span>
-            </a>
+              {section.tagHere && (
+                <span class="here" aria-hidden="true">
+                  Estás aquí
+                </span>
+              )}
+              {section.children && (
+                <button
+                  type="button"
+                  class="menu-toggle"
+                  aria-expanded={section.open ? 'true' : 'false'}
+                  aria-controls={`menu-${section.id}`}
+                  aria-label={section.children.toggle}
+                  data-menu-toggle
+                >
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+              )}
+            </div>
+            {section.children && (
+              <div
+                class="menu-sub"
+                id={`menu-${section.id}`}
+                data-open={section.open ? '' : undefined}
+              >
+                <ul class="menu-sub-list">
+                  {section.children.rows.map((row) => (
+                    <li>
+                      <a
+                        href={row.href}
+                        class="menu-sub-link"
+                        aria-current={
+                          row.page ? 'page' : row.here ? 'true' : undefined
+                        }
+                      >
+                        <span class="sub-name">{row.label}</span>
+                        {row.here ? (
+                          <span class="here" aria-hidden="true">
+                            Estás aquí
+                          </span>
+                        ) : (
+                          row.count && (
+                            <span class="sub-count font-figures">
+                              {row.count}
+                            </span>
+                          )
+                        )}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </li>
         ))}
       </ul>
+
+      {/* The actions, apart from the sections: they do, they do not lead. */}
       <div class="menu-actions">
+        <p class="menu-actions-lead">¿Ya sabes qué quieres?</p>
         <a
           href={quoteHref}
-          class="menu-button"
+          class="menu-button menu-quote"
           aria-current={current === 'cotizar' ? 'page' : undefined}
         >
-          Cotizar
+          {quoteLabel}
+          {current === 'cotizar' && (
+            <span class="menu-button-here" aria-hidden="true">
+              Estás aquí
+            </span>
+          )}
         </a>
-        <a href={whatsappHref} class="menu-button">
-          <WhatsAppIcon
-            aria-hidden="true"
-            focusable="false"
-            width="22"
-            height="22"
-          />
+        <a href={whatsappHref} class="menu-button menu-whatsapp">
+          <span class="whatsapp-dot" aria-hidden="true">
+            <WhatsAppIcon focusable="false" width="16" height="16" />
+          </span>
           Escríbenos por WhatsApp
         </a>
       </div>
@@ -166,6 +288,14 @@ const SECTION_ROWS = [
 </header>
 
 <script>
+  // ── The phone's row of sections: the current one in view (D-73) ─────────
+  const row = document.querySelector<HTMLElement>('[data-sections] ul');
+  const here = row?.querySelector<HTMLElement>('[aria-current]');
+  if (row && here && row.scrollWidth > row.clientWidth) {
+    row.scrollLeft = here.offsetLeft - row.offsetLeft - 20;
+  }
+
+  // ── The menu (D-69, D-74) ────────────────────────────────────────────────
   const menu = document.querySelector<HTMLDialogElement>('#menu-celular');
   const opener = document.querySelector<HTMLButtonElement>('[data-menu-open]');
   if (menu && opener) {
@@ -181,7 +311,21 @@ const SECTION_ROWS = [
     menu.addEventListener('close', () =>
       opener.setAttribute('aria-expanded', 'false'),
     );
-    // A link to the same page (#categorias) does not reload: close it.
+    // "+" unfolds the pages of a section, and "×" folds them again.
+    menu
+      .querySelectorAll<HTMLButtonElement>('[data-menu-toggle]')
+      .forEach((toggle) =>
+        toggle.addEventListener('click', () => {
+          const sub = document.getElementById(
+            toggle.getAttribute('aria-controls') ?? '',
+          );
+          if (!sub) return;
+          const open = toggle.getAttribute('aria-expanded') !== 'true';
+          toggle.setAttribute('aria-expanded', String(open));
+          sub.toggleAttribute('data-open', open);
+        }),
+      );
+    // A link to the same page (#categorias, #cocinas) does not reload: close it.
     menu
       .querySelectorAll('a')
       .forEach((link) => link.addEventListener('click', () => menu.close()));
@@ -194,7 +338,8 @@ const SECTION_ROWS = [
 
 <style>
   /* Mobile: a wrapping row, so "Cotizar" goes under the logo when the text
-     is too large for both (a grid would push it off the screen). */
+     is too large for both (a grid would push it off the screen). The
+     sections take a line of their own below (order: 3). */
   .bar {
     display: flex;
     flex-wrap: wrap;
@@ -208,20 +353,17 @@ const SECTION_ROWS = [
     display: inline-flex;
     max-width: 100%;
     align-items: center;
-    min-height: 4rem;
+    min-height: 3.25rem;
     width: fit-content;
   }
 
-  /* Phone: the sections are inside the menu (D-69). */
   .sections {
-    display: none;
     grid-area: sections;
     align-self: stretch;
   }
 
   .sections ul {
     display: flex;
-    flex-wrap: wrap;
     column-gap: 1.75rem;
     height: 100%;
     margin: 0;
@@ -239,15 +381,54 @@ const SECTION_ROWS = [
     color: var(--color-grafito);
     font-size: 1rem;
     text-decoration: none;
+    white-space: nowrap;
   }
 
   .sections a:hover {
     border-bottom-color: var(--color-linea);
   }
 
-  .sections a[aria-current='page'] {
+  .sections a[aria-current] {
     border-bottom-color: var(--color-tiza);
+    color: var(--color-tiza);
     font-weight: 600;
+  }
+
+  .sections a:focus-visible {
+    outline: 3px solid var(--color-tiza);
+    outline-offset: -3px;
+  }
+
+  /* ── Phone: the sections in one line under the logo (D-73) ─────────────── */
+  @media (width < 48rem) {
+    .sections {
+      order: 3;
+      /* To the screen's edges, so a cut word shows there is more; min-width
+         lets it be narrower than its words, so they scroll instead of
+         widening the page. */
+      flex: 0 0 calc(100% + 2.5rem);
+      min-width: 0;
+      margin-inline: -1.25rem;
+      border-top: 1px solid var(--color-linea);
+    }
+
+    .sections ul {
+      column-gap: 1.25rem;
+      padding-inline: 1.25rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    .sections ul::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sections a {
+      min-height: 2.75rem;
+      border-bottom-width: 3px;
+      font-weight: 600;
+    }
   }
 
   .actions {
@@ -256,7 +437,7 @@ const SECTION_ROWS = [
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    margin-block: 0.5rem;
+    margin-block: 0.25rem;
   }
 
   .quote {
@@ -295,10 +476,6 @@ const SECTION_ROWS = [
   }
 
   @media (width >= 48rem) {
-    .sections {
-      display: block;
-    }
-
     .bar {
       display: grid;
       grid-template-areas: 'home sections quote';
@@ -307,7 +484,13 @@ const SECTION_ROWS = [
       min-height: 5.5rem;
     }
 
+    .home {
+      min-height: 4rem;
+    }
+
+    /* With large text the sections wrap, each line 48 px tall (D-55). */
     .sections ul {
+      flex-wrap: wrap;
       column-gap: 2.25rem;
     }
 
@@ -321,7 +504,7 @@ const SECTION_ROWS = [
     }
   }
 
-  /* ── "☰ Menú" and the phone's menu ─────────────────────────────────────── */
+  /* ── "☰ Menú" and the phone's menu (D-74) ──────────────────────────────── */
   .menu-open {
     display: inline-flex;
     align-items: center;
@@ -369,7 +552,9 @@ const SECTION_ROWS = [
 
   .menu-open:focus-visible,
   .menu-close:focus-visible,
-  .menu-row:focus-visible,
+  .menu-link:focus-visible,
+  .menu-toggle:focus-visible,
+  .menu-sub-link:focus-visible,
   .menu-button:focus-visible {
     outline: 3px solid var(--color-tiza);
     outline-offset: 2px;
@@ -399,12 +584,6 @@ const SECTION_ROWS = [
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .menu[open] {
-      animation: none;
-    }
-  }
-
   :global(html:has(.menu[open])) {
     overflow: hidden;
   }
@@ -417,7 +596,6 @@ const SECTION_ROWS = [
     gap: 0.5rem 1rem;
     min-height: 4rem;
     padding-block: 0.5rem;
-    border-bottom: 1.5px solid var(--color-grafito);
   }
 
   .menu-title {
@@ -452,88 +630,253 @@ const SECTION_ROWS = [
     line-height: 1;
   }
 
-  .menu-group {
-    margin: 1.25rem 0 0.25rem;
-    color: var(--color-grafito-suave);
-    font-size: 1rem;
-    font-weight: 600;
-  }
-
-  .menu-rows {
+  /* The sections: rows of a title block, a fine line between them. */
+  .menu-list {
     margin: 0;
     padding: 0;
+    border-top: 1.5px solid var(--color-grafito);
     list-style: none;
   }
 
-  .menu-sections {
-    margin-top: 1.25rem;
-    border-top: 1.5px solid var(--color-grafito);
-  }
-
-  .menu-row {
-    display: grid;
-    align-content: center;
-    gap: 0.125rem;
-    min-height: 3.5rem;
-    padding: 0.625rem 0.875rem;
+  .menu-item {
     border-bottom: 1px solid var(--color-linea);
-    color: var(--color-grafito);
-    text-decoration: none;
   }
 
-  .menu-row[aria-current='page'] {
+  .menu-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-right: 0.25rem;
+  }
+
+  /* Where the visitor is: the tiza bar of the selected options. */
+  .menu-line.is-here {
     box-shadow: inset 4px 0 0 var(--color-tiza);
     background: var(--color-papel);
   }
 
-  .row-name {
-    font-size: 1.1875rem;
-    font-weight: 650;
-    line-height: 1.25;
+  .menu-link {
+    display: grid;
+    flex: 1;
+    align-content: center;
+    gap: 0.125rem;
+    min-width: 0;
+    min-height: 4rem;
+    padding: 0.625rem 0.875rem;
+    color: var(--color-grafito);
+    text-decoration: none;
   }
 
-  .menu-row:hover .row-name,
-  .menu-row[aria-current='page'] .row-name {
+  .row-name {
+    font-size: 1.3125rem;
+    font-weight: 650;
+    line-height: 1.2;
+  }
+
+  .menu-link:hover .row-name,
+  .is-here .row-name {
     color: var(--color-tiza);
   }
 
   .row-text {
     color: var(--color-grafito-suave);
-    font-size: 1rem;
+    font-size: 0.9375rem;
     line-height: 1.4;
   }
 
+  .here {
+    flex: none;
+    color: var(--color-tiza);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* "+", drawn like the questions' one, turns into "×" when open. */
+  .menu-toggle {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1.5px solid var(--color-grafito);
+    border-radius: 6px;
+    background: var(--color-papel);
+    color: var(--color-tiza);
+    cursor: pointer;
+  }
+
+  .menu-toggle:hover {
+    background: var(--color-aserrin);
+  }
+
+  .plus {
+    position: relative;
+    width: 1rem;
+    height: 1rem;
+    transition: transform 200ms ease-out;
+  }
+
+  .plus::before,
+  .plus::after {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 1px) 0 auto;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+
+  .plus::after {
+    transform: rotate(90deg);
+  }
+
+  .menu-toggle[aria-expanded='true'] .plus {
+    transform: rotate(45deg);
+  }
+
+  /* What unfolds: closed, it takes no room and nothing in it gets the focus
+     (visibility waits for the end of the fold). */
+  .menu-sub {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 200ms ease-out,
+      visibility 200ms;
+  }
+
+  .menu-sub[data-open] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  /* Indented, with a fine line down its left side, like a dimension line
+     coming down from its section. */
+  .menu-sub-list {
+    min-height: 0;
+    margin: 0 0 0.75rem 0.875rem;
+    padding: 0 0 0 0.75rem;
+    overflow: hidden;
+    border-left: 1.5px solid var(--color-linea);
+    list-style: none;
+  }
+
+  .menu-sub-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.375rem 0.625rem;
+    color: var(--color-grafito);
+    font-size: 1.0625rem;
+    text-decoration: none;
+  }
+
+  .menu-sub-link:hover .sub-name {
+    color: var(--color-tiza);
+  }
+
+  .menu-sub-link[aria-current] {
+    box-shadow: inset 4px 0 0 var(--color-tiza);
+    background: var(--color-papel);
+  }
+
+  .menu-sub-link[aria-current] .sub-name {
+    color: var(--color-tiza);
+    font-weight: 650;
+  }
+
+  .sub-count {
+    flex: none;
+    color: var(--color-grafito);
+    font-size: 1rem;
+  }
+
+  /* The actions: after a thick line, so they never read as sections. */
   .menu-actions {
     display: grid;
     gap: 0.75rem;
     margin-top: 1.75rem;
+    padding-top: 1rem;
+    border-top: 2px solid var(--color-grafito);
+  }
+
+  .menu-actions-lead {
+    margin: 0;
+    color: var(--color-grafito-suave);
+    font-size: 0.9375rem;
   }
 
   .menu-button {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 0.625rem;
+    gap: 0.375rem 0.625rem;
     min-height: 3.25rem;
     padding: 0.5rem 1rem;
     border-radius: 6px;
-    background: var(--color-nogal);
-    color: #fff;
     font-size: 1.125rem;
     font-weight: 600;
     text-align: center;
     text-decoration: none;
   }
 
-  .menu-button[aria-current='page'] {
+  .menu-quote {
+    background: var(--color-nogal);
+    color: #fff;
+  }
+
+  .menu-quote:hover {
+    background: color-mix(in srgb, var(--color-nogal) 85%, black);
+  }
+
+  .menu-quote[aria-current='page'] {
     border: 2px solid var(--color-nogal);
     background: transparent;
     color: var(--color-nogal);
   }
 
-  .menu-button svg {
+  .menu-button-here {
+    font-size: 0.875rem;
+  }
+
+  .menu-whatsapp {
+    border: 1.5px solid var(--color-grafito);
+    background: var(--color-papel);
+    color: var(--color-grafito);
+  }
+
+  .menu-whatsapp:hover {
+    background: var(--color-aserrin);
+  }
+
+  .whatsapp-dot {
+    display: grid;
     flex: none;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: #128c7e;
+    color: #fff;
+  }
+
+  .whatsapp-dot svg {
     fill: currentColor;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu[open] {
+      animation: none;
+    }
+
+    .plus,
+    .menu-sub {
+      transition: none;
+    }
   }
 
   /* After the button's own rule, so it wins: on the PC the sections are

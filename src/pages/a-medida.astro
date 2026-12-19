@@ -36,6 +36,7 @@ const PROJECTS = [
       text: 'Muebles de cocina, alacenas e islas, a la medida de tus paredes.',
       href: buildQuoteHref({ project: 'cocina' }),
       action: 'Cotizar mi cocina',
+      anchor: 'cocinas',
     },
   },
   {
@@ -45,6 +46,7 @@ const PROJECTS = [
       text: 'Clósets con puertas que abren o corredizas, y vestieres abiertos.',
       href: buildQuoteHref({ project: 'closet' }),
       action: 'Cotizar mi clóset',
+      anchor: 'closets',
     },
   },
   {
@@ -54,6 +56,7 @@ const PROJECTS = [
       text: 'Puertas principales y de alcoba, lisas, con tableros o de listones.',
       href: buildQuoteHref({ project: 'puerta' }),
       action: 'Cotizar mi puerta',
+      anchor: 'puertas',
     },
   },
 ];
@@ -92,7 +95,7 @@ const PROJECTS = [
       label="Proyectos a medida"
       stacked
     />
-    <div class="other">
+    <div class="other" id="otro-mueble">
       <h3 class="other-title">¿Otro mueble?</h3>
       <p class="other-text">
         Un escritorio, una biblioteca de pared a pared, una escalera: cuéntanos

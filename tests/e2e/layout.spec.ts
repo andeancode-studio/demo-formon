@@ -1,15 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const SECTIONS = ['Catálogo', 'A medida', 'El taller'];
+const SECTIONS = ['Inicio', 'Catálogo', 'A medida', 'El taller'];
 
 test.describe('encabezado en el PC', () => {
   test.skip(({ isMobile }) => isMobile, 'En el celular, el menú (D-69)');
 
-  test('muestra las tres secciones y "Cotizar" sin abrir ningún menú', async ({
+  test('muestra las secciones, con Inicio, y "Cotizar" sin abrir ningún menú', async ({
     page,
   }) => {
     await page.goto('/');
-    const nav = page.getByRole('navigation', { name: 'Principal' });
+    const nav = page.getByRole('navigation', { name: 'Secciones' });
 
     for (const name of SECTIONS) {
       await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
@@ -26,7 +26,7 @@ test.describe('encabezado en el PC', () => {
 
   test('marca la sección actual con aria-current', async ({ page }) => {
     await page.goto('/catalogo');
-    const nav = page.getByRole('navigation', { name: 'Principal' });
+    const nav = page.getByRole('navigation', { name: 'Secciones' });
 
     await expect(nav.getByRole('link', { name: 'Catálogo' })).toHaveAttribute(
       'aria-current',
@@ -68,13 +68,37 @@ test.describe('encabezado en el PC', () => {
   });
 });
 
-test.describe('encabezado en el celular (D-69)', () => {
+test.describe('encabezado en el celular (D-69, D-73, D-74)', () => {
   test.skip(({ isMobile }) => !isMobile, 'Solo celular');
 
   const menuButton = (page: Page) =>
     page.getByRole('banner').getByRole('button', { name: 'Menú' });
 
-  test('muestra el logo, "Cotizar" y "Menú", y el menú tiene todo', async ({
+  test('las secciones se ven en una fila, con la actual marcada (D-73)', async ({
+    page,
+  }) => {
+    await page.goto('/taller');
+    const nav = page
+      .getByRole('banner')
+      .getByRole('navigation', { name: 'Secciones' });
+    const tops = [];
+    for (const name of SECTIONS) {
+      const link = nav.getByRole('link', { name, exact: true });
+      await expect(link).toBeVisible();
+      tops.push((await link.boundingBox())?.y);
+    }
+    // One line, never split in two.
+    expect(new Set(tops).size).toBe(1);
+    await expect(nav.getByRole('link', { name: 'El taller' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+
+    await nav.getByRole('link', { name: 'Inicio' }).click();
+    await expect(page).toHaveURL('/');
+  });
+
+  test('muestra el logo, "Cotizar" y "Menú", y el menú tiene todo (D-74)', async ({
     page,
   }) => {
     await page.goto('/');
@@ -82,9 +106,6 @@ test.describe('encabezado en el celular (D-69)', () => {
     await expect(
       banner.getByRole('link', { name: 'Cotizar', exact: true }),
     ).toBeVisible();
-    await expect(
-      banner.getByRole('navigation', { name: 'Principal' }),
-    ).toBeHidden();
 
     const button = menuButton(page);
     await expect(button).toHaveAttribute('aria-expanded', 'false');
@@ -93,18 +114,35 @@ test.describe('encabezado en el celular (D-69)', () => {
 
     const menu = page.getByRole('dialog', { name: 'Menú' });
     await expect(menu).toBeVisible();
+    // Inicio is where we are.
+    await expect(menu.getByRole('link', { name: /^Inicio/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     for (const name of [
-      /^Comedores/,
-      /^Salas/,
-      /^Alcobas/,
-      /^Auxiliares/,
+      /^Inicio/,
+      /^Catálogo/,
       /^A medida/,
       /^El taller/,
-      /^Cotizar$/,
+      /^Cotizar mi mueble$/,
       /^Escríbenos por WhatsApp$/,
     ]) {
       await expect(menu.getByRole('link', { name })).toBeVisible();
     }
+
+    // The categories unfold under "Catálogo" with their own button.
+    await expect(menu.getByRole('link', { name: /^Comedores/ })).toBeHidden();
+    const toggle = menu.getByRole('button', {
+      name: 'Ver las categorías del catálogo',
+    });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    for (const name of [/^Comedores/, /^Salas/, /^Alcobas/, /^Auxiliares/]) {
+      await expect(menu.getByRole('link', { name })).toBeVisible();
+    }
+    await toggle.click();
+    await expect(menu.getByRole('link', { name: /^Comedores/ })).toBeHidden();
   });
 
   test('se cierra con Escape y con "Cerrar", y el foco vuelve a "Menú"', async ({
@@ -144,7 +182,7 @@ test.describe('encabezado en el celular (D-69)', () => {
     }
   });
 
-  test('marca la página actual en el menú', async ({ page }) => {
+  test('marca la página actual en el menú, ya desplegada', async ({ page }) => {
     await page.goto('/catalogo/salas');
     await menuButton(page).click();
     const menu = page.getByRole('dialog', { name: 'Menú' });
@@ -153,9 +191,25 @@ test.describe('encabezado en el celular (D-69)', () => {
       'aria-current',
       'page',
     );
+    await expect(menu.getByText('Estás aquí')).toBeVisible();
     await expect(
       menu.getByRole('link', { name: /^Comedores/ }),
     ).not.toHaveAttribute('aria-current');
+  });
+
+  test('los proyectos a medida llevan a su lugar en la página', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await menuButton(page).click();
+    const menu = page.getByRole('dialog', { name: 'Menú' });
+    await menu
+      .getByRole('button', { name: 'Ver los proyectos a medida' })
+      .click();
+    await menu.getByRole('link', { name: 'Puertas', exact: true }).click();
+
+    await expect(page).toHaveURL('/a-medida#puertas');
+    await expect(menu).toBeHidden();
   });
 });
 

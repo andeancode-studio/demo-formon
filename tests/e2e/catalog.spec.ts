@@ -199,6 +199,16 @@ test.describe('ficha del mueble (RF-03, RF-04)', () => {
     }
   });
 
+  test('las migas de la ficha empiezan en Inicio (D-73)', async ({ page }) => {
+    await page.goto('/catalogo/comedores/aparador');
+    const crumbs = page.getByRole('navigation', { name: 'Ruta' });
+    await expect(crumbs.getByRole('link')).toHaveText([
+      'Inicio',
+      'Catálogo',
+      'Comedores',
+    ]);
+  });
+
   test('toda la tarjeta lleva a la ficha y dice los puestos (D-54)', async ({
     page,
   }) => {

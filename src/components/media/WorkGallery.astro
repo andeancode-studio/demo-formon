@@ -26,6 +26,8 @@ export interface GalleryProject {
   readonly text: string;
   readonly href: string;
   readonly action: string;
+  /** Its place on the page, for the phone's menu (D-74): "cocinas". */
+  readonly anchor?: string;
 }
 
 export type GalleryEntry = WorkImage & { readonly project?: GalleryProject };
@@ -94,6 +96,7 @@ const total = works.length;
             `side-${place.side}`,
           ]}
           style={place.style}
+          id={work.project?.anchor}
           data-item
         >
           <figure class="figure">
