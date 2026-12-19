@@ -104,6 +104,8 @@ export interface PlanWood {
   readonly name: string;
   /** Inline style of the sample: the grain image or the color. */
   readonly background: string;
+  /** "desde $3.650.000" beside the wood, in the quote form (D-72). */
+  readonly price?: string;
 }
 
 const figures = (size: Dimensions) => formatDimensions(size).replace(' cm', '');
@@ -419,6 +421,11 @@ export default function PlanSheet({
                     aria-hidden="true"
                   />
                   <span class="plan-choice-label">{option.name}</span>
+                  {option.price && (
+                    <span class="plan-choice-price font-figures">
+                      {option.price}
+                    </span>
+                  )}
                 </label>
               ))}
               {control.woodDetail}

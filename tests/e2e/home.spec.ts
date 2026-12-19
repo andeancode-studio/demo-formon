@@ -1,20 +1,26 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('inicio', () => {
-  test('dice qué es Formón y muestra las categorías en la primera pantalla del celular', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
+  for (const { width, height } of [
+    { width: 390, height: 844 },
+    { width: 360, height: 780 },
+  ]) {
+    test(`dice qué es Formón y asoman las categorías a ${width} × ${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Muebles en madera maciza, hechos en El Retiro.',
-    );
-    // The first category card starts inside the first screen (D-63).
-    const comedores = page.getByRole('link', { name: 'Comedores' }).first();
-    const box = await comedores.boundingBox();
-    expect(box?.y ?? Infinity).toBeLessThan(844);
-  });
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        'Muebles en madera maciza, hechos en El Retiro.',
+      );
+      // The first row of category cards peeks into the first screen, with
+      // the row of sections above it (D-63, D-73): a good part of its photo.
+      const comedores = page.getByRole('link', { name: 'Comedores' }).first();
+      const box = await comedores.boundingBox();
+      expect((box?.y ?? Infinity) + 80).toBeLessThan(height);
+    });
+  }
 
   test('cada categoría lleva a su página, abierta en la franja', async ({
     page,

@@ -23,7 +23,7 @@ import {
   type MeasureNames,
   type NamedPiece,
 } from './measure-names';
-import { formatPriceFrom } from './money';
+import { REFERENCE_PRICE_LABEL, formatReferencePrice } from './money';
 import {
   fabricName,
   type CatalogQuote,
@@ -123,7 +123,10 @@ function catalogLines(quote: CatalogQuote, siteUrl?: string): Lines {
     `Cantidad: ${quote.quantity}`,
     quote.priceFrom === null
       ? null
-      : `Precio en la página: ${formatPriceFrom(quote.priceFrom)}`,
+      : `${REFERENCE_PRICE_LABEL}: ${formatReferencePrice(quote.priceFrom, {
+          quantity: quote.quantity,
+          customSize: size.kind !== 'standard',
+        })}`,
     deliveryLine(quote.delivery),
     '',
     ...customerLines(quote),

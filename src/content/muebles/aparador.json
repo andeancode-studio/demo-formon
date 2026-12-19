@@ -14,15 +14,15 @@
   "woods": [
     {
       "wood": "flor-morado",
-      "priceFrom": null
+      "priceFrom": 2650000
     },
     {
       "wood": "nogal-cafetero",
-      "priceFrom": null
+      "priceFrom": 2750000
     },
     {
       "wood": "cedro",
-      "priceFrom": null
+      "priceFrom": 2890000
     }
   ],
   "tones": ["natural", "miel", "nogal", "wengue", "blanco-envejecido"],

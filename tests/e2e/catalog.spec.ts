@@ -4,6 +4,14 @@ import { expect, test, type Page } from '@playwright/test';
 /** The cards on screen (the filter hides the others with CSS). */
 const visibleCards = (page: Page) => page.locator('[data-woods]:visible');
 
+/** The price line of a card, found by the name of its piece (D-72). */
+const cardPrice = (page: Page, name: string) =>
+  page
+    .locator('[data-woods]')
+    .filter({ has: page.getByRole('link', { name }) })
+    .getByText(/^Desde \$/)
+    .filter({ visible: true });
+
 /** The wood options are radios inside labels; the label is what gets clicked. */
 const chooseWood = (page: Page, name: string) =>
   page
@@ -132,6 +140,28 @@ test.describe('filtro por madera (RF-02)', () => {
     ).toBeVisible();
   });
 
+  test('la tarjeta dice el precio desde, y el de la madera filtrada (D-72)', async ({
+    page,
+  }) => {
+    await page.goto('/catalogo');
+    // Without a wood, the lowest price of the piece.
+    await expect(cardPrice(page, 'Comedor clásico')).toHaveText(
+      'Desde $3.650.000',
+    );
+    await expect(cardPrice(page, 'Comedor compacto 4 puestos')).toHaveText(
+      'Desde $1.850.000',
+    );
+
+    await chooseWood(page, 'Cedro');
+    await expect(cardPrice(page, 'Comedor clásico')).toHaveText(
+      'Desde $3.990.000',
+    );
+    await chooseWood(page, 'Pino pátula inmunizado');
+    await expect(cardPrice(page, 'Nochero de dos cajones')).toHaveText(
+      'Desde $590.000',
+    );
+  });
+
   test.describe('sin JavaScript', () => {
     test.use({ javaScriptEnabled: false });
 
@@ -140,6 +170,10 @@ test.describe('filtro por madera (RF-02)', () => {
       await chooseWood(page, 'Cedro');
 
       await expect(visibleCards(page)).toHaveCount(11);
+      // The price of the chosen wood, also without JavaScript (D-72).
+      await expect(cardPrice(page, 'Poltrona de descanso')).toHaveText(
+        'Desde $1.900.000',
+      );
     });
   });
 });
@@ -163,6 +197,16 @@ test.describe('ficha del mueble (RF-03, RF-04)', () => {
         /^\/cotizar\?mueble=aparador(&|$)/,
       );
     }
+  });
+
+  test('las migas de la ficha empiezan en Inicio (D-73)', async ({ page }) => {
+    await page.goto('/catalogo/comedores/aparador');
+    const crumbs = page.getByRole('navigation', { name: 'Ruta' });
+    await expect(crumbs.getByRole('link')).toHaveText([
+      'Inicio',
+      'Catálogo',
+      'Comedores',
+    ]);
   });
 
   test('toda la tarjeta lleva a la ficha y dice los puestos (D-54)', async ({
@@ -253,6 +297,25 @@ test.describe('madera y preguntas de la ficha', () => {
     await expect(
       woods.getByRole('radio', { name: 'Nogal cafetero' }),
     ).toBeChecked();
+  });
+
+  test('el precio cambia con la madera y dice que es de referencia (D-72)', async ({
+    page,
+  }) => {
+    await page.goto(URL);
+    const price = page.locator('[data-price]').filter({ visible: true });
+    // It opens with the wood of the cover picture: nogal cafetero.
+    await expect(price).toHaveText('Desde $3.800.000');
+    await expect(
+      page.getByText(
+        'Precio de referencia. El final depende de la madera, la medida y el acabado.',
+      ),
+    ).toBeVisible();
+
+    await chooseWood(page, 'Cedro');
+    await expect(price).toHaveText('Desde $3.990.000');
+    await chooseWood(page, 'Flor morado (roble)');
+    await expect(price).toHaveText('Desde $3.650.000');
   });
 
   test('"Así se ve cada acabado" sigue a la madera elegida (D-51)', async ({

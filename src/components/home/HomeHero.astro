@@ -123,10 +123,12 @@ const DIM_Y = 367;
   /* Phone: 36 px, so "what Formón is" and the first categories fit in the
      first screen (D-63). */
   /* min(): with the text at 200 % a word never breaks in the middle
-     ("Mueble-s"): the heading stops growing at the width of the screen. */
+     ("Mueble-s"): the heading stops growing at the width of the screen.
+     9.2vw: at 360 px it is 33 px and stays in three lines, so the first
+     categories still peek in under the row of sections (D-63, D-73). */
   .title {
     margin: 0;
-    font-size: min(2.25rem, 10.5vw);
+    font-size: min(2.25rem, 9.2vw);
     line-height: 1.04;
     max-width: 18ch;
   }

@@ -115,6 +115,10 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await expect(
       page.getByRole('radio', { name: 'Nogal cafetero' }),
     ).toBeChecked();
+    // Each wood says its "from", to compare (D-72).
+    await expect(
+      page.getByRole('radio', { name: 'Cedro desde $3.990.000' }),
+    ).toBeVisible();
     await next(page, 'Continuar con el acabado');
 
     await tone(page, /^Miel/).check();
@@ -127,6 +131,10 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await expect(
       page.getByRole('article', { name: 'Nota de pedido' }),
     ).toContainText('Comedor clásico');
+    // The piece on screen carries the reference price of the order (D-72).
+    await expect(page.locator('.q-strip')).toContainText(
+      'Desde $3.800.000 cada uno',
+    );
 
     const message = await sentMessage(page);
     expect(message).toContain(
@@ -138,6 +146,9 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     expect(message).toContain('Madera: Nogal cafetero');
     expect(message).toContain('Tono: Miel\nProtección: Laca mate');
     expect(message).toContain('Cantidad: 2');
+    expect(message).toContain(
+      'Precio de referencia: desde $3.800.000 cada uno',
+    );
     expect(message).toContain('Entrega en: Llanogrande');
     expect(message).toContain('Nombre: Laura Restrepo');
     // The link to the piece, so the workshop sees which one (D-45).
@@ -177,6 +188,33 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     expect(message).toContain('Madera: Que el taller me recomiende');
     expect(message).toContain('Entrega en: Guarne (Oriente)');
     expect(message).toContain('Puedo mandarles fotos del espacio');
+    // A project is quoted on its own: no price in the message (D-72).
+    expect(message).not.toContain('Precio');
+  });
+
+  test.describe('en el PC', () => {
+    test.skip(({ isMobile }) => isMobile, '"Tu pedido" es solo del PC');
+
+    test('"Tu pedido" dice el precio de referencia (D-72)', async ({
+      page,
+    }) => {
+      await openQuote(
+        page,
+        '/cotizar?mueble=comedor-clasico&madera=cedro&tamano=otra-medida',
+      );
+      const summary = page.getByRole('complementary', { name: 'Tu pedido' });
+      await expect(summary).toContainText('Precio de referencia');
+      await expect(summary).toContainText(
+        'Desde $3.990.000 en el tamaño estándar',
+      );
+    });
+
+    test('el proyecto a medida queda "a cotizar" (D-72)', async ({ page }) => {
+      await openQuote(page, '/cotizar?proyecto=cocina');
+      await expect(
+        page.getByRole('complementary', { name: 'Tu proyecto' }),
+      ).toContainText('A cotizar: lo calculamos con tus medidas');
+    });
   });
 
   test('el blanco envejecido pasa el aceite a laca mate (D-51)', async ({

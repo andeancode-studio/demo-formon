@@ -5,7 +5,8 @@
  * whole card is one link (D-54): the link holds the photo and the name, so
  * its accessible name stays short, and its ::after covers the rest of the
  * card. `data-woods` lets the wood filter hide the pieces that are not made
- * in the chosen wood.
+ * in the chosen wood, and with a wood chosen the price is that wood's (D-72):
+ * one price per wood is in the page and the filter's CSS shows the right one.
  */
 import { Image } from 'astro:assets';
 import type { CatalogFurniture } from '../../data/catalog-repository';
@@ -30,6 +31,9 @@ const { furniture, eager = false, headingLevel = 'h3' } = Astro.props;
 const [cover] = furniture.images;
 if (!cover) throw new Error(`${furniture.slug}: needs an image`);
 const price = getLowestPriceFrom(furniture);
+/** "Desde $1.850.000", the figure in the condensed cut (D-72). */
+const priceText = (value: number | null) =>
+  value === null ? PRICE_ON_REQUEST : `Desde ${formatCop(value)}`;
 const woods = furniture.woods.map((option) => getWood(option.wood));
 const Heading = headingLevel;
 // "6 u 8 puestos": how many people fit, when the sizes say it (D-54).
@@ -74,7 +78,12 @@ const widthLabel =
     ))}
   </p>
   <p class="price font-figures">
-    {price === null ? PRICE_ON_REQUEST : `Desde ${formatCop(price)}`}
+    <span data-card-price="">{priceText(price)}</span>
+    {furniture.woods.map((option) => (
+      <span data-card-price={option.wood} class="wood-price">
+        {priceText(option.priceFrom)}
+      </span>
+    ))}
   </p>
 </li>
 
@@ -200,10 +209,17 @@ const widthLabel =
     border-radius: 0 2px 2px 0;
   }
 
+  /* One line, figures in grafito (D-54, D-72). */
   .price {
     margin: 0.375rem 0 0;
-    color: var(--color-grafito-suave);
-    font-size: 1.0625rem;
+    color: var(--color-grafito);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  /* The price of each wood waits for the wood filter (WoodFilter.astro). */
+  .wood-price {
+    display: none;
   }
 
   @media (width >= 48rem) {
