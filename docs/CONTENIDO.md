@@ -278,13 +278,14 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 | WhatsApp | Sin número (D-12) |
 | Redes | No se muestran (no hay redes reales) |
 | Coordenadas del pin | 6.05735, −75.50265: centro del "Parque Municipio de El Retiro" en OpenStreetMap (D-65) |
-| Aviso del pie (RNF-08, D-33) | Formón es un taller ficticio: una demo de AndeanCode. Las imágenes de los muebles son ilustrativas, generadas con IA. |
+| Aviso del pie (RNF-08, D-33, D-81) | Formón es un taller ficticio: una demo de AndeanCode. Las imágenes de los muebles, los trabajos y las maderas son ilustrativas, generadas con IA. |
 
 ### El taller (B6a)
 
 - **Título y entradilla:** "El taller" · "Un taller familiar en El Retiro desde 1988."
 - **Historia:** "Formón empezó en 1988, cuando un ebanista del pueblo abrió su propio taller en El Retiro, un municipio con larga tradición de ebanistas. Hoy lo llevan sus hijos." · "Cada mueble se hace por encargo y en madera maciza: lo dibujamos, marcamos la madera, la cortamos y lo armamos aquí, en el taller."
 - **Madera legal (D-66):** título "Madera legal". "Compramos la madera solo en depósitos que la venden con su salvoconducto, el permiso que demuestra que se cortó y se transportó con autorización. El cedro es una especie protegida: por eso solo lo compramos con esos permisos." Nota secundaria: "El cedro está en el Apéndice II de CITES, el acuerdo internacional que controla el comercio de especies protegidas."
+- **Fotos del taller (D-81):** bajo cada una de las 3, "Foto de ejemplo".
 - **Galería:** "Trabajos del taller": los 6 de §11 ("Cocina abierta con isla", "Aparador moderno", "Escalera flotante", "Cama de plataforma con cabecero de esterilla", "Vestier con puertas de listones" y "Puerta principal pivotante"), cada uno con "De ejemplo".
 - **Visítanos:** el horario de arriba; "Cómo llegar": "Desde Medellín, por la vía Las Palmas, en cerca de una hora en carro."; nota del mapa: "El taller es ficticio: el pin marca el parque principal de El Retiro."; botones "Cómo llegar" (Google Maps), "Abrir en Waze" y "Ver en OpenStreetMap".
 - **Envíos:** "Hacemos envíos a" con los municipios de arriba y "El envío depende de la distancia y va en la cotización."
@@ -529,3 +530,35 @@ Fuera del rango: "Escribe el largo de la pared 1 entre 50 y 1000 cm (de 0,5 a 10
 **Paso 5.** La nota de pedido y, debajo, "Después de enviarlo, mándanos fotos del espacio" · "En el mismo chat de WhatsApp, toca el clip o la cámara y elige las fotos. Con ellas te cotizamos mejor."
 
 **La URL:** `?proyecto=cocina`, `closet` o `puerta` elige el proyecto y abre en el paso 2; `otro` lo elige y abre en el paso 1, en el recuadro; `a-medida` abre en el paso 1, en el grupo "A medida", sin elegir. Un valor desconocido se ignora.
+
+## 12. Imágenes: avisos, visor y vista previa al compartir (B8, D-79 a D-81)
+
+### Avisos de origen (D-33, D-35, D-81)
+
+| Dónde | Texto |
+|---|---|
+| Inicio, "¿Qué mueble buscas?" y "Muebles destacados" | "Las imágenes de los muebles son ilustrativas, generadas con IA." |
+| Ficha, "Más comedores" (los otros muebles) | "Las imágenes de los muebles son ilustrativas, generadas con IA." |
+| A medida, "¿Qué madera elegir?" | "Las vetas son ilustrativas, generadas con IA." |
+| Cotizador, bajo la foto de "Tu pedido" | "Imagen ilustrativa generada con IA" |
+| Fotos de El taller | "Foto de ejemplo" |
+
+### Visor ampliable (D-79)
+
+| Elemento | Texto |
+|---|---|
+| Foto de la ficha (botón) | "Ver en grande: imagen 1 de 3 de Comedor clásico" |
+| Tablilla de la ficha (botón) | "Ver la veta del cedro de cerca" |
+| Nombre del visor (lectores de pantalla) | "Imágenes de Comedor clásico, ampliadas" · "Trabajos del taller, ampliados" · "La veta del cedro, de cerca" |
+| Contador | "2 de 5" |
+| Botones | "Cerrar" · "Imagen anterior" · "Imagen siguiente" · "Reducir" · "Ampliar" · "Tamaño normal" |
+| Aviso al cambiar (`aria-live`) | "Imagen 2 de 5" · "Ampliada al 250 %" · "Tamaño normal" |
+| Pie, ficha | "Comedor clásico, en nogal cafetero" y "Imagen ilustrativa generada con IA" |
+| Pie, trabajos | el nombre del trabajo, la madera y el lugar, y "De ejemplo, imagen generada con IA" |
+| Pie, veta | "La veta del cedro, de cerca" y "Imagen ilustrativa generada con IA" |
+| Error | "No se pudo cargar la imagen. Revisa tu conexión e inténtalo de nuevo." |
+
+### Vista previa al compartir (D-80)
+
+El título es el de la página. La descripción de la ficha se arma con sus datos: "{nombre} en madera maciza, desde {precio más bajo} (precio de referencia). {summary}"; con todos los precios en `null`, "{nombre} en madera maciza, a cotizar. {summary}". Las demás páginas usan su meta descripción. La imagen de cada página está en D-80.
+
