@@ -4,55 +4,61 @@ Todo lo que no fue creado para este proyecto, con su licencia. **Ninguna foto, f
 
 Licencias permitidas: Unsplash License (no Unsplash+), Pexels License, CC0, CC BY y CC BY-SA (con atribución visible cuando la licencia lo pida), SIL OFL (fuentes), MIT/ISC (íconos), ODbL (datos de mapas de OpenStreetMap). Imágenes generadas con IA: solo con herramientas cuyos términos permitan el uso comercial (D-33).
 
-## Fotos
+## Fotos reales
 
-| Archivo | Uso en el sitio | Autor | Fuente | Licencia | URL |
-|---|---|---|---|---|---|
-| `src/assets/taller/taller-1.jpg` (recortada abajo para quitar la marca de la escuadra; 2000 px) | El taller: historia | Daniel Reche | Pexels | Licencia de Pexels | https://www.pexels.com/es-es/foto/manos-aficion-hobby-ocio-7109995/ |
-| `src/assets/taller/taller-2.jpg` (2000 px) | El taller: historia | Minh Đức | Unsplash | Licencia de Unsplash | https://unsplash.com/es/fotos/persona-marcando-madera-con-un-lapiz-IAR-l-Cq4Is |
-| `src/assets/taller/taller-3.jpg` (2000 px) | El taller: madera legal | Árpád Czapp | Unsplash | Licencia de Unsplash | https://unsplash.com/es/fotos/una-pila-de-tablones-de-madera-sentados-encima-de-una-mesa-47PzUnZ0_i8 |
+Fotos de stock con licencia libre. El sitio las muestra con el pie "Foto de ejemplo" (D-81): no son del taller de Formón, que es ficticio.
+
+| Archivo | Uso en el sitio | Autor | Fuente | Descargada | Licencia | URL | Notas |
+|---|---|---|---|---|---|---|---|
+| `src/assets/taller/taller-1.jpg` | El taller: foto principal; vista previa al compartir de El taller | Daniel Reche | Pexels | 14-dic-2026 | Licencia de Pexels | https://www.pexels.com/es-es/foto/manos-aficion-hobby-ocio-7109995/ | **Recortada** abajo para quitar la marca de la escuadra; reducida a 2000 px |
+| `src/assets/taller/taller-2.jpg` | El taller: historia | Minh Đức | Unsplash | 14-dic-2026 | Licencia de Unsplash | https://unsplash.com/es/fotos/persona-marcando-madera-con-un-lapiz-IAR-l-Cq4Is | Reducida a 2000 px; la cara no se ve |
+| `src/assets/taller/taller-3.jpg` | El taller: madera legal | Árpád Czapp | Unsplash | 14-dic-2026 | Licencia de Unsplash | https://unsplash.com/es/fotos/una-pila-de-tablones-de-madera-sentados-encima-de-una-mesa-47PzUnZ0_i8 | Reducida a 2000 px |
 
 ## Imágenes generadas con IA (D-33)
 
-Generadas con Gemini. Los términos de Google no reclaman la propiedad del contenido generado y permiten usarlo, bajo nuestra responsabilidad y sin infringir derechos de terceros (D-43). Se guardan a 2000 px de ancho; los originales, con la firma C2PA de procedencia, quedan fuera del repositorio. El sitio lo dice en el pie de cada imagen y en el pie de página.
+Generadas con Gemini. Los términos de Google no reclaman la propiedad del contenido generado y permiten usarlo, bajo nuestra responsabilidad y sin infringir derechos de terceros (D-43). Se guardan reducidas; los originales, con la firma C2PA de procedencia, quedan fuera del repositorio. El sitio lo dice donde se ve cada imagen (el pie de foto, la nota de cada sección y el pie del visor) y en el pie de página (D-81). La fecha es la del día en que se generó.
 
-| Archivo | Uso en el sitio | Herramienta | Fecha |
-|---|---|---|---|
-| `src/assets/muebles/aparador-1.jpg` | Ficha y catálogo: Aparador | Gemini (Google) | 8-dic-2026 |
-| `src/assets/muebles/banca-entrada-1.jpg` | Ficha y catálogo: Banca de entrada | Gemini (Google) | 11-dic-2026 |
-| `src/assets/muebles/biblioteca-1.jpg` | Ficha y catálogo: Biblioteca abierta | Gemini (Google) | 11-dic-2026 |
-| `src/assets/muebles/butacos-barra-1.jpg` | Ficha y catálogo: Butacos de barra (par) | Gemini (Google) | 11-dic-2026 |
-| `src/assets/muebles/cama-cabecero-listones-1.jpg` | Ficha y catálogo: Cama con cabecero de listones | Gemini (Google) | 8-dic-2026 |
-| `src/assets/muebles/cama-cabecero-listones-2.jpg` | Ficha y catálogo: Cama con cabecero de listones (vista 2) | Gemini (Google) | 8-dic-2026 |
-| `src/assets/muebles/cama-cabecero-listones-3.jpg` | Ficha y catálogo: Cama con cabecero de listones (vista 3) | Gemini (Google) | 8-dic-2026 |
-| `src/assets/muebles/comedor-clasico-1.jpg` | Ficha y catálogo: Comedor clásico | Gemini (Google) | 8-dic-2026 |
-| `src/assets/muebles/comedor-clasico-2.jpg` | Ficha y catálogo: Comedor clásico (vista 2) | Gemini (Google) | 8-dic-2026 |
-| `src/assets/muebles/comedor-clasico-3.jpg` | Ficha y catálogo: Comedor clásico (vista 3) | Gemini (Google) | 8-dic-2026 |
-| `src/assets/muebles/comedor-compacto-1.jpg` | Ficha y catálogo: Comedor compacto 4 puestos | Gemini (Google) | 8-dic-2026 |
-| `src/assets/muebles/comedor-tablon-1.jpg` | Ficha y catálogo: Comedor de tablón con bancas | Gemini (Google) | 8-dic-2026 |
-| `src/assets/muebles/comedor-tablon-2.jpg` | Ficha y catálogo: Comedor de tablón con bancas (vista 2) | Gemini (Google) | 8-dic-2026 |
-| `src/assets/muebles/comedor-tablon-3.jpg` | Ficha y catálogo: Comedor de tablón con bancas (vista 3) | Gemini (Google) | 8-dic-2026 |
-| `src/assets/muebles/comoda-1.jpg` | Ficha y catálogo: Cómoda de cuatro cajones | Gemini (Google) | 11-dic-2026 |
-| `src/assets/muebles/consola-1.jpg` | Ficha y catálogo: Consola de pasillo | Gemini (Google) | 11-dic-2026 |
-| `src/assets/muebles/escaparate-1.jpg` | Ficha y catálogo: Escaparate | Gemini (Google) | 11-dic-2026 |
-| `src/assets/muebles/mesa-centro-1.jpg` | Ficha y catálogo: Mesa de centro | Gemini (Google) | 8-dic-2026 |
-| `src/assets/muebles/mueble-tv-1.jpg` | Ficha y catálogo: Mueble de TV | Gemini (Google) | 8-dic-2026 |
-| `src/assets/muebles/nochero-1.jpg` | Ficha y catálogo: Nochero de dos cajones | Gemini (Google) | 11-dic-2026 |
-| `src/assets/muebles/poltrona-1.jpg` | Ficha y catálogo: Poltrona de descanso | Gemini (Google) | 11-dic-2026 |
-| `src/assets/muebles/sofa-madera-1.jpg` | Ficha y catálogo: Sofá de madera con cojines | Gemini (Google) | 8-dic-2026 |
-| `src/assets/muebles/sofa-madera-2.jpg` | Ficha y catálogo: Sofá de madera con cojines (vista 2) | Gemini (Google) | 8-dic-2026 |
-| `src/assets/muebles/sofa-madera-3.jpg` | Ficha y catálogo: Sofá de madera con cojines (vista 3) | Gemini (Google) | 8-dic-2026 |
-| `src/assets/trabajos/a-medida-cocina.jpeg` (reducida a 2000 px) | Inicio, El taller y A medida: cocina abierta con isla, en flor morado, trabajo **de ejemplo** (D-70) | Gemini (Google) | 18-dic-2026 |
-| `src/assets/trabajos/a-medida-closet.jpeg` (reducida a 2000 px) | El taller y A medida: vestier con puertas de listones, en nogal cafetero, trabajo **de ejemplo** (D-70) | Gemini (Google) | 18-dic-2026 |
-| `src/assets/trabajos/a-medida-puerta.jpeg` (reducida a 2000 px) | Inicio, El taller y A medida: puerta principal pivotante, en cedro, trabajo **de ejemplo** (D-70) | Gemini (Google) | 18-dic-2026 |
-| `src/assets/trabajos/trabajo-1.jpeg` (reducida a 2000 px) | El taller y A medida: aparador moderno de nogal cafetero, trabajo **de ejemplo** (D-70) | Gemini (Google) | 18-dic-2026 |
-| `src/assets/trabajos/trabajo-2.jpeg` (reducida a 2000 px) | El taller y A medida: escalera flotante de flor morado, trabajo **de ejemplo** (D-70) | Gemini (Google) | 18-dic-2026 |
-| `src/assets/trabajos/trabajo-3.jpeg` (reducida a 2000 px) | Inicio, El taller y A medida: cama de plataforma con cabecero de esterilla, en cedro, trabajo **de ejemplo** (D-70) | Gemini (Google) | 18-dic-2026 |
-| `src/assets/portada.jpg` (reducida a 2000 px) | Portada de Inicio (B6a); el sitio la declara con "Imagen ilustrativa generada con IA" | Gemini (Google) | 8-dic-2026 |
-| `src/assets/maderas/cedro.jpg` (reducida a 800 px) | Textura de la madera: tablilla, muestras y relleno del plano (B4, D-44) | Gemini (Google) | 11-dic-2026 |
-| `src/assets/maderas/flor-morado.jpg` (reducida a 800 px) | Textura de la madera: tablilla, muestras y relleno del plano (B4, D-44) | Gemini (Google) | 11-dic-2026 |
-| `src/assets/maderas/nogal-cafetero.jpg` (reducida a 800 px) | Textura de la madera: tablilla, muestras y relleno del plano (B4, D-44) | Gemini (Google) | 11-dic-2026 |
-| `src/assets/maderas/pino-patula.jpg` (reducida a 800 px) | Textura de la madera: tablilla, muestras y relleno del plano (B4, D-44) | Gemini (Google) | 11-dic-2026 |
+| Archivo | Uso en el sitio | Origen | Herramienta | Fecha | Licencia | Notas |
+|---|---|---|---|---|---|---|
+| `src/assets/muebles/aparador-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Aparador | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/banca-entrada-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Banca de entrada | IA | Gemini (Google) | 11-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/biblioteca-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Biblioteca abierta | IA | Gemini (Google) | 11-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/butacos-barra-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Butacos de barra (par) | IA | Gemini (Google) | 11-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/cama-cabecero-listones-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Cama con cabecero de listones | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/cama-cabecero-listones-2.jpg` | Ficha, catálogo, visor y vista previa al compartir: Cama con cabecero de listones (vista 2) | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/cama-cabecero-listones-3.jpg` | Ficha, catálogo, visor y vista previa al compartir: Cama con cabecero de listones (vista 3) | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/comedor-clasico-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Comedor clásico | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/comedor-clasico-2.jpg` | Ficha, catálogo, visor y vista previa al compartir: Comedor clásico (vista 2) | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/comedor-clasico-3.jpg` | Ficha, catálogo, visor y vista previa al compartir: Comedor clásico (vista 3) | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/comedor-compacto-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Comedor compacto 4 puestos | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/comedor-tablon-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Comedor de tablón con bancas | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/comedor-tablon-2.jpg` | Ficha, catálogo, visor y vista previa al compartir: Comedor de tablón con bancas (vista 2) | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/comedor-tablon-3.jpg` | Ficha, catálogo, visor y vista previa al compartir: Comedor de tablón con bancas (vista 3) | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/comoda-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Cómoda de cuatro cajones | IA | Gemini (Google) | 11-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/consola-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Consola de pasillo | IA | Gemini (Google) | 11-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/escaparate-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Escaparate | IA | Gemini (Google) | 11-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/mesa-centro-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Mesa de centro | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/mueble-tv-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Mueble de TV | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/nochero-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Nochero de dos cajones | IA | Gemini (Google) | 11-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/poltrona-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Poltrona de descanso | IA | Gemini (Google) | 11-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/sofa-madera-1.jpg` | Ficha, catálogo, visor y vista previa al compartir: Sofá de madera con cojines | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/sofa-madera-2.jpg` | Ficha, catálogo, visor y vista previa al compartir: Sofá de madera con cojines (vista 2) | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/muebles/sofa-madera-3.jpg` | Ficha, catálogo, visor y vista previa al compartir: Sofá de madera con cojines (vista 3) | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/portada.jpg` | Portada de Inicio; vista previa al compartir de Inicio, privacidad y 404 | IA | Gemini (Google) | 8-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px (16:9) |
+| `src/assets/trabajos/a-medida-cocina.jpeg` | Inicio, El taller y A medida: cocina abierta con isla, en flor morado, trabajo de ejemplo; vista previa de A medida (D-70) | IA | Gemini (Google) | 18-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/trabajos/a-medida-closet.jpeg` | El taller y A medida: vestier con puertas de listones, en nogal cafetero, trabajo de ejemplo (D-70) | IA | Gemini (Google) | 18-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/trabajos/a-medida-puerta.jpeg` | Inicio, El taller y A medida: puerta principal pivotante, en cedro, trabajo de ejemplo (D-70) | IA | Gemini (Google) | 18-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/trabajos/trabajo-1.jpeg` | El taller y A medida: aparador moderno de nogal cafetero, trabajo de ejemplo (D-70) | IA | Gemini (Google) | 18-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/trabajos/trabajo-2.jpeg` | El taller y A medida: escalera flotante de flor morado, trabajo de ejemplo (D-70) | IA | Gemini (Google) | 18-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/trabajos/trabajo-3.jpeg` | Inicio, El taller y A medida: cama de plataforma con cabecero de esterilla, en cedro, trabajo de ejemplo (D-70) | IA | Gemini (Google) | 18-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 2000 px |
+| `src/assets/maderas/cedro.jpg` | Veta del cedro (*Cedrela odorata*): tablilla, muestras, plano, guía de maderas y visor (D-44, D-79) | IA | Gemini (Google) | 11-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 1600 px desde el original de 2048 (B8, D-81) |
+| `src/assets/maderas/flor-morado.jpg` | Veta del flor morado (*Tabebuia rosea*): tablilla, muestras, plano, guía de maderas y visor (D-44, D-79) | IA | Gemini (Google) | 11-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 1600 px desde el original de 2048 (B8, D-81) |
+| `src/assets/maderas/nogal-cafetero.jpg` | Veta del nogal cafetero (*Cordia alliodora*): tablilla, muestras, plano, guía de maderas y visor (D-44, D-79) | IA | Gemini (Google) | 11-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 1600 px desde el original de 2048 (B8, D-81) |
+| `src/assets/maderas/pino-patula.jpg` | Veta del pino pátula (*Pinus patula*): tablilla, muestras, plano, guía de maderas y visor (D-44, D-79) | IA | Gemini (Google) | 11-dic-2026 | Generada con IA; uso comercial permitido por los términos de Google (D-43) | Reducida a 1600 px desde el original de 2048 (B8, D-81) |
+
+## Imágenes derivadas (B8, D-80)
+
+Las **imágenes de vista previa al compartir** (1200 × 630, JPEG) y las versiones AVIF y WebP de cada tamaño las genera `astro build` a partir de los archivos de arriba: no son imágenes nuevas y llevan el crédito de su original. Los **íconos** (`public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) son del proyecto: la F del logo dibujada para Formón (`DISENO.md` §7).
 
 ## Fuentes
 
