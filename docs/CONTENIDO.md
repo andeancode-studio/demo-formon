@@ -1,7 +1,7 @@
 # Contenido — Demo Formón
 
 > El modelo de datos del catálogo y el contenido de la demo. Claude Code **no inventa** contenido que no esté aquí: si falta algo, se agrega primero en este documento.
-> Versión 2.3 · 18-dic-2026 · Los precios están pendientes (P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49). La v1.7 separa el acabado en tono y protección y simplifica las telas (§4, §4b y §9, D-51). La v1.8 (B5.1) agrega los puestos de la tarjeta (§6, D-54) y los textos del recorrido en el celular (§9, D-52 y D-53). La v1.9 agrega la línea de resultados del catálogo (§9, D-58). La v2.0 (B5.2) agrega el campo `seating` (§1 y §6, D-57) y las medidas en metros con nombres según el mueble (§9, D-56). La v2.1 agrega la pregunta de la escala del dibujo (§7, D-59) y los textos de la lámina y del proyecto a medida (§9, D-59 y D-62). La v2.2 aclara el color de referencia del cedro a `#B3704D` por fidelidad (§3, D-60) y hace que "¿Lo hacen a otra medida?" use los nombres de las medidas de cada mueble (§7, D-56). La v2.3 (B6b) agrega A medida, el asistente del proyecto a medida y su mensaje (§9 y §11, D-67 y D-68), y las imágenes nuevas de los trabajos (§7, §8 y §11, D-70).
+> Versión 2.4 · 19-dic-2026 · Los precios de referencia están en §6 (D-72, cierra P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49). La v1.7 separa el acabado en tono y protección y simplifica las telas (§4, §4b y §9, D-51). La v1.8 (B5.1) agrega los puestos de la tarjeta (§6, D-54) y los textos del recorrido en el celular (§9, D-52 y D-53). La v1.9 agrega la línea de resultados del catálogo (§9, D-58). La v2.0 (B5.2) agrega el campo `seating` (§1 y §6, D-57) y las medidas en metros con nombres según el mueble (§9, D-56). La v2.1 agrega la pregunta de la escala del dibujo (§7, D-59) y los textos de la lámina y del proyecto a medida (§9, D-59 y D-62). La v2.2 aclara el color de referencia del cedro a `#B3704D` por fidelidad (§3, D-60) y hace que "¿Lo hacen a otra medida?" use los nombres de las medidas de cada mueble (§7, D-56). La v2.3 (B6b) agrega A medida, el asistente del proyecto a medida y su mensaje (§9 y §11, D-67 y D-68), y las imágenes nuevas de los trabajos (§7, §8 y §11, D-70). La v2.4 agrega los precios de referencia y cómo se muestran (§3, §6, §9 y §11, D-72), la fila de secciones y el menú nuevo del celular (§11, D-73 y D-74) y los textos de la galería ampliada (§11, D-75).
 
 ## 1. Modelo de datos: un mueble (`src/content/muebles/<slug>.json`)
 
@@ -51,6 +51,8 @@ Validaciones extra: `slug` único: el nombre del archivo es el slug y el build f
 | `flor-morado` | Flor morado (roble) | `#B88A5E` | Veta marcada y tono cálido; muy usada en comedores y alcobas | $$ |
 | `nogal-cafetero` | Nogal cafetero | `#8B6243` | Tono medio y veta fina; elegante y resistente | $$ |
 | `cedro` | Cedro | `#B3704D` | Aromática, estable y fácil de tallar; tono rojizo | $$ (D-40) |
+
+> **Orden dentro de cada mueble (D-72):** pino < flor morado < nogal cafetero < cedro. El nivel $$ no cambia (D-40: el flor morado, el nogal y el cedro cuestan parecido), pero dentro de él el nogal va un 4–5 % por encima del flor morado y el cedro un 9–10 %; el pino, un 22 % por debajo del flor morado.
 
 > En Colombia, "roble" y "flor morado" a menudo son la misma madera. Por eso se muestra como "Flor morado (roble)".
 
@@ -113,7 +115,7 @@ Referencias (talleres que fabrican sobre pedido; ninguno de El Retiro publica ti
 
 ## 6. Los 16 muebles
 
-Nombres descriptivos, como los usa un taller del pueblo y como los busca la gente (D-29). Precios: **pendientes (P-01)**; mientras tanto, `null` ("A cotizar"). **Todos** los muebles: los 5 tonos y las 2 protecciones de §4, `customSizes: true` y `leadTimeWeeks` según la tabla de §5. Los muebles que se combinan en un juego comparten maderas: la alcoba completa sale en las 4 maderas, el sofá y la poltrona en las mismas tres, y el aparador en las del comedor clásico y el de tablón.
+Nombres descriptivos, como los usa un taller del pueblo y como los busca la gente (D-29). Precios: los de referencia de abajo (D-72); `null` ("A cotizar") queda para un mueble nuevo mientras se calibra su precio. **Todos** los muebles: los 5 tonos y las 2 protecciones de §4, `customSizes: true` y `leadTimeWeeks` según la tabla de §5. Los muebles que se combinan en un juego comparten maderas: la alcoba completa sale en las 4 maderas, el sofá y la poltrona en las mismas tres, y el aparador en las del comedor clásico y el de tablón.
 
 **Siluetas (`shape`, D-34):** `table` = tablero sobre patas (mesas y consola) · `cabinet` = cuerpo con puertas (una puerta por cada ~50 cm de ancho) · `drawers` = cuerpo con cajones (uno por cada ~20 cm de alto) · `bed` = cama con cabecero de listones · `sofa` = asiento, espaldar y brazos · `bench` = asiento sobre patas con travesaño (bancas y butacos) · `shelf` = biblioteca abierta con entrepaños.
 
@@ -170,6 +172,42 @@ Nombres descriptivos, como los usa un taller del pueblo y como los busca la gent
 **Puestos (D-54):** la tarjeta del catálogo y el paso 1 del cotizador dicen cuántas personas caben, sacado **solo** de las etiquetas de tamaño que tienen la forma "N puestos" (no se inventa para los demás muebles). Un tamaño: "4 puestos"; dos: "6 u 8 puestos", "8 o 10 puestos", "2 o 3 puestos"; tres o más: "4, 6 u 8 puestos". Va "u" en vez de "o" delante de un número que suena con "o" (8, 11, de 80 a 89, y 8 000 en adelante si llegara a haberlo). No se muestra si el nombre del mueble ya dice "puestos" ("Comedor compacto 4 puestos"). La función es `seatingLabel` en `src/domain/catalog.ts`, con pruebas.
 
 Notas: las camas suponen colchones colombianos (semidoble 120 × 190, doble 140 × 190, queen 160 × 190, king 200 × 200). Los butacos "Barra" son para barras de 105–110 cm y los "Mesón" para mesones de cocina de 90 cm.
+
+### Precios de referencia (D-72, aprobados por Samuel el 19-dic)
+
+El "desde" de cada madera es el precio del **tamaño más pequeño** del mueble, terminado e instalado (lo que dice "¿Qué incluye el precio?", §7). En pesos, redondeados a $10.000. El taller ficticio queda por encima del piso de las tiendas grandes (Homecenter, Falabella, Éxito: muchos de sus muebles son de tablero o importados, y en oferta) y por debajo de la sala de exhibición de un taller grande de El Retiro (Muebles de Oriente, que vende la mesa y cada silla por aparte).
+
+| Slug (tamaño del "desde") | `pino-patula` | `flor-morado` | `nogal-cafetero` | `cedro` | En qué se basa |
+|---|---|---|---|---|---|
+| `comedor-compacto` (4 puestos, mesa y 4 sillas) | 1.850.000 | 2.350.000 | 2.450.000 | — | Comedores de roble de 4 puestos en Mercado Libre desde $1,92 M; flor morado de 4 o 6 puestos, $1,58 M |
+| `comedor-clasico` (6 puestos) | — | 3.650.000 | 3.800.000 | 3.990.000 | Homecenter Regina, flor morado, 6 puestos: $3.549.900; Éxito Camelia, flor morado: $3.990.000; Muebles de Oriente: mesa sola $1,9–5,2 M y cada silla $0,9–1,5 M |
+| `comedor-tablon` (8 puestos, 2 bancas y 2 sillas) | — | 4.450.000 | 4.650.000 | 4.850.000 | Mesas de roble de 10 puestos en Mercado Libre hasta $4,98 M; las bancas cuestan menos que 6 sillas |
+| `aparador` | — | 2.650.000 | 2.750.000 | 2.890.000 | Bifés de Muebles de Oriente: $3,2–3,34 M |
+| `sofa-madera` (2 puestos, con cojines) | — | 3.150.000 | 3.290.000 | 3.450.000 | Unas 1,8 poltronas; Éxito Elia, 3 puestos, no macizo: $3,9 M. Estimado: pocos datos |
+| `poltrona` | — | 1.750.000 | 1.820.000 | 1.900.000 | Muebles de Oriente, Poltrona Oporto: $2.120.000 (en cedro, $1.920.000, D-40); Homecenter Coleman: $1,44 M en oferta, $2,42 M sin descuento |
+| `mesa-centro` (rectangular) | 690.000 | 890.000 | 930.000 | 970.000 | Mesas de centro de Muebles de Oriente: $960.000 a $2.060.000 |
+| `mueble-tv` (160 cm) | 1.290.000 | 1.650.000 | 1.720.000 | — | Éxito Orbe, de MDF: $2.289.000; uno de madera maciza usado en Medellín: $850.000 |
+| `cama-cabecero-listones` (semidoble) | 1.450.000 | 1.850.000 | 1.930.000 | 2.020.000 | Camas queen de pino con espaldar en Falabella: $1,42–2,0 M; Casa Líder (Medellín), Cama Bosco: $4.187.900; Muebles de Oriente, Cama Mónaco: $5,95 M |
+| `nochero` | 590.000 | 750.000 | 790.000 | 820.000 | Nochero de flor morado macizo de Maderizos en Falabella: $950.000 (con la comisión de la tienda) |
+| `escaparate` (2 puertas) | 2.450.000 | 3.150.000 | 3.290.000 | 3.450.000 | Unas 1,5 cómodas por la madera (2 m de alto); Homecenter, 6 puertas en MDP: $3,0 M. Estimado: pocos datos |
+| `comoda` | 1.590.000 | 2.050.000 | 2.150.000 | 2.250.000 | Cómoda de roble macizo en Mercado Libre: $2.275.000; cajonero de Muebles de Oriente: $3,08 M |
+| `banca-entrada` (120 cm) | 450.000 | 590.000 | 620.000 | — | Bancas de Muebles de Oriente: $670.000–900.000 |
+| `consola` | — | 1.250.000 | 1.300.000 | 1.360.000 | Consola de roble en Mercado Libre: $712.000; Legno Tayrona: $2,94 M; Muebles de Oriente: $2,42–2,85 M |
+| `biblioteca` (90 cm) | 1.190.000 | 1.550.000 | 1.620.000 | — | Estanterías de madera maciza en Falabella: $1,82–2,46 M |
+| `butacos-barra` (el par) | 740.000 | 950.000 | 990.000 | — | Par de butacos de roble de Legno (Homecenter): $1.669.900; butaco de flor morado de Maderizos: $550.000 |
+
+Investigación del 18-dic. Ningún taller de El Retiro publica precios por madera salvo Muebles de Oriente, que no dice la madera de cada mueble en sus listados. En el precio del mueble pesa más la mano de obra que la madera: por eso el pino queda un 22 % por debajo y no a la mitad (el pino aserrado cuesta cerca de la mitad del cedro por m³). Fuentes: <https://mueblesdeoriente.com/> · <https://mueblesdeoriente.com/collections/bancas> · <https://mueblesdeoriente.com/collections/mesas-de-centro> · <https://mueblesdeoriente.com/collections/bifes> · <https://www.homecenter.com.co/homecenter-co/category/cat10344/juegos-de-comedor/> · <https://www.exito.com/comedor-camelia-6-puestos-color-natural-madera-roble-flormorado-incluye-mesa-6-sillas-104865094-mp/p> · <https://www.falabella.com.co/falabella-co/shop/comedor-cedro-6-sillas> · <https://www.falabella.com.co/falabella-co/product/122853297/Base-cama-con-Espaldar-Queen-en-pino-Natura-gris-plata-160x190-cm> · <https://www.falabella.com.co/falabella-co/product/155122487/Nochero-En-Madera-Maciza-Flor-Morado-Natural/155122488> · <https://www.falabella.com.co/falabella-co/product/155108397/butaco-en-madera-maciza-flor-morado-natural> · <https://www.homecenter.com.co/homecenter-co/product/497803/poltrona-coleman-100x90x80-ecocuero-negro/497797/> · <https://www.homecenter.com.co/homecenter-co/k/butaco-alto-para-barra> · <https://listado.mercadolibre.com.co/mesa-comedor-en-madera-maciza> · <https://listado.mercadolibre.com.co/comoda> · <https://casalider.co/collections/mesas-de-comedor> · <https://www.exito.com/mueble-tv-orbe-50x160x42-124189665/p> · <https://www.exito.com/sofa-3-puestos-elia-cafe-124189516/p> · <https://www.falabella.com.co/falabella-co/shop/estante-biblioteca> · <https://www.falabella.com.co/falabella-co/product/148256169/Consola-Tayrona-Legno-Colombia> · <https://listado.mercadolibre.com.co/muebles-recibidores-industriales> · <https://oneestimate.ai/en/blog/precios-materiales-construccion-colombia-2026>
+
+**Cómo se muestra el precio (D-72).** Formato colombiano sin espacio tras el signo: **"Desde $1.850.000"** (`formatCop` en `src/domain/money.ts`). Una sola cifra por lugar, en cifras condensadas `grafito`; nada de tachados ni "ofertas".
+
+| Dónde | Texto |
+|---|---|
+| Tarjeta del catálogo | "Desde $1.850.000": el más bajo del mueble; con el filtro de una madera, el de esa madera. Sin más texto |
+| Ficha, bajo el precio (cambia con la madera elegida) | "Precio de referencia. El final depende de la madera, la medida y el acabado." |
+| Cotizador, paso 2, junto a cada madera | "desde $3.650.000" |
+| Cotizador, "Tu pedido" (PC) y la franja "Tu mueble" (celular) | "Precio de referencia" · "Desde $3.650.000"; con cantidad mayor que 1, "Desde $3.650.000 cada uno"; con "Otra medida", "Desde $3.650.000 en el tamaño estándar" |
+| Cotizador, proyecto a medida ("Tu pedido") | "Precio" · "A cotizar: lo calculamos con tus medidas y te lo enviamos en 1 a 2 días hábiles." |
+| A medida, bajo "¿Qué quieres hacer?" | "Cada proyecto se cotiza aparte: te enviamos el diseño y el precio en 1 a 2 días hábiles." |
 
 **Composición (D-42), para que el plano coincida con las imágenes:**
 
@@ -365,7 +403,7 @@ Madera: Flor morado (roble)
 Tono: Miel
 Protección: Laca mate
 Cantidad: 1
-Precio en la página: desde $ 1.850.000
+Precio de referencia: desde $3.650.000
 Entrega en: Llanogrande
 
 Nombre: Laura Restrepo
@@ -380,7 +418,7 @@ https://demo-formon.andeancode.workers.dev/catalogo/comedores/comedor-clasico
 - En los muebles tapizados, después de la protección: `Tela: Lino` o `Tela: Por definir`.
 - "Espacio disponible" solo sale si el cliente lo dio, siempre en centímetros: `320 × 400 cm (largo de la pared × espacio al frente)`, `320 cm de largo de la pared` o `400 cm de espacio al frente`; en comedores, `320 × 400 cm (largo × ancho del comedor)`, `320 cm de largo del comedor` o `400 cm de ancho del comedor` (D-56). Va después del tamaño (en el proyecto a medida, después de "Medidas").
 - El enlace a la ficha va al final, para que WhatsApp muestre la vista previa con la imagen del mueble (solo en los muebles del catálogo).
-- "Precio en la página" solo sale si el mueble tiene precio para la madera elegida (si es `null`, no sale).
+- "Precio de referencia" (D-72) solo sale si el mueble tiene precio para la madera elegida (si es `null`, no sale). Es el "desde" de esa madera; con cantidad mayor que 1 agrega `cada uno` (`Precio de referencia: desde $3.650.000 cada uno`) y con medidas propias, `en el tamaño estándar` (con las dos: `desde $3.650.000 cada uno, en el tamaño estándar`). El proyecto a medida no lleva precio: se cotiza aparte.
 
 Proyecto a medida (D-67). Las líneas sin dato no salen; el estilo y el diseño sin elegir dan una sola línea, `Diseño: Que el taller me recomiende`; la madera sin elegir, `Madera: Que el taller me recomiende`; "Para cuándo" solo sale si el cliente eligió una fecha, y "Cantidad" solo en las puertas:
 
@@ -456,6 +494,7 @@ Generadas con IA (Gemini, 18-dic), todas con la nota "De ejemplo, imagen generad
   - Clósets y vestieres: "Clósets con puertas que abren o corredizas, y vestieres abiertos." Botón "Cotizar mi clóset".
   - Puertas: "Puertas principales y de alcoba, lisas, con tableros o de listones." Botón "Cotizar mi puerta".
   - "¿Otro mueble?": "Un escritorio, una biblioteca de pared a pared, una escalera: cuéntanos qué necesitas." Enlace "Cuéntanos tu proyecto".
+  - Bajo el título, una línea: "Cada proyecto se cotiza aparte: te enviamos el diseño y el precio en 1 a 2 días hábiles." (D-72).
 - **"Más trabajos a medida":** la escalera, el aparador y la cama.
 - **Proceso:** "Así hacemos tu proyecto", los 4 pasos de §7 con "Hoy", "1–2 días hábiles", "2–8 semanas" y "El día de la entrega".
 - **Maderas:** "¿Qué madera elegir?" · "Las cuatro maderas del taller. Si no sabes cuál, te aconsejamos según el lugar y el uso." Cada una con su veta real, la descripción de §3, para qué sirve y su precio ("La más económica" para `$`, "Precio medio" para `$$`). Debajo, el enlace "Así compramos la madera" a El taller.
@@ -471,9 +510,26 @@ Generadas con IA (Gemini, 18-dic), todas con la nota "De ejemplo, imagen generad
 - **Cierre:** "Cuéntanos tu proyecto" · "Te enviamos el diseño y el precio en 1 a 2 días hábiles. Ten a mano fotos del espacio: con ellas te cotizamos mejor." Botones "Cuéntanos tu proyecto" y "Escríbenos por WhatsApp".
 - **Barra fija del celular:** "Cotizar mi proyecto" y WhatsApp.
 
-### El menú del celular (D-69)
+### Las secciones en el celular (D-73) y el menú (D-74; reemplaza los textos de D-69)
 
-"Menú" y "Cerrar". "Catálogo" con las 4 categorías (nombre y descripción de §2) y "Ver todo el catálogo"; "A medida" ("Cocinas, clósets y puertas"); "El taller" ("Nuestra historia, horario y cómo llegar"); "Cotizar" y "Escríbenos por WhatsApp".
+**Fila de secciones** (bajo el encabezado, nombre para el lector de pantalla "Secciones"): Inicio, Catálogo, A medida y El taller. En el PC, el encabezado también empieza con "Inicio".
+
+**Menú.** "Menú" y "Cerrar". Las secciones, cada una con su descripción; la actual con "Estás aquí":
+
+| Sección | Descripción | Se despliega (botón "+") |
+|---|---|---|
+| Inicio | Muebles destacados y cómo trabajamos | — |
+| Catálogo | 16 muebles en madera maciza | Las 4 categorías (nombre de §2 y "4 muebles") y "Ver todo el catálogo". Nombre del botón: "Ver las categorías del catálogo" |
+| A medida | Cocinas, clósets y puertas | "Cocinas", "Clósets y vestieres", "Puertas" y "¿Otro mueble?", a su lugar en la página. Nombre del botón: "Ver los proyectos a medida" |
+| El taller | Nuestra historia, horario y cómo llegar | — |
+
+Después de la línea gruesa: "¿Ya sabes qué quieres?", "Cotizar mi mueble" y "Escríbenos por WhatsApp". En la ficha, "Cotizar mi mueble" lleva el mueble (D-53); en `/cotizar` dice "Estás aquí".
+
+**Migas de la ficha:** empiezan con "Inicio": "Inicio / Catálogo / Comedores".
+
+### La galería ampliada (D-75)
+
+"2 de 5" arriba a la izquierda y "Cerrar" a la derecha; las flechas pequeñas se llaman "Imagen anterior" e "Imagen siguiente" (para el lector de pantalla). En el carrusel del celular, las mismas flechas y "1 de 6" debajo.
 
 ### El mapa que se toca (D-71)
 
