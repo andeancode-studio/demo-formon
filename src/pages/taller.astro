@@ -41,6 +41,8 @@ const links = mapLinks(SHOP.mapPin);
       fetchpriority="high"
       class="wide-photo"
     />
+    {/* D-81: stock photos of another workshop, said where they are seen. */}
+    <figcaption class="photo-note px-page md:px-0">Foto de ejemplo</figcaption>
   </figure>
 
   <section class="block story px-page" aria-labelledby="historia-titulo">
@@ -58,14 +60,17 @@ const links = mapLinks(SHOP.mapPin);
         marcamos la madera, la cortamos y lo armamos aquí, en el taller.
       </p>
     </div>
-    <Image
-      src={taller2}
-      alt="Una persona marca con lápiz una pieza de madera sobre el banco de trabajo."
-      widths={[400, 640, 960, 1280]}
-      sizes="(min-width: 64rem) 36rem, 100vw"
-      loading="lazy"
-      class="story-photo"
-    />
+    <figure class="photo-figure">
+      <Image
+        src={taller2}
+        alt="Una persona marca con lápiz una pieza de madera sobre el banco de trabajo."
+        widths={[400, 640, 960, 1280]}
+        sizes="(min-width: 64rem) 36rem, 100vw"
+        loading="lazy"
+        class="story-photo"
+      />
+      <figcaption class="photo-note">Foto de ejemplo</figcaption>
+    </figure>
   </section>
 
   <section
@@ -73,14 +78,17 @@ const links = mapLinks(SHOP.mapPin);
     class="block legal px-page"
     aria-labelledby="madera-titulo"
   >
-    <Image
-      src={taller3}
-      alt="Tablones de madera apilados y marcados con tiza."
-      widths={[400, 640, 960, 1280]}
-      sizes="(min-width: 64rem) 30rem, 100vw"
-      loading="lazy"
-      class="legal-photo"
-    />
+    <figure class="photo-figure">
+      <Image
+        src={taller3}
+        alt="Tablones de madera apilados y marcados con tiza."
+        widths={[400, 640, 960, 1280]}
+        sizes="(min-width: 64rem) 30rem, 100vw"
+        loading="lazy"
+        class="legal-photo"
+      />
+      <figcaption class="photo-note">Foto de ejemplo</figcaption>
+    </figure>
     <div class="legal-copy">
       <h2 id="madera-titulo" class="font-heading heading">
         Madera legal
@@ -241,6 +249,16 @@ const links = mapLinks(SHOP.mapPin);
     max-width: 60ch;
     font-size: var(--text-lead);
     line-height: 1.5;
+  }
+
+  .photo-figure {
+    margin: 0;
+  }
+
+  .photo-note {
+    margin-top: 0.5rem;
+    color: var(--color-grafito-suave);
+    font-size: 0.9375rem;
   }
 
   .story-photo,

@@ -172,6 +172,8 @@ const PROJECTS = [
         );
       })}
     </ul>
+    {/* D-33, D-81: the textures are generated too. */}
+    <p class="wood-note">Las vetas son ilustrativas, generadas con IA.</p>
     <p class="more">
       <a href="/taller#madera-legal">Así compramos la madera</a>
     </p>
@@ -285,6 +287,12 @@ const PROJECTS = [
   }
 
   .other-link,
+  .wood-note {
+    margin: 1.5rem 0 0;
+    color: var(--color-grafito-suave);
+    font-size: 0.9375rem;
+  }
+
   .more a {
     display: inline-flex;
     align-items: center;

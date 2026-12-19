@@ -1875,6 +1875,10 @@ function OrderSummary({
           class="q-summary-photo"
         />
       )}
+      {/* D-33, D-81: the origin is said where the image is seen. */}
+      {piece && (
+        <p class="q-summary-note">Imagen ilustrativa generada con IA</p>
+      )}
       <dl>
         {rows.map((row) => (
           <div key={row.key}>
