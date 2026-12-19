@@ -1,4 +1,4 @@
-/** Main sections of the site (DISENO.md §7: always visible, no hamburger). */
+/** Main sections of the site (DISENO.md §7; on the phone, in the menu, D-69). */
 export const NAV_ITEMS = [
   { id: 'catalogo', label: 'Catálogo', href: '/catalogo' },
   { id: 'a-medida', label: 'A medida', href: '/a-medida' },
