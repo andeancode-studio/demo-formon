@@ -464,6 +464,11 @@ const total = works.length;
     list-style: none;
   }
 
+  /* A project reached from the menu (#cocinas): not glued to the top. */
+  .item[id] {
+    scroll-margin-top: 1rem;
+  }
+
   .figure {
     display: flex;
     flex-direction: column;
@@ -879,8 +884,9 @@ const total = works.length;
   }
 
   .lb-bar {
-    padding: 0.5rem max(1rem, env(safe-area-inset-left))
-      max(1rem, env(safe-area-inset-bottom));
+    padding: 0.5rem max(1rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom))
+      max(1rem, env(safe-area-inset-left));
   }
 
   .lb-bar p {

@@ -523,7 +523,7 @@ Generadas con IA (Gemini, 18-dic), todas con la nota "De ejemplo, imagen generad
 | A medida | Cocinas, clósets y puertas | "Cocinas", "Clósets y vestieres", "Puertas" y "¿Otro mueble?", a su lugar en la página. Nombre del botón: "Ver los proyectos a medida" |
 | El taller | Nuestra historia, horario y cómo llegar | — |
 
-Después de la línea gruesa: "¿Ya sabes qué quieres?", "Cotizar mi mueble" y "Escríbenos por WhatsApp". En la ficha, "Cotizar mi mueble" lleva el mueble (D-53); en `/cotizar` dice "Estás aquí".
+Después de la línea gruesa: "¿Ya sabes qué quieres?", "Cotizar mi mueble" y "Escríbenos por WhatsApp". En la ficha, "Cotizar mi mueble" lleva el mueble (D-53); en `/cotizar` dice "Estás aquí"; en A medida el botón dice "Cotizar mi proyecto", porque allí se cotiza un proyecto y no un mueble (D-67).
 
 **Migas de la ficha:** empiezan con "Inicio": "Inicio / Catálogo / Comedores".
 
