@@ -71,6 +71,8 @@ interface TextFieldProps {
   spellCheck?: boolean;
   /** Where Enter goes; without it Enter closes the keyboard (one line). */
   next?: QuoteField;
+  /** The phone keyboard: `numeric` for a floor (D-78). */
+  inputMode?: 'numeric';
 }
 
 export function TextField({
@@ -85,6 +87,7 @@ export function TextField({
   autoComplete,
   spellCheck,
   next,
+  inputMode,
 }: TextFieldProps) {
   const id = fieldId(field);
   const hintId = `${id}-ayuda`;
@@ -119,6 +122,7 @@ export function TextField({
         <input
           {...common}
           type="text"
+          inputMode={inputMode}
           autoComplete={autoComplete}
           spellcheck={spellCheck}
           {...enterMovesOn(next)}

@@ -725,22 +725,32 @@ const DESIGN_DRAWINGS: Readonly<Record<DesignSketch, ComponentChildren>> = {
 
 // ── Step 4: "¿Para cuándo?" ──────────────────────────────────────────────────
 
+/**
+ * "¿Para cuándo lo necesitas?", in the project and, since D-78, in a
+ * catalog piece too, with that piece's own weeks.
+ */
 export function WhenChoices({
   value,
   error,
   onChange,
+  weeks = PROJECT_LEAD_TIME_WEEKS,
+  custom = true,
 }: {
   value: string;
   error: string | undefined;
   onChange: (value: string) => void;
+  /** How long it takes, for the hint (CONTENIDO.md §5). */
+  weeks?: { readonly min: number; readonly max: number };
+  custom?: boolean;
 }) {
-  const { min, max } = PROJECT_LEAD_TIME_WEEKS;
+  const { min, max } = weeks;
+  const what = custom ? 'Un proyecto a medida' : 'Este mueble';
   return (
     <Choices
       name="para-cuando"
-      field="projectWhen"
+      field="when"
       legend="¿Para cuándo lo necesitas?"
-      hint={`Un proyecto a medida tarda de ${min} a ${max} semanas desde que apruebas el diseño.`}
+      hint={`${what} tarda de ${min} a ${max} semanas desde que apruebas el diseño.`}
       value={value}
       error={error}
       onChange={onChange}

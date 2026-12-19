@@ -30,6 +30,8 @@ const catalogQuote: CatalogQuote = {
   space: null,
   quantity: 1,
   delivery: { option: 'llanogrande', place: null },
+  access: null,
+  when: null,
   name: 'Laura Restrepo',
   comments: 'Es para la finca, lo necesitamos antes del 15 de diciembre.',
 };
@@ -45,6 +47,7 @@ const customQuote: CustomQuote = {
   design: null,
   wood: 'cedro',
   when: null,
+  access: null,
   space: null,
   quantity: 1,
   delivery: { option: 'oriente', place: 'Guarne' },

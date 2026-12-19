@@ -55,7 +55,15 @@ const STEP_FIELDS: Readonly<Record<QuoteStep, readonly QuoteField[]>> = {
     'spaceDepthCm',
   ],
   3: ['tone', 'protection', 'fabric', 'quantity'],
-  4: ['delivery', 'deliveryPlace', 'name', 'comments'],
+  4: [
+    'delivery',
+    'deliveryPlace',
+    'access',
+    'floor',
+    'when',
+    'name',
+    'comments',
+  ],
   5: [],
 };
 
@@ -64,7 +72,15 @@ const CUSTOM_STEP_FIELDS: Readonly<Record<QuoteStep, readonly QuoteField[]>> = {
   1: ['furnitureSlug', 'description'],
   2: ['kitchenLayout', 'doorPlace', ...PROJECT_MEASURE_FIELDS, 'quantity'],
   3: ['projectStyle', 'projectDesign', 'wood'],
-  4: ['projectWhen', 'delivery', 'deliveryPlace', 'name', 'comments'],
+  4: [
+    'when',
+    'delivery',
+    'deliveryPlace',
+    'access',
+    'floor',
+    'name',
+    'comments',
+  ],
   5: [],
 };
 
@@ -130,6 +146,9 @@ export const EMPTY_DRAFT: QuoteDraft = {
   quantity: '1',
   delivery: '',
   deliveryPlace: '',
+  access: '',
+  floor: '',
+  when: '',
   name: '',
   comments: '',
   projectKind: '',
@@ -139,7 +158,6 @@ export const EMPTY_DRAFT: QuoteDraft = {
   doorPlace: '',
   projectStyle: '',
   projectDesign: '',
-  projectWhen: '',
 };
 
 /** A piece the form can offer, with the wood its cover image shows. */

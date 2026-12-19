@@ -31,8 +31,10 @@ import {
   isWoodId,
   seatingLabel,
   type CategoryId,
+  type LeadTime,
   type Tone,
 } from '../../domain/catalog';
+import { ACCESS_OPTIONS, asksFloor } from '../../domain/access';
 import type { FrontColumn, ShapeId } from '../../domain/furniture-shape';
 import {
   KITCHEN_LAYOUTS,
@@ -134,6 +136,8 @@ import PlanSheet, { type PlanSizeChoice, type PlanWood } from './PlanSheet';
 /** A catalog piece as the form needs it (serializable props). */
 export interface QuoteFormPiece extends FormPiece {
   readonly shape: ShapeId;
+  /** How long it takes, for "¿Para cuándo lo necesitas?" (D-78). */
+  readonly leadTimeWeeks: LeadTime;
   readonly front?: readonly FrontColumn[];
   readonly lowerShelf?: boolean;
   /** A small 4:3 picture, so the customer recognizes the piece. */
@@ -439,6 +443,10 @@ export default function QuoteForm({
   }, [ready, step, result, custom]);
 
   const message = result.ok ? buildQuoteMessage(result.quote, { siteUrl }) : '';
+  // Picked up at the workshop: nothing is carried in (D-78).
+  const pickup =
+    isDeliveryId(draft.delivery) &&
+    getDeliveryOption(draft.delivery).kind === 'pickup';
   const whatsappUrl = buildWhatsAppUrl(message);
 
   // Leaving a measure checks it, if it has something (D-56): an empty one
@@ -784,9 +792,9 @@ export default function QuoteForm({
             <>
               {custom && (
                 <WhenChoices
-                  value={draft.projectWhen}
-                  error={errors.projectWhen}
-                  onChange={(value) => update({ projectWhen: value })}
+                  value={draft.when}
+                  error={errors.when}
+                  onChange={(value) => update({ when: value })}
                 />
               )}
               <Choices
@@ -814,6 +822,23 @@ export default function QuoteForm({
                     />
                   </div>
                 )}
+              {!pickup && (
+                <AccessChoices
+                  access={draft.access}
+                  errors={errors}
+                  fieldProps={fieldProps}
+                  onChange={(value) => update({ access: value })}
+                />
+              )}
+              {!custom && (
+                <WhenChoices
+                  value={draft.when}
+                  error={errors.when}
+                  onChange={(value) => update({ when: value })}
+                  weeks={piece?.leadTimeWeeks}
+                  custom={false}
+                />
+              )}
               <TextField
                 {...fieldProps('name')}
                 label="Tu nombre"
@@ -827,7 +852,7 @@ export default function QuoteForm({
                 hint={
                   custom
                     ? 'Cualquier detalle que debamos saber.'
-                    : 'Para cuándo lo necesitas, si es para la finca o cualquier detalle.'
+                    : 'Si es para la finca, un detalle del espacio o cualquier pregunta.'
                 }
                 multiline
               />
@@ -1471,6 +1496,59 @@ const lowerFirst = (text: string) =>
   text.charAt(0).toLowerCase() + text.slice(1);
 
 /** How many: big − and + buttons around the number. */
+/**
+ * "¿Cómo es la entrada?" and, with a lift or stairs, "¿En qué piso?"
+ * (D-78): optional, so the workshop knows whether the piece goes up whole.
+ */
+function AccessChoices({
+  access,
+  errors,
+  fieldProps,
+  onChange,
+}: {
+  access: string;
+  errors: QuoteErrors;
+  fieldProps: FieldPropsOf;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <>
+      <Choices
+        name="entrada"
+        field="access"
+        legend="¿Cómo es la entrada?"
+        hint="Así sabemos si el mueble sube entero o lo armamos allá."
+        value={access}
+        error={errors.access}
+        onChange={onChange}
+        options={[
+          ...ACCESS_OPTIONS.map((option) => ({
+            value: option.id,
+            label: option.name,
+            description: option.description,
+          })),
+          {
+            value: '',
+            label: 'Todavía no sé',
+            description: 'Te lo preguntamos por WhatsApp',
+          },
+        ]}
+      />
+      {asksFloor(access) && (
+        <div class="q-nested">
+          <TextField
+            {...fieldProps('floor')}
+            label="¿En qué piso?"
+            optional
+            inputMode="numeric"
+            autoComplete="off"
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
 function Quantity({
   label = 'Cantidad',
   value,
@@ -1882,11 +1960,10 @@ function ProjectSummary({ draft }: { draft: QuoteDraft }) {
       : []),
     {
       key: 'Para cuándo',
-      value: isProjectTime(draft.projectWhen)
-        ? (PROJECT_TIMES.find((item) => item.id === draft.projectWhen)?.name ??
-          '')
+      value: isProjectTime(draft.when)
+        ? (PROJECT_TIMES.find((item) => item.id === draft.when)?.name ?? '')
         : 'Todavía no sé',
-      pending: !isProjectTime(draft.projectWhen),
+      pending: !isProjectTime(draft.when),
     },
     {
       key: 'Instalación',

@@ -391,7 +391,7 @@ En los muebles del catálogo, el paso 4 pregunta, en este orden: "¿Dónde entre
 
 | Pregunta | Opciones y ayuda |
 |---|---|
-| ¿Cómo es la entrada? (opcional) | Ayuda: "Así sabemos si el mueble sube entero o lo armamos allá." · **A nivel de la calle** ("Casa, finca o local sin escaleras") · **Con ascensor** ("Apartamento o edificio") · **Solo por escaleras** ("Sin ascensor"). No aparece con "Recojo en el taller" |
+| ¿Cómo es la entrada? (opcional) | Ayuda: "Así sabemos si el mueble sube entero o lo armamos allá." · **A nivel de la calle** ("Casa, finca o local sin escaleras") · **Con ascensor** ("Apartamento o edificio") · **Solo por escaleras** ("Sin ascensor") · **Todavía no sé** ("Te lo preguntamos por WhatsApp"; la que viene elegida). No aparece con "Recojo en el taller" |
 | ¿En qué piso? (opcional) | Solo con ascensor o escaleras; un número de 1 a 60 |
 | ¿Para cuándo lo necesitas? (opcional) | Lo antes posible · En uno o dos meses · En tres meses o más · Todavía no sé (la que viene elegida). Ayuda en un mueble: "Este mueble tarda de 3 a 5 semanas desde que apruebas el diseño." (sus tiempos, §5); en el proyecto: "Un proyecto a medida tarda de 2 a 8 semanas desde que apruebas el diseño." |
 | Comentarios | Ayuda en un mueble: "Si es para la finca, un detalle del espacio o cualquier pregunta." (antes pedía para cuándo, que ahora tiene su pregunta) |
