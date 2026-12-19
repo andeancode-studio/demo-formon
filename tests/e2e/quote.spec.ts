@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { agencyCtaHref } from '../../src/agency/texts';
 
 const SITE = 'https://demo-formon.andeancode.workers.dev';
 
@@ -158,8 +159,56 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     // Everything was decided: nothing to recommend.
     expect(message).not.toContain('*Quiero que me recomienden*');
 
+    // The agency's call to action, under the actions (AGENCIA-TEXTOS.md §5).
+    await expect(
+      page
+        .getByRole('dialog')
+        .getByRole('link', { name: '¿Le gustaría algo así? Conversemos' }),
+    ).toHaveAttribute('href', agencyCtaHref());
+
     await page.getByRole('button', { name: 'Volver al pedido' }).click();
     await expect(page.getByRole('dialog')).toBeHidden();
+  });
+
+  test('pregunta cómo es la entrada y para cuándo (D-78)', async ({ page }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico');
+    await next(page, 'Continuar con el acabado');
+    await tone(page, /^Natural/).check();
+    await next(page, 'Continuar con la entrega');
+
+    await page.getByRole('radio', { name: 'Llanogrande' }).check();
+    const access = page.getByRole('group', { name: /^¿Cómo es la entrada\?/ });
+    await expect(page.getByLabel('¿En qué piso?')).toBeHidden();
+    await access.getByRole('radio', { name: /^Con ascensor/ }).check();
+    await page.getByLabel('¿En qué piso?').fill('5');
+    await page.getByRole('radio', { name: 'En uno o dos meses' }).check();
+    await page.getByLabel('Tu nombre').fill('Laura');
+    await next(page, 'Revisar el pedido');
+
+    const message = await sentMessage(page);
+    expect(message).toContain(
+      'Entrada: piso 5, con ascensor\nPara cuándo: en uno o dos meses',
+    );
+  });
+
+  test('al recoger en el taller no pregunta por la entrada', async ({
+    page,
+  }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico');
+    await next(page, 'Continuar con el acabado');
+    await tone(page, /^Natural/).check();
+    await next(page, 'Continuar con la entrega');
+
+    await page.getByRole('radio', { name: 'Recojo en el taller' }).check();
+    await expect(
+      page.getByRole('group', { name: /^¿Cómo es la entrada\?/ }),
+    ).toBeHidden();
+    await page.getByLabel('Tu nombre').fill('Laura');
+    await next(page, 'Revisar el pedido');
+
+    const message = await sentMessage(page);
+    expect(message).toContain('*Entrega*\nLo recojo en el taller.');
+    expect(message).not.toContain('Entrada:');
   });
 
   test('otro mueble a medida deja madera y medidas por definir', async ({

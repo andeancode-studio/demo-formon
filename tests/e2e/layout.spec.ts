@@ -47,6 +47,20 @@ test.describe('encabezado en el PC', () => {
     await expect(skip).toBeFocused();
     await expect(skip).toBeVisible();
 
+    // Then the AndeanCode banner, above the header (D-76).
+    const demoBanner = page.getByRole('region', {
+      name: 'Aviso de sitio de demostración',
+    });
+    for (const control of [
+      demoBanner.getByRole('link', { name: 'Conversemos' }),
+      demoBanner.getByRole('link', { name: 'Privacidad' }),
+      demoBanner.getByRole('button', { name: 'Qué tiene este sitio' }),
+      demoBanner.getByRole('button', { name: 'Cerrar aviso de demostración' }),
+    ]) {
+      await page.keyboard.press('Tab');
+      await expect(control).toBeFocused();
+    }
+
     const order = ['Formón, inicio', ...SECTIONS, 'Cotizar'];
     for (const name of order) {
       await page.keyboard.press('Tab');
