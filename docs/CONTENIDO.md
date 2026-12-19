@@ -547,7 +547,7 @@ Fuera del rango: "Escribe el largo de la pared 1 entre 50 y 1000 cm (de 0,5 a 10
 
 | Elemento | Texto |
 |---|---|
-| Foto de la ficha (botón) | "Ver en grande: imagen 1 de 3 de Comedor clásico" |
+| Foto de la ficha (botón) | "Ver en grande: " seguido del `alt` de la imagen (así el lector de pantalla no pierde la descripción) |
 | Tablilla de la ficha (botón) | "Ver la veta del cedro de cerca" |
 | Nombre del visor (lectores de pantalla) | "Imágenes de Comedor clásico, ampliadas" · "Trabajos del taller, ampliados" · "La veta del cedro, de cerca" |
 | Contador | "2 de 5" |

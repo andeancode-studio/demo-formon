@@ -1,0 +1,71 @@
+---
+/**
+ * The image viewer (D-79, RF-14, RF-15): one for the photos of a piece, the
+ * works and the grain of the wood board. This component only writes, as
+ * JSON, what the viewer needs for each image (the large versions as a
+ * srcset, the caption and the note of its origin); nothing is downloaded
+ * with the page. Any button with `data-viewer-open="{id}"` and
+ * `data-index="{n}"` opens it on that image: then `viewer.ts` loads
+ * PhotoSwipe (import()) and the large image the screen needs. The 2000 px
+ * version is requested only when the image is enlarged (PhotoSwipe raises
+ * the `sizes` of the srcset as it zooms).
+ */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+export interface ViewerItem {
+  readonly src: ImageMetadata;
+  readonly alt: string;
+  /** First line of the caption: "Comedor clásico, en nogal cafetero". */
+  readonly caption: string;
+  /** Second line, if any: the wood and the place of a work. */
+  readonly detail?: string;
+  /** Where the image comes from (D-33, D-35, D-81). */
+  readonly note: string;
+}
+
+interface Props {
+  /** Unique on the page; the openers point to it. */
+  id: string;
+  /** The name of the viewer for screen readers. */
+  label: string;
+  items: readonly ViewerItem[];
+}
+
+const { id, label, items } = Astro.props;
+
+/** The large sizes, up to the original width (never enlarged). */
+const WIDTHS = [800, 1200, 1600, 2000];
+
+const data = await Promise.all(
+  items.map(async (item) => {
+    const widths = WIDTHS.filter((width) => width < item.src.width);
+    widths.push(Math.min(item.src.width, 2000));
+    const image = await getImage({
+      src: item.src,
+      widths,
+      format: 'webp',
+    });
+    const largest = Math.max(...widths);
+    return {
+      src: image.src,
+      srcset: image.srcSet.attribute,
+      // PhotoSwipe's zoom level 1 is this size: the largest version.
+      width: largest,
+      height: Math.round((item.src.height / item.src.width) * largest),
+      alt: item.alt,
+      caption: item.caption,
+      detail: item.detail ?? '',
+      note: item.note,
+    };
+  }),
+);
+const json = JSON.stringify({ label, items: data }).replace(/</g, '\\u003c');
+---
+
+<script type="application/json" data-viewer={id} set:html={json} />
+<script>
+  import { setUpViewers } from './viewer';
+
+  setUpViewers();
+</script>
