@@ -106,10 +106,11 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 **Incluye:** el **precio "desde" por madera** de los 16 muebles, con su tabla y fuentes en `CONTENIDO.md` §6 (D-72): en la tarjeta (sigue al filtro de madera), en la ficha (cambia con la madera, también sin JavaScript), en el paso 2 del cotizador, en el resumen y en el mensaje de WhatsApp, marcado como precio de referencia; los proyectos a medida siguen "A cotizar". La **fila de secciones** bajo el encabezado del celular (D-73); el **menú rediseñado** con Inicio, "Estás aquí", descripciones y submenús (D-74); las migas desde Inicio; la **galería ampliada** que pasa de imagen deslizando, con las flechas del teclado y con flechas pequeñas (D-75).
 **Terminado cuando:** el precio se ve con el formato colombiano en tarjeta, ficha, cotizador y mensaje, con pruebas unitarias del formato y e2e de los tres lugares; la primera fila de categorías de Inicio sigue asomando a 390 × 844 y 360 × 780 (D-63); el menú y la galería funcionan con teclado y con un toque (WCAG 2.5.1); ninguna página tiene scroll horizontal con el zoom ni con la letra al 200 %; 0 errores de axe y `pnpm verify` en verde. ☐ *(PR #24, issue #25)*
 
-## B7 · Integración AndeanCode — `feat/agency-integration`
-**Herramientas:** Playwright MCP al final.
-**Incluye:** `agency.config.ts`, `AgencyBanner`, `SiteInfoDialog`, `tracking.ts` con pruebas y los 4 eventos; e2e de `?r=` y del panel con teclado.
-**Terminado cuando:** RF-10 a RF-12 cumplen su criterio. ☐
+## B7 · Integración AndeanCode y mensaje de WhatsApp — `feat/agencia`
+**Por qué:** esta parte le vende el servicio de AndeanCode al dueño de la mueblería; y el mensaje que recibe el taller debe bastar para responder con un precio sin volver a preguntar.
+**Herramientas:** frontend-design → Playwright MCP (360, 390, 1366 × 768, 1920 × 1080, 2560 × 1440; zoom y letra al 200 %) → web-design-guidelines.
+**Incluye:** las piezas de la agencia con el aspecto de Musgo (D-76): la **franja** con la X por sesión, el **panel** "Qué tiene este sitio" (popover nativo, 8 puntos), el **crédito del pie**, la **nota del modo demo** del cotizador y el **aviso de privacidad** adaptado del de Musgo del 15-dic, sin registro de visitas ni `?r=` en la v1.0 y con la guarda que impide enviar datos sin cambiar el aviso (D-77). El **mensaje de WhatsApp por secciones** y en primera persona, con "Quiero que me recomienden", y las preguntas nuevas **"¿Cómo es la entrada?"** y **"¿Para cuándo lo necesitas?"** en los muebles del catálogo (D-78).
+**Terminado cuando:** RF-06, RF-08, RF-10 y RF-11 cumplen su criterio; e2e de la X por sesión, de `sessionStorage`, del panel con teclado y axe; el enlace de WhatsApp mide ≤ 1 200 caracteres en el caso típico y ≤ 2 048 en el peor; la primera fila de categorías de Inicio sigue asomando a 390 × 844 y 360 × 780 con la franja; `pnpm verify` en verde. ☐
 
 ## B8 · Fotos reales y créditos — `feat/real-photos`
 **Antes, tú:** tener las ~35 imágenes (P-08): de las fotos, la URL de origen; de las generadas con IA (D-33), la herramienta y la fecha.
