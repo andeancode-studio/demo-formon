@@ -4,7 +4,7 @@
  * legal wood, past work, how to get there with the map of the town (D-65)
  * and where we deliver.
  */
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import taller1 from '../assets/taller/taller-1.jpg';
 import taller2 from '../assets/taller/taller-2.jpg';
 import taller3 from '../assets/taller/taller-3.jpg';
@@ -32,8 +32,9 @@ const links = mapLinks(SHOP.mapPin);
   </section>
 
   <figure class="wide">
-    <Image
+    <Picture
       src={taller1}
+      formats={['avif', 'webp']}
       alt="Manos cepillando una tabla sobre un banco de trabajo con viruta, un formón y un martillo."
       widths={[480, 800, 1200, 1600, 2000]}
       sizes="(min-width: 75rem) 75rem, 100vw"
@@ -61,8 +62,9 @@ const links = mapLinks(SHOP.mapPin);
       </p>
     </div>
     <figure class="photo-figure">
-      <Image
+      <Picture
         src={taller2}
+        formats={['avif', 'webp']}
         alt="Una persona marca con lápiz una pieza de madera sobre el banco de trabajo."
         widths={[400, 640, 960, 1280]}
         sizes="(min-width: 64rem) 36rem, 100vw"
@@ -79,8 +81,9 @@ const links = mapLinks(SHOP.mapPin);
     aria-labelledby="madera-titulo"
   >
     <figure class="photo-figure">
-      <Image
+      <Picture
         src={taller3}
+        formats={['avif', 'webp']}
         alt="Tablones de madera apilados y marcados con tiza."
         widths={[400, 640, 960, 1280]}
         sizes="(min-width: 64rem) 30rem, 100vw"

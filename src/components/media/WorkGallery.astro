@@ -16,7 +16,7 @@
  * `stacked` (the projects of A medida, D-68): on a phone one under the
  * other instead of the carousel, each with its title, text and button.
  */
-import { Image, getImage } from 'astro:assets';
+import { Picture, getImage } from 'astro:assets';
 import type { WorkImage } from '../../data/work';
 import { getWood } from '../../domain/catalog';
 import Button from '../ui/Button.astro';
@@ -112,8 +112,9 @@ const total = works.length;
               aria-haspopup="dialog"
               aria-label={`Ver en grande: ${work.caption}`}
             >
-              <Image
+              <Picture
                 src={work.src}
+                formats={['avif', 'webp']}
                 alt={work.alt}
                 widths={[400, 640, 960, 1280, 1600]}
                 sizes={
