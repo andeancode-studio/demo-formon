@@ -1,21 +1,54 @@
 ---
 /**
- * Title, description, canonical URL and social previews (RNF-04). The Open
- * Graph images per page arrive in B8; until then pages may pass none.
+ * Title, description, canonical URL and the preview shown when a link is
+ * shared on WhatsApp or a social network (RNF-04, D-80). The preview image
+ * is cut at build time from an image the site already has: 1200 × 630 (the
+ * large preview of WhatsApp, Facebook and X) in a light JPEG, with an
+ * absolute URL. Pages without their own image use the cover of Inicio.
  */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import portada from '../../assets/portada.jpg';
 import { SHOP } from '../../domain/shop';
 
 interface Props {
   title: string;
   description: string;
-  /** Absolute or site-relative URL of the preview image. */
-  image?: string;
+  /** The original image; it is cropped to 1200 × 630 here. */
+  image?: ImageMetadata;
+  /** What the image shows, for screen readers of the networks. */
+  imageAlt?: string;
+  /** Which part stays when cropping (CSS object-position). */
+  imagePosition?: string;
   noindex?: boolean;
 }
 
-const { title, description, image, noindex = false } = Astro.props;
+/** The default preview: the cover of Inicio. */
+const DEFAULT_ALT =
+  'Comedor de madera con seis sillas, en una casa campestre de paredes blancas.';
+
+const {
+  title,
+  description,
+  image = portada,
+  imageAlt = DEFAULT_ALT,
+  imagePosition = 'center',
+  noindex = false,
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const imageUrl = image ? new URL(image, Astro.site).href : undefined;
+const SHARE_WIDTH = 1200;
+const SHARE_HEIGHT = 630;
+const preview = await getImage({
+  src: image,
+  width: SHARE_WIDTH,
+  height: SHARE_HEIGHT,
+  fit: 'cover',
+  position: imagePosition,
+  format: 'jpg',
+  // About 60–120 KB: WhatsApp skips the image of a heavy preview.
+  quality: 72,
+});
+const imageUrl = new URL(preview.src, Astro.site).href;
 ---
 
 <title>{title}</title>
@@ -29,8 +62,9 @@ const imageUrl = image ? new URL(image, Astro.site).href : undefined;
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
-{imageUrl && <meta property="og:image" content={imageUrl} />}
-<meta
-  name="twitter:card"
-  content={imageUrl ? 'summary_large_image' : 'summary'}
-/>
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content={String(SHARE_WIDTH)} />
+<meta property="og:image:height" content={String(SHARE_HEIGHT)} />
+<meta property="og:image:alt" content={imageAlt} />
+<meta name="twitter:card" content="summary_large_image" />

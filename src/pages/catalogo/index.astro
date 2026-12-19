@@ -10,12 +10,17 @@ const groups = CATEGORIES.map((category) => ({
   category,
   pieces: all.filter((furniture) => furniture.category === category.id),
 }));
+// The share preview (D-80): the table of planks in its room, a wide view.
+const share = all.find((piece) => piece.slug === 'comedor-tablon')?.images[1];
+if (!share) throw new Error('The catalog preview needs comedor-tablon-2');
 ---
 
 <BaseLayout
   title="Catálogo de muebles en madera maciza | Formón"
   description="Comedores, salas, alcobas y muebles auxiliares en madera maciza, hechos a mano en El Retiro. Filtra por madera y cotiza por WhatsApp."
   current="catalogo"
+  image={share.src}
+  imageAlt={share.alt}
 >
   <div class="pt-12 pb-24 md:pt-20 md:pb-32">
     <div class="px-page">

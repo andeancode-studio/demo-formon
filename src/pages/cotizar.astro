@@ -18,6 +18,9 @@ import { getWoodTexture } from '../data/wood-textures';
 import { WOODS, WOOD_IDS, coverWood } from '../domain/catalog';
 
 const all = await getAllFurniture();
+// The share preview (D-80): the classic dining set, the most quoted piece.
+const share = all.find((piece) => piece.slug === 'comedor-clasico')?.images[0];
+if (!share) throw new Error('The quote preview needs comedor-clasico-1');
 
 const pieces: QuoteFormPiece[] = await Promise.all(
   all.map(async (piece) => {
@@ -116,6 +119,8 @@ const siteUrl = Astro.site?.href ?? '';
   title="Cotiza tu mueble | Formón"
   description="Elige el mueble, la madera, el tamaño y la entrega, y envía tu pedido por WhatsApp. Sin pagar nada ni crear una cuenta."
   current="cotizar"
+  image={share.src}
+  imageAlt={share.alt}
   whatsappFab="never"
 >
   <WoodPatterns woods={WOOD_IDS} />

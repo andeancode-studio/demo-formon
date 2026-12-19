@@ -10,6 +10,7 @@ import type {
   CatalogFurniture,
   CategoryWithCount,
 } from '../../data/catalog-repository';
+import { categoryCover } from '../../domain/share';
 
 interface Props {
   categories: readonly CategoryWithCount[];
@@ -20,22 +21,11 @@ interface Props {
 const { categories, all, headingLevel = 'h3' } = Astro.props;
 const Heading = headingLevel;
 
-/** The featured piece's second view, or the first image of the tallest. */
-const coverOf = (categoryId: string) => {
-  const pieces = all.filter((piece) => piece.category === categoryId);
-  const featured = pieces.find((piece) => piece.featured);
-  if (featured) return featured.images[1] ?? featured.images[0];
-  const tallest = [...pieces].sort(
-    (a, b) =>
-      Math.max(...b.sizes.map((s) => s.heightCm)) -
-      Math.max(...a.sizes.map((s) => s.heightCm)),
-  )[0];
-  return tallest?.images[0];
-};
-
+// The featured piece's second view, or the first image of the tallest; the
+// category page shares the same image (D-80).
 const cards = categories.map((category) => ({
   category,
-  image: coverOf(category.id),
+  image: categoryCover(all, category.id),
 }));
 ---
 

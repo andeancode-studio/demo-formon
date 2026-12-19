@@ -5,6 +5,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import CatalogBrowser from '../../../components/catalog/CatalogBrowser.astro';
 import { getAllFurniture } from '../../../data/catalog-repository';
 import { CATEGORIES, type Category } from '../../../domain/catalog';
+import { categoryCover } from '../../../domain/share';
 
 export const getStaticPaths = (() =>
   CATEGORIES.map((category) => ({
@@ -19,12 +20,16 @@ interface Props {
 const { category } = Astro.props;
 const all = await getAllFurniture();
 const pieces = all.filter((furniture) => furniture.category === category.id);
+// The same image as its card in Inicio (D-80).
+const share = categoryCover(all, category.id);
 ---
 
 <BaseLayout
   title={`${category.name} en madera maciza | Formón`}
   description={`${category.description}. Hechos a mano en El Retiro, en la madera y el tamaño que necesitas.`}
   current="catalogo"
+  image={share?.src}
+  imageAlt={share?.alt}
 >
   <div class="pt-12 pb-24 md:pt-20 md:pb-32">
     <div class="px-page">
