@@ -19,6 +19,9 @@ test.describe('encabezado en el PC', () => {
         .getByRole('banner')
         .getByRole('link', { name: 'Cotizar', exact: true }),
     ).toBeVisible();
+    await expect(
+      page.getByRole('banner').getByRole('button', { name: 'Menú' }),
+    ).toBeHidden();
   });
 
   test('marca la sección actual con aria-current', async ({ page }) => {
