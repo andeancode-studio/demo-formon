@@ -501,8 +501,10 @@ const total = works.length;
       scroll-snap-align: start;
     }
 
+    /* Wraps with large text (200 %): the count goes on its own line. */
     .pager {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
@@ -511,7 +513,7 @@ const total = works.length;
   }
 
   .pager-button {
-    min-width: 6.5rem;
+    flex: 1 1 auto;
     min-height: 2.75rem;
     padding: 0.5rem 1rem;
     border: 1.5px solid var(--color-grafito);
@@ -535,6 +537,8 @@ const total = works.length;
   }
 
   .count {
+    order: -1;
+    flex-basis: 100%;
     margin: 0;
     font-weight: 600;
   }
