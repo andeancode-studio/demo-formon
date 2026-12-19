@@ -435,7 +435,7 @@ Fuentes: <https://www.idealista.com/news/node/884072> · <https://www.compradicc
 
 ### Las imágenes de los trabajos (D-70)
 
-Generadas con IA (Gemini, 18-dic), todas "De ejemplo". El pie dice qué es, la madera (con su muestra) y, si se sabe, dónde está. Los `alt` describen la imagen sin llamarla foto.
+Generadas con IA (Gemini, 18-dic), todas con la nota "De ejemplo, imagen generada con IA". El pie dice qué es, la madera (con su muestra) y, si se sabe, dónde está. Los `alt` describen la imagen sin llamarla foto.
 
 | Archivo | Pie | Madera | Dónde | `alt` |
 |---|---|---|---|---|
@@ -470,6 +470,14 @@ Generadas con IA (Gemini, 18-dic), todas "De ejemplo". El pie dice qué es, la m
 - **Preguntas frecuentes:** las de §7 y, al principio, *¿Necesito tener las medidas?* "No. Mándanos fotos del espacio por WhatsApp y te ayudamos a tomarlas."
 - **Cierre:** "Cuéntanos tu proyecto" · "Te enviamos el diseño y el precio en 1 a 2 días hábiles. Ten a mano fotos del espacio: con ellas te cotizamos mejor." Botones "Cuéntanos tu proyecto" y "Escríbenos por WhatsApp".
 - **Barra fija del celular:** "Cotizar mi proyecto" y WhatsApp.
+
+### El menú del celular (D-69)
+
+"Menú" y "Cerrar". "Catálogo" con las 4 categorías (nombre y descripción de §2) y "Ver todo el catálogo"; "A medida" ("Cocinas, clósets y puertas"); "El taller" ("Nuestra historia, horario y cómo llegar"); "Cotizar" y "Escríbenos por WhatsApp".
+
+### El mapa que se toca (D-71)
+
+El pin: "Formón: ver el horario y cómo llegar" (para el lector de pantalla). La tarjeta: "Formón", "El Retiro, Antioquia", el horario de §8, "Cómo llegar" y "Cerrar". La iglesia, con su nombre de OpenStreetMap: "Iglesia Nuestra Señora del Rosario". Los botones: "Acercar" y "Alejar".
 
 ### El asistente del proyecto a medida (en el cotizador, D-67)
 
