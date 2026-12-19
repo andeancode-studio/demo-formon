@@ -149,21 +149,20 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await expect(page.getByRole('dialog')).toBeHidden();
   });
 
-  test('un proyecto a medida deja madera, acabado y medidas por definir', async ({
+  test('otro mueble a medida deja madera y medidas por definir', async ({
     page,
   }) => {
     await openQuote(page);
-    await page.getByRole('radio', { name: /^Un proyecto a medida/ }).check();
+    await page.getByRole('radio', { name: /^Otro mueble/ }).check();
     await page
-      .getByLabel('Cuéntanos qué necesitas')
-      .fill('Clóset de tres cuerpos para la alcoba principal.');
-    await next(page, 'Continuar con la madera');
+      .getByLabel('¿Qué mueble necesitas?')
+      .fill('Biblioteca de pared a pared para el estudio.');
+    await next(page, 'Continuar con el lugar');
 
-    await expect(stepTitle(page)).toHaveText('Madera y medidas');
-    await next(page, 'Continuar con el acabado');
-    await expect(tone(page, /^No sé, recomiéndenme/)).toBeChecked();
-    await expect(protection(page, /^No sé, recomiéndenme/)).toBeChecked();
-    await next(page, 'Continuar con la entrega');
+    await expect(stepTitle(page)).toHaveText('Dónde va');
+    await next(page, 'Continuar con el estilo');
+    await expect(stepTitle(page)).toHaveText('Cómo lo imaginas');
+    await next(page, 'Continuar con la fecha');
 
     await page
       .getByRole('radio', { name: 'Otro municipio del Oriente' })
@@ -173,13 +172,11 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
 
     const message = await sentMessage(page);
     expect(message).toContain('Quiero cotizar un *proyecto a medida*:');
-    expect(message).toContain(
-      'Clóset de tres cuerpos para la alcoba principal.',
-    );
-    expect(message).toContain('Medidas: Por definir');
-    expect(message).toContain('Madera: Por definir');
-    expect(message).toContain('Acabado: Que el taller me recomiende');
+    expect(message).toContain('Biblioteca de pared a pared para el estudio.');
+    expect(message).toContain('Medidas: por definir');
+    expect(message).toContain('Madera: Que el taller me recomiende');
     expect(message).toContain('Entrega en: Guarne (Oriente)');
+    expect(message).toContain('Puedo mandarles fotos del espacio');
   });
 
   test('el blanco envejecido pasa el aceite a laca mate (D-51)', async ({
@@ -338,9 +335,9 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
       .click();
     await expect(stepTitle(page)).toHaveText('El mueble');
     await expect(
-      page.getByRole('radio', { name: /^Un proyecto a medida/ }),
+      page.getByRole('radio', { name: /^Otro mueble/ }),
     ).toBeChecked();
-    await expect(page.getByLabel('Cuéntanos qué necesitas')).toHaveValue(
+    await expect(page.getByLabel('¿Qué mueble necesitas?')).toHaveValue(
       'Comedor clásico de 180 × 90 × 110 cm (largo × ancho × alto).',
     );
   });
@@ -355,11 +352,11 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
       .click();
     await expect(stepTitle(page)).toHaveText('El mueble');
 
-    const option = page.getByRole('radio', { name: /^Un proyecto a medida/ });
+    const option = page.getByRole('radio', { name: /^Otro mueble/ });
     const notice = page.getByText(
       'Elegiste un proyecto a medida. Revisa lo que escribimos y agrega lo que falte.',
     );
-    const box = page.getByLabel('Cuéntanos qué necesitas');
+    const box = page.getByLabel('¿Qué mueble necesitas?');
     await expect(option).toBeChecked();
     await expect(option).toBeInViewport();
     await expect(notice).toBeInViewport();
@@ -381,7 +378,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
       .getByRole('button', { name: 'Cuéntanos tu proyecto a medida' })
       .click();
     await expect(
-      page.getByRole('radio', { name: /^Un proyecto a medida/ }),
+      page.getByRole('radio', { name: /^Otro mueble/ }),
     ).toBeChecked();
 
     // The phone's back button: exactly where the customer was.
@@ -398,7 +395,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     // And forward again, the project as it was left.
     await page.goForward();
     await expect(stepTitle(page)).toHaveText('El mueble');
-    await expect(page.getByLabel('Cuéntanos qué necesitas')).toHaveValue(
+    await expect(page.getByLabel('¿Qué mueble necesitas?')).toHaveValue(
       'Comedor clásico de 180 × 90 × 110 cm (largo × ancho × alto).',
     );
   });

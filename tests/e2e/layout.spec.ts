@@ -1,8 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const SECTIONS = ['Catálogo', 'A medida', 'El taller'];
 
-test.describe('encabezado', () => {
+test.describe('encabezado en el PC', () => {
+  test.skip(({ isMobile }) => isMobile, 'En el celular, el menú (D-69)');
+
   test('muestra las tres secciones y "Cotizar" sin abrir ningún menú', async ({
     page,
   }) => {
@@ -60,6 +62,97 @@ test.describe('encabezado', () => {
     await page.keyboard.press('Enter');
 
     await expect(page.locator('main')).toBeFocused();
+  });
+});
+
+test.describe('encabezado en el celular (D-69)', () => {
+  test.skip(({ isMobile }) => !isMobile, 'Solo celular');
+
+  const menuButton = (page: Page) =>
+    page.getByRole('banner').getByRole('button', { name: 'Menú' });
+
+  test('muestra el logo, "Cotizar" y "Menú", y el menú tiene todo', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const banner = page.getByRole('banner');
+    await expect(
+      banner.getByRole('link', { name: 'Cotizar', exact: true }),
+    ).toBeVisible();
+    await expect(
+      banner.getByRole('navigation', { name: 'Principal' }),
+    ).toBeHidden();
+
+    const button = menuButton(page);
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+
+    const menu = page.getByRole('dialog', { name: 'Menú' });
+    await expect(menu).toBeVisible();
+    for (const name of [
+      /^Comedores/,
+      /^Salas/,
+      /^Alcobas/,
+      /^Auxiliares/,
+      /^A medida/,
+      /^El taller/,
+      /^Cotizar$/,
+      /^Escríbenos por WhatsApp$/,
+    ]) {
+      await expect(menu.getByRole('link', { name })).toBeVisible();
+    }
+  });
+
+  test('se cierra con Escape y con "Cerrar", y el foco vuelve a "Menú"', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const button = menuButton(page);
+    const menu = page.getByRole('dialog', { name: 'Menú' });
+
+    await button.click();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+
+    await button.click();
+    await menu.getByRole('button', { name: 'Cerrar' }).click();
+    await expect(menu).toBeHidden();
+    await expect(button).toBeFocused();
+  });
+
+  test('el foco no sale del menú abierto', async ({ page }) => {
+    await page.goto('/');
+    await menuButton(page).click();
+    const menu = page.getByRole('dialog', { name: 'Menú' });
+
+    for (let i = 0; i < 14; i += 1) {
+      await page.keyboard.press('Tab');
+      const inside = await menu.evaluate((element) =>
+        element.contains(document.activeElement),
+      );
+      // The browser's own bar may take one Tab; the page behind never does.
+      const onPage = await page.evaluate(
+        () => document.activeElement !== document.body,
+      );
+      if (onPage) expect(inside).toBe(true);
+    }
+  });
+
+  test('marca la página actual en el menú', async ({ page }) => {
+    await page.goto('/catalogo/salas');
+    await menuButton(page).click();
+    const menu = page.getByRole('dialog', { name: 'Menú' });
+
+    await expect(menu.getByRole('link', { name: /^Salas/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(
+      menu.getByRole('link', { name: /^Comedores/ }),
+    ).not.toHaveAttribute('aria-current');
   });
 });
 
