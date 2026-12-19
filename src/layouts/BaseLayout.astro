@@ -105,9 +105,7 @@ const storeJsonLd = serializeJsonLd(buildStoreJsonLd(Astro.site?.href ?? ''));
     <main id="contenido" tabindex="-1">
       <slot />
     </main>
-    <Footer quoteHref={quoteHref}>
-      <slot name="agency-card" slot="agency" />
-    </Footer>
+    <Footer quoteHref={quoteHref} />
     {/* MobileActionBar on pages that have one (the piece, B4). */}
     <slot name="bottom-bar" />
     {whatsappFab !== 'never' && (
