@@ -525,6 +525,10 @@ const total = works.length;
     cursor: pointer;
   }
 
+  .pager-button:not(:disabled):hover {
+    background: var(--color-aserrin);
+  }
+
   .pager-button:disabled {
     border-color: var(--color-linea);
     color: var(--color-grafito-suave);
@@ -620,6 +624,7 @@ const total = works.length;
     border: 0;
     background: var(--color-grafito);
     color: #fff;
+    overscroll-behavior: contain;
   }
 
   .lightbox[open] {
@@ -705,6 +710,10 @@ const total = works.length;
     cursor: pointer;
   }
 
+  .lb-button:not(:disabled):hover {
+    background: rgb(255 255 255 / 0.15);
+  }
+
   .lb-button:disabled {
     border-color: rgb(255 255 255 / 0.35);
     color: rgb(255 255 255 / 0.55);
@@ -715,6 +724,10 @@ const total = works.length;
     margin-left: auto;
     background: #fff;
     color: var(--color-grafito);
+  }
+
+  .lb-close:not(:disabled):hover {
+    background: var(--color-aserrin);
   }
 
   .lb-button:focus-visible {
