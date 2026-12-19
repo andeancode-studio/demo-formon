@@ -4,6 +4,7 @@ import {
   pickScaleM,
   projectTownMap,
   toLocalMeters,
+  zoomLevels,
   type TownMapData,
 } from './town-map';
 
@@ -74,10 +75,23 @@ describe('projectTownMap', () => {
     areas: [
       {
         kind: 'park',
+        name: 'Parque',
         points: [
           [center.lat + 0.0002, center.lon - 0.0002],
           [center.lat + 0.0002, center.lon + 0.0002],
           [center.lat - 0.0002, center.lon + 0.0002],
+          [center.lat - 0.0002, center.lon - 0.0002],
+          [center.lat + 0.0002, center.lon - 0.0002],
+        ],
+      },
+      // A church with a name, far outside the window.
+      {
+        kind: 'church',
+        name: 'Iglesia lejana',
+        points: [
+          [center.lat + 0.01, center.lon],
+          [center.lat + 0.0101, center.lon],
+          [center.lat + 0.0101, center.lon + 0.0001],
         ],
       },
       {
@@ -108,10 +122,32 @@ describe('projectTownMap', () => {
     expect(view.areas[1]?.d.endsWith('Z')).toBe(false);
   });
 
+  it('names the park at its middle and leaves out what is outside', () => {
+    expect(view.landmarks).toEqual([
+      { kind: 'park', name: 'Parque', x: 150, y: 100 },
+    ]);
+  });
+
   it('rejects an empty window', () => {
     expect(() =>
       projectTownMap(data, { halfWidthM: 0, halfHeightM: 100 }),
     ).toThrow(RangeError);
+  });
+});
+
+describe('zoomLevels', () => {
+  const view = { width: 900, height: 600, pin: { x: 450, y: 300 } };
+
+  it('shows a smaller part around the pin at each level, with its scale', () => {
+    expect(zoomLevels(view, [1, 1.5, 3])).toEqual([
+      { zoom: 1, viewBox: '0 0 900 600', scaleM: 200, scaleShare: 22.2 },
+      { zoom: 1.5, viewBox: '150 100 600 400', scaleM: 100, scaleShare: 16.7 },
+      { zoom: 3, viewBox: '300 200 300 200', scaleM: 50, scaleShare: 16.7 },
+    ]);
+  });
+
+  it('rejects a level farther than the whole view', () => {
+    expect(() => zoomLevels(view, [0.5])).toThrow(RangeError);
   });
 });
 

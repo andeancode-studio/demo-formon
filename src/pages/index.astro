@@ -5,15 +5,12 @@
  * the pieces by category, get a quote, or ask for something made to measure.
  */
 import WhatsAppIcon from '../assets/icons/whatsapp.svg';
-import cocina from '../assets/trabajos/a-medida-cocina.jpg';
-import puerta from '../assets/trabajos/a-medida-puerta.jpg';
-import cama from '../assets/trabajos/trabajo-3.jpg';
 import FurnitureCard from '../components/catalog/FurnitureCard.astro';
 import CategoryCards from '../components/home/CategoryCards.astro';
 import HomeHero from '../components/home/HomeHero.astro';
 import ProcessSteps from '../components/home/ProcessSteps.astro';
-import WorkPhotos from '../components/home/WorkPhotos.astro';
 import TownMap from '../components/map/TownMap.astro';
+import WorkGallery from '../components/media/WorkGallery.astro';
 import Button from '../components/ui/Button.astro';
 import ExampleNote from '../components/ui/ExampleNote.astro';
 import {
@@ -21,6 +18,7 @@ import {
   getCategoriesWithCount,
   getFeaturedFurniture,
 } from '../data/catalog-repository';
+import { WORK } from '../data/work';
 import { getFurniturePath } from '../domain/catalog';
 import { SHOP, keepTimeTogether } from '../domain/shop';
 import { GENERIC_WHATSAPP_MESSAGE, buildWhatsAppUrl } from '../domain/whatsapp';
@@ -55,25 +53,6 @@ const DIFFERENTIALS = [
     text: 'Llevamos e instalamos.',
   },
 ] as const;
-
-const WORK = [
-  {
-    src: cocina,
-    alt: 'Cocina con gabinetes de madera clara, puertas de arco y cajones.',
-    caption: 'Cocina integral',
-  },
-  {
-    src: puerta,
-    alt: 'Puerta doble de madera tallada en cuadros, entre dos faroles.',
-    caption: 'Puerta principal',
-    position: '50% 55%',
-  },
-  {
-    src: cama,
-    alt: 'Cama de madera con cabecero de esterilla y dos nocheros a los lados.',
-    caption: 'Cama con cabecero de esterilla',
-  },
-];
 
 const TESTIMONIALS = [
   {
@@ -154,9 +133,14 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
       Lo que no está en el catálogo, lo hacemos a medida
     </h2>
     <p class="intro">
-      Cocinas, clósets, puertas y muebles para espacios que no son estándar.
+      Somos un taller de tradición y también hacemos diseños modernos: cocinas,
+      clósets, puertas y muebles para la finca o el apartamento.
     </p>
-    <WorkPhotos photos={WORK} layout="feature" />
+    <WorkGallery
+      works={[WORK.kitchen, WORK.door, WORK.bed]}
+      id="trabajos-inicio"
+      label="Trabajos a medida"
+    />
     <p class="more">
       <a href="/a-medida" class="more-link">
         Ver lo que hacemos a medida

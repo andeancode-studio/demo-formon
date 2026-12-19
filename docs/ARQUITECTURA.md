@@ -1,7 +1,7 @@
 # Arquitectura — Demo Formón
 
 > Cómo está construido el sitio y por qué. Si cambias algo de aquí, registra la decisión en `DECISIONES.md`.
-> Versión 1.5 · 14-dic-2026
+> Versión 1.6 · 18-dic-2026
 
 ## 1. Vista general
 
@@ -56,6 +56,8 @@ demo-formon/
 │   │   ├── quote.ts                #    Quote (pedido) + validación
 │   │   ├── quote-url.ts            #    la URL del cotizador: leerla y armar el enlace de la ficha
 │   │   ├── custom-size.ts          #    el rango de "Otra medida" de cada mueble y el mueble que la cubre (D-49)
+│   │   ├── custom-project.ts       #    el proyecto a medida: tipos, medidas, estilos, diseños y plazos (D-67)
+│   │   ├── town-map.ts             #    el mapa del pueblo: proyección, puntos de referencia y escalas (D-65, D-71)
 │   │   ├── whatsapp.ts             #    buildQuoteMessage(), buildWhatsAppUrl()
 │   │   ├── money.ts                #    formatCop()
 │   │   ├── measure-plan.ts         #    geometría del plano de medidas (proyección de gabinete + cotas)
@@ -76,7 +78,9 @@ demo-formon/
 │   ├── components/                 # ⑤ PRESENTACIÓN
 │   │   ├── ui/                     #    Button, WoodSwatch, ExampleNote…
 │   │   ├── plan/                   #    MeasurePlan.tsx, FitPlan.tsx: dibujan el plano (estáticos o dentro de una isla)
-│   │   ├── layout/                 #    Header, Footer, WhatsAppFab, Seo
+│   │   ├── layout/                 #    Header (con el menú del celular, D-69), Footer, WhatsAppFab, Seo
+│   │   ├── media/                  #    WorkGallery: galería editorial con ampliación en un <dialog> (D-70)
+│   │   ├── quote/                  #    campos y pasos del cotizador (fields.tsx, ProjectSteps.tsx)
 │   │   ├── catalog/                #    FurnitureCard, FurnitureGallery, WoodFilter…
 │   │   └── islands/                #    PlanSheet.tsx, QuoteForm.tsx (Preact)
 │   ├── layouts/BaseLayout.astro
@@ -123,8 +127,8 @@ pages ──► components ──► domain
 | `/catalogo` | `catalogo/index.astro` | Estática | — (filtro con CSS y un script pequeño, D-41) |
 | `/catalogo/[categoria]` | `catalogo/[categoria]/index.astro` | `getStaticPaths()`: 4 páginas | — (ídem) |
 | `/catalogo/[categoria]/[mueble]` | `…/[mueble].astro` | `getStaticPaths()`: 16 páginas | `PlanSheet` (`client:visible`) |
-| `/cotizar` | `cotizar.astro` | Estática; lee `?mueble=`, `madera`, `tamano` y las medidas del espacio en el navegador (D-45) | `QuoteForm` (`client:load`) |
-| `/a-medida`, `/taller`, `/privacidad`, `/404` | `.astro` | Estáticas | — |
+| `/cotizar` | `cotizar.astro` | Estática; lee `?mueble=`, `madera`, `tamano`, las medidas del espacio (D-45) y `?proyecto=` (D-67) en el navegador | `QuoteForm` (`client:load`) |
+| `/a-medida`, `/taller`, `/privacidad`, `/404` | `.astro` | Estáticas | — (la galería, el menú y el mapa usan scripts pequeños, sin Preact; D-41) |
 
 **Mejora progresiva:** sin JavaScript el filtro por madera y el precio por madera siguen funcionando (CSS), la galería se desliza y el plano muestra el primer tamaño con las medidas de todos en texto; "¿Me cabe?" y el cotizador necesitan JavaScript. El cotizador guarda el borrador en `sessionStorage` (solo en el navegador, envuelto en `try/catch`, se borra al enviar) y pone cada paso en el historial (`history.pushState`), para que el botón "atrás" vuelva al paso anterior (D-45). La ficha arma el enlace "Cotizar este mueble" con un script pequeño que lee la madera y el tamaño elegidos.
 

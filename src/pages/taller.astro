@@ -2,54 +2,21 @@
 /**
  * El taller (ALCANCE.md §3, DISENO.md §5, CONTENIDO.md §8): the story, the
  * legal wood, past work, how to get there with the map of the town (D-65)
- * and where we deliver. Replaces the temporary page of [...pendiente].
+ * and where we deliver.
  */
 import { Image } from 'astro:assets';
 import taller1 from '../assets/taller/taller-1.jpg';
 import taller2 from '../assets/taller/taller-2.jpg';
 import taller3 from '../assets/taller/taller-3.jpg';
-import cocina from '../assets/trabajos/a-medida-cocina.jpg';
-import puerta from '../assets/trabajos/a-medida-puerta.jpg';
-import trabajo1 from '../assets/trabajos/trabajo-1.jpg';
-import trabajo2 from '../assets/trabajos/trabajo-2.jpg';
-import trabajo3 from '../assets/trabajos/trabajo-3.jpg';
-import WorkPhotos from '../components/home/WorkPhotos.astro';
 import TownMap from '../components/map/TownMap.astro';
+import WorkGallery from '../components/media/WorkGallery.astro';
 import Button from '../components/ui/Button.astro';
+import { WORK } from '../data/work';
 import { SHOP, keepTimeTogether } from '../domain/shop';
 import { mapLinks } from '../domain/town-map';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const links = mapLinks(SHOP.mapPin);
-
-const WORK = [
-  {
-    src: trabajo3,
-    alt: 'Cama de madera con cabecero de esterilla y dos nocheros a los lados.',
-    caption: 'Cama con cabecero de esterilla',
-  },
-  {
-    src: trabajo1,
-    alt: 'Aparador de madera de veta marcada con tres cajones arriba, cajones al centro y dos puertas.',
-    caption: 'Aparador',
-  },
-  {
-    src: cocina,
-    alt: 'Cocina con gabinetes de madera clara, puertas de arco y cajones.',
-    caption: 'Cocina integral',
-  },
-  {
-    src: puerta,
-    alt: 'Puerta doble de madera tallada en cuadros, entre dos faroles.',
-    caption: 'Puerta principal',
-    position: '50% 55%',
-  },
-  {
-    src: trabajo2,
-    alt: 'Escalera con peldaños y pasamanos de madera, vista desde arriba.',
-    caption: 'Escalera',
-  },
-];
 ---
 
 <BaseLayout
@@ -101,7 +68,11 @@ const WORK = [
     />
   </section>
 
-  <section class="block legal px-page" aria-labelledby="madera-titulo">
+  <section
+    id="madera-legal"
+    class="block legal px-page"
+    aria-labelledby="madera-titulo"
+  >
     <Image
       src={taller3}
       alt="Tablones de madera apilados y marcados con tiza."
@@ -131,7 +102,18 @@ const WORK = [
     <h2 id="trabajos-titulo" class="font-heading heading">
       Trabajos del taller
     </h2>
-    <WorkPhotos photos={WORK} layout="gallery" />
+    <WorkGallery
+      works={[
+        WORK.kitchen,
+        WORK.sideboard,
+        WORK.stairs,
+        WORK.bed,
+        WORK.closet,
+        WORK.door,
+      ]}
+      id="trabajos-taller"
+      label="Trabajos del taller"
+    />
   </section>
 
   <section
@@ -178,7 +160,12 @@ const WORK = [
       </div>
     </div>
     <div class="visit-map">
-      <TownMap halfWidthM={300} halfHeightM={225} id="mapa-taller" />
+      <TownMap
+        halfWidthM={300}
+        halfHeightM={225}
+        id="mapa-taller"
+        interactive
+      />
       <p class="map-note">
         El taller es ficticio: el pin marca el parque principal de El Retiro.
       </p>

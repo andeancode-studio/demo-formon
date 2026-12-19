@@ -59,7 +59,9 @@ test.describe('inicio', () => {
     const work = page.getByRole('region', {
       name: 'Lo que no está en el catálogo, lo hacemos a medida',
     });
-    await expect(work.getByText('De ejemplo')).toHaveCount(3);
+    await expect(
+      work.locator('figcaption').getByText('De ejemplo'),
+    ).toHaveCount(3);
     const quotes = page.getByRole('region', {
       name: 'Lo que dicen nuestros clientes',
     });

@@ -95,10 +95,10 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 **Incluye:** Inicio con las categorías en la primera pantalla del celular, los destacados, el proceso como cota encadenada, trabajos, testimonios y la franja de ubicación (D-63); la animación "del plano al mueble" (D-64); El taller con la historia, la madera legal, la galería, el mapa del pueblo con datos de OpenStreetMap y los envíos (D-65); las fotos reales del taller y los trabajos con su crédito (D-66); las categorías en el pie.
 **Terminado cuando:** las dos páginas están completas en los cinco tamaños, sin scroll horizontal con el zoom y la letra al 200 %, con 0 errores de axe y `pnpm verify` en verde. ☐
 
-## B6b · A medida — `feat/content-pages`
-**Herramientas:** frontend-design → Playwright MCP → web-design-guidelines.
-**Incluye:** A medida con las secciones de `DISENO.md` §5 y los textos de `CONTENIDO.md` §7; preguntas frecuentes con `<details>`. En A medida, **"¿Qué tamaño me cabe?"** (RF-13, D-44): el cliente elige el tipo de mueble y escribe su espacio; la página le dice el tamaño máximo con sus holguras (reutiliza `domain/space-fit.ts` y `domain/fit-plan.ts`) y lo lleva al cotizador.
-**Terminado cuando:** la página está completa a 390 y 1440 px, con 0 errores de axe. ☐
+## B6b · A medida y el menú del celular — `feat/b6b-a-medida`
+**Herramientas:** frontend-design → Playwright MCP (360, 390, 1366 × 768, 1920 × 1080, 2560 × 1440, zoom y letra al 200 %, teclado en el asistente) → web-design-guidelines.
+**Incluye:** A medida con los tres proyectos, más trabajos, el proceso con tiempos, la guía de maderas y las preguntas (D-68); el **asistente del proyecto a medida** dentro del cotizador, con `?proyecto=` desde A medida (D-67); el **menú "☰ Menú" del celular** (D-69); las imágenes nuevas de los trabajos y A medida, generadas con IA, en una **galería editorial que se amplía al tocarla** (D-70); el **mapa de El taller que se puede tocar** (D-71). Si alcanza, al final: **"¿Qué tamaño te cabe?"** (RF-13, D-44), reutilizando `domain/space-fit.ts` y `domain/fit-plan.ts`.
+**Terminado cuando:** A medida está completa en los cinco tamaños; el asistente se completa con teclado y en el celular, y "Cuéntanos tu proyecto a medida" conserva D-62; el menú atrapa el foco y se cierra con Escape y con Atrás; ninguna página tiene scroll horizontal con el zoom ni con la letra al 200 %; 0 errores de axe y `pnpm verify` en verde. ☐
 
 ## B7 · Integración AndeanCode — `feat/agency-integration`
 **Herramientas:** Playwright MCP al final.

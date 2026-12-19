@@ -28,8 +28,8 @@ export const townMap: TownMapData = {
   streets: raw.streets.flatMap(({ kind, points }) =>
     isStreetKind(kind) ? [{ kind, points: toPoints(points) }] : [],
   ),
-  areas: raw.areas.flatMap(({ kind, points }) =>
-    isAreaKind(kind) ? [{ kind, points: toPoints(points) }] : [],
+  areas: raw.areas.flatMap(({ kind, points, name }) =>
+    isAreaKind(kind) ? [{ kind, points: toPoints(points), name }] : [],
   ),
 };
 
