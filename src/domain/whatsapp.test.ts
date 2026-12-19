@@ -36,12 +36,15 @@ const catalogQuote: CatalogQuote = {
 
 const customQuote: CustomQuote = {
   kind: 'custom',
-  description:
-    'Clóset de tres cuerpos con puertas corredizas para la alcoba principal.',
+  project: 'otro',
+  description: 'Escritorio de pared a pared para el estudio.',
+  layout: null,
+  doorPlace: null,
+  measures: { widthCm: 240, depthCm: 60, heightCm: 75 },
+  style: null,
+  design: null,
   wood: 'cedro',
-  tone: null,
-  protection: null,
-  dimensions: { widthCm: 240, depthCm: 60, heightCm: 230 },
+  when: null,
   space: null,
   quantity: 1,
   delivery: { option: 'oriente', place: 'Guarne' },
@@ -160,7 +163,7 @@ describe('buildQuoteMessage: tone and protection (D-51)', () => {
   it('names the tones with their accents', () => {
     expect(
       buildQuoteMessage({
-        ...customQuote,
+        ...catalogQuote,
         tone: 'wengue',
         protection: 'aceite',
       }),
@@ -168,40 +171,130 @@ describe('buildQuoteMessage: tone and protection (D-51)', () => {
   });
 });
 
-describe('buildQuoteMessage: custom project', () => {
-  it('matches the approved format, with "Por definir" for missing data', () => {
-    expect(buildQuoteMessage(customQuote, { siteUrl: SITE })).toBe(
+describe('buildQuoteMessage: custom project (D-67)', () => {
+  const kitchen: CustomQuote = {
+    ...customQuote,
+    project: 'cocina',
+    description: null,
+    layout: 'l',
+    measures: { widthCm: 320, wallBCm: 240, heightCm: 240 },
+    style: 'moderno',
+    design: 'lisas',
+    wood: 'flor-morado',
+    when: '1-2-meses',
+    delivery: { option: 'llanogrande', place: null },
+  };
+
+  it('matches the format of CONTENIDO.md §9 for a kitchen', () => {
+    expect(buildQuoteMessage(kitchen, { siteUrl: SITE })).toBe(
       [
-        'Hola, Formón. Quiero cotizar un *proyecto a medida*:',
+        'Hola, Formón. Quiero cotizar un *proyecto a medida*: una cocina.',
         '',
-        'Clóset de tres cuerpos con puertas corredizas para la alcoba principal.',
-        '',
-        'Medidas: 240 × 60 × 230 cm (ancho × fondo × alto)',
-        'Madera: Cedro',
-        'Acabado: Que el taller me recomiende',
-        'Cantidad: 1',
-        'Entrega en: Guarne (Oriente)',
+        'Forma: en L',
+        'Medidas: pared 1 de 320 cm; pared 2 de 240 cm; alto hasta el techo de 240 cm',
+        'Estilo: Moderno',
+        'Diseño: puertas lisas',
+        'Madera: Flor morado (roble)',
+        'Para cuándo: En uno o dos meses',
+        'Entrega en: Llanogrande',
         '',
         'Nombre: Andrés',
+        '',
+        'Puedo mandarles fotos del espacio por este chat.',
       ].join('\n'),
     );
   });
 
-  it('says "Por definir" for measures and wood too', () => {
+  it('leaves the design and the wood to the workshop in one line each', () => {
     const message = buildQuoteMessage({
-      ...customQuote,
+      ...kitchen,
+      layout: null,
+      measures: {},
+      style: null,
+      design: null,
       wood: null,
-      dimensions: null,
+      when: null,
     });
-    expect(message).toContain('Medidas: Por definir\nMadera: Por definir');
+    expect(message).toContain(
+      'Medidas: por definir\nDiseño: Que el taller me recomiende\nMadera: Que el taller me recomiende\nEntrega en:',
+    );
+    expect(message).not.toContain('Forma:');
+    expect(message).not.toContain('Para cuándo:');
+  });
+
+  it('writes only the style or only the design when one is missing', () => {
+    expect(buildQuoteMessage({ ...kitchen, design: null })).toContain(
+      'Estilo: Moderno\nMadera:',
+    );
+    expect(buildQuoteMessage({ ...kitchen, style: null })).toContain(
+      'Medidas: pared 1 de 320 cm; pared 2 de 240 cm; alto hasta el techo de 240 cm\nDiseño: puertas lisas',
+    );
+  });
+
+  it('writes the door: where it goes, its opening and how many', () => {
+    const door: CustomQuote = {
+      ...kitchen,
+      project: 'puerta',
+      layout: null,
+      doorPlace: 'calle',
+      measures: { widthCm: 100, heightCm: 220 },
+      design: 'tableros',
+      quantity: 2,
+    };
+    const message = buildQuoteMessage(door);
+    expect(message).toContain(
+      'Hola, Formón. Quiero cotizar un *proyecto a medida*: una puerta.\n\nVa: da a la calle\nMedidas del hueco: 100 × 220 cm (ancho × alto)',
+    );
+    expect(message).toContain('Diseño: con tableros');
+    expect(message).toContain('Cantidad: 2');
+    expect(
+      buildQuoteMessage({ ...door, measures: { widthCm: 100 } }),
+    ).toContain('Medidas del hueco: ancho de 100 cm\n');
+    expect(buildQuoteMessage(kitchen)).not.toContain('Cantidad:');
+  });
+
+  it('writes a closet wall as "pared"', () => {
+    expect(
+      buildQuoteMessage({
+        ...kitchen,
+        project: 'closet',
+        layout: null,
+        measures: { widthCm: 300, heightCm: 240 },
+        design: 'corredizas',
+      }),
+    ).toContain(
+      'Medidas: pared de 300 cm; alto hasta el techo de 240 cm\nEstilo: Moderno\nDiseño: puertas corredizas',
+    );
+  });
+
+  it('describes another piece in its own paragraph, with its measures as a size', () => {
+    expect(buildQuoteMessage(customQuote, { siteUrl: SITE })).toBe(
+      [
+        'Hola, Formón. Quiero cotizar un *proyecto a medida*:',
+        '',
+        'Escritorio de pared a pared para el estudio.',
+        '',
+        'Medidas: 240 × 60 × 75 cm (ancho × fondo × alto)',
+        'Diseño: Que el taller me recomiende',
+        'Madera: Cedro',
+        'Entrega en: Guarne (Oriente)',
+        '',
+        'Nombre: Andrés',
+        '',
+        'Puedo mandarles fotos del espacio por este chat.',
+      ].join('\n'),
+    );
+    expect(
+      buildQuoteMessage({ ...customQuote, measures: { widthCm: 240 } }),
+    ).toContain('Medidas: ancho 240 cm; lo demás por definir');
   });
 
   it('keeps line breaks typed in the description', () => {
     const message = buildQuoteMessage({
       ...customQuote,
-      description: 'Cocina en L.\nMesón de 3 m.',
+      description: 'Escritorio en L.\nCon cajones.',
     });
-    expect(message).toContain('\n\nCocina en L.\nMesón de 3 m.\n\n');
+    expect(message).toContain('\n\nEscritorio en L.\nCon cajones.\n\n');
   });
 });
 
@@ -247,14 +340,6 @@ describe('buildQuoteMessage: fabric and space (D-47, D-48)', () => {
       buildQuoteMessage({ ...sofa, space: { widthCm: 320, depthCm: 400 } }),
     ).toContain(
       'Tamaño: 6 puestos, 180 × 90 × 76 cm (ancho × fondo × alto)\nEspacio disponible: 320 × 400 cm (largo de la pared × espacio al frente)',
-    );
-    expect(
-      buildQuoteMessage({
-        ...customQuote,
-        space: { widthCm: null, depthCm: 400 },
-      }),
-    ).toContain(
-      'Medidas: 240 × 60 × 230 cm (ancho × fondo × alto)\nEspacio disponible: 400 cm de espacio al frente',
     );
   });
 });

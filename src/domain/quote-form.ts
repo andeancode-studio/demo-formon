@@ -23,12 +23,18 @@ import type {
 import type { QuotePrefill } from './quote-url';
 import { parseLengthCm } from './length-input';
 import { axesText, measureNames } from './measure-names';
+import {
+  PROJECT_MEASURE_FIELDS,
+  opensAtPlace,
+  type ProjectKind,
+} from './custom-project';
 
+/** The custom project has its own steps 2 to 4 (D-67). */
 export const QUOTE_STEPS = [
   { title: 'El mueble' },
-  { title: 'Madera y tamaño', customTitle: 'Madera y medidas' },
-  { title: 'Acabado y cantidad' },
-  { title: 'Entrega y tus datos' },
+  { title: 'Madera y tamaño', customTitle: 'Dónde va' },
+  { title: 'Acabado y cantidad', customTitle: 'Cómo lo imaginas' },
+  { title: 'Entrega y tus datos', customTitle: 'Para cuándo y tus datos' },
   { title: 'Revisar y enviar' },
 ] as const;
 
@@ -53,6 +59,15 @@ const STEP_FIELDS: Readonly<Record<QuoteStep, readonly QuoteField[]>> = {
   5: [],
 };
 
+/** The steps of the custom project (D-67). */
+const CUSTOM_STEP_FIELDS: Readonly<Record<QuoteStep, readonly QuoteField[]>> = {
+  1: ['furnitureSlug', 'description'],
+  2: ['kitchenLayout', 'doorPlace', ...PROJECT_MEASURE_FIELDS, 'quantity'],
+  3: ['projectStyle', 'projectDesign', 'wood'],
+  4: ['projectWhen', 'delivery', 'deliveryPlace', 'name', 'comments'],
+  5: [],
+};
+
 export function isQuoteStep(value: unknown): value is QuoteStep {
   return (
     value === 1 || value === 2 || value === 3 || value === 4 || value === 5
@@ -70,9 +85,13 @@ export function stepTitle(step: QuoteStep, custom: boolean): string {
  * the whole draft; the form shows only the errors of the step on screen, so
  * the empty fields of later steps do not count yet.
  */
-export function stepErrors(errors: QuoteErrors, step: QuoteStep): QuoteErrors {
+export function stepErrors(
+  errors: QuoteErrors,
+  step: QuoteStep,
+  custom = false,
+): QuoteErrors {
   const result: QuoteErrors = {};
-  for (const field of STEP_FIELDS[step]) {
+  for (const field of (custom ? CUSTOM_STEP_FIELDS : STEP_FIELDS)[step]) {
     const message = errors[field];
     if (message !== undefined) result[field] = message;
   }
@@ -80,9 +99,12 @@ export function stepErrors(errors: QuoteErrors, step: QuoteStep): QuoteErrors {
 }
 
 /** The first step with an error, or `null` when the draft is valid. */
-export function firstStepWithErrors(errors: QuoteErrors): QuoteStep | null {
+export function firstStepWithErrors(
+  errors: QuoteErrors,
+  custom = false,
+): QuoteStep | null {
   for (const step of [1, 2, 3, 4] as const) {
-    if (Object.keys(stepErrors(errors, step)).length > 0) return step;
+    if (Object.keys(stepErrors(errors, step, custom)).length > 0) return step;
   }
   return null;
 }
@@ -110,6 +132,14 @@ export const EMPTY_DRAFT: QuoteDraft = {
   deliveryPlace: '',
   name: '',
   comments: '',
+  projectKind: '',
+  kitchenLayout: '',
+  wallBCm: '',
+  wallCCm: '',
+  doorPlace: '',
+  projectStyle: '',
+  projectDesign: '',
+  projectWhen: '',
 };
 
 /** A piece the form can offer, with the wood its cover image shows. */
@@ -167,19 +197,38 @@ export function moveMeasuresTo(
   };
 }
 
-/** Chooses a custom project: wood and finish start "Por definir". */
-export function chooseCustom(draft: QuoteDraft): QuoteDraft {
-  if (draft.itemKind === 'custom') return draft;
+/** The measures of the custom project, emptied when it changes. */
+const NO_PROJECT_MEASURES = Object.fromEntries(
+  PROJECT_MEASURE_FIELDS.map((field) => [field, '']),
+) as Record<(typeof PROJECT_MEASURE_FIELDS)[number], string>;
+
+/**
+ * Chooses a custom project (D-67): a kitchen, a closet, a door or another
+ * piece. The wood starts "No sé". Changing the project empties what only
+ * made sense for the other one (its measures and its design); the measures
+ * of a catalog piece stay only for "Otro mueble", where they mean the same.
+ */
+export function chooseProject(
+  draft: QuoteDraft,
+  kind: ProjectKind,
+): QuoteDraft {
+  if (draft.itemKind === 'custom' && draft.projectKind === kind) return draft;
+  const fromCatalog = draft.itemKind === 'catalog';
+  const keepMeasures = fromCatalog && kind === 'otro';
   return {
     ...draft,
     itemKind: 'custom',
+    projectKind: kind,
     furnitureSlug: '',
-    wood: '',
+    wood: fromCatalog ? '' : draft.wood,
     tone: '',
     protection: '',
     fabric: '',
     sizeKind: 'custom',
     sizeLabel: '',
+    ...(keepMeasures ? { wallBCm: '', wallCCm: '' } : NO_PROJECT_MEASURES),
+    projectDesign: '',
+    quantity: '1',
   };
 }
 
@@ -202,10 +251,14 @@ export function toCustomProject(
   return {
     ...draft,
     itemKind: 'custom',
+    projectKind: 'otro',
     furnitureSlug: '',
     fabric: '',
     sizeKind: 'custom',
     sizeLabel: '',
+    wallBCm: '',
+    wallCCm: '',
+    quantity: '1',
     description: draft.description.trim() || `${piece.name}${typed}.`,
   };
 }
@@ -230,6 +283,9 @@ export function applyPrefill(
     if (prefill.customSize) {
       next = { ...next, sizeKind: 'custom', sizeLabel: '' };
     }
+  }
+  if (prefill.project && prefill.project !== 'a-medida') {
+    next = chooseProject(next, prefill.project);
   }
   if (prefill.spaceWidthCm !== undefined) {
     next = { ...next, spaceWidthCm: String(prefill.spaceWidthCm) };
@@ -297,10 +353,11 @@ export function protectionAllowed(
 
 /**
  * The shape of the saved draft. It changes when a field changes meaning
- * (2: the finish became a tone and a protection, D-51), so an older draft
+ * (2: the finish became a tone and a protection, D-51; 3: the custom
+ * project became an assistant, D-67), so an older draft
  * is dropped instead of bringing back a choice that no longer exists.
  */
-export const SAVED_QUOTE_VERSION = 2;
+export const SAVED_QUOTE_VERSION = 3;
 
 export interface SavedQuote {
   readonly draft: QuoteDraft;
@@ -368,6 +425,15 @@ export function initialStep(
   prefill: QuotePrefill,
 ): QuoteStep {
   const savedStep = saved?.step ?? 1;
+  const { project } = prefill;
+  if (project !== undefined) {
+    // A project from A medida (D-67): at "Dónde va", or at step 1 to
+    // describe another piece or to choose.
+    if (project === 'a-medida' || !opensAtPlace(project)) return 1;
+    const sameProject =
+      saved?.draft.itemKind === 'custom' && saved.draft.projectKind === project;
+    return sameProject && savedStep > 2 ? savedStep : 2;
+  }
   if (prefill.furnitureSlug === undefined) return savedStep;
   const samePiece = prefill.furnitureSlug === saved?.draft.furnitureSlug;
   return samePiece && savedStep > 2 ? savedStep : 2;

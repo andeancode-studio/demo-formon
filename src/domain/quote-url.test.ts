@@ -106,3 +106,27 @@ describe('"Otra medida" in the URL (D-49)', () => {
     ).toEqual({ furnitureSlug: 'solo-estandar' });
   });
 });
+
+describe('the custom project in the URL (D-67)', () => {
+  it('reads a known project, or "a-medida"', () => {
+    expect(parseQuoteParams('proyecto=cocina', CATALOG)).toEqual({
+      project: 'cocina',
+    });
+    expect(parseQuoteParams('?proyecto=a-medida', CATALOG)).toEqual({
+      project: 'a-medida',
+    });
+    expect(parseQuoteParams('proyecto=ventana', CATALOG)).toEqual({});
+  });
+
+  it('lets a piece win over a project', () => {
+    expect(
+      parseQuoteParams('mueble=comedor-clasico&proyecto=cocina', CATALOG),
+    ).toEqual({ furnitureSlug: 'comedor-clasico' });
+  });
+
+  it('builds the link of each project', () => {
+    expect(buildQuoteHref({ project: 'closet' })).toBe(
+      '/cotizar?proyecto=closet',
+    );
+  });
+});

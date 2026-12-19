@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   EMPTY_DRAFT,
   applyPrefill,
-  chooseCustom,
+  chooseProject,
   choosePiece,
   firstStepWithErrors,
   initialStep,
@@ -56,7 +56,9 @@ const sofa: FormPiece = {
 describe('steps', () => {
   it('names step 2 by what a custom project asks', () => {
     expect(stepTitle(2, false)).toBe('Madera y tamaño');
-    expect(stepTitle(2, true)).toBe('Madera y medidas');
+    expect(stepTitle(2, true)).toBe('Dónde va');
+    expect(stepTitle(3, true)).toBe('Cómo lo imaginas');
+    expect(stepTitle(4, true)).toBe('Para cuándo y tus datos');
     expect(stepTitle(5, true)).toBe('Revisar y enviar');
   });
 
@@ -83,6 +85,27 @@ describe('steps', () => {
     expect(stepErrors(errors, 5)).toEqual({});
     expect(firstStepWithErrors(errors)).toBe(3);
     expect(firstStepWithErrors({})).toBeNull();
+  });
+
+  it('has its own steps 2 to 4 in a custom project (D-67)', () => {
+    const errors = {
+      wallBCm: 'Escribe el largo de la pared 2…',
+      projectStyle: 'Elige un estilo…',
+      projectWhen: 'Elige para cuándo…',
+      tone: 'Elige un tono de la lista.',
+    };
+    expect(stepErrors(errors, 2, true)).toEqual({
+      wallBCm: 'Escribe el largo de la pared 2…',
+    });
+    expect(stepErrors(errors, 3, true)).toEqual({
+      projectStyle: 'Elige un estilo…',
+    });
+    expect(stepErrors(errors, 4, true)).toEqual({
+      projectWhen: 'Elige para cuándo…',
+    });
+    expect(firstStepWithErrors({ projectWhen: 'x' }, true)).toBe(4);
+    // In a catalog piece those fields belong to no step.
+    expect(firstStepWithErrors({ projectWhen: 'x' })).toBeNull();
   });
 });
 
@@ -118,17 +141,55 @@ describe('choosing what to quote', () => {
     expect(choosePiece(first, comedor)).toBe(first);
   });
 
-  it('starts a custom project "Por definir" and keeps it on a second click', () => {
-    const custom = chooseCustom(choosePiece(EMPTY_DRAFT, comedor));
+  it('starts a custom project "No sé" and keeps it on a second click', () => {
+    const custom = chooseProject(choosePiece(EMPTY_DRAFT, comedor), 'cocina');
     expect(custom).toMatchObject({
       itemKind: 'custom',
+      projectKind: 'cocina',
       furnitureSlug: '',
       wood: '',
       tone: '',
       protection: '',
       sizeKind: 'custom',
+      quantity: '1',
     });
-    expect(chooseCustom(custom)).toBe(custom);
+    expect(chooseProject(custom, 'cocina')).toBe(custom);
+  });
+
+  it('empties the measures and the design of the other project (D-67)', () => {
+    const kitchen = {
+      ...chooseProject(EMPTY_DRAFT, 'cocina'),
+      widthCm: '320',
+      wallBCm: '240',
+      projectDesign: 'lisas',
+      projectStyle: 'moderno',
+      wood: 'cedro',
+    };
+    expect(chooseProject(kitchen, 'puerta')).toMatchObject({
+      projectKind: 'puerta',
+      widthCm: '',
+      wallBCm: '',
+      projectDesign: '',
+      // What still means the same stays.
+      projectStyle: 'moderno',
+      wood: 'cedro',
+    });
+  });
+
+  it('keeps the measures of a piece only for another piece', () => {
+    const piece = {
+      ...choosePiece(EMPTY_DRAFT, comedor),
+      sizeKind: 'custom' as const,
+      widthCm: '350',
+      depthCm: '100',
+      heightCm: '76',
+    };
+    expect(chooseProject(piece, 'otro')).toMatchObject({
+      widthCm: '350',
+      depthCm: '100',
+      heightCm: '76',
+    });
+    expect(chooseProject(piece, 'closet')).toMatchObject({ widthCm: '' });
   });
 });
 
@@ -205,6 +266,17 @@ describe('applyPrefill', () => {
         [comedor],
       ),
     ).toMatchObject({ sizeKind: 'custom', sizeLabel: '' });
+  });
+
+  it('chooses the project of A medida, but not for "a-medida" (D-67)', () => {
+    expect(
+      applyPrefill({ ...EMPTY_DRAFT, name: 'Ana' }, { project: 'puerta' }, [
+        comedor,
+      ]),
+    ).toMatchObject({ itemKind: 'custom', projectKind: 'puerta', name: 'Ana' });
+    expect(applyPrefill(EMPTY_DRAFT, { project: 'a-medida' }, [comedor])).toBe(
+      EMPTY_DRAFT,
+    );
   });
 });
 
@@ -305,6 +377,19 @@ describe('the saved draft', () => {
     // Without a piece in the URL, the saved step stays, even step 1.
     expect(initialStep(onStep(1), {})).toBe(1);
   });
+
+  it('opens a project from A medida at "Dónde va", or at step 1 (D-67)', () => {
+    const kitchen = {
+      step: 4,
+      draft: chooseProject(EMPTY_DRAFT, 'cocina'),
+    } as const;
+    expect(initialStep(null, { project: 'cocina' })).toBe(2);
+    expect(initialStep(kitchen, { project: 'cocina' })).toBe(4);
+    expect(initialStep(kitchen, { project: 'closet' })).toBe(2);
+    expect(initialStep({ ...kitchen, step: 1 }, { project: 'cocina' })).toBe(2);
+    expect(initialStep(kitchen, { project: 'otro' })).toBe(1);
+    expect(initialStep(kitchen, { project: 'a-medida' })).toBe(1);
+  });
 });
 
 describe('typedDimensions', () => {
@@ -353,6 +438,7 @@ describe('toCustomProject', () => {
     expect(toCustomProject(custom, comedor)).toEqual({
       ...custom,
       itemKind: 'custom',
+      projectKind: 'otro',
       furnitureSlug: '',
       sizeLabel: '',
       description:

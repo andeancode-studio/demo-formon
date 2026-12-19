@@ -60,7 +60,7 @@ import {
   LAST_STEP,
   QUOTE_STEPS,
   applyPrefill,
-  chooseCustom,
+  chooseProject,
   choosePiece,
   chooseTone,
   firstStepWithErrors,
@@ -436,7 +436,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                 setCustomNotice(false);
               }}
               onCustom={() => {
-                setDraft((current) => chooseCustom(current));
+                setDraft((current) => chooseProject(current, 'otro'));
                 setErrors({});
               }}
               description={fieldProps('description')}

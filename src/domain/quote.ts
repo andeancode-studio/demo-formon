@@ -51,6 +51,23 @@ import {
   type NamedPiece,
 } from './measure-names';
 import { SPACE_MAX_CM, SPACE_MIN_CM } from './space-fit';
+import {
+  asksQuantity,
+  designQuestion,
+  findDesign,
+  isDoorPlace,
+  isKitchenLayout,
+  isProjectKind,
+  isProjectStyle,
+  isProjectTime,
+  projectMeasures,
+  type DoorPlace,
+  type KitchenLayout,
+  type ProjectKind,
+  type ProjectMeasureField,
+  type ProjectStyle,
+  type ProjectTime,
+} from './custom-project';
 
 export const QUOTE_LIMITS = {
   quantity: { min: 1, max: 20 },
@@ -90,6 +107,19 @@ export interface QuoteDraft {
   readonly deliveryPlace: string;
   readonly name: string;
   readonly comments: string;
+  // The custom project (D-67); empty = not chosen, or "No sé".
+  /** Cocina, clóset, puerta u otro mueble. */
+  readonly projectKind: string;
+  /** The kitchen: en una pared, en L o en U. */
+  readonly kitchenLayout: string;
+  /** The 2nd and 3rd walls of a kitchen (the 1st is `widthCm`). */
+  readonly wallBCm: string;
+  readonly wallCCm: string;
+  /** The door: da a la calle o va adentro. */
+  readonly doorPlace: string;
+  readonly projectStyle: string;
+  readonly projectDesign: string;
+  readonly projectWhen: string;
 }
 
 /** Fields that can carry an error message (the island links each to its input). */
@@ -180,14 +210,28 @@ export interface CatalogQuote extends QuoteBase {
   readonly priceFrom: number | null;
 }
 
+/** The measures of a custom project, only those the customer gave. */
+export type ProjectMeasures = Readonly<
+  Partial<Record<ProjectMeasureField, number>>
+>;
+
+/**
+ * The custom project (D-67). Everything but the project is optional: what
+ * the customer leaves out (`null`), the workshop asks or recommends.
+ */
 export interface CustomQuote extends QuoteBase {
   readonly kind: 'custom';
-  readonly description: string;
-  /** `null` = "Por definir": the workshop advises the customer. */
+  readonly project: ProjectKind;
+  /** Only "Otro mueble" describes the piece. */
+  readonly description: string | null;
+  readonly layout: KitchenLayout | null;
+  readonly doorPlace: DoorPlace | null;
+  readonly measures: ProjectMeasures;
+  readonly style: ProjectStyle | null;
+  /** The id of a design of `designQuestion(project)`. */
+  readonly design: string | null;
   readonly wood: WoodId | null;
-  readonly tone: ToneId | null;
-  readonly protection: ProtectionId | null;
-  readonly dimensions: Dimensions | null;
+  readonly when: ProjectTime | null;
 }
 
 export type Quote = CatalogQuote | CustomQuote;
@@ -299,7 +343,15 @@ export function validateQuote(
     draft.itemKind === 'catalog'
       ? catalog.find((item) => item.slug === draft.furnitureSlug)
       : undefined;
-  const common = validateCommon(draft, piece, bag);
+  const project = isProjectKind(draft.projectKind)
+    ? draft.projectKind
+    : undefined;
+  // A custom project asks the quantity only of doors, and never the space.
+  const common = validateCommon(draft, piece, bag, {
+    quantity:
+      draft.itemKind === 'catalog' || (!!project && asksQuantity(project)),
+    space: draft.itemKind === 'catalog',
+  });
 
   if (draft.itemKind === 'custom') {
     const custom = validateCustom(draft, bag);
@@ -314,24 +366,30 @@ export function validateQuote(
     : { ok: false, errors: bag.errors };
 }
 
-/** Quantity, delivery, name and comments: the same for both kinds. */
+/**
+ * Quantity, space, delivery, name and comments. A question that is not
+ * asked counts as its default: one unit and no space.
+ */
 function validateCommon(
   draft: QuoteDraft,
   piece: NamedPiece | undefined,
   bag: ErrorBag,
+  asked: { readonly quantity: boolean; readonly space: boolean },
 ): QuoteBase | undefined {
   const { quantity: q, name: n, comments: c } = QUOTE_LIMITS;
 
-  const quantity = bag.take(
-    'quantity',
-    parseWholeNumber(draft.quantity, q.min, q.max, {
-      empty: 'Escribe cuántas unidades necesitas.',
-      notWhole: `La cantidad debe ser un número entero entre ${q.min} y ${q.max}.`,
-      outOfRange: `La cantidad debe ser un número entero entre ${q.min} y ${q.max}.`,
-    }),
-  );
+  const quantity = asked.quantity
+    ? bag.take(
+        'quantity',
+        parseWholeNumber(draft.quantity, q.min, q.max, {
+          empty: 'Escribe cuántas unidades necesitas.',
+          notWhole: `La cantidad debe ser un número entero entre ${q.min} y ${q.max}.`,
+          outOfRange: `La cantidad debe ser un número entero entre ${q.min} y ${q.max}.`,
+        }),
+      )
+    : 1;
 
-  const space = validateSpace(draft, piece, bag);
+  const space = asked.space ? validateSpace(draft, piece, bag) : null;
   const delivery = validateDelivery(draft, bag);
 
   const name = bag.take(
@@ -427,16 +485,58 @@ function validateCustom(
   draft: QuoteDraft,
   bag: ErrorBag,
 ): Omit<CustomQuote, 'kind' | keyof QuoteBase> | undefined {
-  const { min, max } = QUOTE_LIMITS.description;
-  const description = bag.take(
-    'description',
-    parseText(draft.description, min, max, {
-      tooShort: `Cuéntanos qué necesitas: qué mueble, para qué espacio y cualquier detalle (mínimo ${min} caracteres).`,
-      tooLong: `Resume la descripción en ${max} caracteres o menos.`,
-    }),
-  );
+  if (!isProjectKind(draft.projectKind)) {
+    bag.add(
+      'furnitureSlug',
+      'Elige qué quieres hacer: una cocina, un clóset, una puerta u otro mueble.',
+    );
+    return undefined;
+  }
+  const project = draft.projectKind;
 
-  // Optional in a custom project: empty means "Por definir".
+  const { min, max } = QUOTE_LIMITS.description;
+  const description =
+    project === 'otro'
+      ? bag.take(
+          'description',
+          parseText(draft.description, min, max, {
+            tooShort: `Cuéntanos qué mueble necesitas: qué es, para qué espacio y cualquier detalle (mínimo ${min} caracteres).`,
+            tooLong: `Resume la descripción en ${max} caracteres o menos.`,
+          }),
+        )
+      : null;
+
+  const layout =
+    project === 'cocina'
+      ? parseOptionalId(
+          draft.kitchenLayout,
+          isKitchenLayout,
+          'kitchenLayout',
+          'Elige la forma de la cocina de la lista.',
+          bag,
+        )
+      : null;
+  const doorPlace =
+    project === 'puerta'
+      ? parseOptionalId(
+          draft.doorPlace,
+          isDoorPlace,
+          'doorPlace',
+          'Elige dónde va la puerta.',
+          bag,
+        )
+      : null;
+  const measures = parseProjectMeasures(draft, project, layout ?? '', bag);
+
+  // Optional in a custom project: empty means "No sé, recomiéndenme".
+  const style = parseOptionalId(
+    draft.projectStyle,
+    isProjectStyle,
+    'projectStyle',
+    'Elige un estilo de la lista, o “No sé, recomiéndenme”.',
+    bag,
+  );
+  const design = parseDesign(draft.projectDesign, project, bag);
   const wood = parseOptionalId(
     draft.wood,
     isWoodId,
@@ -444,23 +544,80 @@ function validateCustom(
     'Elige una madera de la lista.',
     bag,
   );
-  const finish = validateFinish(draft, undefined, bag);
-  const allEmpty = DIMENSION_FIELDS.every(
-    (field) => draft[field].trim() === '',
+  const when = parseOptionalId(
+    draft.projectWhen,
+    isProjectTime,
+    'projectWhen',
+    'Elige para cuándo lo necesitas, o “Todavía no sé”.',
+    bag,
   );
-  const dimensions = allEmpty
-    ? null
-    : parseDimensions(draft, measureNames(), bag);
 
   if (
     description === undefined ||
+    layout === undefined ||
+    doorPlace === undefined ||
+    measures === undefined ||
+    style === undefined ||
+    design === undefined ||
     wood === undefined ||
-    finish === undefined ||
-    dimensions === undefined
+    when === undefined
   ) {
     return undefined;
   }
-  return { description, wood, ...finish, dimensions };
+  return {
+    project,
+    description,
+    layout,
+    doorPlace,
+    measures,
+    style,
+    design,
+    wood,
+    when,
+  };
+}
+
+/** Each measure the project asks for is optional, in m or cm (D-56). */
+function parseProjectMeasures(
+  draft: QuoteDraft,
+  project: ProjectKind,
+  layout: KitchenLayout | '',
+  bag: ErrorBag,
+): ProjectMeasures | undefined {
+  const result: Partial<Record<ProjectMeasureField, number>> = {};
+  let ok = true;
+  for (const measure of projectMeasures(project, layout)) {
+    const reading = parseLengthCm(draft[measure.field]);
+    if (reading.kind === 'empty') continue;
+    if (reading.kind === 'error') {
+      bag.add(measure.field, lengthErrorMessage(reading.reason, measure.name));
+      ok = false;
+    } else if (reading.cm < measure.min || reading.cm > measure.max) {
+      bag.add(
+        measure.field,
+        `Escribe ${measure.name} entre ${measure.min} y ${measure.max} cm (de ${formatMeters(measure.min)} a ${formatMeters(measure.max)} m), o déjalo vacío.`,
+      );
+      ok = false;
+    } else {
+      result[measure.field] = reading.cm;
+    }
+  }
+  return ok ? result : undefined;
+}
+
+/** A design of the project's own question, or `null` ("No sé"). */
+function parseDesign(
+  raw: string,
+  project: ProjectKind,
+  bag: ErrorBag,
+): string | null | undefined {
+  if (raw === '' || designQuestion(project) === null) return null;
+  if (findDesign(project, raw)) return raw;
+  bag.add(
+    'projectDesign',
+    'Elige un diseño de la lista, o “No sé, recomiéndenme”.',
+  );
+  return undefined;
 }
 
 /** `null` when empty, the id when valid, `undefined` (with an error) otherwise. */

@@ -59,16 +59,26 @@ const catalogDraft: QuoteDraft = {
   deliveryPlace: '',
   name: 'Laura Restrepo',
   comments: '',
+  projectKind: '',
+  kitchenLayout: '',
+  wallBCm: '',
+  wallCCm: '',
+  doorPlace: '',
+  projectStyle: '',
+  projectDesign: '',
+  projectWhen: '',
 };
 
 const customDraft: QuoteDraft = {
   ...catalogDraft,
   itemKind: 'custom',
+  projectKind: 'otro',
   furnitureSlug: '',
-  description: 'Clóset de tres cuerpos con puertas corredizas.',
+  description: 'Escritorio de pared a pared para el estudio.',
   wood: '',
   tone: '',
   protection: '',
+  sizeKind: 'custom',
   sizeLabel: '',
 };
 
@@ -432,15 +442,19 @@ describe('validateQuote: fields of every quote', () => {
   });
 });
 
-describe('validateQuote: custom project', () => {
-  it('leaves wood, tone, protection and measures "Por definir" (null) when empty', () => {
+describe('validateQuote: custom project (D-67)', () => {
+  it('leaves everything but the project "No sé" (null) when empty', () => {
     expect(quoteOf(validateQuote(customDraft, CATALOG))).toEqual({
       kind: 'custom',
-      description: 'Clóset de tres cuerpos con puertas corredizas.',
+      project: 'otro',
+      description: 'Escritorio de pared a pared para el estudio.',
+      layout: null,
+      doorPlace: null,
+      measures: {},
+      style: null,
+      design: null,
       wood: null,
-      tone: null,
-      protection: null,
-      dimensions: null,
+      when: null,
       space: null,
       quantity: 1,
       delivery: { option: 'llanogrande', place: null },
@@ -449,73 +463,180 @@ describe('validateQuote: custom project', () => {
     });
   });
 
-  it('keeps wood, tone and measures when given (any wood is allowed)', () => {
+  it('asks what the customer wants to make', () => {
+    expect(
+      errorsOf(validateQuote({ ...customDraft, projectKind: '' }, CATALOG)),
+    ).toEqual({
+      furnitureSlug:
+        'Elige qué quieres hacer: una cocina, un clóset, una puerta u otro mueble.',
+    });
+  });
+
+  it('keeps a kitchen in L with its walls, style, design, wood and date', () => {
     const quote = quoteOf(
       validateQuote(
         {
           ...customDraft,
-          wood: 'pino-patula',
-          tone: 'nogal',
-          widthCm: '240',
-          depthCm: '60',
-          heightCm: '230',
+          projectKind: 'cocina',
+          description: '',
+          kitchenLayout: 'l',
+          widthCm: '3,2',
+          wallBCm: '240',
+          wallCCm: '300',
+          heightCm: '2,4 m',
+          projectStyle: 'moderno',
+          projectDesign: 'lisas',
+          wood: 'flor-morado',
+          projectWhen: '1-2-meses',
         },
         CATALOG,
       ),
     );
     expect(quote).toMatchObject({
-      wood: 'pino-patula',
-      tone: 'nogal',
-      dimensions: { widthCm: 240, depthCm: 60, heightCm: 230 },
+      project: 'cocina',
+      description: null,
+      layout: 'l',
+      // The 3rd wall is not asked in L: it is left out.
+      measures: { widthCm: 320, wallBCm: 240, heightCm: 240 },
+      style: 'moderno',
+      design: 'lisas',
+      wood: 'flor-morado',
+      when: '1-2-meses',
     });
   });
 
-  it('asks for the other measures when only some are typed', () => {
-    expect(
-      errorsOf(validateQuote({ ...customDraft, widthCm: '240' }, CATALOG)),
-    ).toEqual({
-      depthCm: 'Escribe el fondo.',
-      heightCm: 'Escribe el alto.',
-    });
-  });
-
-  it('rejects unknown wood and tone, and the white under oil', () => {
+  it('checks each measure against its own range, in the customer words', () => {
     expect(
       errorsOf(
         validateQuote(
-          { ...customDraft, wood: 'roble', tone: 'caoba' },
+          {
+            ...customDraft,
+            projectKind: 'cocina',
+            widthCm: '20',
+            heightCm: 'mucho',
+          },
+          CATALOG,
+        ),
+      ),
+    ).toEqual({
+      widthCm:
+        'Escribe el largo de la pared 1 entre 50 y 1000 cm (de 0,5 a 10 m), o déjalo vacío.',
+      heightCm:
+        'Escribe el alto hasta el techo con números: en metros (2,5) o en centímetros (250).',
+    });
+  });
+
+  it('asks the door its place and how many, and ignores another project choice', () => {
+    const quote = quoteOf(
+      validateQuote(
+        {
+          ...customDraft,
+          projectKind: 'puerta',
+          doorPlace: 'calle',
+          kitchenLayout: 'u',
+          widthCm: '1',
+          heightCm: '2,2',
+          quantity: '2',
+        },
+        CATALOG,
+      ),
+    );
+    expect(quote).toMatchObject({
+      project: 'puerta',
+      doorPlace: 'calle',
+      layout: null,
+      measures: { widthCm: 100, heightCm: 220 },
+      quantity: 2,
+    });
+    expect(
+      errorsOf(
+        validateQuote(
+          { ...customDraft, projectKind: 'puerta', quantity: '0' },
+          CATALOG,
+        ),
+      ),
+    ).toHaveProperty('quantity');
+  });
+
+  it('counts one unit and no space in a kitchen, whatever the draft says', () => {
+    expect(
+      quoteOf(
+        validateQuote(
+          {
+            ...customDraft,
+            projectKind: 'closet',
+            quantity: 'abc',
+            spaceWidthCm: 'abc',
+          },
+          CATALOG,
+        ),
+      ),
+    ).toMatchObject({ quantity: 1, space: null });
+  });
+
+  it('rejects choices that are not in the lists', () => {
+    expect(
+      errorsOf(
+        validateQuote(
+          {
+            ...customDraft,
+            projectKind: 'closet',
+            wood: 'roble',
+            projectStyle: 'barroco',
+            projectDesign: 'lisa',
+            projectWhen: 'ayer',
+          },
           CATALOG,
         ),
       ),
     ).toEqual({
       wood: 'Elige una madera de la lista.',
-      tone: 'Elige un tono de la lista, o “No sé, recomiéndenme”.',
+      projectStyle: 'Elige un estilo de la lista, o “No sé, recomiéndenme”.',
+      projectDesign: 'Elige un diseño de la lista, o “No sé, recomiéndenme”.',
+      projectWhen: 'Elige para cuándo lo necesitas, o “Todavía no sé”.',
     });
     expect(
       errorsOf(
         validateQuote(
-          { ...customDraft, tone: 'blanco-envejecido', protection: 'aceite' },
+          {
+            ...customDraft,
+            projectKind: 'cocina',
+            kitchenLayout: 'z',
+          },
           CATALOG,
         ),
       ),
-    ).toEqual({
-      protection:
-        'El blanco envejecido solo se hace con laca. Elige laca mate.',
-    });
+    ).toEqual({ kitchenLayout: 'Elige la forma de la cocina de la lista.' });
+    expect(
+      errorsOf(
+        validateQuote(
+          { ...customDraft, projectKind: 'puerta', doorPlace: 'techo' },
+          CATALOG,
+        ),
+      ),
+    ).toEqual({ doorPlace: 'Elige dónde va la puerta.' });
+  });
+
+  it('ignores a design for another piece, which has no design question', () => {
+    expect(
+      quoteOf(
+        validateQuote({ ...customDraft, projectDesign: 'lisa' }, CATALOG),
+      ),
+    ).toMatchObject({ design: null });
   });
 
   it.each([
     [
       '',
-      'Cuéntanos qué necesitas: qué mueble, para qué espacio y cualquier detalle (mínimo 10 caracteres).',
+      'Cuéntanos qué mueble necesitas: qué es, para qué espacio y cualquier detalle (mínimo 10 caracteres).',
     ],
     [
-      '  Clóset  ',
-      'Cuéntanos qué necesitas: qué mueble, para qué espacio y cualquier detalle (mínimo 10 caracteres).',
+      '  Mesa  ',
+      'Cuéntanos qué mueble necesitas: qué es, para qué espacio y cualquier detalle (mínimo 10 caracteres).',
     ],
     ['a'.repeat(501), 'Resume la descripción en 500 caracteres o menos.'],
   ])(
-    'requires a description of 10 to 500 characters ("%s")',
+    'asks another piece for a description of 10 to 500 characters ("%s")',
     (description, message) => {
       expect(
         errorsOf(validateQuote({ ...customDraft, description }, CATALOG)),
@@ -524,6 +645,23 @@ describe('validateQuote: custom project', () => {
       });
     },
   );
+
+  it('does not ask a kitchen for a description', () => {
+    expect(
+      quoteOf(
+        validateQuote(
+          { ...customDraft, projectKind: 'cocina', description: '' },
+          CATALOG,
+        ),
+      ),
+    ).toMatchObject({ description: null });
+  });
+
+  it('keeps the measures of another piece one by one', () => {
+    expect(
+      quoteOf(validateQuote({ ...customDraft, widthCm: '240' }, CATALOG)),
+    ).toMatchObject({ measures: { widthCm: 240 } });
+  });
 
   it('still reports the common fields', () => {
     expect(
@@ -593,7 +731,7 @@ describe('validateQuote: space (D-48)', () => {
       widthCm: 320,
       depthCm: 400,
     });
-    const depthOnly = { ...customDraft, spaceDepthCm: ' 250 ' };
+    const depthOnly = { ...catalogDraft, spaceDepthCm: ' 250 ' };
     expect(quoteOf(validateQuote(depthOnly, CATALOG)).space).toEqual({
       widthCm: null,
       depthCm: 250,
@@ -625,8 +763,18 @@ describe('validateQuote: space (D-48)', () => {
         ),
       ).space,
     ).toEqual({ widthCm: 320, depthCm: 400 });
+    const consola = {
+      ...comedorClasico,
+      slug: 'consola',
+      category: 'auxiliares' as const,
+    };
     expect(
-      errorsOf(validateQuote({ ...customDraft, spaceDepthCm: '0' }, CATALOG)),
+      errorsOf(
+        validateQuote(
+          { ...catalogDraft, furnitureSlug: 'consola', spaceDepthCm: '0' },
+          [consola],
+        ),
+      ),
     ).toEqual({
       spaceDepthCm:
         'El espacio al frente no puede ser 0: escríbelo en metros (2,5) o en centímetros (250).',

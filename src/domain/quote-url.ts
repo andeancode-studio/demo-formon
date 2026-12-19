@@ -5,11 +5,13 @@
  *
  * /cotizar?mueble=comedor-clasico&madera=cedro&tamano=8+puestos
  * /cotizar?espacio-ancho=320&espacio-fondo=400   (from A medida, B6)
+ * /cotizar?proyecto=cocina                      (the custom project, D-67)
  */
 
 import { isWoodId, type WoodId } from './catalog';
 import type { QuotableFurniture } from './quote';
 import { SPACE_MAX_CM, SPACE_MIN_CM } from './space-fit';
+import { isProjectKind, type ProjectKind } from './custom-project';
 
 export const QUOTE_PATH = '/cotizar';
 
@@ -20,7 +22,11 @@ export const QUOTE_PARAMS = {
   size: 'tamano',
   spaceWidth: 'espacio-ancho',
   spaceDepth: 'espacio-fondo',
+  project: 'proyecto',
 } as const;
+
+/** `proyecto=a-medida`: the "A medida" group of step 1, nothing chosen. */
+export const ANY_PROJECT_PARAM = 'a-medida';
 
 /** `tamano=otra-medida`: "Otra medida" chosen (the piece page link, D-49). */
 export const CUSTOM_SIZE_PARAM = 'otra-medida';
@@ -34,6 +40,8 @@ export interface QuotePrefill {
   readonly customSize?: true;
   readonly spaceWidthCm?: number;
   readonly spaceDepthCm?: number;
+  /** A custom project, or `a-medida` to choose one at step 1 (D-67). */
+  readonly project?: ProjectKind | typeof ANY_PROJECT_PARAM;
 }
 
 type PrefillPiece = Pick<
@@ -54,6 +62,10 @@ export function parseQuoteParams(
   const sizeLabel = read(QUOTE_PARAMS.size);
   const spaceWidthCm = readSpace(read(QUOTE_PARAMS.spaceWidth));
   const spaceDepthCm = readSpace(read(QUOTE_PARAMS.spaceDepth));
+  const project = read(QUOTE_PARAMS.project);
+  // A piece wins: its page chose it.
+  const projectChosen =
+    !piece && (isProjectKind(project) || project === ANY_PROJECT_PARAM);
 
   return {
     ...(piece && { furnitureSlug: piece.slug }),
@@ -66,6 +78,7 @@ export function parseQuoteParams(
       sizeLabel === CUSTOM_SIZE_PARAM && { customSize: true as const }),
     ...(spaceWidthCm !== null && { spaceWidthCm }),
     ...(spaceDepthCm !== null && { spaceDepthCm }),
+    ...(projectChosen && { project }),
   };
 }
 
@@ -89,6 +102,7 @@ export interface QuoteLink {
   readonly customSize?: boolean;
   readonly spaceWidthCm?: number;
   readonly spaceDepthCm?: number;
+  readonly project?: ProjectKind | typeof ANY_PROJECT_PARAM;
 }
 
 /** "/cotizar?mueble=…&madera=…&tamano=…", with only the values given. */
@@ -102,6 +116,7 @@ export function buildQuoteHref(link: QuoteLink = {}): string {
   add(QUOTE_PARAMS.size, link.customSize ? CUSTOM_SIZE_PARAM : link.sizeLabel);
   add(QUOTE_PARAMS.spaceWidth, link.spaceWidthCm);
   add(QUOTE_PARAMS.spaceDepth, link.spaceDepthCm);
+  add(QUOTE_PARAMS.project, link.project);
   const query = params.toString();
   return query === '' ? QUOTE_PATH : `${QUOTE_PATH}?${query}`;
 }

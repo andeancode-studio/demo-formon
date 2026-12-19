@@ -34,6 +34,17 @@ import {
   type QuoteSpace,
 } from './quote';
 import { SHOP } from './shop';
+import {
+  DOOR_PLACE_TEXT,
+  KITCHEN_LAYOUT_TEXT,
+  PROJECT_STYLES,
+  PROJECT_TIMES,
+  findDesign,
+  getOption,
+  getProject,
+  projectMeasures,
+  type ProjectMeasure,
+} from './custom-project';
 
 /** The fictitious workshop the message is addressed to (CONTENIDO.md §8). */
 export const SHOP_NAME = SHOP.name;
@@ -122,26 +133,74 @@ function catalogLines(quote: CatalogQuote, siteUrl?: string): Lines {
   ];
 }
 
+/** Closes the custom project: the photos go in the same chat (D-67). */
+export const PHOTOS_OFFER = 'Puedo mandarles fotos del espacio por este chat.';
+
 function customLines(quote: CustomQuote): Lines {
-  const measures =
-    quote.dimensions === null
-      ? TO_BE_DEFINED
-      : `${formatDimensions(quote.dimensions)} ${axes(measureNames())}`;
+  const { inMessage } = getProject(quote.project);
+  const design =
+    quote.design === null ? undefined : findDesign(quote.project, quote.design);
+  const style =
+    quote.style === null ? null : getOption(PROJECT_STYLES, quote.style).name;
 
   return [
-    `Hola, ${SHOP_NAME}. Quiero cotizar un *proyecto a medida*:`,
+    inMessage === null
+      ? `Hola, ${SHOP_NAME}. Quiero cotizar un *proyecto a medida*:`
+      : `Hola, ${SHOP_NAME}. Quiero cotizar un *proyecto a medida*: ${inMessage}.`,
     '',
-    quote.description,
-    '',
-    `Medidas: ${measures}`,
-    spaceLine(quote.space),
-    `Madera: ${woodName(quote.wood)}`,
-    ...finishLines(quote),
-    `Cantidad: ${quote.quantity}`,
+    ...(quote.description === null ? [] : [quote.description, '']),
+    quote.layout === null
+      ? null
+      : `Forma: ${KITCHEN_LAYOUT_TEXT[quote.layout]}`,
+    quote.doorPlace === null ? null : `Va: ${DOOR_PLACE_TEXT[quote.doorPlace]}`,
+    projectMeasuresLine(quote),
+    ...(style === null && design === undefined
+      ? [`Diseño: ${RECOMMEND}`]
+      : [
+          style === null ? null : `Estilo: ${style}`,
+          design === undefined ? null : `Diseño: ${design.inMessage}`,
+        ]),
+    `Madera: ${quote.wood === null ? RECOMMEND : getWood(quote.wood).name}`,
+    quote.project === 'puerta' ? `Cantidad: ${quote.quantity}` : null,
+    quote.when === null
+      ? null
+      : `Para cuándo: ${getOption(PROJECT_TIMES, quote.when).name}`,
     deliveryLine(quote.delivery),
     '',
     ...customerLines(quote),
+    '',
+    PHOTOS_OFFER,
   ];
+}
+
+/**
+ * "Medidas: pared 1 de 320 cm; alto hasta el techo de 240 cm", the door
+ * as "Medidas del hueco: 100 × 220 cm (ancho × alto)" and another piece as
+ * the catalog does (CONTENIDO.md §9); "por definir" without measures.
+ */
+function projectMeasuresLine(quote: CustomQuote): string {
+  const asked = projectMeasures(quote.project, quote.layout ?? '');
+  const given = asked.filter(
+    (measure) => quote.measures[measure.field] !== undefined,
+  );
+  const cm = (measure: ProjectMeasure) => quote.measures[measure.field];
+  const label = quote.project === 'puerta' ? 'Medidas del hueco' : 'Medidas';
+  if (given.length === 0) return `${label}: por definir`;
+
+  // A door and another piece read like a size: "100 × 220 cm (ancho × alto)".
+  const likeASize = quote.project === 'puerta' || quote.project === 'otro';
+  if (likeASize && given.length === asked.length) {
+    const figures = given.map(cm).join(' × ');
+    const axes = given.map((measure) => measure.short).join(' × ');
+    return `${label}: ${figures} cm (${axes})`;
+  }
+  if (quote.project === 'otro') {
+    const typed = given.map((measure) => `${measure.short} ${cm(measure)} cm`);
+    return `${label}: ${typed.join(' y ')}; lo demás por definir`;
+  }
+  return `${label}: ${given
+    .map((measure) => `${measure.short} de ${cm(measure)} cm`)
+    .join('; ')}`;
 }
 
 function customerLines(quote: Quote): Lines {
