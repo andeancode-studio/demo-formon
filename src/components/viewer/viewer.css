@@ -12,6 +12,11 @@
   color: #fff;
 }
 
+/* The page behind does not scroll while the viewer is open. */
+html:has(.fv) {
+  overflow: hidden;
+}
+
 /* Drag to move: the hand, as the plan says (no hand while it fits). */
 .fv .pswp__img {
   cursor: zoom-in;
@@ -32,8 +37,10 @@
   justify-content: space-between;
   height: auto;
   padding: max(0.625rem, env(safe-area-inset-top))
-    max(1rem, env(safe-area-inset-right)) 0.5rem
+    max(1rem, env(safe-area-inset-right)) 1.25rem
     max(1rem, env(safe-area-inset-left));
+  /* "2 de 5" stays readable over a light, enlarged image. */
+  background: linear-gradient(rgb(36 39 43 / 0.8), rgb(36 39 43 / 0));
 }
 
 .fv-counter {
