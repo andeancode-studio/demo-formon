@@ -1,0 +1,405 @@
+---
+/**
+ * A medida (D-68, DISENO.md §5, CONTENIDO.md §11): kitchens, closets and
+ * doors, in the order that sells a large project on a phone: what we make
+ * with work to see, more work, how it is done and how long it takes, the
+ * woods, the questions and the way to start. Every button leads to the
+ * guided assistant of the quote form (D-67).
+ */
+import { Image } from 'astro:assets';
+import WhatsAppIcon from '../assets/icons/whatsapp.svg';
+import ProcessSteps from '../components/home/ProcessSteps.astro';
+import MobileActionBar from '../components/layout/MobileActionBar.astro';
+import WorkGallery from '../components/media/WorkGallery.astro';
+import Button from '../components/ui/Button.astro';
+import Faq from '../components/ui/Faq.astro';
+import { getWoodTexture } from '../data/wood-textures';
+import { WORK } from '../data/work';
+import { WOODS } from '../domain/catalog';
+import {
+  CUSTOM_PROJECT_FAQ,
+  WOOD_USES,
+  woodPriceLabel,
+} from '../domain/custom-project';
+import { ANY_PROJECT_PARAM, buildQuoteHref } from '../domain/quote-url';
+import { GENERIC_WHATSAPP_MESSAGE, buildWhatsAppUrl } from '../domain/whatsapp';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const anyProjectHref = buildQuoteHref({ project: ANY_PROJECT_PARAM });
+const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
+
+const PROJECTS = [
+  {
+    ...WORK.kitchen,
+    project: {
+      title: 'Cocinas',
+      text: 'Muebles de cocina, alacenas e islas, a la medida de tus paredes.',
+      href: buildQuoteHref({ project: 'cocina' }),
+      action: 'Cotizar mi cocina',
+    },
+  },
+  {
+    ...WORK.closet,
+    project: {
+      title: 'Clósets y vestieres',
+      text: 'Clósets con puertas que abren o corredizas, y vestieres abiertos.',
+      href: buildQuoteHref({ project: 'closet' }),
+      action: 'Cotizar mi clóset',
+    },
+  },
+  {
+    ...WORK.door,
+    project: {
+      title: 'Puertas',
+      text: 'Puertas principales y de alcoba, lisas, con tableros o de listones.',
+      href: buildQuoteHref({ project: 'puerta' }),
+      action: 'Cotizar mi puerta',
+    },
+  },
+];
+---
+
+<BaseLayout
+  title="A medida | Formón"
+  description="Cocinas, clósets y puertas en madera maciza, hechos a la medida de tu espacio por un taller de tradición en El Retiro, también en diseños modernos."
+  current="a-medida"
+  quoteHref={anyProjectHref}
+  whatsappFab="desktop"
+>
+  <section class="intro px-page" aria-labelledby="a-medida-titulo">
+    <h1 id="a-medida-titulo" class="font-heading title">
+      A medida
+    </h1>
+    <p class="lead">
+      Cocinas, clósets y puertas en madera maciza, hechos para tu espacio. Somos
+      un taller de tradición en El Retiro y también hacemos diseños modernos,
+      para la finca o para el apartamento.
+    </p>
+  </section>
+
+  <section class="block px-page" aria-labelledby="proyectos-titulo">
+    <h2 id="proyectos-titulo" class="font-heading heading">
+      ¿Qué quieres hacer?
+    </h2>
+    <WorkGallery
+      works={PROJECTS}
+      id="proyectos"
+      label="Proyectos a medida"
+      stacked
+    />
+    <div class="other">
+      <h3 class="other-title">¿Otro mueble?</h3>
+      <p class="other-text">
+        Un escritorio, una biblioteca de pared a pared, una escalera: cuéntanos
+        qué necesitas.
+      </p>
+      <a href={buildQuoteHref({ project: 'otro' })} class="other-link">
+        Cuéntanos tu proyecto
+      </a>
+    </div>
+  </section>
+
+  <section class="block px-page" aria-labelledby="mas-trabajos-titulo">
+    <h2 id="mas-trabajos-titulo" class="font-heading heading">
+      Más trabajos a medida
+    </h2>
+    <WorkGallery
+      works={[WORK.stairs, WORK.sideboard, WORK.bed]}
+      id="mas-trabajos"
+      label="Más trabajos a medida"
+      flip
+    />
+  </section>
+
+  <section class="block px-page" aria-labelledby="proceso-titulo">
+    <h2 id="proceso-titulo" class="font-heading heading">
+      Así hacemos tu proyecto
+    </h2>
+    <ProcessSteps makingTime="2–8 semanas" />
+  </section>
+
+  <section class="block px-page" aria-labelledby="maderas-titulo">
+    <h2 id="maderas-titulo" class="font-heading heading">
+      ¿Qué madera elegir?
+    </h2>
+    <p class="section-lead">
+      Las cuatro maderas del taller. Si no sabes cuál, te aconsejamos según el
+      lugar y el uso.
+    </p>
+    <ul class="woods">
+      {WOODS.map((wood) => {
+        const texture = getWoodTexture(wood.id);
+        return (
+          <li class="wood">
+            {texture ? (
+              <Image
+                src={texture}
+                alt=""
+                widths={[320, 480, 640]}
+                sizes="(min-width: 64rem) 18rem, (min-width: 40rem) 45vw, 92vw"
+                loading="lazy"
+                class="wood-board"
+                style={`background-color: ${wood.swatch}`}
+              />
+            ) : (
+              <span
+                class="wood-board"
+                style={`background-color: ${wood.swatch}`}
+                aria-hidden="true"
+              />
+            )}
+            <h3 class="wood-name">{wood.name}</h3>
+            <p class="wood-text">{wood.description}.</p>
+            <dl class="wood-facts">
+              <div>
+                <dt>Buena para</dt>
+                <dd>{WOOD_USES[wood.id]}</dd>
+              </div>
+              <div>
+                <dt>Precio</dt>
+                <dd>{woodPriceLabel(wood)}</dd>
+              </div>
+            </dl>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="more">
+      <a href="/taller#madera-legal">Así compramos la madera</a>
+    </p>
+  </section>
+
+  <section class="block px-page" aria-labelledby="preguntas-titulo">
+    <h2 id="preguntas-titulo" class="font-heading heading">
+      Preguntas frecuentes
+    </h2>
+    <Faq entries={CUSTOM_PROJECT_FAQ} />
+  </section>
+
+  <section class="closing px-page" aria-labelledby="cierre-titulo">
+    <h2 id="cierre-titulo" class="font-heading heading">
+      Cuéntanos tu proyecto
+    </h2>
+    <p class="section-lead">
+      Te enviamos el diseño y el precio en 1 a 2 días hábiles. Ten a mano fotos
+      del espacio: con ellas te cotizamos mejor.
+    </p>
+    <div class="closing-actions">
+      <Button href={anyProjectHref}>Cuéntanos tu proyecto</Button>
+      <a href={whatsappHref} class="whatsapp">
+        <WhatsAppIcon
+          aria-hidden="true"
+          focusable="false"
+          width="22"
+          height="22"
+        />
+        Escríbenos por WhatsApp
+      </a>
+    </div>
+  </section>
+
+  <MobileActionBar
+    slot="bottom-bar"
+    href={anyProjectHref}
+    label="Cotizar mi proyecto"
+  />
+</BaseLayout>
+
+<style>
+  .intro {
+    padding-top: 2rem;
+  }
+
+  .title {
+    margin: 0;
+    font-size: min(var(--text-h1), 13vw);
+    line-height: var(--text-h1--line-height);
+  }
+
+  .lead {
+    max-width: 40rem;
+    margin: 0.875rem 0 0;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+
+  .block {
+    margin-top: 4.5rem;
+  }
+
+  .heading {
+    margin: 0 0 1.25rem;
+    font-size: min(var(--text-h2), 9vw);
+    line-height: var(--text-h2--line-height);
+  }
+
+  .section-lead {
+    max-width: 40rem;
+    margin: -0.25rem 0 1.75rem;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+
+  /* "¿Otro mueble?": a cell of the title block, with the tiza border. */
+  .other {
+    margin-top: 2.75rem;
+    padding: 1rem 1.25rem;
+    border-left: 3px solid var(--color-tiza);
+    background: var(--color-papel);
+  }
+
+  .other-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 650;
+    line-height: 1.15;
+  }
+
+  .other-text {
+    max-width: 44ch;
+    margin: 0.375rem 0 0.75rem;
+    font-size: var(--text-lead);
+    line-height: 1.45;
+  }
+
+  .other-link,
+  .more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-tiza);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .woods {
+    display: grid;
+    gap: 2rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wood-board {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    box-shadow: inset 0 0 0 1px rgb(36 39 43 / 0.35);
+  }
+
+  .wood-name {
+    margin: 0.75rem 0 0;
+    font-size: 1.25rem;
+    font-weight: 650;
+    line-height: 1.2;
+  }
+
+  .wood-text {
+    margin: 0.25rem 0 0;
+    color: var(--color-grafito-suave);
+  }
+
+  .wood-facts {
+    display: grid;
+    margin: 0.75rem 0 0;
+    border-top: 1.5px solid var(--color-grafito);
+  }
+
+  .wood-facts div {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--color-linea);
+  }
+
+  .wood-facts dt {
+    color: var(--color-grafito-suave);
+    font-size: 0.9375rem;
+  }
+
+  .wood-facts dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .more {
+    margin: 1.5rem 0 0;
+  }
+
+  .closing {
+    margin-top: 5rem;
+    padding-block: 3.5rem;
+    background: var(--color-aserrin);
+  }
+
+  .closing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .whatsapp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding: 0.5rem 1.375rem;
+    border-radius: 6px;
+    background: var(--color-nogal);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .whatsapp:hover {
+    background: color-mix(in srgb, var(--color-nogal) 85%, black);
+  }
+
+  .whatsapp svg {
+    fill: currentColor;
+  }
+
+  @media (width >= 40rem) {
+    .woods {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 48rem) {
+    .heading {
+      margin-bottom: 2rem;
+      font-size: var(--text-h2-lg);
+      line-height: var(--text-h2-lg--line-height);
+    }
+
+    .lead {
+      font-size: 1.5rem;
+      line-height: 1.4;
+    }
+
+    .block {
+      margin-top: 6rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .intro {
+      padding-top: 3.5rem;
+    }
+
+    .title {
+      font-size: var(--text-h1-lg);
+      line-height: var(--text-h1-lg--line-height);
+    }
+
+    .woods {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .other {
+      max-width: 40rem;
+    }
+  }
+</style>

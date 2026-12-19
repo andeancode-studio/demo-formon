@@ -7,7 +7,12 @@
  * Pure: the quote validates with it and the form draws from it.
  */
 
-import { MAX_DIMENSION_CM, MIN_DIMENSION_CM } from './catalog';
+import {
+  MAX_DIMENSION_CM,
+  MIN_DIMENSION_CM,
+  type Wood,
+  type WoodId,
+} from './catalog';
 import { measureNames } from './measure-names';
 import { SPACE_MAX_CM, SPACE_MIN_CM } from './space-fit';
 
@@ -419,4 +424,60 @@ export function getOption<T extends string>(
   const found = list.find((option) => option.id === id);
   if (!found) throw new RangeError(`Unknown option: ${id}`);
   return found;
+}
+
+// ── The questions of the A medida page ──────────────────────────────────────
+
+/** CONTENIDO.md §7 and §11: the measures first, they worry people most. */
+export const CUSTOM_PROJECT_FAQ: readonly {
+  readonly question: string;
+  readonly answer: string;
+}[] = [
+  {
+    question: '¿Necesito tener las medidas?',
+    answer:
+      'No. Mándanos fotos del espacio por WhatsApp y te ayudamos a tomarlas.',
+  },
+  {
+    question: '¿Cuánto tarda mi mueble?',
+    answer:
+      'Entre 2 y 6 semanas según el mueble; lo a medida depende del proyecto.',
+  },
+  {
+    question: '¿Cómo se paga?',
+    answer: '50 % para empezar y 50 % al entregar.',
+  },
+  {
+    question: '¿Hacen envíos?',
+    answer:
+      'Sí, a Medellín, el Valle de Aburrá y el Oriente antioqueño. El costo depende de la distancia.',
+  },
+  {
+    question: '¿Tienen garantía?',
+    answer: 'Un año en estructura y ensambles.',
+  },
+  {
+    question: '¿Puedo ver los muebles antes?',
+    answer: 'Claro: visítanos en el taller en El Retiro.',
+  },
+];
+
+// ── The guide to the woods of the A medida page ─────────────────────────────
+
+/** "Buena para…" (CONTENIDO.md §11). */
+export const WOOD_USES: Readonly<Record<WoodId, string>> = {
+  'pino-patula': 'Clósets, repisas y muebles de interior',
+  'flor-morado':
+    'Cocinas, comedores y escaleras: aguanta el uso de todos los días',
+  'nogal-cafetero': 'Clósets, puertas y muebles finos',
+  cedro: 'Puertas y clósets: es estable y aromático',
+};
+
+/** The relative price in words: "La más económica" or "Precio medio". */
+export function woodPriceLabel(wood: Pick<Wood, 'priceTier'>): string {
+  return wood.priceTier === 1
+    ? 'La más económica'
+    : wood.priceTier === 2
+      ? 'Precio medio'
+      : 'Precio alto';
 }

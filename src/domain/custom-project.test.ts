@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { WOODS } from './catalog';
 import {
+  CUSTOM_PROJECT_FAQ,
+  WOOD_USES,
+  woodPriceLabel,
   DOOR_PLACES,
   KITCHEN_LAYOUTS,
   PROJECTS,
@@ -172,5 +176,29 @@ describe('the choices', () => {
     );
     expect(findDesign('puerta', 'lisas')).toBeUndefined();
     expect(findDesign('otro', 'lisa')).toBeUndefined();
+  });
+});
+
+describe('the questions of A medida', () => {
+  it('starts with the measures and writes each answer as a sentence', () => {
+    expect(CUSTOM_PROJECT_FAQ[0]?.question).toBe(
+      '¿Necesito tener las medidas?',
+    );
+    for (const entry of CUSTOM_PROJECT_FAQ) {
+      expect(entry.question).toMatch(/^¿.+\?$/);
+      expect(entry.answer).toMatch(/\.$/);
+    }
+  });
+});
+
+describe('the guide to the woods', () => {
+  it('says what each wood is good for', () => {
+    for (const wood of WOODS) expect(WOOD_USES[wood.id]).toBeTruthy();
+  });
+
+  it('says the price in words', () => {
+    expect(woodPriceLabel({ priceTier: 1 })).toBe('La más económica');
+    expect(woodPriceLabel({ priceTier: 2 })).toBe('Precio medio');
+    expect(woodPriceLabel({ priceTier: 3 })).toBe('Precio alto');
   });
 });

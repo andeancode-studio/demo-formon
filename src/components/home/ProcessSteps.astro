@@ -3,7 +3,15 @@
  * The process in 4 steps as a chained dimension line (DISENO.md §5, D-63):
  * each stretch of the line is a step, and over it, how long it takes. The
  * numbers are a real sequence. Vertical on the phone, across on the PC.
+ * A medida says its own time in the workshop (CONTENIDO.md §11).
  */
+
+interface Props {
+  /** How long the making takes: "2–6 semanas" for the catalog. */
+  makingTime?: string;
+}
+
+const { makingTime = '2–6 semanas' } = Astro.props;
 
 const STEPS = [
   {
@@ -17,7 +25,7 @@ const STEPS = [
     text: 'Te enviamos el diseño y el precio final.',
   },
   {
-    time: '2–6 semanas',
+    time: makingTime,
     title: 'Fabricación en el taller',
     text: 'Con un anticipo del 50 %. Te mandamos fotos del avance.',
   },
@@ -26,7 +34,7 @@ const STEPS = [
     title: 'Entrega e instalación',
     text: 'Pagas el saldo al recibir.',
   },
-] as const;
+];
 ---
 
 <ol class="steps">

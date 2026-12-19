@@ -9,22 +9,40 @@
  * the phone's back button and "Cerrar" close it; the arrows and buttons go
  * to the next one. The large version is only downloaded when opened.
  * A small script, no Preact (D-41): it only listens and swaps sources.
+ *
+ * `stacked` (the projects of A medida, D-68): on a phone one under the
+ * other instead of the carousel, each with its title, text and button.
  */
 import { Image, getImage } from 'astro:assets';
 import type { WorkImage } from '../../data/work';
 import { getWood } from '../../domain/catalog';
+import Button from '../ui/Button.astro';
 import ExampleNote from '../ui/ExampleNote.astro';
 import WoodSwatch from '../ui/WoodSwatch.astro';
 
+/** A project of A medida: what we make and the button to quote it. */
+export interface GalleryProject {
+  readonly title: string;
+  readonly text: string;
+  readonly href: string;
+  readonly action: string;
+}
+
+export type GalleryEntry = WorkImage & { readonly project?: GalleryProject };
+
 interface Props {
-  works: readonly WorkImage[];
+  works: readonly GalleryEntry[];
   /** Unique on the page: names the dialog and its parts. */
   id: string;
   /** What the carousel shows, for screen readers: "Trabajos del taller". */
   label: string;
+  /** One under the other on the phone, no carousel. */
+  stacked?: boolean;
+  /** The first large image on the right: after a gallery that had it left. */
+  flip?: boolean;
 }
 
-const { works, id, label } = Astro.props;
+const { works, id, label, stacked = false, flip = false } = Astro.props;
 
 /** Wood and place in one sentence, for the dialog and the button. */
 const detail = (work: WorkImage) =>
@@ -53,7 +71,7 @@ const large = await Promise.all(
 const layout = (index: number) => {
   const group = Math.floor(index / 3);
   const inGroup = index % 3;
-  const bigOnRight = group % 2 === 1;
+  const bigOnRight = (group % 2 === 1) !== flip;
   const row = group * 2 + 1;
   return {
     big: inGroup === 0,
@@ -64,7 +82,7 @@ const layout = (index: number) => {
 const total = works.length;
 ---
 
-<div class="gallery" data-gallery={id}>
+<div class:list={['gallery', { stacked }]} data-gallery={id}>
   <ul class="track" aria-label={label} data-track>
     {works.map((work, index) => {
       const place = layout(index);
@@ -112,13 +130,28 @@ const total = works.length;
               </span>
             </button>
             <figcaption class="caption">
-              <span class="name">{work.caption}</span>
+              {work.project ? (
+                <>
+                  <h3 class="project-title">{work.project.title}</h3>
+                  <span class="project-text">{work.project.text}</span>
+                  <span class="name name-small">{work.caption}</span>
+                </>
+              ) : (
+                <span class="name">{work.caption}</span>
+              )}
               <span class="wood">
                 <WoodSwatch wood={getWood(work.wood)} size="sm" />
                 {getWood(work.wood).name}
               </span>
               {work.place && <span class="place">{work.place}</span>}
               <ExampleNote>De ejemplo, imagen generada con IA</ExampleNote>
+              {work.project && (
+                <span class="project-action">
+                  <Button href={work.project.href} variant="secondary" wide>
+                    {work.project.action}
+                  </Button>
+                </span>
+              )}
             </figcaption>
           </figure>
         </li>
@@ -126,7 +159,7 @@ const total = works.length;
     })}
   </ul>
 
-  {total > 1 && (
+  {total > 1 && !stacked && (
     <div class="pager">
       <button type="button" class="pager-button" data-step="-1" disabled>
         Anterior
@@ -412,9 +445,45 @@ const total = works.length;
     margin-top: 0.25rem;
   }
 
+  .project-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 650;
+    line-height: 1.15;
+  }
+
+  .project-text {
+    max-width: 44ch;
+    font-size: var(--text-lead);
+    line-height: 1.45;
+  }
+
+  .name-small {
+    margin-top: 0.25rem;
+    font-size: 1rem;
+  }
+
+  .project-action {
+    display: block;
+    margin-top: 0.875rem;
+  }
+
+  @media (width >= 48rem) {
+    .project-action {
+      width: fit-content;
+    }
+  }
+
+  @media (width < 48rem) {
+    .stacked .track {
+      display: grid;
+      gap: 2.75rem;
+    }
+  }
+
   /* ── Phone: a carousel where the next one peeks in ───────────────────── */
   @media (width < 48rem) {
-    .track {
+    .gallery:not(.stacked) .track {
       display: flex;
       gap: var(--gap);
       overflow-x: auto;
@@ -427,7 +496,7 @@ const total = works.length;
       display: none;
     }
 
-    .item {
+    .gallery:not(.stacked) .item {
       flex: 0 0 84%;
       scroll-snap-align: start;
     }
