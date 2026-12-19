@@ -61,6 +61,17 @@ test.describe('A medida (D-68)', () => {
     await expect(faq.getByText(/Mándanos fotos del espacio/)).toBeVisible();
   });
 
+  test('no repite ningún id (las galerías tienen el suyo)', async ({
+    page,
+  }) => {
+    await page.goto('/a-medida');
+    const repeated = await page.evaluate(() => {
+      const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
+      return ids.filter((id, index) => ids.indexOf(id) !== index);
+    });
+    expect(repeated).toEqual([]);
+  });
+
   test('pasa las reglas de accesibilidad de axe', async ({ page }) => {
     await page.goto('/a-medida');
     const results = await new AxeBuilder({ page }).analyze();

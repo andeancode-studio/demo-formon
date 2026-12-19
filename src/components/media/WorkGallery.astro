@@ -173,7 +173,7 @@ const total = works.length;
     </div>
   )}
 
-  <dialog class="lightbox" aria-labelledby={`${id}-titulo`} data-dialog>
+  <dialog class="lightbox" aria-labelledby={`galeria-${id}-titulo`} data-dialog>
     <div class="lb-image-box">
       <img
         class="lb-image"
@@ -186,7 +186,7 @@ const total = works.length;
     </div>
     <div class="lb-bar">
       <div class="lb-text">
-        <p class="lb-caption" id={`${id}-titulo`} data-lb-caption></p>
+        <p class="lb-caption" id={`galeria-${id}-titulo`} data-lb-caption></p>
         <p class="lb-detail" data-lb-detail></p>
         <p class="lb-note">De ejemplo, imagen generada con IA</p>
       </div>
@@ -627,23 +627,30 @@ const total = works.length;
     grid-template-rows: minmax(0, 1fr) auto;
   }
 
+  :global(html:has(.lightbox[open])) {
+    overflow: hidden;
+  }
+
   .lightbox::backdrop {
     background: rgb(36 39 43 / 0.9);
   }
 
+  /* The image fills the space above the bar, whole (contain), centered:
+     out of the flow, so its size never depends on the row it sits in. */
   .lb-image-box {
-    display: grid;
-    place-items: center;
+    position: relative;
     min-height: 0;
-    padding: 1rem 1rem 0;
   }
 
   .lb-image {
+    position: absolute;
+    inset: 1rem 1rem 0;
     display: block;
     width: auto;
-    max-width: 100%;
+    max-width: calc(100% - 2rem);
     height: auto;
-    max-height: 100%;
+    max-height: calc(100% - 1rem);
+    margin: auto;
     aspect-ratio: 3 / 2;
     object-fit: contain;
     background: rgb(255 255 255 / 0.06);
