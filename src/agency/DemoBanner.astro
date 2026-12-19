@@ -149,9 +149,13 @@ const t = AGENCY_TEXTS.banner;
     flex-shrink: 0;
   }
 
+  /* It may wrap onto two lines: with the text at 200 % it would push the
+     X off a 390 px screen (WCAG 1.4.4). */
   .panel-button {
-    flex-shrink: 0;
+    flex-shrink: 1;
+    min-width: 0;
     min-height: 2.75rem;
+    text-align: start;
     padding: 0 0.25rem;
     border: 0;
     background: transparent;
