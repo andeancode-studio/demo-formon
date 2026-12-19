@@ -28,6 +28,8 @@ export interface TownMapData {
   readonly areas: readonly {
     readonly kind: AreaKind;
     readonly points: readonly LatLon[];
+    /** As OpenStreetMap names it: "Iglesia Nuestra Señora del Rosario". */
+    readonly name?: string;
   }[];
 }
 
@@ -47,9 +49,19 @@ export interface TownMapView {
     readonly d: string;
   }[];
   readonly areas: readonly { readonly kind: AreaKind; readonly d: string }[];
+  /** The park and the church with a name, at their middle (D-71). */
+  readonly landmarks: readonly Landmark[];
   readonly pin: { readonly x: number; readonly y: number };
   /** The graphic scale: a round number of meters (= units of the viewBox). */
   readonly scaleM: number;
+}
+
+export interface Landmark {
+  readonly kind: 'park' | 'church';
+  readonly name: string;
+  /** The middle of the area, in the units of the viewBox. */
+  readonly x: number;
+  readonly y: number;
 }
 
 /** Meters per degree of latitude, and of longitude at the equator. */
@@ -131,14 +143,70 @@ export function projectTownMap(
       : [];
   });
 
+  const landmarks = data.areas.flatMap((area): Landmark[] => {
+    if (area.kind === 'water' || !area.name) return [];
+    const points = area.points.map(toView);
+    // A closed ring repeats its first point: count it once.
+    const first = points[0];
+    const last = points.at(-1);
+    const ring =
+      first && last && first.x === last.x && first.y === last.y
+        ? points.slice(0, -1)
+        : points;
+    if (ring.length === 0) return [];
+    const x = ring.reduce((sum, p) => sum + p.x, 0) / ring.length;
+    const y = ring.reduce((sum, p) => sum + p.y, 0) / ring.length;
+    return inside({ x, y })
+      ? [{ kind: area.kind, name: area.name, x: round1(x), y: round1(y) }]
+      : [];
+  });
+
   return {
     width,
     height,
     streets,
     areas,
+    landmarks,
     pin: { x: halfWidthM, y: halfHeightM },
     scaleM: pickScaleM(width),
   };
+}
+
+export interface ZoomLevel {
+  /** How much closer than the whole view: 1 is the whole view. */
+  readonly zoom: number;
+  /** The part of the view shown, around the pin. */
+  readonly viewBox: string;
+  /** The graphic scale at this level, and its share of the map width (%). */
+  readonly scaleM: number;
+  readonly scaleShare: number;
+}
+
+/**
+ * The levels of "Acercar" and "Alejar" (D-71): each one shows the part of
+ * the view around the pin, smaller by its zoom, with its own scale.
+ */
+export function zoomLevels(
+  view: Pick<TownMapView, 'width' | 'height' | 'pin'>,
+  zooms: readonly number[],
+): ZoomLevel[] {
+  return zooms.map((zoom) => {
+    if (!(zoom >= 1)) throw new RangeError('A zoom level starts at 1');
+    const width = view.width / zoom;
+    const height = view.height / zoom;
+    const scaleM = pickScaleM(width);
+    return {
+      zoom,
+      viewBox: [
+        round1(view.pin.x - width / 2),
+        round1(view.pin.y - height / 2),
+        round1(width),
+        round1(height),
+      ].join(' '),
+      scaleM,
+      scaleShare: round1((scaleM * 100) / width),
+    };
+  });
 }
 
 export interface MapLinks {
