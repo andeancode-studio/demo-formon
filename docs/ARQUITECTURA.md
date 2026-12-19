@@ -73,7 +73,8 @@ demo-formon/
 │   ├── agency/                     # ④ AGENCIA: lo que el cliente ve como AndeanCode (ver §8, D-76)
 │   │   ├── config.ts               #    datos de la agencia, velocidad medida y tracking.endpoint (null)
 │   │   ├── texts.ts                #    textos en "usted" y agencyCtaHref() (el mailto, en un solo lugar)
-│   │   ├── privacy.ts              #    lo que guarda sessionStorage (lo leen el aviso y la prueba e2e)
+│   │   ├── privacy.ts              #    lo que guarda sessionStorage y la frase del aviso (lo leen el aviso y la prueba e2e)
+│   │   ├── banner-state.ts         #    la clave de la X y el script del <head> que oculta la franja antes de pintar
 │   │   ├── AndeanSymbol.astro      #    el símbolo, en línea
 │   │   ├── DemoBanner.astro        #    la franja superior, con la X por sesión
 │   │   ├── DemoPanel.astro         #    "Qué tiene este sitio" (popover nativo)
