@@ -63,7 +63,12 @@ import {
   type SpaceNames,
 } from '../../domain/measure-names';
 import { formatMeters, parseLengthCm } from '../../domain/length-input';
-import { formatPriceFrom } from '../../domain/money';
+import {
+  CUSTOM_PROJECT_PRICE,
+  REFERENCE_PRICE_LABEL,
+  formatPriceFrom,
+  formatReferencePrice,
+} from '../../domain/money';
 import {
   suggestOtherPiece,
   validateQuote,
@@ -463,7 +468,11 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
     <div ref={root} class="q-root" data-step={step}>
       <Progress step={step} custom={custom} onGo={goTo} onBack={goBack} />
       {piece && step > 1 && (
-        <PieceStrip piece={piece} always={step === LAST_STEP} />
+        <PieceStrip
+          piece={piece}
+          always={step === LAST_STEP}
+          price={referencePrice(piece, draft)}
+        />
       )}
 
       <div class={step === LAST_STEP ? 'q-layout q-layout-review' : 'q-layout'}>
@@ -516,9 +525,22 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                   front={piece.front}
                   lowerShelf={piece.lowerShelf}
                   sizes={piece.sizes}
-                  woods={woods.filter((wood) =>
-                    piece.woods.some((option) => option.wood === wood.id),
-                  )}
+                  woods={woods.flatMap((wood) => {
+                    const option = piece.woods.find(
+                      (item) => item.wood === wood.id,
+                    );
+                    // The "from" of each wood beside it, to compare (D-72).
+                    return option
+                      ? [
+                          option.priceFrom === null
+                            ? wood
+                            : {
+                                ...wood,
+                                price: formatPriceFrom(option.priceFrom),
+                              },
+                        ]
+                      : [];
+                  })}
                   control={{
                     wood: draft.wood,
                     onWoodChange: (wood) => update({ wood: wood }),
@@ -1201,9 +1223,12 @@ function SizeWayOut({
 function PieceStrip({
   piece,
   always,
+  price,
 }: {
   piece: QuoteFormPiece;
   always: boolean;
+  /** "Desde $3.650.000", once a wood with a price is chosen (D-72). */
+  price: string | null;
 }) {
   return (
     <div class={always ? 'q-strip q-strip-always' : 'q-strip'}>
@@ -1217,6 +1242,12 @@ function PieceStrip({
       <p class="q-strip-text">
         <span class="q-strip-key">Tu mueble</span>
         <span class="q-strip-name">{piece.name}</span>
+        {price && (
+          <span class="q-strip-price">
+            <span class="sr-only">{REFERENCE_PRICE_LABEL}: </span>
+            {price}
+          </span>
+        )}
       </p>
     </div>
   );
@@ -1624,6 +1655,27 @@ function PieceStep({
 
 // ── "Tu pedido": what is chosen so far (desktop) ────────────────────────────
 
+/**
+ * The reference price of the order so far (D-72): "Desde $3.650.000", with
+ * "cada uno" for several and "en el tamaño estándar" with own measures.
+ * `null` until a wood with a price is chosen.
+ */
+function referencePrice(
+  piece: QuoteFormPiece,
+  draft: QuoteDraft,
+): string | null {
+  if (!isWoodId(draft.wood)) return null;
+  const price = getPriceFrom(piece, draft.wood);
+  if (price === null) return null;
+  const quantity = Number.parseInt(draft.quantity, 10);
+  return capitalize(
+    formatReferencePrice(price, {
+      quantity: Number.isFinite(quantity) ? quantity : 1,
+      customSize: draft.sizeKind === 'custom',
+    }),
+  );
+}
+
 const PENDING = 'Falta elegir';
 
 function OrderSummary({
@@ -1717,8 +1769,9 @@ function OrderSummary({
     ...(piece && isWoodId(draft.wood)
       ? [
           {
-            key: 'Precio en la página',
-            value: capitalize(formatPriceFrom(getPriceFrom(piece, draft.wood))),
+            key: REFERENCE_PRICE_LABEL,
+            value:
+              referencePrice(piece, draft) ?? capitalize(formatPriceFrom(null)),
           },
         ]
       : []),
@@ -1837,6 +1890,8 @@ function ProjectSummary({ draft }: { draft: QuoteDraft }) {
         : PENDING,
       pending: !delivery,
     },
+    // A project has no price on the page: it is quoted on its own (D-72).
+    { key: 'Precio', value: CUSTOM_PROJECT_PRICE },
   ];
   return (
     <aside class="q-summary" aria-labelledby="cotizar-resumen">

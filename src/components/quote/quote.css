@@ -1111,6 +1111,13 @@ button.q-step-link:hover .q-step-label {
   line-height: 1.25;
 }
 
+/* The reference price under the name (D-72): figures in grafito. */
+.q-strip-price {
+  font-size: 1rem;
+  font-stretch: 72%;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (width >= 64rem) {
   .q-strip:not(.q-strip-always) {
     display: none;

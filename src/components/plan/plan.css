@@ -867,6 +867,24 @@
   height: 1.75rem;
 }
 
+.plan-choice-label {
+  min-width: 0;
+}
+
+/* The "from" of each wood, at the end of its row (D-72). With large text it
+   wraps under the name instead of squeezing it. */
+.plan-choice {
+  flex-wrap: wrap;
+}
+
+.plan-choice-price {
+  margin-left: auto;
+  color: var(--color-grafito);
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .plan-choice:hover .plan-choice-label {
   color: var(--color-tiza);
 }

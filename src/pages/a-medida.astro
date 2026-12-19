@@ -81,6 +81,11 @@ const PROJECTS = [
     <h2 id="proyectos-titulo" class="font-heading heading">
       ¿Qué quieres hacer?
     </h2>
+    {/* Projects have no price on the page: why, in one line (D-72). */}
+    <p class="price-note">
+      Cada proyecto se cotiza aparte: te enviamos el diseño y el precio en 1 a 2
+      días hábiles.
+    </p>
     <WorkGallery
       works={PROJECTS}
       id="proyectos"
@@ -243,6 +248,13 @@ const PROJECTS = [
     margin: -0.25rem 0 1.75rem;
     font-size: var(--text-lead);
     line-height: var(--text-lead--line-height);
+  }
+
+  /* Why there is no price: quiet, one line under the heading (D-72). */
+  .price-note {
+    max-width: 40rem;
+    margin: -0.5rem 0 1.75rem;
+    color: var(--color-grafito-suave);
   }
 
   /* "¿Otro mueble?": a cell of the title block, with the tiza border. */
