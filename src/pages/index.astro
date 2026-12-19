@@ -227,6 +227,13 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
     margin-top: 1.75rem;
   }
 
+  /* Narrow phones: less air, to make room for the banner (D-77). */
+  @media (width < 24rem) {
+    .block.first {
+      margin-top: 1rem;
+    }
+  }
+
   .heading {
     margin: 0 0 1.25rem;
     /* Never wider than the screen with large text ("destacados"). */

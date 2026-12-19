@@ -1,0 +1,286 @@
+---
+/**
+ * "Qué tiene este sitio" (AGENCIA-TEXTOS.md §3, D-76, D-77): Musgo's panel
+ * with Formón's points and type. A native popover: it opens from the
+ * banner, closes with Escape, the X or a tap outside, and works without
+ * JavaScript. `autofocus` on the X moves the focus in when it opens; the
+ * browser gives it back to the opener when it closes. The script only adds
+ * aria-expanded on the opener and closes the panel when one of its links is
+ * followed (a link to this same page would stay covered otherwise).
+ */
+import { demoSpeed } from './config';
+import AndeanSymbol from './AndeanSymbol.astro';
+import { AGENCY_TEXTS, agencyCtaHref, type PanelPointId } from './texts';
+
+interface Props {
+  privacyHref?: string;
+  /** Where each point can be seen on the site; absent ⇒ plain text. */
+  links: Partial<Record<PanelPointId, string>>;
+}
+
+const { privacyHref = '/privacidad', links } = Astro.props;
+const t = AGENCY_TEXTS.panel;
+
+const points = (Object.keys(t.points) as PanelPointId[]).map((id) => {
+  if (id === 'speed' && demoSpeed) {
+    return {
+      id,
+      text: t.speedMeasured(demoSpeed.seconds.toLocaleString('es-CO')),
+      note: t.speedNote(demoSpeed.measuredOn),
+    };
+  }
+  return { id, text: t.points[id], note: undefined };
+});
+---
+
+<div
+  id="demo-panel"
+  popover
+  role="dialog"
+  aria-labelledby="demo-panel-title"
+  class="panel"
+>
+  <div class="top">
+    <h2 id="demo-panel-title" class="font-heading title">
+      <AndeanSymbol class="symbol" />
+      {t.title}
+    </h2>
+    {/* The popover moves the focus to its autofocus element when it opens
+        (AGENCIA-TEXTOS.md §3): without it, the focus stays on the banner. */}
+    {/* eslint-disable astro/jsx-a11y/no-autofocus */}
+    <button
+      type="button"
+      popovertarget="demo-panel"
+      popovertargetaction="hide"
+      aria-label={t.close}
+      class="close"
+      autofocus
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="24"
+        height="24"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M6 6l12 12M18 6L6 18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+        ></path>
+      </svg>
+    </button>
+    {/* eslint-enable astro/jsx-a11y/no-autofocus */}
+  </div>
+  <p class="intro">{t.intro}</p>
+  {/* Safari drops the list semantics of `list-style: none` without it. */}
+  {/* eslint-disable-next-line astro/jsx-a11y/no-redundant-roles */}
+  <ul class="points" role="list">
+    {points.map(({ id, text, note }) => {
+      const href = links[id];
+      return (
+        <li>
+          {href ? (
+            <a href={href} class="link" data-demo-panel-link>
+              {text}
+            </a>
+          ) : (
+            text
+          )}
+          {note && <span class="note">{note}</span>}
+        </li>
+      );
+    })}
+  </ul>
+  <p class="cta">
+    <a href={agencyCtaHref()} class="link strong" data-agency-cta="panel">
+      {t.cta}
+    </a>
+  </p>
+  <p class="privacy">
+    <a href={privacyHref} class="link" data-demo-panel-link>
+      {t.privacy}
+    </a>
+  </p>
+</div>
+
+<script>
+  const panel = document.getElementById('demo-panel');
+  if (panel) {
+    const openers = document.querySelectorAll('[data-demo-panel-button]');
+    for (const opener of openers) opener.setAttribute('aria-expanded', 'false');
+    // "beforetoggle" fires at once, every time; "toggle" comes a task later
+    // and is coalesced, so the opener could say the wrong state for a moment.
+    panel.addEventListener('beforetoggle', (event) => {
+      const open = (event as ToggleEvent).newState === 'open';
+      for (const opener of openers) {
+        opener.setAttribute('aria-expanded', String(open));
+      }
+    });
+    panel.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('[data-demo-panel-link]')) {
+        panel.hidePopover();
+      }
+    });
+  }
+</script>
+
+<style>
+  /* Phone: a sheet that rises from the bottom; from 48 rem, a centered box. */
+  .panel {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    /* Scrolling the sheet to its end does not scroll the page behind. */
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 10px 10px 0 0;
+    background: var(--color-andean-paramo);
+    color: var(--color-andean-niebla);
+    opacity: 0;
+    transition:
+      opacity 160ms ease-out,
+      overlay 160ms allow-discrete,
+      display 160ms allow-discrete;
+  }
+
+  .panel:popover-open {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .panel:popover-open {
+      opacity: 0;
+    }
+  }
+
+  .panel::backdrop {
+    background: rgb(31 61 46 / 0.6);
+  }
+
+  @media (width >= 48rem) {
+    .panel {
+      inset: 0;
+      width: calc(100% - 2.5rem);
+      max-width: 32rem;
+      max-height: calc(100dvh - 2.5rem);
+      height: fit-content;
+      margin: auto;
+      padding: 2rem;
+      border-radius: 10px;
+    }
+  }
+
+  .top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    /* Words break only when one alone does not fit (at 200 %, the site's
+       "anywhere" cut the title letter by letter). */
+    overflow-wrap: break-word;
+  }
+
+  /* In px: decorative, it does not grow with the text. */
+  .title :global(.symbol) {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    margin-left: -0.375rem;
+  }
+
+  .close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.375rem -0.75rem 0 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .close:hover {
+    background: rgb(233 237 230 / 0.12);
+  }
+
+  .intro {
+    margin: 0.75rem 0 0;
+  }
+
+  .points {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .points li {
+    padding-left: 0.75rem;
+    border-left: 2px solid rgb(233 237 230 / 0.2);
+  }
+
+  .note {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .link {
+    color: var(--color-andean-ocre-claro);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .cta {
+    margin: 1.5rem 0 0;
+  }
+
+  .strong {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+  }
+
+  .privacy {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+  }
+
+  .privacy .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .panel :focus-visible {
+    outline-color: #fff;
+  }
+</style>

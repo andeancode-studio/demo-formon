@@ -114,7 +114,7 @@ test.describe('asistente del proyecto a medida (D-67)', () => {
     const note = page.getByRole('article', { name: 'Nota de pedido' });
     await expect(note).toContainText('una cocina');
     await expect(note).toContainText('Forma: en L');
-    await expect(note).toContainText('pared 1 de 320 cm');
+    await expect(note).toContainText('Pared 1: 320 cm (3,2 m)');
     await expect(note).toContainText('Diseño: puertas lisas');
     await expect(note).toContainText('Puedo mandarles fotos del espacio');
     await expect(

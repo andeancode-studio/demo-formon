@@ -4,6 +4,7 @@
  * menu on one side, and the "cajetín" with the workshop data on the other.
  * The fictitious-business notice is the most visible cell (RNF-08).
  */
+import AgencyCredit from '../../agency/AgencyCredit.astro';
 import { CATEGORIES } from '../../domain/catalog';
 import { SHOP, keepTimeTogether } from '../../domain/shop';
 import Logo from './Logo.astro';
@@ -93,8 +94,8 @@ const links = [
     </section>
   </div>
 
-  {/* B7: the AndeanCode card goes here (ARQUITECTURA.md §8). */}
-  <slot name="agency" />
+  {/* The AndeanCode credit (D-76, AGENCIA-TEXTOS.md §4). */}
+  <AgencyCredit />
 
   <div class="mt-10 flex flex-wrap items-center justify-between gap-x-6 text-[0.875rem]">
     <p class="m-0">Entregas en {SHOP.deliveryArea}.</p>

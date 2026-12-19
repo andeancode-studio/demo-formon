@@ -91,7 +91,7 @@ describe('steps', () => {
     const errors = {
       wallBCm: 'Escribe el largo de la pared 2…',
       projectStyle: 'Elige un estilo…',
-      projectWhen: 'Elige para cuándo…',
+      when: 'Elige para cuándo…',
       tone: 'Elige un tono de la lista.',
     };
     expect(stepErrors(errors, 2, true)).toEqual({
@@ -101,11 +101,14 @@ describe('steps', () => {
       projectStyle: 'Elige un estilo…',
     });
     expect(stepErrors(errors, 4, true)).toEqual({
-      projectWhen: 'Elige para cuándo…',
+      when: 'Elige para cuándo…',
     });
-    expect(firstStepWithErrors({ projectWhen: 'x' }, true)).toBe(4);
-    // In a catalog piece those fields belong to no step.
-    expect(firstStepWithErrors({ projectWhen: 'x' })).toBeNull();
+    expect(firstStepWithErrors({ when: 'x' }, true)).toBe(4);
+    // In a catalog piece the project's fields belong to no step…
+    expect(firstStepWithErrors({ projectStyle: 'x' })).toBeNull();
+    // …but "para cuándo" and the entrance are in step 4 too (D-78).
+    expect(firstStepWithErrors({ when: 'x' })).toBe(4);
+    expect(firstStepWithErrors({ floor: 'x' })).toBe(4);
   });
 });
 

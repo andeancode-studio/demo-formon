@@ -52,6 +52,12 @@ import {
 } from './measure-names';
 import { SPACE_MAX_CM, SPACE_MIN_CM } from './space-fit';
 import {
+  FLOOR_LIMITS,
+  asksFloor,
+  isAccessId,
+  type QuoteAccess,
+} from './access';
+import {
   asksQuantity,
   designQuestion,
   findDesign,
@@ -73,7 +79,8 @@ export const QUOTE_LIMITS = {
   quantity: { min: 1, max: 20 },
   name: { min: 2, max: 60 },
   description: { min: 10, max: 500 },
-  comments: { max: 500 },
+  /** "Otro mueble" already has a description of up to 500 (D-78). */
+  comments: { max: 500, maxWithDescription: 350 },
   deliveryPlace: { min: 2, max: 60 },
 } as const;
 
@@ -105,6 +112,12 @@ export interface QuoteDraft {
   readonly quantity: string;
   readonly delivery: string;
   readonly deliveryPlace: string;
+  /** How the piece gets in (D-78); empty = not said. Not asked on pickup. */
+  readonly access: string;
+  /** The floor, with a lift or stairs (D-78); empty = not said. */
+  readonly floor: string;
+  /** "¿Para cuándo lo necesitas?" (D-67, D-78); empty = "Todavía no sé". */
+  readonly when: string;
   readonly name: string;
   readonly comments: string;
   // The custom project (D-67); empty = not chosen, or "No sé".
@@ -119,7 +132,6 @@ export interface QuoteDraft {
   readonly doorPlace: string;
   readonly projectStyle: string;
   readonly projectDesign: string;
-  readonly projectWhen: string;
 }
 
 /** Fields that can carry an error message (the island links each to its input). */
@@ -189,6 +201,10 @@ interface QuoteBase {
   readonly space: QuoteSpace | null;
   readonly quantity: number;
   readonly delivery: QuoteDelivery;
+  /** `null` when not said, or on pickup (D-78). */
+  readonly access: QuoteAccess | null;
+  /** `null` = "Todavía no sé" (D-78). */
+  readonly when: ProjectTime | null;
   readonly name: string;
   readonly comments: string | null;
 }
@@ -231,7 +247,6 @@ export interface CustomQuote extends QuoteBase {
   /** The id of a design of `designQuestion(project)`. */
   readonly design: string | null;
   readonly wood: WoodId | null;
-  readonly when: ProjectTime | null;
 }
 
 export type Quote = CatalogQuote | CustomQuote;
@@ -376,7 +391,7 @@ function validateCommon(
   bag: ErrorBag,
   asked: { readonly quantity: boolean; readonly space: boolean },
 ): QuoteBase | undefined {
-  const { quantity: q, name: n, comments: c } = QUOTE_LIMITS;
+  const { quantity: q, name: n } = QUOTE_LIMITS;
 
   const quantity = asked.quantity
     ? bag.take(
@@ -391,6 +406,14 @@ function validateCommon(
 
   const space = asked.space ? validateSpace(draft, piece, bag) : null;
   const delivery = validateDelivery(draft, bag);
+  const access = validateAccess(draft, bag);
+  const when = parseOptionalId(
+    draft.when,
+    isProjectTime,
+    'when',
+    'Elige para cuándo lo necesitas, o “Todavía no sé”.',
+    bag,
+  );
 
   const name = bag.take(
     'name',
@@ -401,10 +424,11 @@ function validateCommon(
   );
 
   const commentsText = draft.comments.trim();
-  if (commentsText.length > c.max) {
+  const maxComments = commentsMax(draft);
+  if (commentsText.length > maxComments) {
     bag.add(
       'comments',
-      `Resume los comentarios en ${c.max} caracteres o menos.`,
+      `Resume los comentarios en ${maxComments} caracteres o menos.`,
     );
   }
 
@@ -412,6 +436,8 @@ function validateCommon(
     space === undefined ||
     quantity === undefined ||
     delivery === undefined ||
+    access === undefined ||
+    when === undefined ||
     name === undefined
   ) {
     return undefined;
@@ -420,6 +446,8 @@ function validateCommon(
     space,
     quantity,
     delivery,
+    access,
+    when,
     name,
     comments: commentsText === '' ? null : commentsText,
   };
@@ -457,6 +485,54 @@ function validateSpace(
   });
   if (widthCm === undefined || depthCm === undefined) return undefined;
   return widthCm === null && depthCm === null ? null : { widthCm, depthCm };
+}
+
+/**
+ * The most characters of the comments: fewer in "Otro mueble", which also
+ * carries a description, so the wa.me link stays under 2 048 (D-78).
+ */
+export function commentsMax(
+  draft: Pick<QuoteDraft, 'itemKind' | 'projectKind'>,
+): number {
+  const { max, maxWithDescription } = QUOTE_LIMITS.comments;
+  return draft.itemKind === 'custom' && draft.projectKind === 'otro'
+    ? maxWithDescription
+    : max;
+}
+
+/**
+ * The entrance and the floor (D-78): optional, and ignored when the
+ * customer picks the piece up, since nothing is carried in.
+ */
+function validateAccess(
+  draft: QuoteDraft,
+  bag: ErrorBag,
+): QuoteAccess | null | undefined {
+  if (draft.access === '') return null;
+  if (
+    isDeliveryId(draft.delivery) &&
+    getDeliveryOption(draft.delivery).kind === 'pickup'
+  ) {
+    return null;
+  }
+  if (!isAccessId(draft.access)) {
+    bag.add('access', 'Elige cómo es la entrada de la lista.');
+    return undefined;
+  }
+  if (!asksFloor(draft.access) || draft.floor.trim() === '') {
+    return { kind: draft.access, floor: null };
+  }
+  const { min, max } = FLOOR_LIMITS;
+  const message = `Escribe el piso con números, entre ${min} y ${max}, o déjalo vacío.`;
+  const floor = bag.take(
+    'floor',
+    parseWholeNumber(draft.floor, min, max, {
+      empty: message,
+      notWhole: message,
+      outOfRange: message,
+    }),
+  );
+  return floor === undefined ? undefined : { kind: draft.access, floor };
 }
 
 function validateDelivery(
@@ -544,14 +620,6 @@ function validateCustom(
     'Elige una madera de la lista.',
     bag,
   );
-  const when = parseOptionalId(
-    draft.projectWhen,
-    isProjectTime,
-    'projectWhen',
-    'Elige para cuándo lo necesitas, o “Todavía no sé”.',
-    bag,
-  );
-
   if (
     description === undefined ||
     layout === undefined ||
@@ -559,8 +627,7 @@ function validateCustom(
     measures === undefined ||
     style === undefined ||
     design === undefined ||
-    wood === undefined ||
-    when === undefined
+    wood === undefined
   ) {
     return undefined;
   }
@@ -573,7 +640,6 @@ function validateCustom(
     style,
     design,
     wood,
-    when,
   };
 }
 

@@ -55,7 +55,15 @@ const STEP_FIELDS: Readonly<Record<QuoteStep, readonly QuoteField[]>> = {
     'spaceDepthCm',
   ],
   3: ['tone', 'protection', 'fabric', 'quantity'],
-  4: ['delivery', 'deliveryPlace', 'name', 'comments'],
+  4: [
+    'delivery',
+    'deliveryPlace',
+    'access',
+    'floor',
+    'when',
+    'name',
+    'comments',
+  ],
   5: [],
 };
 
@@ -64,7 +72,15 @@ const CUSTOM_STEP_FIELDS: Readonly<Record<QuoteStep, readonly QuoteField[]>> = {
   1: ['furnitureSlug', 'description'],
   2: ['kitchenLayout', 'doorPlace', ...PROJECT_MEASURE_FIELDS, 'quantity'],
   3: ['projectStyle', 'projectDesign', 'wood'],
-  4: ['projectWhen', 'delivery', 'deliveryPlace', 'name', 'comments'],
+  4: [
+    'when',
+    'delivery',
+    'deliveryPlace',
+    'access',
+    'floor',
+    'name',
+    'comments',
+  ],
   5: [],
 };
 
@@ -130,6 +146,9 @@ export const EMPTY_DRAFT: QuoteDraft = {
   quantity: '1',
   delivery: '',
   deliveryPlace: '',
+  access: '',
+  floor: '',
+  when: '',
   name: '',
   comments: '',
   projectKind: '',
@@ -139,7 +158,6 @@ export const EMPTY_DRAFT: QuoteDraft = {
   doorPlace: '',
   projectStyle: '',
   projectDesign: '',
-  projectWhen: '',
 };
 
 /** A piece the form can offer, with the wood its cover image shows. */
@@ -358,6 +376,12 @@ export function protectionAllowed(
  * is dropped instead of bringing back a choice that no longer exists.
  */
 export const SAVED_QUOTE_VERSION = 3;
+
+/**
+ * The sessionStorage key of the draft. The privacy notice lists it
+ * (src/agency/privacy.ts), and an e2e test checks that nothing else is kept.
+ */
+export const QUOTE_DRAFT_STORAGE_KEY = 'formon:cotizacion';
 
 export interface SavedQuote {
   readonly draft: QuoteDraft;

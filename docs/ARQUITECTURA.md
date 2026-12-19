@@ -1,7 +1,7 @@
 # Arquitectura — Demo Formón
 
 > Cómo está construido el sitio y por qué. Si cambias algo de aquí, registra la decisión en `DECISIONES.md`.
-> Versión 1.6 · 18-dic-2026
+> Versión 1.7 · 19-dic-2026 (B7: `src/agency/` y la integración con AndeanCode, D-76 y D-77)
 
 ## 1. Vista general
 
@@ -18,7 +18,7 @@ Formón es un **sitio estático**: no tiene servidor, ni API, ni base de datos. 
                                                                               (HTML + muy poco JS)
 ```
 
-**Islas:** casi todo es HTML sin JavaScript. Solo cargan Preact las partes que **calculan en vivo** (D-41): el **plano de la ficha** (tamaños, puerta y "¿Me cabe?") y el **cotizador**. El filtro por madera, el precio por madera y la galería son HTML y CSS (`:has()`) con scripts pequeños sin Preact; el panel de la agencia usa el elemento nativo `<dialog>` con un script mínimo.
+**Islas:** casi todo es HTML sin JavaScript. Solo cargan Preact las partes que **calculan en vivo** (D-41): el **plano de la ficha** (tamaños, puerta y "¿Me cabe?") y el **cotizador**. El filtro por madera, el precio por madera y la galería son HTML y CSS (`:has()`) con scripts pequeños sin Preact; el panel de la agencia es un **popover nativo** y la franja usa dos scripts mínimos (D-77).
 
 ## 2. Stack
 
@@ -70,11 +70,17 @@ demo-formon/
 │   ├── content.config.ts           #    esquema Zod de la colección
 │   ├── data/
 │   │   └── catalog-repository.ts   # ③ ACCESO A DATOS: única capa que importa astro:content
-│   ├── agency/                     # ④ AGENCIA: config, franja, panel, rastreo (ver §8)
-│   │   ├── agency.config.ts
-│   │   ├── tracking.ts
-│   │   ├── AgencyBanner.astro
-│   │   └── SiteInfoDialog.astro
+│   ├── agency/                     # ④ AGENCIA: lo que el cliente ve como AndeanCode (ver §8, D-76)
+│   │   ├── config.ts               #    datos de la agencia, velocidad medida y tracking.endpoint (null)
+│   │   ├── texts.ts                #    textos en "usted" y agencyCtaHref() (el mailto, en un solo lugar)
+│   │   ├── privacy.ts              #    lo que guarda sessionStorage y la frase del aviso (lo leen el aviso y la prueba e2e)
+│   │   ├── banner-state.ts         #    la clave de la X y el script del <head> que oculta la franja antes de pintar
+│   │   ├── AndeanSymbol.astro      #    el símbolo, en línea
+│   │   ├── DemoBanner.astro        #    la franja superior, con la X por sesión
+│   │   ├── DemoPanel.astro         #    "Qué tiene este sitio" (popover nativo)
+│   │   ├── AgencyCredit.astro      #    el crédito del pie
+│   │   ├── QuoteDemoNote.astro     #    la nota del modo demo, que entra al cotizador como slot
+│   │   └── PrivacyNotice.astro     #    el aviso de privacidad, con la guarda del envío de datos
 │   ├── components/                 # ⑤ PRESENTACIÓN
 │   │   ├── ui/                     #    Button, WoodSwatch, ExampleNote…
 │   │   ├── plan/                   #    MeasurePlan.tsx, FitPlan.tsx: dibujan el plano (estáticos o dentro de una isla)
@@ -95,7 +101,9 @@ demo-formon/
 │   └── styles/global.css           # Tailwind + variables de diseño
 ├── tests/
 │   ├── e2e/                        # pruebas Playwright (*.spec.ts) + axe
-│   └── unit/architecture.test.ts   # regla de capas: domain/ no importa Astro, Preact ni el navegador
+│   └── unit/
+│       ├── architecture.test.ts    # regla de capas: domain/ no importa Astro, Preact ni el navegador
+│       └── privacy-guard.test.ts   # ningún envío de datos en src/ mientras el aviso diga que no hay (D-77)
 ├── astro.config.ts · wrangler.jsonc · tsconfig.json · eslint.config.js · .prettierrc · .prettierignore
 ├── vitest.config.ts · playwright.config.ts · lighthouserc.json
 ├── package.json · pnpm-lock.yaml · pnpm-workspace.yaml   # este último solo guarda configuración de pnpm 11
@@ -146,9 +154,10 @@ pages ──► components ──► domain
 | Nivel | Qué cubre | Herramienta |
 |---|---|---|
 | Arquitectura | `domain/` no importa Astro, Preact, `@astrojs/*`, otras carpetas de `src/` ni globales del navegador | Vitest (`tests/unit/architecture.test.ts`) |
-| Unitarias | `domain/`: mensaje de WhatsApp (tildes, saltos de línea, codificación), URL con y sin número, `formatCop`, validación del pedido, lectura del código `?r=` | Vitest (cobertura ≥ 90 % en `domain/`) |
+| Unitarias | `domain/`: mensaje de WhatsApp (tildes, saltos de línea, codificación, longitud del enlace ≤ 1 200 / 2 048, D-78), URL con y sin número, `formatCop`, validación del pedido; `agency/`: el mailto | Vitest (cobertura ≥ 90 % en `domain/`) |
+| Privacidad | Ningún `fetch`, `sendBeacon`, `XMLHttpRequest`, `WebSocket` ni `EventSource` en `src/`; el build falla si `tracking.endpoint` no es `null` (D-77) | Vitest + build |
 | Contenido | El build falla si un JSON no cumple el esquema | Zod (Astro) |
-| e2e | 1) ficha → cotizar → vista previa → URL de WhatsApp correcta; 2) filtro por madera; 3) `?r=` se conserva y la franja lo propaga | Playwright |
+| e2e | 1) ficha → cotizar → vista previa → URL de WhatsApp correcta; 2) filtro por madera; 3) la X de la franja se recuerda por sesión; 4) `sessionStorage` guarda solo lo que dice el aviso; 5) el panel con teclado (Escape, foco, `aria-expanded`) | Playwright |
 | Accesibilidad | 0 errores de axe en todas las páginas | `@axe-core/playwright` |
 | Auditoría | Rendimiento ≥ 90, a11y ≥ 95, SEO ≥ 95 sobre el build | Lighthouse CI |
 
@@ -184,13 +193,13 @@ PR obligatorio · checks de CI obligatorios · **sin aprobación obligatoria** (
 ## 8. Integración con AndeanCode
 
 ### 8.1 Lo que se acuerda entre las demos (contrato de la agencia)
-Esto es lo que el cliente ve como "AndeanCode", así que debe ser igual en todas las demos:
+Esto es lo que el cliente ve como "AndeanCode", así que debe ser igual en todas las demos, **también en su aspecto** (D-76: la estructura, el comportamiento, los textos y el aspecto de Musgo, adaptados a cada demo). Los textos de Formón están en `AGENCIA-TEXTOS.md`:
 
 | Tema | Qué se acuerda |
 |---|---|
 | **Configuración de la agencia** | Mismos campos y valores: `name`, `tagline`, `logo`, `url`, `whatsapp`, `email`, `ctaText`, `trackingEndpoint`. Colores oficiales: verde `#1F3D2E`, hueso `#E9EDE6`, dorado `#D9A54A` |
-| **Franja "Demo hecha por AndeanCode"** | Texto, posición, si se puede cerrar, colores de la agencia (no los de la demo) y enlace que conserva `?r=` |
-| **Panel "Qué tiene este sitio"** | Misma estructura: qué incluye · cómo se administra · paquete y precio "desde" · botón de contacto. El contenido cambia en cada demo |
+| **Franja "Sitio de demostración elaborado por AndeanCode"** | Texto, posición, la X que se recuerda por sesión, colores de la agencia (no los de la demo) y el símbolo. Cuando exista el rastreo, el enlace conservará `?r=` |
+| **Panel "Qué tiene este sitio"** | Misma estructura que Musgo: título con el símbolo, entrada, hasta 8 puntos (enlaces donde se puede), botón de contacto y aviso de privacidad. Los puntos cambian en cada demo. "Cómo se administra" y el paquete con su precio siguen pendientes (P-02) |
 | **Precios y paquetes** | Los que muestra el panel salen de la hoja de precios de la agencia |
 | **Rastreo `?r=`** | Formato del código (prefijo por demo, por ejemplo `MU001` para mueblerías, como en el documento de arranque), nombres de eventos y forma del envío (§8.3) |
 | **Legal y honestidad** | Texto base del aviso de privacidad, el aviso "negocio ficticio", el formato de `CREDITOS.md` y las licencias permitidas |
@@ -198,9 +207,14 @@ Esto es lo que el cliente ve como "AndeanCode", así que debe ser igual en todas
 | **Infraestructura** | Nombres en Cloudflare y GitHub (`demo-<nombre>`), subdominios cuando exista el dominio |
 
 ### 8.2 Lo que cada uno decide solo
-Stack, arquitectura, código, pruebas, flujo de Git, alcance, páginas, contenido y **la identidad visual del negocio ficticio** (cada nicho debe verse distinto).
+Stack, arquitectura, código, pruebas, flujo de Git, alcance, páginas, contenido y **la identidad visual del negocio ficticio** (cada nicho debe verse distinto). Las piezas de la agencia usan la tipografía de cada demo.
 
-### 8.3 Contrato del rastreo (propuesta, pendiente P-02)
+### 8.2.1 Cómo está hecho en Formón (B7)
+- `src/agency/` importa solo `domain/` y sus propios archivos; las páginas y el layout lo importan. La isla del cotizador **no** importa nada de la agencia: la nota del modo demo le llega como *slot* (HTML estático que Astro pasa como prop `agency`).
+- `BaseLayout` pone el script que oculta la franja cerrada en `<head>`, la franja antes del encabezado, el panel al final del `<body>` y el crédito en el pie.
+- Los enlaces de contacto llevan `data-agency-cta="banner|panel|footer|dialog"`, para conectar el rastreo sin tocar el HTML cuando exista.
+
+### 8.3 Contrato del rastreo (propuesta, pendiente P-02; **no está en la v1.0**, D-77)
 - **Código:** `?r=` con patrón `^[A-Z]{2}\d{3}$`. Se guarda en `sessionStorage` (envuelto en `try/catch`) mientras dure la visita.
 - **Eventos:** `page_view` · `quote_started` · `whatsapp_opened` · `info_panel_opened`.
 - **Datos enviados:** `{ event, code, demo: "formon", path, ts }`. **Nada personal** del visitante.

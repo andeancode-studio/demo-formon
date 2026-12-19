@@ -1070,6 +1070,21 @@ button.q-step-link:hover .q-step-label {
   margin-top: 1.5rem;
 }
 
+/* AndeanCode's invitation, from src/agency/QuoteDemoNote.astro (RF-08,
+   D-76). A Formón link in a Formón dialog: tiza, not the agency green. */
+.q-dialog-agency {
+  margin: 1.25rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-linea);
+}
+
+.q-dialog-agency a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+
 /* ── The piece on screen from step 2 on (D-49) ──────────────────────────── */
 
 /* Phone: a compact strip under the steps. Desktop: "Tu pedido" has the

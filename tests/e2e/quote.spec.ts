@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { agencyCtaHref } from '../../src/agency/texts';
 
 const SITE = 'https://demo-formon.andeancode.workers.dev';
 
@@ -137,11 +138,14 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     );
 
     const message = await sentMessage(page);
+    expect(
+      message.startsWith(
+        'Hola, Formón. Soy Laura Restrepo y quiero cotizar este mueble de su página:\n\n*Comedor clásico*\n' +
+          `${SITE}/catalogo/comedores/comedor-clasico\n\n*Lo que elegí*\n`,
+      ),
+    ).toBe(true);
     expect(message).toContain(
-      'Hola, Formón. Quiero cotizar este mueble de su página:',
-    );
-    expect(message).toContain(
-      'Tamaño: 6 puestos, 180 × 90 × 76 cm (largo × ancho × alto)',
+      'Tamaño: 6 puestos\nMedidas: 180 cm de largo, 90 de ancho y 76 de alto',
     );
     expect(message).toContain('Madera: Nogal cafetero');
     expect(message).toContain('Tono: Miel\nProtección: Laca mate');
@@ -149,15 +153,62 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     expect(message).toContain(
       'Precio de referencia: desde $3.800.000 cada uno',
     );
-    expect(message).toContain('Entrega en: Llanogrande');
-    expect(message).toContain('Nombre: Laura Restrepo');
-    // The link to the piece, so the workshop sees which one (D-45).
-    expect(message.endsWith(`${SITE}/catalogo/comedores/comedor-clasico`)).toBe(
-      true,
+    expect(message).toContain(
+      '*Entrega e instalación*\nEntrega en: Llanogrande',
     );
+    // Everything was decided: nothing to recommend.
+    expect(message).not.toContain('*Quiero que me recomienden*');
+
+    // The agency's call to action, under the actions (AGENCIA-TEXTOS.md §5).
+    await expect(
+      page
+        .getByRole('dialog')
+        .getByRole('link', { name: '¿Le gustaría algo así? Conversemos' }),
+    ).toHaveAttribute('href', agencyCtaHref());
 
     await page.getByRole('button', { name: 'Volver al pedido' }).click();
     await expect(page.getByRole('dialog')).toBeHidden();
+  });
+
+  test('pregunta cómo es la entrada y para cuándo (D-78)', async ({ page }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico');
+    await next(page, 'Continuar con el acabado');
+    await tone(page, /^Natural/).check();
+    await next(page, 'Continuar con la entrega');
+
+    await page.getByRole('radio', { name: 'Llanogrande' }).check();
+    const access = page.getByRole('group', { name: /^¿Cómo es la entrada\?/ });
+    await expect(page.getByLabel('¿En qué piso?')).toBeHidden();
+    await access.getByRole('radio', { name: /^Con ascensor/ }).check();
+    await page.getByLabel('¿En qué piso?').fill('5');
+    await page.getByRole('radio', { name: 'En uno o dos meses' }).check();
+    await page.getByLabel('Tu nombre').fill('Laura');
+    await next(page, 'Revisar el pedido');
+
+    const message = await sentMessage(page);
+    expect(message).toContain(
+      'Entrada: piso 5, con ascensor\nPara cuándo: en uno o dos meses',
+    );
+  });
+
+  test('al recoger en el taller no pregunta por la entrada', async ({
+    page,
+  }) => {
+    await openQuote(page, '/cotizar?mueble=comedor-clasico');
+    await next(page, 'Continuar con el acabado');
+    await tone(page, /^Natural/).check();
+    await next(page, 'Continuar con la entrega');
+
+    await page.getByRole('radio', { name: 'Recojo en el taller' }).check();
+    await expect(
+      page.getByRole('group', { name: /^¿Cómo es la entrada\?/ }),
+    ).toBeHidden();
+    await page.getByLabel('Tu nombre').fill('Laura');
+    await next(page, 'Revisar el pedido');
+
+    const message = await sentMessage(page);
+    expect(message).toContain('*Entrega*\nLo recojo en el taller.');
+    expect(message).not.toContain('Entrada:');
   });
 
   test('otro mueble a medida deja madera y medidas por definir', async ({
@@ -182,10 +233,14 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await finishDelivery(page, 'Otro municipio del Oriente', 'Andrés');
 
     const message = await sentMessage(page);
-    expect(message).toContain('Quiero cotizar un *proyecto a medida*:');
-    expect(message).toContain('Biblioteca de pared a pared para el estudio.');
-    expect(message).toContain('Medidas: por definir');
-    expect(message).toContain('Madera: Que el taller me recomiende');
+    expect(message).toContain(
+      'Soy Andrés y quiero cotizar un mueble a medida.\n\n*El mueble*\n' +
+        'Biblioteca de pared a pared para el estudio.',
+    );
+    expect(message).toContain('Medidas: todavía no las tengo');
+    expect(message).toMatch(
+      /\*Quiero que me recomienden\*\n(- .+\n)*- La madera/,
+    );
     expect(message).toContain('Entrega en: Guarne (Oriente)');
     expect(message).toContain('Puedo mandarles fotos del espacio');
     // A project is quoted on its own: no price in the message (D-72).
@@ -263,7 +318,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     const message = await sentMessage(page);
     expect(message).toContain('Tela: Antifluido');
     expect(message).toContain(
-      'Espacio disponible: 320 × 400 cm (largo de la pared × espacio al frente)',
+      '*Mi espacio*\nLargo de la pared: 320 cm (3,2 m)\nEspacio al frente: 400 cm (4 m)',
     );
   });
 
@@ -453,8 +508,12 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await next(page, 'Continuar con la entrega');
     await finishDelivery(page, 'Medellín', 'Laura');
 
-    expect(await sentMessage(page)).toContain(
-      'Tamaño: a medida, 200 × 95 × 76 cm (largo × ancho × alto)\nQuiero que me asesoren con las medidas.',
+    const message = await sentMessage(page);
+    expect(message).toContain(
+      'Tamaño: a mi medida\nMedidas: 200 cm de largo, 95 de ancho y 76 de alto\n',
+    );
+    expect(message).toContain(
+      '*Quiero que me recomienden*\n- Las medidas exactas',
     );
   });
 
@@ -481,12 +540,13 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await next(page, 'Continuar con la entrega');
     await finishDelivery(page, 'Medellín', 'Laura');
 
-    const lines = (await sentMessage(page)).split(String.fromCharCode(10));
-    expect(lines.slice(3, 6)).toEqual([
-      'Tamaño: a medida, por definir',
-      'Quiero que me asesoren con las medidas.',
-      'Espacio disponible: 320 cm de largo del comedor',
-    ]);
+    const message = await sentMessage(page);
+    // No measure written: no "Medidas" line, they go under "recomienden".
+    expect(message).toContain('Tamaño: a mi medida\nMadera:');
+    expect(message).toContain('- Las medidas exactas');
+    expect(message).toContain(
+      '*Mi espacio*\nLargo del comedor: 320 cm (3,2 m)',
+    );
   });
 
   test('la ficha lleva a Otra medida con la madera elegida', async ({

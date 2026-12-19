@@ -1,0 +1,33 @@
+---
+/**
+ * AndeanCode's symbol: the mountains in bone with the golden peak
+ * (AGENCIA-TEXTOS.md §7), drawn inline so it passes through the build. It
+ * always sits next to a text that names the agency or the panel, so it is
+ * decorative for screen readers. Only on the andean-paramo green.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="208 320 608 380"
+  aria-hidden="true"
+  focusable="false"
+  class:list={['shrink-0', className]}
+>
+  <g fill="none" stroke-width="41" stroke-linejoin="round">
+    <polyline
+      points="231,678 385,435 474,551 575,346 679,513 729,448 793,678"
+      stroke="var(--color-andean-niebla)"
+      stroke-linecap="round"
+    ></polyline>
+    <polyline
+      points="537.6,422 575,346 622.3,422"
+      stroke="var(--color-andean-ocre-claro)"
+    ></polyline>
+  </g>
+</svg>

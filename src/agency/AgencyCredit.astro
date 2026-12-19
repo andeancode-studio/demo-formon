@@ -1,0 +1,82 @@
+---
+/**
+ * The agency credit in the footer (AGENCIA-TEXTOS.md §4, D-76): Musgo's
+ * card on its own andean-paramo band, with "Negocio ficticio con fines de
+ * demostración." above it, outside the card (RNF-08).
+ */
+import { agency } from './config';
+import AndeanSymbol from './AndeanSymbol.astro';
+import { AGENCY_TEXTS, agencyCtaHref } from './texts';
+
+const t = AGENCY_TEXTS.credit;
+---
+
+<div class="credit">
+  <p class="fiction">{t.fiction}</p>
+  <aside aria-label={t.label} data-agency-credit class="card">
+    <AndeanSymbol class="symbol" />
+    <p class="text">
+      {t.text} · {agency.tagline}.{' '}
+      <a href={agencyCtaHref()} class="link" data-agency-cta="footer">
+        {t.cta}
+      </a>
+    </p>
+  </aside>
+</div>
+
+<style>
+  .credit {
+    margin-top: 3rem;
+  }
+
+  .fiction {
+    margin: 0 0 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  /* The green and the footer's nogal are about as dark (1.02:1): a light
+     hairline draws the edge of the card. */
+  .card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgb(233 237 230 / 0.28);
+    border-radius: 6px;
+    background: var(--color-andean-paramo);
+    color: var(--color-andean-niebla);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  /* In px: decorative, it does not grow with the text (as in the banner). */
+  .card :global(.symbol) {
+    width: 40px;
+    height: 40px;
+    margin-inline: -0.375rem -0.25rem;
+  }
+
+  .text {
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-andean-ocre-claro);
+    font-weight: 600;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .card :focus-visible {
+    outline-color: #fff;
+  }
+</style>

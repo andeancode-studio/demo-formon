@@ -1,7 +1,7 @@
 # Contenido — Demo Formón
 
 > El modelo de datos del catálogo y el contenido de la demo. Claude Code **no inventa** contenido que no esté aquí: si falta algo, se agrega primero en este documento.
-> Versión 2.4 · 19-dic-2026 · Los precios de referencia están en §6 (D-72, cierra P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49). La v1.7 separa el acabado en tono y protección y simplifica las telas (§4, §4b y §9, D-51). La v1.8 (B5.1) agrega los puestos de la tarjeta (§6, D-54) y los textos del recorrido en el celular (§9, D-52 y D-53). La v1.9 agrega la línea de resultados del catálogo (§9, D-58). La v2.0 (B5.2) agrega el campo `seating` (§1 y §6, D-57) y las medidas en metros con nombres según el mueble (§9, D-56). La v2.1 agrega la pregunta de la escala del dibujo (§7, D-59) y los textos de la lámina y del proyecto a medida (§9, D-59 y D-62). La v2.2 aclara el color de referencia del cedro a `#B3704D` por fidelidad (§3, D-60) y hace que "¿Lo hacen a otra medida?" use los nombres de las medidas de cada mueble (§7, D-56). La v2.3 (B6b) agrega A medida, el asistente del proyecto a medida y su mensaje (§9 y §11, D-67 y D-68), y las imágenes nuevas de los trabajos (§7, §8 y §11, D-70). La v2.4 agrega los precios de referencia y cómo se muestran (§3, §6, §9 y §11, D-72), la fila de secciones y el menú nuevo del celular (§11, D-73 y D-74) y los textos de la galería ampliada (§11, D-75).
+> Versión 2.5 · 19-dic-2026 · La v2.5 (B7) trae el mensaje de WhatsApp por secciones y en primera persona, las preguntas de la entrada y de para cuándo, y el modo demo con los textos de la agencia (§9, D-76 y D-78); lo de AndeanCode está en `AGENCIA-TEXTOS.md`. Los precios de referencia están en §6 (D-72, cierra P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49). La v1.7 separa el acabado en tono y protección y simplifica las telas (§4, §4b y §9, D-51). La v1.8 (B5.1) agrega los puestos de la tarjeta (§6, D-54) y los textos del recorrido en el celular (§9, D-52 y D-53). La v1.9 agrega la línea de resultados del catálogo (§9, D-58). La v2.0 (B5.2) agrega el campo `seating` (§1 y §6, D-57) y las medidas en metros con nombres según el mueble (§9, D-56). La v2.1 agrega la pregunta de la escala del dibujo (§7, D-59) y los textos de la lámina y del proyecto a medida (§9, D-59 y D-62). La v2.2 aclara el color de referencia del cedro a `#B3704D` por fidelidad (§3, D-60) y hace que "¿Lo hacen a otra medida?" use los nombres de las medidas de cada mueble (§7, D-56). La v2.3 (B6b) agrega A medida, el asistente del proyecto a medida y su mensaje (§9 y §11, D-67 y D-68), y las imágenes nuevas de los trabajos (§7, §8 y §11, D-70). La v2.4 agrega los precios de referencia y cómo se muestran (§3, §6, §9 y §11, D-72), la fila de secciones y el menú nuevo del celular (§11, D-73 y D-74) y los textos de la galería ampliada (§11, D-75).
 
 ## 1. Modelo de datos: un mueble (`src/content/muebles/<slug>.json`)
 
@@ -303,7 +303,7 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 | `llanogrande` | Llanogrande | No | Entrega en: Llanogrande |
 | `oriente` | Otro municipio del Oriente | **Sí** | Entrega en: Guarne (Oriente) |
 | `otro` | Otro | **Sí** | Entrega en: Santa Fe de Antioquia |
-| `recoger` | Recojo en el taller | No | Entrega: lo recojo en el taller |
+| `recoger` | Recojo en el taller | No | Lo recojo en el taller. (en la sección "Entrega") |
 
 ### Reglas del pedido (`src/domain/quote.ts`, D-31)
 
@@ -317,8 +317,11 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 | Espacio disponible | **Opcional:** el largo de la pared y el espacio al frente (en comedores, el largo y el ancho del comedor), de 50 a 1000 cm, en metros o en centímetros (D-56). Se puede dar solo uno de los dos |
 | Cantidad | Entero de 1 a 20 |
 | Entrega | Una opción de la tabla anterior; las que piden el municipio exigen 2–60 caracteres |
+| Entrada (D-78) | **Opcional**, solo si no lo recoge en el taller: `calle` (A nivel de la calle), `ascensor` (Con ascensor) o `escaleras` (Solo por escaleras) |
+| Piso (D-78) | **Opcional**, solo con ascensor o escaleras: entero de 1 a 60 ("Escribe el piso con números, entre 1 y 60, o déjalo vacío.") |
+| Para cuándo (D-78) | **Opcional** en los muebles del catálogo y en el proyecto a medida: una de las opciones de "¿Para cuándo lo necesitas?" (§11) o "Todavía no sé" (vacío) |
 | Nombre | 2–60 caracteres |
-| Comentarios | Opcionales, máximo 500 caracteres |
+| Comentarios | Opcionales, máximo 500 caracteres; **350 en "Otro mueble"**, que ya lleva una descripción de hasta 500 (D-78: así el enlace de WhatsApp no pasa de 2 048 caracteres) |
 
 Todos los textos se recortan (`trim`) antes de validar. Los mensajes de error dicen qué hacer ("Escribe tu nombre (entre 2 y 60 caracteres).").
 
@@ -382,158 +385,106 @@ Después de leerla, cada pantalla revisa el rango con los mensajes de siempre ("
 
 **El espacio:** "Largo de la pared" y "Espacio al frente" con la ayuda "De la pared hacia adelante, hasta donde puede llegar el mueble"; en las mesas de comedor, que van en el centro, "Largo del comedor" y "Ancho del comedor" (el aparador va contra la pared y usa los primeros; `spaceNames` en el mismo archivo). Las cifras del espacio en la página llevan también los metros: "360 × 270 cm (3,6 × 2,7 m)" (un decimal si alcanza, dos si hace falta; sin ceros de más).
 
-### Modo demo (RF-08, D-48)
+### Paso 4: la entrega, la entrada y para cuándo (D-78)
 
-Le habla al dueño del negocio, en "usted":
+En los muebles del catálogo, el paso 4 pregunta, en este orden: "¿Dónde entregamos?" (y el municipio si hace falta), **"¿Cómo es la entrada?"**, **"¿Para cuándo lo necesitas?"**, "Tu nombre" y "Comentarios". En el proyecto a medida: "¿Para cuándo lo necesitas?", "¿Dónde lo instalamos?", "¿Cómo es la entrada?", "Tu nombre" y "Comentarios".
+
+| Pregunta | Opciones y ayuda |
+|---|---|
+| ¿Cómo es la entrada? (opcional) | Ayuda: "Así sabemos si el mueble sube entero o lo armamos allá." · **A nivel de la calle** ("Casa, finca o local sin escaleras") · **Con ascensor** ("Apartamento o edificio") · **Solo por escaleras** ("Sin ascensor") · **Todavía no sé** ("Te lo preguntamos por WhatsApp"; la que viene elegida). No aparece con "Recojo en el taller" |
+| ¿En qué piso? (opcional) | Solo con ascensor o escaleras; un número de 1 a 60 |
+| ¿Para cuándo lo necesitas? (opcional) | Lo antes posible · En uno o dos meses · En tres meses o más · Todavía no sé (la que viene elegida). Ayuda en un mueble: "Este mueble tarda de 3 a 5 semanas desde que apruebas el diseño." (sus tiempos, §5); en el proyecto: "Un proyecto a medida tarda de 2 a 8 semanas desde que apruebas el diseño." |
+| Comentarios | Ayuda en un mueble: "Si es para la finca, un detalle del espacio o cualquier pregunta." (antes pedía para cuándo, que ahora tiene su pregunta) |
+
+No se pregunta el horario de contacto (D-78): el taller responde por el chat.
+
+### Modo demo (RF-08, D-48, D-76)
+
+Le habla al dueño del negocio, en "usted", con los textos de la agencia (`AGENCIA-TEXTOS.md` §5):
 - **Título:** Así le llega el pedido al taller
-- **Texto:** En su sitio, este pedido le llega directo a usted. Aquí puede enviárselo a usted mismo para ver cómo llega.
+- **Texto:** En el sitio de su negocio, este botón abriría su WhatsApp con este mensaje. Aquí puede enviárselo a usted mismo para ver cómo llega.
 - **Botones:** "Abrir WhatsApp" y "Volver al pedido".
+- **Debajo, tras una línea fina:** "¿Le gustaría algo así? Conversemos", enlace al correo de AndeanCode.
 
-### Mensaje de WhatsApp (aprobado el 2-dic)
+### Mensaje de WhatsApp (D-78; reemplaza el formato del 2-dic)
 
-Etiquetas fijas, siempre en el mismo orden; las líneas opcionales vacías no salen. Sin emojis; solo `*negrita*` de WhatsApp. Los datos de los ejemplos (nombres, precio, comentarios) son ilustrativos.
+Lo escribe el cliente, así que va en **primera persona**. Va **por secciones** con su título en `*negrita*` de WhatsApp, y separa **lo que el cliente eligió** de **lo que quiere que le recomienden**, para que el taller sepa qué debe asesorar y pueda responder con un precio o una propuesta sin volver a preguntar. Sin emojis (cada uno suma 12 caracteres al enlace). Las líneas y secciones sin dato no salen. Los datos de los ejemplos (nombres, precio, comentarios) son ilustrativos.
+
+**Un mueble del catálogo:**
 
 ```
-Hola, Formón. Quiero cotizar este mueble de su página:
+Hola, Formón. Soy Laura Restrepo y quiero cotizar este mueble de su página:
 
 *Comedor clásico*
-Tamaño: 6 puestos, 180 × 90 × 76 cm (largo × ancho × alto)
-Espacio disponible: 320 × 400 cm (largo × ancho del comedor)
+https://demo-formon.andeancode.workers.dev/catalogo/comedores/comedor-clasico
+
+*Lo que elegí*
+Tamaño: 6 puestos
+Medidas: 180 cm de largo, 90 de ancho y 76 de alto
 Madera: Flor morado (roble)
 Tono: Miel
-Protección: Laca mate
 Cantidad: 1
 Precio de referencia: desde $3.650.000
+
+*Quiero que me recomienden*
+- La protección
+
+*Mi espacio*
+Largo del comedor: 320 cm (3,2 m)
+Ancho del comedor: 400 cm (4 m)
+
+*Entrega e instalación*
 Entrega en: Llanogrande
+Entrada: a nivel de la calle
+Para cuándo: en uno o dos meses
 
-Nombre: Laura Restrepo
-Comentarios: Es para la finca, lo necesitamos antes del 15 de diciembre.
-
-https://demo-formon.andeancode.workers.dev/catalogo/comedores/comedor-clasico
+*Comentarios*
+Es para la finca. ¿La mesa puede llevar extensión?
 ```
 
-- **Los nombres de las medidas son los del mueble (D-56):** `(largo × ancho × alto)` en el comedor y la mesa de centro, `(ancho × largo × alto)` en la cama y `(ancho × fondo × alto)` en el resto y en el proyecto a medida.
-- Con medidas propias: `Tamaño: a medida, 200 × 95 × 76 cm (largo × ancho × alto)`. Si el cliente marcó la casilla, debajo: `Quiero que me asesoren con las medidas.` (D-49). Con la casilla, las medidas que falten salen por definir: `Tamaño: a medida, por definir` o `Tamaño: a medida, largo 300 cm; lo demás por definir` (D-50).
-- Tono y protección: si el cliente no eligió uno, `Tono: Que el taller me recomiende` (o `Protección: …`); si no eligió ninguno de los dos, una sola línea: `Acabado: Que el taller me recomiende` (D-51).
-- En los muebles tapizados, después de la protección: `Tela: Lino` o `Tela: Por definir`.
-- "Espacio disponible" solo sale si el cliente lo dio, siempre en centímetros: `320 × 400 cm (largo de la pared × espacio al frente)`, `320 cm de largo de la pared` o `400 cm de espacio al frente`; en comedores, `320 × 400 cm (largo × ancho del comedor)`, `320 cm de largo del comedor` o `400 cm de ancho del comedor` (D-56). Va después del tamaño (en el proyecto a medida, después de "Medidas").
-- El enlace a la ficha va al final, para que WhatsApp muestre la vista previa con la imagen del mueble (solo en los muebles del catálogo).
-- "Precio de referencia" (D-72) solo sale si el mueble tiene precio para la madera elegida (si es `null`, no sale). Es el "desde" de esa madera; con cantidad mayor que 1 agrega `cada uno` (`Precio de referencia: desde $3.650.000 cada uno`) y con medidas propias, `en el tamaño estándar` (con las dos: `desde $3.650.000 cada uno, en el tamaño estándar`). El proyecto a medida no lleva precio: se cotiza aparte.
+- **El enlace a la ficha va justo bajo el nombre** (solo si se conoce la URL del sitio): WhatsApp arma la vista previa, con la foto del mueble, a partir del primer enlace del mensaje.
+- **Lo que elegí:** `Tamaño:` es la etiqueta del tamaño o `a mi medida`. `Medidas:` dice el nombre de cada medida según el mueble (D-56): `180 cm de largo, 90 de ancho y 76 de alto` en el comedor y la mesa de centro, `140 cm de ancho, 190 de largo y 110 de alto` en la cama, `ancho, fondo y alto` en el resto. Con "Otra medida" y la casilla de asesoría, las que falten van por definir (`300 cm de largo; lo demás por definir`); si no escribió ninguna, no sale la línea. Después, `Madera:`, `Tono:` y `Protección:` (si los eligió), `Tela:` (en los tapizados, si la eligió), `Cantidad:` y `Precio de referencia:` (D-72: con `cada uno` si son varios y `en el tamaño estándar` con medidas propias; no sale si el precio es `null`).
+- **Quiero que me recomienden** (solo si hay algo): `- Las medidas exactas` (si marcó la casilla de asesoría, D-49 y D-50), `- El acabado: el tono y la protección` (si no eligió ninguno), o `- El tono` o `- La protección` (si dejó uno), y `- La tela: quiero ver el muestrario` (tapizado sin tela, D-47).
+- **Mi espacio** (solo si lo dio, D-48): una línea por medida, en centímetros y en metros, con los nombres del espacio (D-56): `Largo del comedor` y `Ancho del comedor`, o `Largo de la pared` y `Espacio al frente`.
+- **Entrega e instalación:** `Entrega en: Guarne (Oriente)`; si lo recoge, la sección se llama **Entrega** y dice `Lo recojo en el taller.` `Entrada:` (si la dio): `a nivel de la calle`, `piso 5, con ascensor`, `piso 3, solo por escaleras` o, sin el piso, `con ascensor`. `Para cuándo:` (si lo eligió): `lo antes posible`, `en uno o dos meses` o `en tres meses o más`.
+- **Comentarios:** el texto tal cual, en su propia sección.
 
-Proyecto a medida (D-67). Las líneas sin dato no salen; el estilo y el diseño sin elegir dan una sola línea, `Diseño: Que el taller me recomiende`; la madera sin elegir, `Madera: Que el taller me recomiende`; "Para cuándo" solo sale si el cliente eligió una fecha, y "Cantidad" solo en las puertas:
+**Un proyecto a medida** (D-67):
 
 ```
-Hola, Formón. Quiero cotizar un *proyecto a medida*: una cocina.
+Hola, Formón. Soy Andrés Gómez y quiero cotizar una cocina a medida.
 
+*Mi cocina*
 Forma: en L
-Medidas: pared 1 de 320 cm; pared 2 de 240 cm; alto hasta el techo de 240 cm
+Pared 1: 320 cm (3,2 m)
+Pared 2: 240 cm (2,4 m)
+Alto hasta el techo: 240 cm (2,4 m)
+
+*Lo que elegí*
 Estilo: Moderno
 Diseño: puertas lisas
-Madera: Flor morado (roble)
-Para cuándo: En uno o dos meses
-Entrega en: Llanogrande
 
-Nombre: Andrés
+*Quiero que me recomienden*
+- La madera
+
+*Entrega e instalación*
+Entrega en: Envigado (Valle de Aburrá)
+Entrada: piso 8, con ascensor
+Para cuándo: en uno o dos meses
+
+*Comentarios*
+Quiero que la nevera quede en la esquina.
 
 Puedo mandarles fotos del espacio por este chat.
 ```
 
-- Cada medida dada sale como `nombre de N cm`, separadas por punto y coma; en el clóset, `pared de 300 cm; alto hasta el techo de 240 cm`. Sin medidas: `Medidas: por definir`. En la puerta: `Va: da a la calle`, `Medidas del hueco: 100 × 220 cm (ancho × alto)` (o `ancho de 100 cm` si falta una) y `Cantidad: 2`. El diseño va en minúscula: `Diseño: puertas corredizas`, `Diseño: con tableros`. En "Otro mueble", la descripción va en su propio párrafo (como antes) y las medidas, `240 × 60 × 230 cm (ancho × fondo × alto)` si están las tres, o `ancho 240 cm; lo demás por definir`.
+- **El saludo** nombra el proyecto: `una cocina a medida`, `un clóset a medida`, `una puerta a medida` (`2 puertas a medida` si son varias) o `un mueble a medida`.
+- **La primera sección es el proyecto:** **Mi cocina**, **Mi clóset**, **La puerta** (o **Las puertas**) y, en "Otro mueble", **El mueble** con la descripción en su primer párrafo. Después, `Forma:` (cocina), `Va: da a la calle` o `Va: adentro de la casa` (puerta), una línea por medida con su nombre (`Pared 1`, `Largo de la pared`, `Alto hasta el techo`, `Ancho del hueco`, `Alto del hueco`), en centímetros y en metros porque son medidas del lugar; en "Otro mueble", `Ancho`, `Fondo` y `Alto` solo en centímetros, como un mueble. Sin medidas: `Medidas: todavía no las tengo`. En la puerta, `Cantidad: 2`.
+- **Lo que elegí** (solo si hay algo): `Estilo:`, `Diseño:` (en minúscula: `puertas corredizas`, `con tableros`) y `Madera:`.
+- **Quiero que me recomienden** (solo si hay algo): `- El estilo y el diseño` (sin ninguno de los dos), o `- El estilo` o `- El diseño`, y `- La madera`. "Otro mueble" no tiene pregunta de diseño: solo `- El estilo`.
+- **Entrega e instalación** y **Comentarios**, como en el mueble. Cierra con `Puedo mandarles fotos del espacio por este chat.`
 
-## 10. Holguras: "Espacio que necesitas" y "¿Qué tamaño me cabe?" (RF-13, D-44)
-
-El espacio libre que conviene dejar alrededor del mueble para usarlo, por tipo de silueta. **Confirmadas por Samuel (6-dic).** Donde ninguna fuente da el número exacto del mueble, el valor se tomó del caso más parecido y la columna lo dice.
-
-| `shape` | A cada lado | Al frente | Fuente |
-|---|---|---|---|
-| `table` (comedor) | 90 cm para correr las sillas y pasar (mínimo 75) | 90 cm | Idealista: 80–90 cm del borde a la pared, 1,20 m ideal; Pia Capdevila (interiorista): 75–80 cm, 90 cm si es zona de paso; Room & Board: 36 in (91 cm) |
-| `table` (mesa de centro, consola) | — | 45 cm al sofá (mesa de centro); 60 cm (consola) | Mesa de centro: Idealista y ¡Hola!: 40–50 cm entre el sofá y la mesa de centro. Consola: valor propio, igual al frente de puertas y cajones |
-| `bed` | 60 cm (mínimo 56) | 60 cm al pie | Arquitecto en El Cronista: 60–75 cm en cada lateral; ¡Hola!: 60–80 cm; BoConcept: ~56 cm a los lados y al pie |
-| `cabinet` (puertas) | — | 60 cm para abrir las puertas y acceder | ¡Hola!: 60 cm delante del armario |
-| `drawers` | — | 60 cm para abrir los cajones | Idílica (diseño de muebles de dormitorio): frente a cajones y puertas, paso libre; se usan los 60 cm del armario |
-| `sofa` | — | 45 cm a la mesa de centro; 90 cm si es zona de paso | Idealista y ¡Hola!: 40–50 cm a la mesa de centro; Idealista: 80–90 cm en las zonas de paso |
-| `bench`, `shelf` | — | 60 cm | Valor propio, igual al frente de puertas y cajones (Idílica: paso libre) |
-
-### Cómo se aplica (D-42)
-
-- **Perfil de holgura** según la silueta y, en las mesas, la categoría: una `table` de `comedores` es **mesa de comedor** (90 cm en los **4 lados**, porque hay sillas alrededor; mínimo 75), de `salas` es **mesa de centro** (45 cm al frente) y de `auxiliares` es **consola** (60 cm al frente). La cama lleva 60 cm a cada lado (mínimo 56) y al pie; el sofá, 45 cm al frente.
-- **Dónde va el mueble:** contra la pared del fondo, centrado de lado a lado. La mesa de comedor va en el centro del espacio.
-- **Espacio que necesita:** ancho = mueble + holgura de los dos lados; fondo = mueble + holgura del frente (y del fondo en el comedor). La ficha lo muestra en el bloque "Espacio que necesitas": "Para usarlo cómodo necesitas un espacio de 360 × 270 cm (ancho × fondo), con 90 cm alrededor para correr las sillas y pasar".
-- **Entrada:** el ancho es obligatorio y el fondo opcional, en centímetros enteros entre **50 y 1000** (acepta "320" y "320 cm"). Sin fondo, solo se juzga el ancho y el texto lo dice.
-- **Tres resultados**, del peor de los dos ejes:
-  - **Cabe con holgura:** el espacio alcanza para el mueble y todo el espacio libre recomendado. *"Después del espacio libre recomendado, te sobran 60 cm de ancho y 50 de fondo."*
-  - **Cabe justo:** el mueble entra, pero no queda todo el espacio libre. *"El mueble entra, pero a cada lado quedan 60 cm de los 90 recomendados para correr las sillas y pasar (el mínimo es 75)."*
-  - **No cabe:** el espacio es más pequeño que el mueble. *"Al espacio le faltan 20 cm de ancho para el mueble."*
-- **Desde el 12-dic (D-44)** la entrada, los tres resultados y las ayudas son de "¿Qué tamaño me cabe?" en A medida (B6), que se replantea al revés: el cliente da su espacio y la página le dice el tamaño máximo.
-- **Ayudas:** si otro tamaño estándar cabe mejor, lo sugiere con un botón para cambiar a ese tamaño; si no cabe con holgura y el mueble acepta medidas propias, ofrece cotizarlo a la medida.
-
-Fuentes: <https://www.idealista.com/news/node/884072> · <https://www.compradiccion.com/decoracion-y-muebles/pia-capdevila-interiorista-mesa-comedor-redonda-funciona-bien-espacios-pequenos-rectangular-mejor-para-plantas-alargadas-estrechas> · <https://www.roomandboard.com/ideas-advice/design-your-space/dining-kitchen/how-to-measure-your-dining-space> · <https://www.cronista.com/espana/actualidad-es/arquitecto-lo-confirma-esta-es-la-unica-ubicacion-correcta-para-colocar-la-cama-en-una-habitacion-pequena-que-gana-espacio-y-comodidad/> · <https://www.hola.com/decoracion/20260227882956/ideas-arquitecto-distribuir-decorar-dormitorio-segun-metros-am/> · <https://www.boconcept.com/es-ar/inspiracion/orientacion/ideas-para-el-dormitorio> · <https://www.hola.com/decoracion/20230307227316/medidas-minimas-habitacion-mueble-basicos-am/> · <https://www.hola.com/decoracion/20260327887644/guia-medidas-clave-distancias-decoracion-casa-am/> · <https://idilicadeco.com/wp-content/uploads/2026/01/2.-Diseno-de-muebles-de-dormitorio.pdf>
-
-## 11. A medida (B6b, D-67 y D-68)
-
-### Las imágenes de los trabajos (D-70)
-
-Generadas con IA (Gemini, 18-dic), todas con la nota "De ejemplo, imagen generada con IA". El pie dice qué es, la madera (con su muestra) y, si se sabe, dónde está. Los `alt` describen la imagen sin llamarla foto.
-
-| Archivo | Pie | Madera | Dónde | `alt` |
-|---|---|---|---|---|
-| `a-medida-cocina.jpeg` | Cocina abierta con isla | Flor morado | Casa campestre | Cocina con isla y muebles de madera de puertas lisas hasta el techo, abierta a un jardín por ventanales. |
-| `a-medida-closet.jpeg` | Vestier con puertas de listones | Nogal cafetero | — | Vestier de madera oscura con puertas de listones verticales, repisas con ropa doblada, cajones y un perchero. |
-| `a-medida-puerta.jpeg` | Puerta principal pivotante | Cedro | Casa contemporánea | Puerta principal alta de madera con un tirador vertical negro, en una casa de concreto rodeada de plantas y con montañas al fondo. |
-| `trabajo-1.jpeg` | Aparador moderno | Nogal cafetero | — | Aparador largo de madera con puertas corredizas, una de ellas de listones, sobre patas finas, en un comedor con ventanales a un jardín. |
-| `trabajo-2.jpeg` | Escalera flotante | Flor morado | — | Escalera de peldaños gruesos de madera que salen del muro, con baranda negra, en un hall de doble altura con un ventanal a las montañas. |
-| `trabajo-3.jpeg` | Cama de plataforma con cabecero de esterilla | Cedro | Apartamento en Medellín | Cama baja de madera con un cabecero ancho de esterilla y nocheros flotantes, en una alcoba con vista a la ciudad y a las montañas. |
-
-**Lo moderno, con palabras del cliente y sin exagerar:** el taller es de tradición y también hace diseños modernos, para la finca o el apartamento. Se dice en la entradilla de A medida y en la sección de trabajos de Inicio (§7).
-
-### La página
-
-- **Título y entradilla:** "A medida" · "Cocinas, clósets y puertas en madera maciza, hechos para tu espacio. Somos un taller de tradición en El Retiro y también hacemos diseños modernos, para la finca o para el apartamento."
-- **"¿Qué quieres hacer?"**
-  - Cocinas: "Muebles de cocina, alacenas e islas, a la medida de tus paredes." Botón "Cotizar mi cocina".
-  - Clósets y vestieres: "Clósets con puertas que abren o corredizas, y vestieres abiertos." Botón "Cotizar mi clóset".
-  - Puertas: "Puertas principales y de alcoba, lisas, con tableros o de listones." Botón "Cotizar mi puerta".
-  - "¿Otro mueble?": "Un escritorio, una biblioteca de pared a pared, una escalera: cuéntanos qué necesitas." Enlace "Cuéntanos tu proyecto".
-  - Bajo el título, una línea: "Cada proyecto se cotiza aparte: te enviamos el diseño y el precio en 1 a 2 días hábiles." (D-72).
-- **"Más trabajos a medida":** la escalera, el aparador y la cama.
-- **Proceso:** "Así hacemos tu proyecto", los 4 pasos de §7 con "Hoy", "1–2 días hábiles", "2–8 semanas" y "El día de la entrega".
-- **Maderas:** "¿Qué madera elegir?" · "Las cuatro maderas del taller. Si no sabes cuál, te aconsejamos según el lugar y el uso." Cada una con su veta real, la descripción de §3, para qué sirve y su precio ("La más económica" para `$`, "Precio medio" para `$$`). Debajo, el enlace "Así compramos la madera" a El taller.
-
-| Madera | Buena para |
-|---|---|
-| Pino pátula inmunizado | Clósets, repisas y muebles de interior |
-| Flor morado (roble) | Cocinas, comedores y escaleras: aguanta el uso de todos los días |
-| Nogal cafetero | Clósets, puertas y muebles finos |
-| Cedro | Puertas y clósets: es estable y aromático |
-
-- **Preguntas frecuentes:** las de §7 y, al principio, *¿Necesito tener las medidas?* "No. Mándanos fotos del espacio por WhatsApp y te ayudamos a tomarlas."
-- **Cierre:** "Cuéntanos tu proyecto" · "Te enviamos el diseño y el precio en 1 a 2 días hábiles. Ten a mano fotos del espacio: con ellas te cotizamos mejor." Botones "Cuéntanos tu proyecto" y "Escríbenos por WhatsApp".
-- **Barra fija del celular:** "Cotizar mi proyecto" y WhatsApp.
-
-### Las secciones en el celular (D-73) y el menú (D-74; reemplaza los textos de D-69)
-
-**Fila de secciones** (bajo el encabezado, nombre para el lector de pantalla "Secciones"): Inicio, Catálogo, A medida y El taller. En el PC, el encabezado también empieza con "Inicio".
-
-**Menú.** "Menú" y "Cerrar". Las secciones, cada una con su descripción; la actual con "Estás aquí":
-
-| Sección | Descripción | Se despliega (botón "+") |
-|---|---|---|
-| Inicio | Muebles destacados y cómo trabajamos | — |
-| Catálogo | 16 muebles en madera maciza | Las 4 categorías (nombre de §2 y "4 muebles") y "Ver todo el catálogo". Nombre del botón: "Ver las categorías del catálogo" |
-| A medida | Cocinas, clósets y puertas | "Cocinas", "Clósets y vestieres", "Puertas" y "¿Otro mueble?", a su lugar en la página. Nombre del botón: "Ver los proyectos a medida" |
-| El taller | Nuestra historia, horario y cómo llegar | — |
-
-Después de la línea gruesa: "¿Ya sabes qué quieres?", "Cotizar mi mueble" y "Escríbenos por WhatsApp". En la ficha, "Cotizar mi mueble" lleva el mueble (D-53); en `/cotizar` dice "Estás aquí"; en A medida el botón dice "Cotizar mi proyecto", porque allí se cotiza un proyecto y no un mueble (D-67).
-
-**Migas de la ficha:** empiezan con "Inicio": "Inicio / Catálogo / Comedores".
-
-### La galería ampliada (D-75)
-
-"2 de 5" arriba a la izquierda y "Cerrar" a la derecha; las flechas pequeñas se llaman "Imagen anterior" e "Imagen siguiente" (para el lector de pantalla). En el carrusel del celular, las mismas flechas y "1 de 6" debajo.
-
-### El mapa que se toca (D-71)
-
-El pin: "Formón: ver el horario y cómo llegar" (para el lector de pantalla). La tarjeta: "Formón", "El Retiro, Antioquia", el horario de §8, "Cómo llegar" y "Cerrar". La iglesia, con su nombre de OpenStreetMap: "Iglesia Nuestra Señora del Rosario". Los botones: "Acercar" y "Alejar".
+**La longitud (D-78).** El enlace completo de `wa.me` (con el texto codificado con `encodeURIComponent`: una tilde ocupa 6 caracteres y un espacio, 3) debe medir **1 200 caracteres o menos en el caso típico** y **2 048 o menos en el peor**: todos los campos de texto en su máximo con un texto realista en español (nombre y municipio de 60, comentarios de 500, y en "Otro mueble" descripción de 500 y comentarios de 350). Lo revisa `src/domain/whatsapp.test.ts`.
 
 ### El asistente del proyecto a medida (en el cotizador, D-67)
 
@@ -573,7 +524,7 @@ Fuera del rango: "Escribe el largo de la pared 1 entre 50 y 1000 cm (de 0,5 a 10
 
 - "¿En qué madera?", las 4 maderas con su muestra y "No sé, recomiéndenme" ("Te aconsejamos según el lugar y el uso").
 
-**Paso 4, "Para cuándo y tus datos".** "¿Para cuándo lo necesitas?": Lo antes posible · En uno o dos meses · En tres meses o más · Todavía no sé (la que viene elegida), con "Un proyecto a medida tarda de 2 a 8 semanas desde que apruebas el diseño." Después, "¿Dónde lo instalamos?" (las opciones de entrega de §9), "Tu nombre" y "Comentarios" ("Cualquier detalle que debamos saber.").
+**Paso 4, "Para cuándo y tus datos".** "¿Para cuándo lo necesitas?": Lo antes posible · En uno o dos meses · En tres meses o más · Todavía no sé (la que viene elegida), con "Un proyecto a medida tarda de 2 a 8 semanas desde que apruebas el diseño." Después, "¿Dónde lo instalamos?" (las opciones de entrega de §9), "¿Cómo es la entrada?" y "¿En qué piso?" (D-78, §9), "Tu nombre" y "Comentarios" ("Cualquier detalle que debamos saber."; en "Otro mueble", hasta 350 caracteres).
 
 **Paso 5.** La nota de pedido y, debajo, "Después de enviarlo, mándanos fotos del espacio" · "En el mismo chat de WhatsApp, toca el clip o la cámara y elige las fotos. Con ellas te cotizamos mejor."
 

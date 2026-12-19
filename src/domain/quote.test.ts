@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   suggestOtherPiece,
+  commentsMax,
   validateQuote,
   type QuotableFurniture,
   type QuoteDraft,
@@ -57,6 +58,9 @@ const catalogDraft: QuoteDraft = {
   quantity: '1',
   delivery: 'llanogrande',
   deliveryPlace: '',
+  access: '',
+  floor: '',
+  when: '',
   name: 'Laura Restrepo',
   comments: '',
   projectKind: '',
@@ -66,7 +70,6 @@ const catalogDraft: QuoteDraft = {
   doorPlace: '',
   projectStyle: '',
   projectDesign: '',
-  projectWhen: '',
 };
 
 const customDraft: QuoteDraft = {
@@ -117,6 +120,8 @@ describe('validateQuote: catalog piece', () => {
       space: null,
       quantity: 1,
       delivery: { option: 'llanogrande', place: null },
+      access: null,
+      when: null,
       name: 'Laura Restrepo',
       comments: null,
     });
@@ -382,6 +387,55 @@ describe('validateQuote: fields of every quote', () => {
     });
   });
 
+  it('allows 350 characters of comments in "Otro mueble" (D-78)', () => {
+    expect(commentsMax(catalogDraft)).toBe(500);
+    expect(commentsMax(customDraft)).toBe(350);
+    expect(commentsMax({ ...customDraft, projectKind: 'cocina' })).toBe(500);
+    expect(
+      errorsOf(
+        validateQuote({ ...customDraft, comments: 'a'.repeat(351) }, CATALOG),
+      ),
+    ).toEqual({
+      comments: 'Resume los comentarios en 350 caracteres o menos.',
+    });
+  });
+
+  it('asks for when in a catalog piece too (D-78)', () => {
+    expect(
+      quoteOf(validateQuote({ ...catalogDraft, when: 'pronto' }, CATALOG)),
+    ).toMatchObject({ when: 'pronto' });
+    expect(
+      errorsOf(validateQuote({ ...catalogDraft, when: 'ayer' }, CATALOG)),
+    ).toEqual({ when: 'Elige para cuándo lo necesitas, o “Todavía no sé”.' });
+  });
+
+  it('takes the entrance and the floor, both optional (D-78)', () => {
+    const access = (draft: Partial<QuoteDraft>) =>
+      validateQuote({ ...catalogDraft, ...draft }, CATALOG);
+    expect(quoteOf(access({ access: 'calle', floor: '4' }))).toMatchObject({
+      access: { kind: 'calle', floor: null },
+    });
+    expect(quoteOf(access({ access: 'ascensor', floor: ' 5 ' }))).toMatchObject(
+      { access: { kind: 'ascensor', floor: 5 } },
+    );
+    expect(quoteOf(access({ access: 'escaleras' }))).toMatchObject({
+      access: { kind: 'escaleras', floor: null },
+    });
+    expect(errorsOf(access({ access: 'escaleras', floor: '0' }))).toEqual({
+      floor: 'Escribe el piso con números, entre 1 y 60, o déjalo vacío.',
+    });
+    expect(errorsOf(access({ access: 'ascensor', floor: 'quinto' }))).toEqual({
+      floor: 'Escribe el piso con números, entre 1 y 60, o déjalo vacío.',
+    });
+    expect(errorsOf(access({ access: 'balcón' }))).toEqual({
+      access: 'Elige cómo es la entrada de la lista.',
+    });
+    // Picking it up: nothing is carried in.
+    expect(
+      quoteOf(access({ delivery: 'recoger', access: 'escaleras', floor: '3' })),
+    ).toMatchObject({ access: null });
+  });
+
   it('requires a known delivery option', () => {
     expect(
       errorsOf(validateQuote({ ...catalogDraft, delivery: '' }, CATALOG)),
@@ -454,10 +508,11 @@ describe('validateQuote: custom project (D-67)', () => {
       style: null,
       design: null,
       wood: null,
-      when: null,
       space: null,
       quantity: 1,
       delivery: { option: 'llanogrande', place: null },
+      access: null,
+      when: null,
       name: 'Laura Restrepo',
       comments: null,
     });
@@ -487,7 +542,7 @@ describe('validateQuote: custom project (D-67)', () => {
           projectStyle: 'moderno',
           projectDesign: 'lisas',
           wood: 'flor-morado',
-          projectWhen: '1-2-meses',
+          when: '1-2-meses',
         },
         CATALOG,
       ),
@@ -584,7 +639,7 @@ describe('validateQuote: custom project (D-67)', () => {
             wood: 'roble',
             projectStyle: 'barroco',
             projectDesign: 'lisa',
-            projectWhen: 'ayer',
+            when: 'ayer',
           },
           CATALOG,
         ),
@@ -593,7 +648,7 @@ describe('validateQuote: custom project (D-67)', () => {
       wood: 'Elige una madera de la lista.',
       projectStyle: 'Elige un estilo de la lista, o “No sé, recomiéndenme”.',
       projectDesign: 'Elige un diseño de la lista, o “No sé, recomiéndenme”.',
-      projectWhen: 'Elige para cuándo lo necesitas, o “Todavía no sé”.',
+      when: 'Elige para cuándo lo necesitas, o “Todavía no sé”.',
     });
     expect(
       errorsOf(

@@ -31,8 +31,10 @@ import {
   isWoodId,
   seatingLabel,
   type CategoryId,
+  type LeadTime,
   type Tone,
 } from '../../domain/catalog';
+import { ACCESS_OPTIONS, asksFloor } from '../../domain/access';
 import type { FrontColumn, ShapeId } from '../../domain/furniture-shape';
 import {
   KITCHEN_LAYOUTS,
@@ -79,6 +81,7 @@ import {
 import {
   EMPTY_DRAFT,
   LAST_STEP,
+  QUOTE_DRAFT_STORAGE_KEY,
   QUOTE_STEPS,
   applyPrefill,
   chooseProject,
@@ -133,6 +136,8 @@ import PlanSheet, { type PlanSizeChoice, type PlanWood } from './PlanSheet';
 /** A catalog piece as the form needs it (serializable props). */
 export interface QuoteFormPiece extends FormPiece {
   readonly shape: ShapeId;
+  /** How long it takes, for "¿Para cuándo lo necesitas?" (D-78). */
+  readonly leadTimeWeeks: LeadTime;
   readonly front?: readonly FrontColumn[];
   readonly lowerShelf?: boolean;
   /** A small 4:3 picture, so the customer recognizes the piece. */
@@ -158,9 +163,14 @@ interface Props {
   woods: readonly QuoteWood[];
   /** Absolute site URL, for the link to the piece in the message. */
   siteUrl: string;
+  /**
+   * The agency's words in the demo-mode dialog (RF-08), as static HTML from
+   * cotizar.astro: the title and the text, and the "Conversemos" link. The
+   * island never imports src/agency/ (ARQUITECTURA.md §8.2.1).
+   */
+  agencyIntro?: ComponentChildren;
+  agencyCta?: ComponentChildren;
 }
-
-const STORAGE_KEY = 'formon:cotizacion';
 
 /** Desktop: the button says what comes next (DISENO.md §5). */
 const NEXT_LABELS: Readonly<Record<QuoteStep, string>> = {
@@ -198,7 +208,7 @@ const CUSTOM_EDIT_LABELS: Readonly<Record<1 | 2 | 3 | 4, string>> = {
 
 function readStorage(): string | null {
   try {
-    return sessionStorage.getItem(STORAGE_KEY);
+    return sessionStorage.getItem(QUOTE_DRAFT_STORAGE_KEY);
   } catch {
     return null;
   }
@@ -206,14 +216,20 @@ function readStorage(): string | null {
 
 function writeStorage(value: string | null): void {
   try {
-    if (value === null) sessionStorage.removeItem(STORAGE_KEY);
-    else sessionStorage.setItem(STORAGE_KEY, value);
+    if (value === null) sessionStorage.removeItem(QUOTE_DRAFT_STORAGE_KEY);
+    else sessionStorage.setItem(QUOTE_DRAFT_STORAGE_KEY, value);
   } catch {
     // Without storage the form still works; only a reload loses the draft.
   }
 }
 
-export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
+export default function QuoteForm({
+  pieces,
+  woods,
+  siteUrl,
+  agencyIntro,
+  agencyCta,
+}: Props) {
   const [draft, setDraft] = useState<QuoteDraft>(EMPTY_DRAFT);
   const [step, setStep] = useState<QuoteStep>(1);
   const [errors, setErrors] = useState<QuoteErrors>({});
@@ -427,6 +443,10 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
   }, [ready, step, result, custom]);
 
   const message = result.ok ? buildQuoteMessage(result.quote, { siteUrl }) : '';
+  // Picked up at the workshop: nothing is carried in (D-78).
+  const pickup =
+    isDeliveryId(draft.delivery) &&
+    getDeliveryOption(draft.delivery).kind === 'pickup';
   const whatsappUrl = buildWhatsAppUrl(message);
 
   // Leaving a measure checks it, if it has something (D-56): an empty one
@@ -772,9 +792,9 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
             <>
               {custom && (
                 <WhenChoices
-                  value={draft.projectWhen}
-                  error={errors.projectWhen}
-                  onChange={(value) => update({ projectWhen: value })}
+                  value={draft.when}
+                  error={errors.when}
+                  onChange={(value) => update({ when: value })}
                 />
               )}
               <Choices
@@ -802,6 +822,23 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                     />
                   </div>
                 )}
+              {!pickup && (
+                <AccessChoices
+                  access={draft.access}
+                  errors={errors}
+                  fieldProps={fieldProps}
+                  onChange={(value) => update({ access: value })}
+                />
+              )}
+              {!custom && (
+                <WhenChoices
+                  value={draft.when}
+                  error={errors.when}
+                  onChange={(value) => update({ when: value })}
+                  weeks={piece?.leadTimeWeeks}
+                  custom={false}
+                />
+              )}
               <TextField
                 {...fieldProps('name')}
                 label="Tu nombre"
@@ -815,7 +852,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
                 hint={
                   custom
                     ? 'Cualquier detalle que debamos saber.'
-                    : 'Para cuándo lo necesitas, si es para la finca o cualquier detalle.'
+                    : 'Si es para la finca, un detalle del espacio o cualquier pregunta.'
                 }
                 multiline
               />
@@ -877,14 +914,8 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
         aria-labelledby="cotizar-demo-titulo"
         aria-describedby="cotizar-demo-texto"
       >
-        {/* RF-08: for the owner of the business, in "usted" (D-48). */}
-        <h2 id="cotizar-demo-titulo" class="q-dialog-title font-heading">
-          Así le llega el pedido al taller
-        </h2>
-        <p id="cotizar-demo-texto" class="q-dialog-text">
-          En su sitio, este pedido le llega directo a usted. Aquí puede
-          enviárselo a usted mismo para ver cómo llega.
-        </p>
+        {/* RF-08: for the owner of the business, in "usted" (D-48, D-76). */}
+        {agencyIntro}
         <div class="q-dialog-actions">
           <a
             class="q-btn q-btn-primary"
@@ -908,6 +939,7 @@ export default function QuoteForm({ pieces, woods, siteUrl }: Props) {
             Volver al pedido
           </button>
         </div>
+        {agencyCta}
       </dialog>
 
       <dialog
@@ -1464,6 +1496,59 @@ const lowerFirst = (text: string) =>
   text.charAt(0).toLowerCase() + text.slice(1);
 
 /** How many: big − and + buttons around the number. */
+/**
+ * "¿Cómo es la entrada?" and, with a lift or stairs, "¿En qué piso?"
+ * (D-78): optional, so the workshop knows whether the piece goes up whole.
+ */
+function AccessChoices({
+  access,
+  errors,
+  fieldProps,
+  onChange,
+}: {
+  access: string;
+  errors: QuoteErrors;
+  fieldProps: FieldPropsOf;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <>
+      <Choices
+        name="entrada"
+        field="access"
+        legend="¿Cómo es la entrada?"
+        hint="Así sabemos si el mueble sube entero o lo armamos allá."
+        value={access}
+        error={errors.access}
+        onChange={onChange}
+        options={[
+          ...ACCESS_OPTIONS.map((option) => ({
+            value: option.id,
+            label: option.name,
+            description: option.description,
+          })),
+          {
+            value: '',
+            label: 'Todavía no sé',
+            description: 'Te lo preguntamos por WhatsApp',
+          },
+        ]}
+      />
+      {asksFloor(access) && (
+        <div class="q-nested">
+          <TextField
+            {...fieldProps('floor')}
+            label="¿En qué piso?"
+            optional
+            inputMode="numeric"
+            autoComplete="off"
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
 function Quantity({
   label = 'Cantidad',
   value,
@@ -1875,11 +1960,10 @@ function ProjectSummary({ draft }: { draft: QuoteDraft }) {
       : []),
     {
       key: 'Para cuándo',
-      value: isProjectTime(draft.projectWhen)
-        ? (PROJECT_TIMES.find((item) => item.id === draft.projectWhen)?.name ??
-          '')
+      value: isProjectTime(draft.when)
+        ? (PROJECT_TIMES.find((item) => item.id === draft.when)?.name ?? '')
         : 'Todavía no sé',
-      pending: !isProjectTime(draft.projectWhen),
+      pending: !isProjectTime(draft.when),
     },
     {
       key: 'Instalación',
