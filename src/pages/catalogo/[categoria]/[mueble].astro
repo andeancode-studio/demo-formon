@@ -41,6 +41,7 @@ import {
   buildProductJsonLd,
   serializeJsonLd,
 } from '../../../domain/structured-data';
+import { pieceShareDescription } from '../../../domain/share';
 
 export const getStaticPaths = (async () => {
   const all = await getAllFurniture();
@@ -113,6 +114,11 @@ const planWoods = await Promise.all(
   }),
 );
 
+// The share preview (D-80): its main image, its name and its "from" price.
+const [cover] = furniture.images;
+if (!cover) throw new Error(`${furniture.slug}: needs an image`);
+const shareDescription = pieceShareDescription(furniture);
+
 const productJsonLd = serializeJsonLd(
   buildProductJsonLd(furniture, pageUrl, imageUrls),
 );
@@ -120,10 +126,11 @@ const productJsonLd = serializeJsonLd(
 
 <BaseLayout
   title={`${furniture.name} en madera maciza | Formón`}
-  description={furniture.summary}
+  description={shareDescription}
   current="catalogo"
   quoteHref={quoteHref}
-  image={imageUrls[0]}
+  image={cover.src}
+  imageAlt={cover.alt}
   whatsappFab="desktop"
 >
   <script slot="head" type="application/ld+json" set:html={productJsonLd} />
@@ -310,6 +317,10 @@ const productJsonLd = serializeJsonLd(
           <FurnitureCard furniture={other} />
         ))}
       </ul>
+      {/* D-33, D-81: the origin is said where the images are seen. */}
+      <p class="mt-6 mb-0 text-[0.9375rem] text-grafito-suave">
+        Las imágenes de los muebles son ilustrativas, generadas con IA.
+      </p>
     </section>
   )}
 

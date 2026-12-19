@@ -57,5 +57,5 @@ export const SHOP = {
   ] satisfies readonly OpeningHours[],
   /** RNF-08 and D-33: always visible, in the footer (CONTENIDO.md §8). */
   fictionNotice:
-    'Formón es un taller ficticio: una demo de AndeanCode. Las imágenes de los muebles son ilustrativas, generadas con IA.',
+    'Formón es un taller ficticio: una demo de AndeanCode. Las imágenes de los muebles, los trabajos y las maderas son ilustrativas, generadas con IA.',
 } as const;

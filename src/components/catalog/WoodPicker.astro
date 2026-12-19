@@ -1,7 +1,8 @@
 ---
 /**
  * The woods of a piece with their "from" price (RF-03, D-41) and the board
- * of the chosen wood with its real grain (RF-14, without the zoom: B8).
+ * of the chosen wood with its real grain (RF-14): a button with a
+ * magnifier that opens the grain in the image viewer (D-79).
  * Radio buttons shown as wood samples (DISENO.md §7); CSS :has() shows the
  * price and the board of the chosen wood, and paints the measure plan with
  * it, so it works without JavaScript. "A cotizar" when the price is null
@@ -15,6 +16,7 @@ import {
   REFERENCE_PRICE_NOTE,
   formatCop,
 } from '../../domain/money';
+import ImageViewer from '../viewer/ImageViewer.astro';
 import WoodSwatch from '../ui/WoodSwatch.astro';
 
 interface Props {
@@ -42,9 +44,26 @@ const boards = await Promise.all(
           format: 'webp',
         })
       : undefined;
-    return { wood, src: image?.src };
+    return { wood, src: image?.src, texture };
   }),
 );
+
+// The grain of each wood, large, for the viewer; the board opens its own.
+const textured = boards.filter((board) => board.texture);
+const viewerItems = textured.flatMap(({ wood, texture }) =>
+  texture
+    ? [
+        {
+          src: texture,
+          alt: `La veta del ${wood.name.toLowerCase()}, de cerca.`,
+          caption: `La veta del ${wood.name.toLowerCase()}, de cerca`,
+          note: 'Imagen ilustrativa generada con IA',
+        },
+      ]
+    : [],
+);
+const viewerIndex = (id: WoodId) =>
+  textured.findIndex((board) => board.wood.id === id);
 
 // Only the price and the board of the checked wood are shown, and the plan
 // (WoodPatterns.astro) is painted with it.
@@ -93,19 +112,41 @@ const rules = [
   {/* Right under the price: "Cotizar" on desktop (the page fills it). */}
   <slot name="after-price" />
 
-  <div class="board" aria-hidden="true">
-    {boards.map(({ wood, src }) => (
-      <span
-        data-board={wood.id}
-        class="board-face"
-        style={
-          src
-            ? `background-color: ${wood.swatch}; background-image: url("${src}")`
-            : `background-color: ${wood.swatch}`
-        }
-      />
-    ))}
+  <div class="board">
+    {boards.map(({ wood, src, texture }) => {
+      const style = src
+        ? `background-color: ${wood.swatch}; background-image: url("${src}")`
+        : `background-color: ${wood.swatch}`;
+      return texture ? (
+        <button
+          type="button"
+          data-board={wood.id}
+          class="board-face board-open"
+          style={style}
+          aria-haspopup="dialog"
+          aria-label={`Ver la veta del ${wood.name.toLowerCase()} de cerca`}
+          data-viewer-open="veta"
+          data-index={viewerIndex(wood.id)}
+        >
+          <span class="loupe" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6" />
+            </svg>
+          </span>
+        </button>
+      ) : (
+        <span data-board={wood.id} class="board-face" aria-hidden="true" />
+      );
+    })}
   </div>
+  {viewerItems.length > 0 && (
+    <ImageViewer
+      id="veta"
+      label="La veta de la madera, de cerca"
+      items={viewerItems}
+    />
+  )}
 
   <fieldset class="woods">
     <legend class="key">Madera</legend>
@@ -192,6 +233,45 @@ const rules = [
     box-shadow:
       inset 0 0 0 1px rgb(36 39 43 / 0.3),
       inset 0 -7px 0 rgb(36 39 43 / 0.22);
+  }
+
+  /* The board opens its grain large (D-79), with the magnifier. */
+  .board-open {
+    position: relative;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    cursor: zoom-in;
+  }
+
+  .board-open:focus-visible {
+    outline: 2px solid var(--color-tiza);
+    outline-offset: 2px;
+  }
+
+  .loupe {
+    position: absolute;
+    right: 0.375rem;
+    bottom: 0.625rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--color-papel);
+    box-shadow: 0 1px 3px rgb(36 39 43 / 0.3);
+    color: var(--color-grafito);
+  }
+
+  .loupe svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .board-open:hover .loupe {
+    color: var(--color-tiza);
   }
 
   .woods {

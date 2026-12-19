@@ -137,3 +137,10 @@
     }
   }
 }
+
+/* <Picture> wraps the <img> in a <picture> (D-81): a block, so the img
+   keeps its width, ratio and absolute position. Not `display: contents`:
+   Chromium then loads the lazy images inside right away. */
+picture {
+  display: block;
+}

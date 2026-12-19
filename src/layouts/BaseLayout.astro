@@ -13,6 +13,7 @@ import Footer from '../components/layout/Footer.astro';
 import Header from '../components/layout/Header.astro';
 import Seo from '../components/layout/Seo.astro';
 import WhatsAppFab from '../components/layout/WhatsAppFab.astro';
+import type { ImageMetadata } from 'astro';
 import type { CurrentPage } from '../components/layout/navigation';
 import { getFurniturePath } from '../domain/catalog';
 import { buildStoreJsonLd, serializeJsonLd } from '../domain/structured-data';
@@ -27,7 +28,10 @@ interface Props {
    * passes "Cotizar este mueble", so they keep the piece (D-53).
    */
   quoteHref?: string;
-  image?: string;
+  /** The image of the share preview (D-80); the cover if none. */
+  image?: ImageMetadata;
+  imageAlt?: string;
+  imagePosition?: string;
   noindex?: boolean;
   /**
    * Where the floating WhatsApp button shows. Pages with a MobileActionBar
@@ -43,6 +47,8 @@ const {
   current,
   quoteHref,
   image,
+  imageAlt,
+  imagePosition,
   noindex = false,
   whatsappFab = 'always',
 } = Astro.props;
@@ -75,11 +81,15 @@ const storeJsonLd = serializeJsonLd(buildStoreJsonLd(Astro.site?.href ?? ''));
       title={title}
       description={description}
       image={image}
+      imageAlt={imageAlt}
+      imagePosition={imagePosition}
       noindex={noindex}
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {/* The icon of "Add to home screen" on Android (D-80). */}
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#f7f7f4" />
     <script type="application/ld+json" set:html={storeJsonLd} />
     {/* Page data for search engines, e.g. the Product of a piece. */}

@@ -1,0 +1,279 @@
+/*
+ * The look of the image viewer (D-79, DISENO.md §7): the enlarged gallery
+ * of D-75 on PhotoSwipe. Loaded with the viewer, never with the page.
+ */
+
+.fv {
+  --pswp-bg: var(--color-grafito);
+  --pswp-placeholder-bg: #31353a;
+  --pswp-root-z-index: 60;
+  --pswp-error-text-color: #fff;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  color: #fff;
+}
+
+/* The page behind does not scroll while the viewer is open. */
+html:has(.fv) {
+  overflow: hidden;
+}
+
+/* Drag to move: the hand, as the plan says (no hand while it fits). */
+.fv .pswp__img {
+  cursor: zoom-in;
+}
+
+.fv.pswp--zoomed-in .pswp__img {
+  cursor: grab;
+}
+
+.fv.pswp--dragging .pswp__img {
+  cursor: grabbing;
+}
+
+/* PhotoSwipe hides its controls until the image has opened. */
+.fv .pswp__top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: auto;
+  padding: max(0.625rem, env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right)) 1.25rem
+    max(1rem, env(safe-area-inset-left));
+  /* "2 de 5" stays readable over a light, enlarged image. */
+  background: linear-gradient(rgb(36 39 43 / 0.8), rgb(36 39 43 / 0));
+}
+
+.fv-counter {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+}
+
+.fv .fv-close {
+  width: auto;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 1.5px solid #fff;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--color-grafito);
+  font: inherit;
+  font-weight: 600;
+  opacity: 1;
+  cursor: pointer;
+}
+
+.fv .fv-close:hover {
+  background: var(--color-aserrin);
+}
+
+/* The small arrows of D-75: a 36 px circle in a 44 px target. */
+.fv .fv-arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: -1.375rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 1;
+  cursor: pointer;
+}
+
+.fv-prev {
+  left: max(0.25rem, env(safe-area-inset-left));
+}
+
+.fv-next {
+  right: max(0.25rem, env(safe-area-inset-right));
+}
+
+.fv-arrow-face {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: rgb(252 252 250 / 0.9);
+  box-shadow: 0 1px 3px rgb(36 39 43 / 0.35);
+  color: var(--color-grafito);
+}
+
+.fv-arrow-face svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fv .fv-arrow:not([aria-disabled='true']):hover .fv-arrow-face {
+  background: #fff;
+}
+
+/* Nothing on that side: it fades, and keeps the focus if it had it. */
+.fv [aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Below: the caption on the left, the size buttons on the right. */
+.fv-bottom {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.625rem max(1rem, env(safe-area-inset-right))
+    max(0.875rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+  background: linear-gradient(
+    to top,
+    rgb(36 39 43 / 0.92),
+    rgb(36 39 43 / 0.75)
+  );
+}
+
+.fv-caption {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.fv-caption p {
+  margin: 0;
+}
+
+.fv-caption-title {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.fv-caption-detail,
+.fv-caption-note {
+  color: rgb(255 255 255 / 0.85);
+  font-size: 0.9375rem;
+}
+
+.fv-zoom {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.fv-zoom-button,
+.fv-zoom-reset {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1.5px solid #fff;
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fv-zoom-button {
+  padding: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.fv-zoom-button:not([aria-disabled='true']):hover,
+.fv-zoom-reset:not([aria-disabled='true']):hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+/* The focus of the keyboard, light on graphite. */
+.fv button:focus-visible {
+  outline: 3px solid var(--color-tiza-clara);
+  outline-offset: 2px;
+}
+
+.fv .fv-arrow:focus-visible {
+  outline: none;
+}
+
+.fv .fv-arrow:focus-visible .fv-arrow-face {
+  outline: 3px solid var(--color-tiza-clara);
+  outline-offset: 2px;
+}
+
+/* The mini-plan: "detail A" of a drawing, only while enlarged. */
+.fv .fv-map {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: 8.75rem;
+  width: 4rem;
+  outline: 1px solid rgb(255 255 255 / 0.85);
+  background: #31353a;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+/* Above PhotoSwipe's own rule, which shows every control. */
+.fv .fv-map.is-visible {
+  opacity: 1;
+}
+
+.fv-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0.75;
+}
+
+.fv-map-rect {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px solid var(--color-tiza-clara);
+  box-shadow: 0 0 0 1px rgb(36 39 43 / 0.5);
+}
+
+/* Read only by screen readers. */
+.fv-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (width >= 48rem) {
+  .fv .pswp__top-bar,
+  .fv-bottom {
+    padding-inline: 2rem;
+  }
+
+  .fv-prev {
+    left: 1rem;
+  }
+
+  .fv-next {
+    right: 1rem;
+  }
+
+  .fv .fv-map {
+    right: 2rem;
+    bottom: 7.5rem;
+    width: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fv .fv-map {
+    transition: none;
+  }
+}

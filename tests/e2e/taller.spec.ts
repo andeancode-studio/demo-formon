@@ -21,7 +21,7 @@ test.describe('el taller', () => {
     ).toHaveCount(6);
   });
 
-  test('amplía un trabajo y lo cierra con Escape y con Atrás (D-70)', async ({
+  test('amplía un trabajo y lo cierra con Escape y con Atrás (D-79)', async ({
     page,
   }) => {
     await page.goto('/taller');
@@ -32,31 +32,35 @@ test.describe('el taller', () => {
     await open.scrollIntoViewIfNeeded();
     await open.click();
 
-    const dialog = page.getByRole('dialog', { name: 'Aparador moderno' });
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('2 de 6');
-    await expect(dialog.getByRole('img')).toHaveAttribute(
-      'alt',
-      /^Aparador largo de madera/,
+    const viewer = page.getByRole('dialog', {
+      name: 'Trabajos del taller, ampliados',
+    });
+    await expect(viewer).toHaveAttribute('data-ready', 'true');
+    await expect(viewer.locator('.fv-counter')).toHaveText('2 de 6');
+    await expect(viewer.locator('.fv-caption-title')).toHaveText(
+      'Aparador moderno',
+    );
+    await expect(viewer.locator('.fv-caption-note')).toHaveText(
+      'De ejemplo, imagen generada con IA',
     );
     await page.keyboard.press('ArrowRight');
-    await expect(
-      page.getByRole('dialog', { name: 'Escalera flotante' }),
-    ).toBeVisible();
+    await expect(viewer.locator('.fv-caption-title')).toHaveText(
+      'Escalera flotante',
+    );
 
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(viewer).toBeHidden();
     await expect(open).toBeFocused();
 
     // The phone's back button closes it and stays on the page.
     await open.click();
-    await expect(dialog).toBeVisible();
+    await expect(viewer).toBeVisible();
     await page.goBack();
-    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(viewer).toBeHidden();
     await expect(page).toHaveURL(/\/taller\/?$/);
   });
 
-  test('la ampliada se pasa con las flechas pequeñas y deslizando (D-75)', async ({
+  test('la ampliada se pasa con las flechas pequeñas (D-75, D-79)', async ({
     page,
   }) => {
     await page.goto('/taller');
@@ -67,32 +71,19 @@ test.describe('el taller', () => {
     await open.scrollIntoViewIfNeeded();
     await open.click();
 
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toContainText('1 de 6');
+    const viewer = page.getByRole('dialog');
+    await expect(viewer).toHaveAttribute('data-ready', 'true');
+    await expect(viewer.locator('.fv-counter')).toHaveText('1 de 6');
     // At the first image there is nothing before: dimmed, not gone.
-    const before = dialog.getByRole('button', { name: 'Imagen anterior' });
+    const before = viewer.getByRole('button', { name: 'Imagen anterior' });
     await expect(before).toHaveAttribute('aria-disabled', 'true');
 
-    await dialog.getByRole('button', { name: 'Imagen siguiente' }).click();
-    await expect(dialog).toContainText('2 de 6');
-    await expect(
-      page.getByRole('dialog', { name: 'Aparador moderno' }),
-    ).toBeVisible();
+    await viewer.getByRole('button', { name: 'Imagen siguiente' }).click();
+    await expect(viewer.locator('.fv-counter')).toHaveText('2 de 6');
     await expect(before).not.toHaveAttribute('aria-disabled');
 
-    // A finger slides the strip: the count and the caption follow it.
-    await dialog
-      .locator('[data-lb-track]')
-      .evaluate((strip) => strip.scrollTo({ left: strip.clientWidth * 3 }));
-    await expect(dialog).toContainText('4 de 6');
-    await expect(
-      page.getByRole('dialog', {
-        name: 'Cama de plataforma con cabecero de esterilla',
-      }),
-    ).toBeVisible();
-
     await page.keyboard.press('ArrowLeft');
-    await expect(dialog).toContainText('3 de 6');
+    await expect(viewer.locator('.fv-counter')).toHaveText('1 de 6');
   });
 
   test.describe('en el celular', () => {

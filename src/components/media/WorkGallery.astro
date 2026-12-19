@@ -5,20 +5,18 @@
  * tablet, two columns; on a phone, a horizontal carousel with scroll-snap
  * where the next one peeks in, "1 de 3" and two small arrows (D-75).
  *
- * Each image is a button that opens it large in a native <dialog>: Escape,
- * the phone's back button and "Cerrar" close it. Inside, the images are a
- * scroll-snap strip (D-75): a finger (or a touchpad) slides to the next one,
- * the keyboard's arrows too, and two small arrows are the one-tap way
- * (WCAG 2.5.1). The large versions load only when the dialog is open and
- * they come near (loading="lazy" inside a closed dialog never starts).
- * A small script, no Preact (D-41): it only listens and scrolls.
+ * Each image is a button that opens it in the image viewer (D-79), the
+ * same one as the photos of a piece: zoom, swipe, the small arrows, Escape,
+ * "Cerrar" and the phone's back button. The large versions load only when
+ * it opens. The phone's carousel is a small script, no Preact (D-41).
  *
  * `stacked` (the projects of A medida, D-68): on a phone one under the
  * other instead of the carousel, each with its title, text and button.
  */
-import { Image, getImage } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import type { WorkImage } from '../../data/work';
 import { getWood } from '../../domain/catalog';
+import ImageViewer from '../viewer/ImageViewer.astro';
 import Button from '../ui/Button.astro';
 import ExampleNote from '../ui/ExampleNote.astro';
 import WoodSwatch from '../ui/WoodSwatch.astro';
@@ -53,26 +51,15 @@ const { works, id, label, stacked = false, flip = false } = Astro.props;
 const detail = (work: WorkImage) =>
   [getWood(work.wood).name, work.place].filter(Boolean).join('. ');
 
-// The large versions, for the dialog's strip.
-const large = await Promise.all(
-  works.map(async (work) => {
-    const image = await getImage({
-      src: work.src,
-      widths: [1000, 1500, 2000],
-      sizes: '(min-aspect-ratio: 3/2) 140vh, 100vw',
-      format: 'webp',
-    });
-    return {
-      src: image.src,
-      srcset: image.srcSet.attribute,
-      alt: work.alt,
-      caption: work.caption,
-      detail: detail(work),
-    };
-  }),
-);
-/** The caption of each image, for the dialog's bar (the script reads it). */
-const captions = large.map(({ caption, detail }) => ({ caption, detail }));
+// The viewer (D-79): the caption, the wood and place, and the note.
+const NOTE = 'De ejemplo, imagen generada con IA';
+const viewerItems = works.map((work) => ({
+  src: work.src,
+  alt: work.alt,
+  caption: work.caption,
+  detail: detail(work),
+  note: NOTE,
+}));
 
 /** The place of each image in the PC's groups of three (DISENO.md §7). */
 const layout = (index: number) => {
@@ -108,12 +95,14 @@ const total = works.length;
             <button
               type="button"
               class="open"
-              data-open={index}
+              data-viewer-open={id}
+              data-index={index}
               aria-haspopup="dialog"
               aria-label={`Ver en grande: ${work.caption}`}
             >
-              <Image
+              <Picture
                 src={work.src}
+                formats={['avif', 'webp']}
                 alt={work.alt}
                 widths={[400, 640, 960, 1280, 1600]}
                 sizes={
@@ -152,7 +141,7 @@ const total = works.length;
                 {getWood(work.wood).name}
               </span>
               {work.place && <span class="place">{work.place}</span>}
-              <ExampleNote>De ejemplo, imagen generada con IA</ExampleNote>
+              <ExampleNote>{NOTE}</ExampleNote>
               {work.project && (
                 <span class="project-action">
                   <Button href={work.project.href} variant="secondary" wide>
@@ -200,83 +189,10 @@ const total = works.length;
     </div>
   )}
 
-  <dialog class="lightbox" aria-labelledby={`galeria-${id}-titulo`} data-dialog>
-    <div class="lb-top">
-      <p class="lb-count font-figures" aria-live="polite" data-lb-count>
-        1 de {total}
-      </p>
-      <button type="button" class="lb-close" data-lb-close>
-        Cerrar
-      </button>
-    </div>
-    <div class="lb-stage">
-      <ul class="lb-track" data-lb-track>
-        {large.map((item) => (
-          <li class="lb-slide" data-lb-slide>
-            <img
-              class="lb-image"
-              src={item.src}
-              srcset={item.srcset}
-              sizes="(min-aspect-ratio: 3/2) 140vh, 100vw"
-              width="1500"
-              height="1000"
-              alt={item.alt}
-              loading="lazy"
-              decoding="async"
-            />
-          </li>
-        ))}
-      </ul>
-      {total > 1 && (
-        <>
-          <button
-            type="button"
-            class="lb-arrow lb-prev"
-            data-lb-step="-1"
-            aria-label="Imagen anterior"
-          >
-            <span class="arrow-face" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20">
-                <path d="M14.5 6 8.5 12l6 6" />
-              </svg>
-            </span>
-          </button>
-          <button
-            type="button"
-            class="lb-arrow lb-next"
-            data-lb-step="1"
-            aria-label="Imagen siguiente"
-          >
-            <span class="arrow-face" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20">
-                <path d="m9.5 6 6 6-6 6" />
-              </svg>
-            </span>
-          </button>
-        </>
-      )}
-    </div>
-    <div class="lb-bar">
-      <p class="lb-caption" id={`galeria-${id}-titulo`} data-lb-caption></p>
-      <p class="lb-detail" data-lb-detail></p>
-      <p class="lb-note">De ejemplo, imagen generada con IA</p>
-    </div>
-  </dialog>
-
-  <script
-    type="application/json"
-    data-captions
-    set:html={JSON.stringify(captions).replace(/</g, '\\u003c')}
-  />
+  <ImageViewer id={id} label={`${label}, ampliados`} items={viewerItems} />
 </div>
 
 <script>
-  interface Caption {
-    caption: string;
-    detail: string;
-  }
-
-  const HISTORY_KEY = 'formonGallery';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const behavior = (): ScrollBehavior => (reduce.matches ? 'auto' : 'smooth');
 
@@ -286,27 +202,15 @@ const total = works.length;
     else button.setAttribute('aria-disabled', 'true');
   }
 
-  function setUpGallery(root: HTMLElement) {
-    const id = root.dataset.gallery ?? '';
+  /** The phone's carousel: which one is in view, and the arrows. */
+  function setUpCarousel(root: HTMLElement) {
     const track = root.querySelector<HTMLElement>('[data-track]');
     const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
     const count = root.querySelector<HTMLElement>('[data-count]');
     const steps = [...root.querySelectorAll<HTMLButtonElement>('[data-step]')];
-    const dialog = root.querySelector<HTMLDialogElement>('[data-dialog]');
-    const strip = root.querySelector<HTMLElement>('[data-lb-track]');
-    const slides = [...root.querySelectorAll<HTMLElement>('[data-lb-slide]')];
-    const lbSteps = [
-      ...root.querySelectorAll<HTMLButtonElement>('[data-lb-step]'),
-    ];
-    const caption = root.querySelector<HTMLElement>('[data-lb-caption]');
-    const detail = root.querySelector<HTMLElement>('[data-lb-detail]');
-    const lbCount = root.querySelector<HTMLElement>('[data-lb-count]');
-    const data = root.querySelector<HTMLScriptElement>('[data-captions]');
-    if (!track || !dialog || !strip || !data) return;
-    const captions = JSON.parse(data.textContent ?? '[]') as Caption[];
-    const total = captions.length;
+    if (!track || steps.length === 0) return;
+    const total = items.length;
 
-    // ── The phone's carousel: which one is in view, and the arrows ──────────
     let current = 0;
     const showCount = (index: number) => {
       current = index;
@@ -337,120 +241,11 @@ const total = works.length;
         });
       }),
     );
-
-    // ── The dialog: a strip of large images ─────────────────────────────────
-    let shown = 0;
-    /** The bar, the count and the arrows say which image is in view. */
-    const describe = (index: number) => {
-      const item = captions[index];
-      if (!item) return;
-      shown = index;
-      if (caption) caption.textContent = item.caption;
-      if (detail) detail.textContent = item.detail;
-      if (lbCount) lbCount.textContent = `${index + 1} de ${total}`;
-      // Screen readers find only the image in view (and the test, one img).
-      slides.forEach((slide, at) => {
-        if (at === index) slide.removeAttribute('aria-hidden');
-        else slide.setAttribute('aria-hidden', 'true');
-      });
-      lbSteps.forEach((button) => {
-        const step = Number(button.dataset.lbStep);
-        setArrow(button, index + step >= 0 && index + step < total);
-      });
-    };
-    const inView = () =>
-      Math.round(strip.scrollLeft / (strip.clientWidth || 1));
-    // While the strip glides to a chosen image, its halfway frames must not
-    // say the old one again: the arrows and the keys set where it goes.
-    let aiming: number | null = null;
-    const go = (index: number, smooth = true) => {
-      const target = Math.min(total - 1, Math.max(0, index));
-      aiming = target === inView() ? null : target;
-      strip.scrollTo({
-        left: target * strip.clientWidth,
-        behavior: smooth ? behavior() : 'auto',
-      });
-      describe(target);
-    };
-    // A finger or a touchpad moved the strip: follow it.
-    let frame = 0;
-    strip.addEventListener('scroll', () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const index = inView();
-        if (aiming !== null) {
-          if (index === aiming) aiming = null;
-          return;
-        }
-        if (index !== shown) describe(index);
-      });
-    });
-    strip.addEventListener('scrollend', () => {
-      aiming = null;
-      if (inView() !== shown) describe(inView());
-    });
-
-    const isOurs = (state: unknown) =>
-      typeof state === 'object' &&
-      state !== null &&
-      (state as Record<string, unknown>)[HISTORY_KEY] === id;
-
-    const open = (index: number) => {
-      dialog.showModal();
-      // Straight to the chosen one, before any image starts loading.
-      go(index, false);
-      // The phone's back button closes it (D-70): an entry of its own.
-      history.pushState({ ...history.state, [HISTORY_KEY]: id }, '');
-    };
-    const close = () => {
-      if (isOurs(history.state)) history.back();
-      else dialog.close();
-    };
-
-    root
-      .querySelectorAll<HTMLButtonElement>('[data-open]')
-      .forEach((button) =>
-        button.addEventListener('click', () =>
-          open(Number(button.dataset.open)),
-        ),
-      );
-    root
-      .querySelector('[data-lb-close]')
-      ?.addEventListener('click', () => close());
-    lbSteps.forEach((button) =>
-      button.addEventListener('click', () => {
-        if (button.getAttribute('aria-disabled') === 'true') return;
-        go(shown + Number(button.dataset.lbStep));
-      }),
-    );
-    // Escape goes through the history too, so "Atrás" is not left over.
-    dialog.addEventListener('cancel', (event) => {
-      event.preventDefault();
-      close();
-    });
-    // The arrows of the keyboard: one image at a time, wherever the focus
-    // is (the strip would also scroll by itself, a little).
-    dialog.addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-      event.preventDefault();
-      go(shown + (event.key === 'ArrowRight' ? 1 : -1));
-    });
-    // A tap on the dark backdrop, outside the image and the bar, closes it.
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) close();
-    });
-    // The window changed size (the phone turned): stay on the same image.
-    addEventListener('resize', () => {
-      if (dialog.open) go(shown, false);
-    });
-    addEventListener('popstate', () => {
-      if (dialog.open && !isOurs(history.state)) dialog.close();
-    });
   }
 
   document
     .querySelectorAll<HTMLElement>('[data-gallery]')
-    .forEach(setUpGallery);
+    .forEach(setUpCarousel);
 </script>
 
 <style>
@@ -623,8 +418,7 @@ const total = works.length;
   }
 
   /* A small arrow: a 36 px circle in a 44 px target (D-75). */
-  .arrow,
-  .lb-arrow {
+  .arrow {
     display: grid;
     place-items: center;
     width: 2.75rem;
@@ -668,8 +462,7 @@ const total = works.length;
     color: var(--color-grafito-suave);
   }
 
-  .arrow:focus-visible,
-  .lb-arrow:focus-visible {
+  .arrow:focus-visible {
     outline: none;
   }
 
@@ -741,189 +534,6 @@ const total = works.length;
       inset: 0;
       height: 100%;
       aspect-ratio: auto;
-    }
-  }
-
-  /* ── The dialog: the whole image over graphite (D-70, D-75) ──────────── */
-  .lightbox {
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    max-height: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: var(--color-grafito);
-    color: #fff;
-    overscroll-behavior: contain;
-  }
-
-  .lightbox[open] {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-  }
-
-  :global(html:has(.lightbox[open])) {
-    overflow: hidden;
-  }
-
-  .lightbox::backdrop {
-    background: rgb(36 39 43 / 0.9);
-  }
-
-  /* On top: where we are, and the way out. */
-  .lb-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: max(0.75rem, env(safe-area-inset-top))
-      max(1rem, env(safe-area-inset-right)) 0.5rem
-      max(1rem, env(safe-area-inset-left));
-  }
-
-  .lb-count {
-    margin: 0;
-    font-size: 1.125rem;
-    font-weight: 600;
-  }
-
-  .lb-close {
-    min-height: 2.75rem;
-    padding: 0.5rem 1.125rem;
-    border: 1.5px solid #fff;
-    border-radius: 6px;
-    background: #fff;
-    color: var(--color-grafito);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .lb-close:hover {
-    background: var(--color-aserrin);
-  }
-
-  .lb-close:focus-visible {
-    outline: 3px solid var(--color-tiza-clara);
-    outline-offset: 2px;
-  }
-
-  /* The strip: one image per screen, slid with a finger or a touchpad. */
-  .lb-stage {
-    position: relative;
-    min-height: 0;
-  }
-
-  .lb-track {
-    display: flex;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    list-style: none;
-  }
-
-  .lb-track::-webkit-scrollbar {
-    display: none;
-  }
-
-  .lb-slide {
-    flex: 0 0 100%;
-    min-width: 0;
-    height: 100%;
-    padding: 0.5rem 1rem;
-    scroll-snap-align: center;
-    scroll-snap-stop: always;
-  }
-
-  .lb-image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  /* The small arrows, at the sides of the image, over it. */
-  .lb-arrow {
-    position: absolute;
-    top: 50%;
-    translate: 0 -50%;
-  }
-
-  .lb-prev {
-    left: max(0.25rem, env(safe-area-inset-left));
-  }
-
-  .lb-next {
-    right: max(0.25rem, env(safe-area-inset-right));
-  }
-
-  .lb-arrow .arrow-face {
-    border: 0;
-    background: rgb(252 252 250 / 0.9);
-    box-shadow: 0 1px 3px rgb(36 39 43 / 0.35);
-  }
-
-  .lb-arrow:not([aria-disabled='true']):hover .arrow-face {
-    background: #fff;
-  }
-
-  /* Nothing on that side: it fades, and keeps the focus if it had it. */
-  .lb-arrow[aria-disabled='true'] {
-    opacity: 0.3;
-    cursor: default;
-  }
-
-  .lb-arrow:focus-visible .arrow-face {
-    outline: 3px solid var(--color-tiza-clara);
-    outline-offset: 2px;
-  }
-
-  .lb-bar {
-    padding: 0.5rem max(1rem, env(safe-area-inset-right))
-      max(1rem, env(safe-area-inset-bottom))
-      max(1rem, env(safe-area-inset-left));
-  }
-
-  .lb-bar p {
-    margin: 0;
-  }
-
-  .lb-caption {
-    font-size: 1.125rem;
-    font-weight: 650;
-  }
-
-  .lb-detail,
-  .lb-note {
-    color: rgb(255 255 255 / 0.85);
-  }
-
-  .lb-note {
-    margin-top: 0.25rem;
-    font-size: 0.9375rem;
-  }
-
-  @media (width >= 48rem) {
-    .lb-top,
-    .lb-bar {
-      padding-inline: 2rem;
-    }
-
-    .lb-slide {
-      padding-inline: 4rem;
-    }
-
-    .lb-prev {
-      left: 1rem;
-    }
-
-    .lb-next {
-      right: 1rem;
     }
   }
 </style>

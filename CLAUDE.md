@@ -17,7 +17,7 @@ Samuel es estudiante de Ingeniería de Sistemas (conoce TypeScript, NestJS, Angu
 - **Los prompts traen propuestas, no decisiones finales (D-28).** Vienen del chat de decisiones de Samuel con otro Claude: revísalas con criterio propio. Si ves algo mal o una forma mejor (medidas, nombres, modelo de datos, reglas de validación, diseño, cualquier cosa), dilo en tu plan con argumentos **antes** de implementar y espera su aprobación. No cambies nada por tu cuenta sin aprobación.
 
 ## Stack (no cambiar sin una decisión en DECISIONES.md)
-Node 24.22.3 LTS (`nvm use 24.22.3`) · pnpm 11 · **Astro 7** (D-25) · Preact (islas) · TypeScript strict · Tailwind CSS 4 (`@tailwindcss/vite`) · Zod (de Astro, solo en el esquema del catálogo; D-31) · Vitest · Playwright + axe · ESLint + Prettier · Cloudflare Workers (archivos estáticos).
+Node 24.22.3 LTS (`nvm use 24.22.3`) · pnpm 11 · **Astro 7** (D-25) · Preact (islas) · PhotoSwipe 5 (visor ampliable, cargado al abrir; D-79) · TypeScript strict · Tailwind CSS 4 (`@tailwindcss/vite`) · Zod (de Astro, solo en el esquema del catálogo; D-31) · Vitest · Playwright + axe · ESLint + Prettier · Cloudflare Workers (archivos estáticos).
 
 **Astro 7:** colecciones en `src/content.config.ts` con loaders (`glob`); imágenes con `astro:assets` y el helper `image()` del esquema; fuentes con la Fonts API. Si dudas de una API, consulta la documentación oficial (<https://docs.astro.build>) en vez de suponer; no uses patrones de Astro 2–5. Ojo en Astro 7: el compilador (Rust) da error con HTML mal anidado o sin cerrar, y `compressHTML` vale `'jsx'` (los espacios entre etiquetas en líneas distintas se eliminan; usa `{" "}` si hace falta).
 

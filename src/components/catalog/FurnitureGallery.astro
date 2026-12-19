@@ -9,10 +9,18 @@
  *
  * On desktop (`tall`, the piece page), the photo is cropped to 4:3 so it
  * has more presence next to the data column.
+ *
+ * Each photo is a button that opens it in the image viewer (D-79): the
+ * large versions load only then.
  */
 import type { ImageMetadata } from 'astro';
-import { Image } from 'astro:assets';
-import { imageCaption, type FurnitureImage } from '../../domain/catalog';
+import { Image, Picture } from 'astro:assets';
+import {
+  getWood,
+  imageCaption,
+  type FurnitureImage,
+} from '../../domain/catalog';
+import ImageViewer from '../viewer/ImageViewer.astro';
 
 interface Props {
   images: readonly FurnitureImage<ImageMetadata>[];
@@ -24,6 +32,13 @@ interface Props {
 const { images, name, tall = false } = Astro.props;
 if (images.length === 0) throw new Error(`${name}: needs at least one image`);
 const many = images.length > 1;
+const viewerId = 'fotos-mueble';
+const viewerItems = images.map((image) => ({
+  src: image.src,
+  alt: image.alt,
+  caption: `${name}, en ${getWood(image.wood).name.toLowerCase()}`,
+  note: imageCaption(image.source),
+}));
 ---
 
 <div class:list={['gallery', { tall }]} data-gallery>
@@ -40,15 +55,31 @@ const many = images.length > 1;
     {/* eslint-enable astro/jsx-a11y/no-noninteractive-tabindex */}
     {images.map((image, index) => (
       <figure class="slide" id={`imagen-${index + 1}`} data-slide>
-        <Image
-          src={image.src}
-          alt={image.alt}
-          widths={[480, 800, 1200, 1600, 2000]}
-          sizes="(min-width: 75rem) 47rem, (min-width: 64rem) 60vw, 100vw"
-          loading={index === 0 ? 'eager' : 'lazy'}
-          fetchpriority={index === 0 ? 'high' : undefined}
-          class="main"
-        />
+        <button
+          type="button"
+          class="open"
+          aria-haspopup="dialog"
+          data-viewer-open={viewerId}
+          data-index={index}
+        >
+          <span class="sr-only">Ver en grande: </span>
+          <Picture
+            src={image.src}
+            formats={['avif', 'webp']}
+            alt={image.alt}
+            widths={[480, 800, 1200, 1600, 2000]}
+            sizes="(min-width: 75rem) 47rem, (min-width: 64rem) 60vw, 100vw"
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchpriority={index === 0 ? 'high' : undefined}
+            class="main"
+          />
+          <span class="loupe" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6" />
+            </svg>
+          </span>
+        </button>
         <figcaption class="px-page pt-2.5 text-sm text-grafito-suave lg:px-0">
           {imageCaption(image.source)}
           {many && (
@@ -90,6 +121,12 @@ const many = images.length > 1;
     </div>
   )}
 </div>
+
+<ImageViewer
+  id={viewerId}
+  label={`Imágenes de ${name}, ampliadas`}
+  items={viewerItems}
+/>
 
 <script>
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -167,6 +204,48 @@ const many = images.length > 1;
     flex: 0 0 100%;
     margin: 0;
     scroll-snap-align: start;
+  }
+
+  /* The photo opens the viewer (D-79): a magnifier in its corner, like
+     the works and the large wood sample (D-59). */
+  .open {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: var(--color-aserrin);
+    cursor: zoom-in;
+  }
+
+  .open:focus-visible {
+    outline: 3px solid var(--color-tiza);
+    outline-offset: -3px;
+  }
+
+  .loupe {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--color-papel);
+    box-shadow: 0 1px 3px rgb(36 39 43 / 0.3);
+    color: var(--color-grafito);
+  }
+
+  .loupe svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .open:hover .loupe {
+    color: var(--color-tiza);
   }
 
   .main {

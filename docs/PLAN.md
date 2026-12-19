@@ -115,6 +115,7 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 ## B8 · Fotos reales y créditos — `feat/real-photos`
 **Antes, tú:** tener las ~35 imágenes (P-08): de las fotos, la URL de origen; de las generadas con IA (D-33), la herramienta y la fecha.
 **Incluye:** reemplazar los rellenos que queden (las imágenes de los 16 muebles ya entraron en el B4, D-43; la portada entra en el B6), `alt` descriptivos, `CREDITOS.md` completo, mapa estático de OpenStreetMap con atribución, imágenes Open Graph; ninguna imagen de más de 200 KB en móvil. Con las texturas y las fotos grandes ya en el repositorio: el **zoom** de la tablilla de madera (RF-14; la tablilla entró en el B4, D-44) y el **zoom de fotos** (RF-15) (D-38). Playwright MCP al final para revisar el conjunto.
+**Desde el 19-dic (D-79 a D-81):** el visor ampliable con PhotoSwipe para la ficha, los trabajos y la veta de la tablilla (con el mini-plano y el botón Atrás); la vista previa al compartir de cada página (1200 × 630, menos de 300 KB, con pruebas) y el manifiesto con los íconos del celular; los avisos de IA donde faltaban, "Foto de ejemplo" en El taller, las texturas a 1600 px, AVIF en las imágenes grandes y el peso de imágenes medido antes y después. Rama `feat/b8-imagenes`.
 **Terminado cuando:** no queda ningún relleno, `CREDITOS.md` está completo, el sitio dice en un lugar visible qué imágenes son generadas con IA y RF-14 y RF-15 cumplen su criterio. ☐
 
 ## B9 · Pulido, auditoría y lanzamiento — `chore/release-v1`
