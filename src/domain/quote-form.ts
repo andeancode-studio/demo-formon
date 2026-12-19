@@ -359,6 +359,12 @@ export function protectionAllowed(
  */
 export const SAVED_QUOTE_VERSION = 3;
 
+/**
+ * The sessionStorage key of the draft. The privacy notice lists it
+ * (src/agency/privacy.ts), and an e2e test checks that nothing else is kept.
+ */
+export const QUOTE_DRAFT_STORAGE_KEY = 'formon:cotizacion';
+
 export interface SavedQuote {
   readonly draft: QuoteDraft;
   readonly step: QuoteStep;

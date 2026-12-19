@@ -19,6 +19,13 @@
   --color-tiza-clara: #8db3e2;
   --color-whatsapp: #128c7e;
 
+  /* AndeanCode (DISENO.md §3, D-76): the agency's colors, the same as in
+     Musgo. Only in src/agency/. niebla on paramo 10.0:1; ocre-claro on
+     paramo 5.3:1 (links and the peak of the symbol). */
+  --color-andean-paramo: #1f3d2e;
+  --color-andean-niebla: #e9ede6;
+  --color-andean-ocre-claro: #d9a54a;
+
   /* Washes of the plan faces: tiza over papel at 3 %, 9 % and 17 %, opaque
      so near parts cover far ones. */
   --color-lavado-frente: #f6f7f7;

@@ -79,6 +79,7 @@ import {
 import {
   EMPTY_DRAFT,
   LAST_STEP,
+  QUOTE_DRAFT_STORAGE_KEY,
   QUOTE_STEPS,
   applyPrefill,
   chooseProject,
@@ -160,8 +161,6 @@ interface Props {
   siteUrl: string;
 }
 
-const STORAGE_KEY = 'formon:cotizacion';
-
 /** Desktop: the button says what comes next (DISENO.md §5). */
 const NEXT_LABELS: Readonly<Record<QuoteStep, string>> = {
   1: 'Continuar con la madera',
@@ -198,7 +197,7 @@ const CUSTOM_EDIT_LABELS: Readonly<Record<1 | 2 | 3 | 4, string>> = {
 
 function readStorage(): string | null {
   try {
-    return sessionStorage.getItem(STORAGE_KEY);
+    return sessionStorage.getItem(QUOTE_DRAFT_STORAGE_KEY);
   } catch {
     return null;
   }
@@ -206,8 +205,8 @@ function readStorage(): string | null {
 
 function writeStorage(value: string | null): void {
   try {
-    if (value === null) sessionStorage.removeItem(STORAGE_KEY);
-    else sessionStorage.setItem(STORAGE_KEY, value);
+    if (value === null) sessionStorage.removeItem(QUOTE_DRAFT_STORAGE_KEY);
+    else sessionStorage.setItem(QUOTE_DRAFT_STORAGE_KEY, value);
   } catch {
     // Without storage the form still works; only a reload loses the draft.
   }
