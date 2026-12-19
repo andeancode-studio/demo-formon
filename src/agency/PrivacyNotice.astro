@@ -1,0 +1,238 @@
+---
+/**
+ * Privacy notice (AGENCIA-TEXTOS.md §6, Ley 1581 de 2012). AndeanCode is the
+ * controller, so the notice lives here, <h1> included; the page only adds
+ * the layout. Musgo's structure (D-76) with Formón's type and colors
+ * (DISENO.md §7): the date under the <h1>, a summary of three ideas, one row
+ * per section (heading left, text right from 64 rem) and the rights as a
+ * highlighted closing block.
+ *
+ * Every sentence describes what Formón does today (D-77). There is no visit
+ * tracking: the build stops if tracking gets an endpoint, because the notice
+ * says nothing is sent. Not legal advice.
+ */
+import { agency } from './config';
+import { sessionStorageSentence } from './privacy';
+import { AGENCY_TEXTS } from './texts';
+
+if (agency.tracking.endpoint !== null) {
+  throw new Error(
+    'agency.tracking.endpoint is set: bring back the tracking sections of the privacy notice (AGENCIA-TEXTOS.md §6.1.4) before sending events.',
+  );
+}
+
+const t = AGENCY_TEXTS.privacy;
+const email = agency.contact.email;
+const cloudflarePolicy = 'https://www.cloudflare.com/privacypolicy/';
+---
+
+<div data-privacy-notice class="notice">
+  <header class="measure">
+    <h1 class="font-heading m-0 text-h1 md:text-h1-lg">{t.heading}</h1>
+    <p class="mt-4 mb-0 text-sm text-grafito-suave">{t.updated}</p>
+    <p class="mt-8 mb-0 text-lead md:text-lead-lg">{t.intro}</p>
+  </header>
+
+  <section aria-labelledby="resumen" class="row summary">
+    <h2 id="resumen" class="font-heading title">
+      {t.summary.heading}
+    </h2>
+    {/* Safari drops the list role when list-style is none. */}
+    {/* eslint-disable-next-line astro/jsx-a11y/no-redundant-roles */}
+    <ul class="text summary-list" role="list">
+      {t.summary.items.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="sections">
+    <section aria-labelledby="responsable" class="row">
+      <h2 id="responsable" class="font-heading title">
+        {t.controller.heading}
+      </h2>
+      <div class="text">
+        <p>{agency.privacy.controller}</p>
+        <p>
+          {t.controller.contact} <a href={`mailto:${email}`}>{email}</a>.
+        </p>
+        <p>
+          {t.controller.policy}{' '}
+          <a href="#politica">{t.controller.policyLink}</a>.
+        </p>
+      </div>
+    </section>
+
+    {/*
+     * Visit tracking would go here, in Musgo's order: "Qué se registra y
+     * para qué", then (after "Qué no se recoge") "Enlaces personalizados"
+     * and "Global Privacy Control y «Do Not Track»" (AGENCIA-TEXTOS.md
+     * §6.1.4). Not in v1.0 (D-77).
+     */}
+
+    <section aria-labelledby="no-se-recoge" class="row">
+      <h2 id="no-se-recoge" class="font-heading title">
+        {t.notCollected.heading}
+      </h2>
+      <div class="text">
+        <p>{t.notCollected.text}</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="cookies" class="row" data-privacy-storage>
+      <h2 id="cookies" class="font-heading title">
+        {t.storage.heading}
+      </h2>
+      <div class="text">
+        <p>
+          {sessionStorageSentence()} {t.storage.after}
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="alojamiento" class="row">
+      <h2 id="alojamiento" class="font-heading title">
+        {t.hosting.heading}
+      </h2>
+      <div class="text">
+        <p>{t.hosting.text}</p>
+        <p>
+          <a href={cloudflarePolicy} rel="noopener">
+            {t.cloudflarePolicy}
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="analitica" class="row">
+      <h2 id="analitica" class="font-heading title">
+        {t.analytics.heading}
+      </h2>
+      <div class="text">
+        <p>{t.analytics.text}</p>
+        <p>
+          <a href={cloudflarePolicy} rel="noopener">
+            {t.cloudflarePolicy}
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <section id="politica" aria-labelledby="politica-titulo" class="row">
+      <h2 id="politica-titulo" class="font-heading title">
+        {t.policy.heading}
+      </h2>
+      <div class="text">
+        <p>{t.policy.controller}</p>
+        <p>{t.policy.purpose}</p>
+        <p>{t.policy.procedure}</p>
+        <p>{t.policy.changes}</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="preguntas" class="row rights">
+      <h2 id="preguntas" class="font-heading title">
+        {t.rights.heading}
+      </h2>
+      <div class="text">
+        <p>{t.rights.law}</p>
+        <p>
+          {t.rights.text} <a href={`mailto:${email}`}>{email}</a>.
+        </p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+  .measure,
+  .text {
+    max-width: 70ch;
+  }
+
+  .title {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    scroll-margin-top: 1rem;
+  }
+
+  .row {
+    scroll-margin-top: 1rem;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .text p {
+    margin: 0;
+  }
+
+  /* Long addresses never push the page sideways. */
+  .text a {
+    overflow-wrap: anywhere;
+  }
+
+  .summary {
+    margin-top: 2.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-linea);
+    background: var(--color-papel);
+  }
+
+  .summary-list {
+    margin-block-end: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .summary-list li + li {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-linea);
+  }
+
+  .sections {
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+    margin-top: 4rem;
+  }
+
+  .rights {
+    padding: 1.5rem;
+    background: var(--color-aserrin);
+  }
+
+  @media (width >= 48rem) {
+    .summary,
+    .rights {
+      padding: 2rem;
+    }
+  }
+
+  /* From 64 rem, one row per section: heading in 4 columns, text in 8. */
+  @media (width >= 64rem) {
+    .row {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+
+    .title {
+      grid-column: span 4;
+    }
+
+    .text {
+      grid-column: span 8;
+      margin-top: 0;
+    }
+
+    .sections {
+      gap: 4rem;
+    }
+  }
+</style>

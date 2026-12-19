@@ -20,3 +20,25 @@ export const SESSION_STORAGE_ITEMS = [
 
 export const SESSION_STORAGE_KEYS: readonly string[] =
   SESSION_STORAGE_ITEMS.map((item) => item.key);
+
+const COUNT_WORDS = ['', 'un dato', 'dos datos', 'tres datos', 'cuatro datos'];
+
+/**
+ * "El sitio no usa cookies. Usa … (sessionStorage) para dos datos: A y B."
+ * Built from SESSION_STORAGE_ITEMS so the notice always lists what the
+ * site keeps, and nothing else.
+ */
+export function sessionStorageSentence(
+  items: readonly { readonly text: string }[] = SESSION_STORAGE_ITEMS,
+): string {
+  const texts = items.map((item) => item.text);
+  const count = COUNT_WORDS[texts.length];
+  if (!count) {
+    throw new Error('Write the sessionStorage sentence of the notice by hand.');
+  }
+  const list =
+    texts.length === 1
+      ? texts[0]
+      : `${texts.slice(0, -1).join(', ')} y ${texts[texts.length - 1]}`;
+  return `El sitio no usa cookies. Usa el almacenamiento de sesión de su navegador (sessionStorage) para ${count}: ${list}.`;
+}
