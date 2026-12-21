@@ -1,21 +1,15 @@
 ---
 /**
- * The woods of a piece with their "from" price (RF-03, D-41) and the board
- * of the chosen wood with its real grain (RF-14): a button with a
- * magnifier that opens the grain in the image viewer (D-79).
- * Radio buttons shown as wood samples (DISENO.md §7); CSS :has() shows the
- * price and the board of the chosen wood, and paints the measure plan with
- * it, so it works without JavaScript. "A cotizar" when the price is null
- * (D-14). Under the price, the one line that says it is a reference (D-72).
+ * The woods of a piece (RF-03, D-41) and the board of the chosen wood with
+ * its real grain (RF-14): a button with a magnifier that opens the grain in
+ * the image viewer (D-79). Radio buttons shown as wood samples (DISENO.md
+ * §7); CSS :has() shows the board of the chosen wood and paints the measure
+ * plan with it, so it works without JavaScript. The price that follows the
+ * wood is PriceFrom.astro, right under the name (D-83).
  */
 import { getImage } from 'astro:assets';
 import { getWoodTexture } from '../../data/wood-textures';
 import { getWood, type WoodId, type WoodOption } from '../../domain/catalog';
-import {
-  PRICE_ON_REQUEST,
-  REFERENCE_PRICE_NOTE,
-  formatCop,
-} from '../../domain/money';
 import ImageViewer from '../viewer/ImageViewer.astro';
 import WoodSwatch from '../ui/WoodSwatch.astro';
 
@@ -65,15 +59,13 @@ const viewerItems = textured.flatMap(({ wood, texture }) =>
 const viewerIndex = (id: WoodId) =>
   textured.findIndex((board) => board.wood.id === id);
 
-// Only the price and the board of the checked wood are shown, and the plan
+// Only the board of the checked wood is shown, and the plan
 // (WoodPatterns.astro) is painted with it.
 const checked = (id: WoodId) =>
   `:has(input[name="madera"][value="${id}"]:checked)`;
 const rules = [
-  '[data-wood-picker] [data-price]{display:none}',
   ...woods.map(
     ({ wood: id }) =>
-      `[data-wood-picker]${checked(id)} [data-price="${id}"]{display:inline}` +
       `[data-wood-picker]${checked(id)} [data-board="${id}"]{display:block}` +
       (getWoodTexture(id)
         ? `:root${checked(id)} .plan-part:not(.plan-reference) .plan-front{fill:url(#madera-${id}-frente)}` +
@@ -88,30 +80,6 @@ const rules = [
 <style is:inline set:html={rules}></style>
 
 <div data-wood-picker>
-  {/* One figure and one line (D-72): the figure changes with the wood. */}
-  <div class="price-block">
-    <p class="price" aria-live="polite">
-      {options.map((option) => (
-        <span data-price={option.wood.id}>
-          {option.priceFrom === null ? (
-            <span class="figure">{PRICE_ON_REQUEST}</span>
-          ) : (
-            <>
-              <span class="from">Desde</span>{' '}
-              <span class="figure font-figures">
-                {formatCop(option.priceFrom)}
-              </span>
-            </>
-          )}
-        </span>
-      ))}
-    </p>
-    <p class="price-note">{REFERENCE_PRICE_NOTE}</p>
-  </div>
-
-  {/* Right under the price: "Cotizar" on desktop (the page fills it). */}
-  <slot name="after-price" />
-
   <div class="board">
     {boards.map(({ wood, src, texture }) => {
       const style = src
@@ -185,43 +153,9 @@ const rules = [
     font-size: 0.9375rem;
   }
 
-  .price-block {
-    margin: 0;
-  }
-
-  .price {
-    margin: 0;
-    color: var(--color-grafito);
-    line-height: 1.1;
-  }
-
-  .from {
-    font-size: 1.0625rem;
-  }
-
-  .figure {
-    font-size: 1.625rem;
-    font-weight: 600;
-  }
-
-  /* The one line of what changes the final price, quiet under the figure. */
-  .price-note {
-    max-width: 34ch;
-    margin: 0.375rem 0 0;
-    color: var(--color-grafito-suave);
-    font-size: 0.9375rem;
-    line-height: 1.4;
-  }
-
-  @media (width >= 48rem) {
-    .figure {
-      font-size: 1.875rem;
-    }
-  }
-
   /* The board: a cut plank of the chosen wood, with its edge below. */
   .board {
-    margin-top: 1.5rem;
+    margin: 0;
   }
 
   .board-face {
@@ -283,7 +217,7 @@ const rules = [
 
   .row {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.875rem;
     min-height: 2.75rem;
     padding: 0.5rem 0.5rem 0.5rem 0.25rem;
@@ -324,21 +258,14 @@ const rules = [
     line-height: 1.45;
   }
 
-  /* Desktop: the column stays fixed while the page scrolls, so it must fit
-     the screen; only the chosen wood keeps its description. */
+  /* Only the chosen wood keeps its description (D-83): on desktop the
+     column stays fixed and must fit the screen; on the phone, three
+     descriptions at once were a wall of text. */
+  .row:not(:has(input:checked)) .description {
+    display: none;
+  }
+
   @media (width >= 64rem) {
-    .row:not(:has(input:checked)) .description {
-      display: none;
-    }
-
-    .row {
-      align-items: center;
-    }
-
-    .board {
-      margin-top: 1.25rem;
-    }
-
     .board-face {
       aspect-ratio: 4 / 1;
     }
