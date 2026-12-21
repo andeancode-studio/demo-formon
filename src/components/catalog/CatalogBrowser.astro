@@ -172,6 +172,12 @@ const total = groups.reduce((sum, group) => sum + group.pieces.length, 0);
       margin-top: 5rem;
     }
 
+    /* The results line sits right above the pieces (D-58): the first group
+       starts closer, the others keep the air between categories. */
+    .group:first-of-type {
+      margin-top: 3rem;
+    }
+
     .group.single {
       margin-top: 1.5rem;
     }
