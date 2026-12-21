@@ -109,9 +109,9 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
     </p>
   </section>
 
-  <section class="block px-page" aria-labelledby="por-que-titulo">
-    <h2 id="por-que-titulo" class="font-heading heading">
-      Por qué comprar en <span translate="no">Formón</span>
+  <section class="block px-page" aria-labelledby="ofrece-titulo">
+    <h2 id="ofrece-titulo" class="font-heading heading">
+      Lo que ofrece el taller
     </h2>
     <ul class="cells">
       {DIFFERENTIALS.map((item) => (
@@ -283,21 +283,21 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
     font-size: 0.9375rem;
   }
 
-  /* The differentials as cells of a title block. */
+  /* The differentials as plain rows, like the questions (D-82): three framed
+     cells in a row were the "three cards" kit. */
   .cells {
     display: grid;
     margin: 0;
     padding: 0;
-    border: 1.5px solid var(--color-grafito);
     list-style: none;
   }
 
   .cell {
-    padding: 1rem 1.25rem;
+    padding: 1rem 0;
   }
 
   .cell + .cell {
-    border-top: 1px solid var(--color-grafito);
+    border-top: 1px solid var(--color-linea);
   }
 
   .cell-title {
@@ -420,11 +420,12 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
 
     .cells {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 2rem;
     }
 
+    .cell,
     .cell + .cell {
-      border-top: 0;
-      border-left: 1px solid var(--color-grafito);
+      border-top: 1.5px solid var(--color-grafito);
     }
 
     .quotes {
