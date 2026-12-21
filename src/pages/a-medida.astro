@@ -146,7 +146,7 @@ const PROJECTS = [
                 src={texture}
                 alt=""
                 widths={[320, 480, 640]}
-                sizes="(min-width: 64rem) 18rem, (min-width: 40rem) 45vw, 92vw"
+                sizes="(min-width: 64rem) 18rem, (min-width: 40rem) 45vw, 28vw"
                 loading="lazy"
                 class="wood-board"
                 style={`background-color: ${wood.swatch}`}
@@ -196,15 +196,14 @@ const PROJECTS = [
       Te enviamos el diseño y el precio en 1 a 2 días hábiles. Ten a mano fotos
       del espacio: con ellas te cotizamos mejor.
     </p>
-    <div class="closing-actions">
+    {/* The same two actions as the bar: the bar steps aside (D-83). */}
+    <div class="closing-actions" data-bar-twin>
       <Button href={anyProjectHref}>Cuéntanos tu proyecto</Button>
+      {/* Secondary (D-82): two nogal buttons side by side competed. */}
       <a href={whatsappHref} class="whatsapp">
-        <WhatsAppIcon
-          aria-hidden="true"
-          focusable="false"
-          width="22"
-          height="22"
-        />
+        <span class="whatsapp-dot" aria-hidden="true">
+          <WhatsAppIcon focusable="false" width="16" height="16" />
+        </span>
         Escríbenos por WhatsApp
       </a>
     </div>
@@ -319,26 +318,39 @@ const PROJECTS = [
     text-decoration-thickness: 2px;
   }
 
+  /* Phone (D-82): one row per wood, the board on the left and the text on
+     the right; four 400 px blocks became four short rows. */
   .woods {
     display: grid;
-    gap: 2rem 1.5rem;
+    gap: 1.5rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  .wood {
+    display: grid;
+    grid-template-columns: min(6rem, 28%) minmax(0, 1fr);
+    column-gap: 1rem;
+    align-items: start;
+  }
+
+  .wood > :not(.wood-board) {
+    grid-column: 2;
+  }
+
   .wood-board {
     display: block;
+    grid-row: 1 / span 3;
     width: 100%;
     height: auto;
-    /* A long, low board on the phone, so the four fit in less scroll. */
-    aspect-ratio: 5 / 2;
+    aspect-ratio: 4 / 3;
     object-fit: cover;
     box-shadow: inset 0 0 0 1px rgb(36 39 43 / 0.35);
   }
 
   .wood-name {
-    margin: 0.75rem 0 0;
+    margin: 0;
     font-size: 1.25rem;
     font-weight: 650;
     line-height: 1.2;
@@ -349,15 +361,11 @@ const PROJECTS = [
     color: var(--color-grafito-suave);
   }
 
+  /* Two facts with no lines between them: they are data, not controls. */
   .wood-facts {
     display: grid;
-    margin: 0.75rem 0 0;
-    border-top: 1.5px solid var(--color-grafito);
-  }
-
-  .wood-facts div {
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--color-linea);
+    gap: 0.375rem;
+    margin: 0.5rem 0 0;
   }
 
   .wood-facts dt {
@@ -392,29 +400,48 @@ const PROJECTS = [
     align-items: center;
     gap: 0.625rem;
     min-height: 3rem;
-    padding: 0.5rem 1.375rem;
+    padding: 0.5rem 1.375rem 0.5rem 1rem;
+    border: 1.5px solid var(--color-grafito);
     border-radius: 6px;
-    background: var(--color-nogal);
-    color: #fff;
+    background: var(--color-papel);
+    color: var(--color-grafito);
     font-weight: 600;
     text-decoration: none;
   }
 
   .whatsapp:hover {
-    background: color-mix(in srgb, var(--color-nogal) 85%, black);
+    border-color: var(--color-nogal);
+    color: var(--color-nogal);
   }
 
-  .whatsapp svg {
+  .whatsapp-dot {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--color-whatsapp);
+    color: #fff;
+  }
+
+  .whatsapp-dot svg {
     fill: currentColor;
   }
 
   @media (width >= 40rem) {
     .woods {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem 1.5rem;
+    }
+
+    .wood {
+      display: block;
     }
 
     .wood-board {
       aspect-ratio: 16 / 9;
+      margin-bottom: 0.75rem;
     }
   }
 
