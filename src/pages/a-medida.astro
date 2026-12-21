@@ -264,14 +264,15 @@ const PROJECTS = [
     color: var(--color-grafito-suave);
   }
 
-  /* "¿Otro mueble?": a cell of the title block, with the tiza border. */
+  /* "¿Otro mueble?": one more option after the three projects, with a
+     heavy rule like the groups of the catalog (D-82: no box, no side
+     border). */
   .other {
-    margin-top: 2.75rem;
+    margin-top: 3rem;
     /* Reached from the menu (#otro-mueble): not glued to the screen's top. */
     scroll-margin-top: 1rem;
-    padding: 1rem 1.25rem;
-    border-left: 3px solid var(--color-tiza);
-    background: var(--color-papel);
+    padding-top: 1rem;
+    border-top: 1.5px solid var(--color-grafito);
   }
 
   .other-title {
@@ -288,11 +289,19 @@ const PROJECTS = [
     line-height: 1.45;
   }
 
-  .other-link,
   .wood-note {
     margin: 1.5rem 0 0;
     color: var(--color-grafito-suave);
     font-size: 0.9375rem;
+  }
+
+  /* A link like "Ver todo el catálogo": underlined, 44 px to tap. */
+  .other-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 1.125rem;
+    font-weight: 600;
   }
 
   .more a {
