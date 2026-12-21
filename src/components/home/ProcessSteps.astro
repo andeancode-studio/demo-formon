@@ -61,9 +61,11 @@ const STEPS = [
 
   /* Phone: the dimension line runs down the left edge; an oblique tick
      opens each step, and a last one closes the line. */
+  /* The indent in px: with large text it would take the room of the
+     words (D-84). */
   .step {
     position: relative;
-    padding: 0 0 2rem 1.75rem;
+    padding: 0 0 2rem 28px;
     border-left: 1.5px solid var(--color-tiza);
   }
 
@@ -98,10 +100,9 @@ const STEPS = [
     font-weight: 650;
   }
 
+  /* The number runs inline with the words, so with large text a long word
+     takes the whole line instead of being squeezed next to it (D-84). */
   .title {
-    display: flex;
-    gap: 0.5rem;
-    align-items: baseline;
     margin: 0.375rem 0 0;
     font-size: 1.25rem;
     font-weight: 650;
@@ -109,6 +110,7 @@ const STEPS = [
   }
 
   .number {
+    margin-right: 0.5rem;
     color: var(--color-tiza);
     font-size: 1.5rem;
     font-weight: 600;
