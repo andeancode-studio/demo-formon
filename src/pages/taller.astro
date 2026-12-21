@@ -187,16 +187,10 @@ const links = mapLinks(SHOP.mapPin);
 
   <section class="block px-page" aria-labelledby="envios-titulo">
     <h2 id="envios-titulo" class="font-heading heading">
-      Hacemos envíos a
+      Envíos
     </h2>
-    <ul class="towns">
-      {SHOP.deliveryTowns.map((town) => (
-        <li>{town}</li>
-      ))}
-    </ul>
-    <p class="towns-note">
-      El envío depende de la distancia y va en la cotización.
-    </p>
+    {/* One sentence (D-82): the towns in bordered boxes looked like buttons. */}
+    <p class="delivery">{SHOP.deliveryText}</p>
     <div class="cta">
       <Button href="/cotizar">Cotizar mi mueble</Button>
     </div>
@@ -342,24 +336,11 @@ const links = mapLinks(SHOP.mapPin);
     font-size: 0.9375rem;
   }
 
-  .towns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+  .delivery {
+    max-width: 60ch;
     margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .towns li {
-    padding: 0.375rem 0.75rem;
-    border: 1px solid var(--color-grafito-suave);
-    border-radius: 2px;
-    background: var(--color-papel);
-  }
-
-  .towns-note {
-    margin: 1rem 0 0;
+    font-size: 1.125rem;
+    line-height: 1.5;
   }
 
   .cta {
