@@ -202,3 +202,86 @@ test.describe('the catalog cards (D-97)', () => {
     await expect(card(page).locator('.photo')).toHaveCSS('transform', 'none');
   });
 });
+
+test.describe('the plan that adjusts (D-98)', () => {
+  /** The piece page, with its plan sheet awake (client:visible). */
+  async function openPlan(page: Page) {
+    await page.goto('/catalogo/comedores/comedor-clasico');
+    await page.locator('#plano').scrollIntoViewIfNeeded();
+    await expect(page.locator('#plano astro-island')).not.toHaveAttribute(
+      'ssr',
+    );
+  }
+
+  /** The x2 of the width dimension line of the visible drawing, per frame. */
+  async function recordWidthLine(page: Page) {
+    await page.evaluate(() => {
+      const frames: number[] = [];
+      (window as unknown as { frames2: number[] }).frames2 = frames;
+      const read = () => {
+        // The basic and the full drawing are both there; one is shown.
+        const line = [
+          ...document.querySelectorAll<SVGLineElement>(
+            '.plan-view-front .plan-svg .plan-dimension .plan-dim-line',
+          ),
+        ].find(
+          (candidate) =>
+            (candidate.closest('svg')?.getBoundingClientRect().width ?? 0) > 0,
+        );
+        if (line) frames.push(line.x2.baseVal.value);
+        if (frames.length < 60) requestAnimationFrame(read);
+      };
+      requestAnimationFrame(read);
+    });
+  }
+
+  test('the drawing grows to the new size, and says only the final one', async ({
+    page,
+  }) => {
+    await openPlan(page);
+    const sheet = page.locator('#plano');
+    await recordWidthLine(page);
+    await sheet.getByRole('radio', { name: /8 puestos/ }).check();
+    // The description is the final measure at once, never a frame between.
+    await expect(
+      page.locator('.plan-view-front .plan-svg:visible'),
+    ).toHaveAttribute('aria-label', /220 cm de largo/);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => (window as unknown as { frames2: number[] }).frames2.length,
+        ),
+      )
+      .toBe(60);
+    const frames = await page.evaluate(
+      () => (window as unknown as { frames2: number[] }).frames2,
+    );
+    const first = frames[0] ?? 0;
+    const last = frames.at(-1) ?? 0;
+    expect(last).toBeGreaterThan(first);
+    // Frames in between: it adjusts, it does not jump.
+    const between = new Set(
+      frames.filter((x) => x > first + 0.5 && x < last - 0.5).map(Math.round),
+    );
+    expect(between.size).toBeGreaterThan(3);
+    // No mark of change: the motion is the signal.
+    await expect(sheet.locator('.plan-changed')).toHaveCount(0);
+  });
+
+  test('without motion it changes at once and marks it for a second', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openPlan(page);
+    const sheet = page.locator('#plano');
+    await sheet.getByRole('radio', { name: /8 puestos/ }).check();
+    await expect(sheet.locator('.plan-changed').first()).toBeVisible();
+    await expect(sheet.locator('.plan-changed').first()).toHaveCSS(
+      'background-color',
+      'rgb(236, 227, 212)',
+    );
+    await expect(sheet.locator('.plan-changed')).toHaveCount(0, {
+      timeout: 2000,
+    });
+  });
+});

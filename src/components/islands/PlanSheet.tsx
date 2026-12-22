@@ -43,6 +43,7 @@ import {
 import { drawingStaysOnTop } from '../../domain/sticky-drawing';
 import { FitPlan } from '../plan/FitPlan';
 import { MeasurePlan } from '../plan/MeasurePlan';
+import { useStillSignal } from '../plan/use-tweened';
 import {
   describeSeats,
   seatingOf,
@@ -127,10 +128,10 @@ export default function PlanSheet({
 }: Props) {
   const [ownSizeIndex, setSizeIndex] = useState(initialSize);
   const [door, setDoor] = useState(initialDoor);
-  // Only redraws caused by the visitor are animated, not the first paint.
+  // Only changes caused by the visitor are said, not the first paint.
   const [changed, setChanged] = useState(false);
   // On the piece page the wood is chosen outside the island (CSS paints the
-  // drawing, D-44); it is followed here only to flash and to say it.
+  // drawing, D-44); it is followed here only to say it (and mark it).
   const [pageWood, setPageWood] = useState<string | undefined>();
   const [announcement, setAnnouncement] = useState('');
   // The measure of "Otra medida" being written, marked in the drawing (D-55).
@@ -271,7 +272,6 @@ export default function PlanSheet({
   const details = { front, lowerShelf };
   // "largo × ancho × alto" of a table, "ancho × largo × alto" of a bed (D-56).
   const names = measureNames({ shape, category });
-  const redraw = changed ? 'plan-redraw' : undefined;
   const chooseSize = (next: PlanSizeChoice) => {
     if (control) control.onSizeChange(next);
     else if (next !== 'custom') setSizeIndex(next);
@@ -283,9 +283,12 @@ export default function PlanSheet({
       ? 'plan-sheet plan-sheet-views'
       : 'plan-sheet';
 
-  // What the drawing shows; a change of it redraws, flashes and is said.
+  // What the drawing shows; a change of it is said, and the drawing adjusts
+  // to it (D-98). Without motion it changes at once, so it is marked with
+  // color for a second instead.
   const drawn = size ? figures(size) : '';
   const drawnKey = `${drawn}-${door}-${shownWood}`;
+  const signal = useStillSignal(drawnKey) ? 'plan-changed' : undefined;
   // Typing "Otra medida" changes the drawing from outside: it counts as a
   // change too, but not the first paint (a draft restored with it).
   const firstDrawn = useRef(drawnKey);
@@ -332,7 +335,7 @@ export default function PlanSheet({
             CSS shows one (plan.css, container query); the other is
             display: none, so screen readers find only one. */}
           {size ? (
-            <div key={drawnKey} class={redraw}>
+            <div class={signal}>
               <MeasurePlan
                 dimensions={size}
                 fitTo={fitTo}
@@ -473,8 +476,7 @@ export default function PlanSheet({
 
       {spaceView && !control && (
         <SpaceNeeded
-          key={sizeIndex}
-          class={redraw}
+          class={signal}
           name={name}
           shape={shape}
           category={category}

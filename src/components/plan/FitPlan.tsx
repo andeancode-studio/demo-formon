@@ -5,8 +5,9 @@
  * piece page uses it for "Espacio que necesitas"; A medida (B6) will use it
  * with the customer's space. The geometry comes from domain/fit-plan.ts. Styles: plan.css.
  */
-import { useId } from 'preact/hooks';
+import { useId, useMemo, useRef } from 'preact/hooks';
 import { computeFitPlan, type FitPlanInput } from '../../domain/fit-plan';
+import { useTweened } from './use-tweened';
 import './plan.css';
 
 interface Props extends FitPlanInput {
@@ -15,7 +16,12 @@ interface Props extends FitPlanInput {
 }
 
 export function FitPlan({ label, ...input }: Props) {
-  const plan = computeFitPlan(input);
+  // It adjusts to a new size instead of jumping (D-98), like MeasurePlan.
+  const inputs = JSON.stringify(input);
+  const target = useMemo(() => computeFitPlan(input), [inputs]);
+  const plan = useTweened(target);
+  const initial = useRef(target);
+  const adjusts = target !== initial.current;
   // Two drawings on one page must not share pattern ids.
   const id = useId();
   const hatch = `${id}-hatch`;
@@ -26,7 +32,7 @@ export function FitPlan({ label, ...input }: Props) {
       viewBox={`0 0 ${plan.width} ${plan.height}`}
       role="img"
       aria-label={label}
-      class="plan-svg fit-svg"
+      class={adjusts ? 'plan-svg fit-svg plan-adjusts' : 'plan-svg fit-svg'}
     >
       <defs>
         <pattern
@@ -52,9 +58,9 @@ export function FitPlan({ label, ...input }: Props) {
 
       {plan.needed && <rect class="fit-needed" {...plan.needed} />}
 
-      {plan.zones.map((zone) => (
+      {plan.zones.map((zone, index) => (
         <rect
-          key={`${zone.x},${zone.y}`}
+          key={index}
           class="fit-zone"
           x={zone.x}
           y={zone.y}
@@ -64,21 +70,21 @@ export function FitPlan({ label, ...input }: Props) {
         />
       ))}
 
-      {plan.walls.map((wall) => (
-        <rect key={`${wall.x},${wall.y}`} class="fit-wall" {...wall} />
+      {plan.walls.map((wall, index) => (
+        <rect key={index} class="fit-wall" {...wall} />
       ))}
 
-      {plan.breaks.map((point) => (
+      {plan.breaks.map((point, index) => (
         <path
-          key={`${point.x},${point.y}`}
+          key={index}
           class="fit-break"
           d={`M${point.x - 7} ${point.y + 3} l5 -4 l-2 7 l5 -4`}
         />
       ))}
 
-      {plan.seats.map((seat) => (
+      {plan.seats.map((seat, index) => (
         <rect
-          key={`${seat.x},${seat.y}`}
+          key={index}
           class={`fit-seat fit-seat-${seat.kind}`}
           x={seat.x}
           y={seat.y}
@@ -90,7 +96,7 @@ export function FitPlan({ label, ...input }: Props) {
 
       {plan.parts.map((part, index) => (
         <rect
-          key={`${index}:${part.x},${part.y}`}
+          key={index}
           class={part.reference ? 'fit-part fit-reference' : 'fit-part'}
           x={part.x}
           y={part.y}
@@ -99,9 +105,9 @@ export function FitPlan({ label, ...input }: Props) {
         />
       ))}
 
-      {plan.overflow.map((rect) => (
+      {plan.overflow.map((rect, index) => (
         <rect
-          key={`${rect.x},${rect.y}`}
+          key={index}
           class="fit-overflow"
           {...rect}
           fill={`url(#${crossHatch})`}
@@ -109,9 +115,9 @@ export function FitPlan({ label, ...input }: Props) {
       ))}
 
       {plan.zones.map(
-        (zone) =>
+        (zone, index) =>
           zone.label && (
-            <g key={`${zone.x},${zone.y}`}>
+            <g key={index}>
               <text
                 class="fit-zone-label"
                 x={zone.label.x}
@@ -137,11 +143,8 @@ export function FitPlan({ label, ...input }: Props) {
           ),
       )}
 
-      {plan.dimensions.map((dim) => (
-        <g
-          key={`${dim.line.x1},${dim.line.y1},${dim.line.x2},${dim.line.y2}`}
-          class={`fit-dimension fit-dimension-${dim.kind}`}
-        >
+      {plan.dimensions.map((dim, index) => (
+        <g key={index} class={`fit-dimension fit-dimension-${dim.kind}`}>
           <line {...dim.line} />
           {dim.ticks.map((tick, tickIndex) => (
             <line key={tickIndex} class="plan-tick" {...tick} />

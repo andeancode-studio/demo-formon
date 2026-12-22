@@ -5,9 +5,12 @@
  * PlanSheet island redraws it when the visitor picks another size.
  *
  * Strokes keep their width in screen pixels (non-scaling-stroke) while the
- * drawing and its figures grow with the screen. Styles: plan.css.
+ * drawing and its figures grow with the screen. When the measures change,
+ * the drawing adjusts to the new ones instead of jumping (D-98): its parts
+ * keep their identity (keys by position in the list) so they can move.
+ * Styles: plan.css.
  */
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { describeDimensions, type Dimensions } from '../../domain/catalog';
 import type { MeasureNames } from '../../domain/measure-names';
 import type { ShapeDetails, ShapeId } from '../../domain/furniture-shape';
@@ -16,6 +19,7 @@ import {
   computeMeasurePlan,
   type Point,
 } from '../../domain/measure-plan';
+import { useTweened } from './use-tweened';
 import './plan.css';
 
 interface Props {
@@ -120,14 +124,26 @@ export function MeasurePlan({
   const canvas = annotations
     ? { ...PLAN_SHEET_CANVAS, height: PLAN_SHEET_CANVAS.height + 40 }
     : PLAN_SHEET_CANVAS;
-  const plan = computeMeasurePlan(dimensions, canvas, {
-    fitTo,
-    shape,
-    details,
-    door,
-    scaleBar: true,
-    annotations,
-  });
+  // Computed again only when what it depends on changes, so the drawing
+  // adjusts once per change (useTweened).
+  const inputs = JSON.stringify([dimensions, fitTo, shape, details, door]);
+  const target = useMemo(
+    () =>
+      computeMeasurePlan(dimensions, canvas, {
+        fitTo,
+        shape,
+        details,
+        door,
+        scaleBar: true,
+        annotations,
+      }),
+    [inputs, annotations],
+  );
+  const plan = useTweened(target);
+  // After the first change, what appears (the door, more dimensions) fades
+  // in (plan.css); the first paint shows everything at once.
+  const initial = useRef(target);
+  const adjusts = target !== initial.current;
   const dims = [
     plan.dimensions.width,
     plan.dimensions.depth,
@@ -153,7 +169,9 @@ export function MeasurePlan({
       viewBox={`0 0 ${plan.width} ${plan.height}`}
       role="img"
       aria-label={label}
-      class={['plan-svg', className].filter(Boolean).join(' ')}
+      class={['plan-svg', adjusts && 'plan-adjusts', className]
+        .filter(Boolean)
+        .join(' ')}
     >
       {plan.door && (
         <g class="plan-door">
@@ -172,7 +190,7 @@ export function MeasurePlan({
 
       {plan.parts.map((part, index) => (
         <g
-          key={`${index}:${part.front[0]?.x},${part.front[0]?.y}`}
+          key={index}
           class={part.reference ? 'plan-part plan-reference' : 'plan-part'}
         >
           <polygon
@@ -197,8 +215,8 @@ export function MeasurePlan({
       ))}
 
       <g class="plan-envelope">
-        {plan.edges.map((edge) => (
-          <line key={`${edge.x1},${edge.y1},${edge.x2},${edge.y2}`} {...edge} />
+        {plan.edges.map((edge, index) => (
+          <line key={index} {...edge} />
         ))}
       </g>
 
@@ -219,7 +237,7 @@ export function MeasurePlan({
 
       {dims.map((dim, index) => (
         <g
-          key={`${dim.line.x1},${dim.line.y1},${dim.line.x2},${dim.line.y2}`}
+          key={index}
           class={[
             'plan-dimension',
             index > 2 && 'plan-chain',
