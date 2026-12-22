@@ -157,11 +157,9 @@
  * the header, the banner and the WhatsApp button have names of their own
  * (page-transitions.js takes them off while they are off the screen).
  */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
+/* The opt-in itself (@view-transition) is inline in BaseLayout's <head>:
+   Chromium decides whether an arriving page takes part before an external
+   stylesheet applies, and then skipped about half of the transitions. */
 
 [data-vt-still='site-header'] {
   view-transition-name: site-header;
@@ -195,6 +193,30 @@
 ::view-transition-new(root) {
   animation: vt-in var(--motion-base) var(--ease-out)
     calc(var(--motion-fast) / 2) both;
+}
+
+/* The photo of the tapped card travels to the piece page (D-96): cropped,
+   not stretched, between 4:3 and the page's ratio. The card's photo stays
+   while it travels (the large one is rarely downloaded yet) and the new
+   one fades in as it lands. */
+::view-transition-group(foto-mueble) {
+  overflow: clip;
+}
+
+::view-transition-old(foto-mueble),
+::view-transition-new(foto-mueble) {
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(foto-mueble) {
+  animation: none;
+}
+
+::view-transition-new(foto-mueble) {
+  animation: vt-in var(--motion-base) var(--ease-out)
+    calc(var(--motion-slow) - var(--motion-base)) both;
 }
 
 @keyframes vt-out {

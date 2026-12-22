@@ -79,3 +79,34 @@ test.describe('prefetch (D-96)', () => {
     expect(blocked).toEqual([]);
   });
 });
+
+test.describe('the photo that travels (D-96)', () => {
+  test('the tapped card becomes the main photo of the piece', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      addEventListener('pagereveal', (event) => {
+        event.viewTransition?.ready.then(() => {
+          const photo = document.querySelector('[data-vt-main-photo]');
+          document.documentElement.dataset.landed = photo
+            ? getComputedStyle(photo).viewTransitionName
+            : 'none';
+        });
+      });
+    });
+    await page.goto('/catalogo/comedores');
+    await page
+      .locator('[data-vt-card="/catalogo/comedores/comedor-clasico"]')
+      .click();
+    await expect(page).toHaveURL(/comedor-clasico/);
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-landed',
+      'foto-mueble',
+    );
+    // Only during the transition: then the photo is a photo again.
+    await expect(page.locator('[data-vt-main-photo]')).toHaveCSS(
+      'view-transition-name',
+      'none',
+    );
+  });
+});

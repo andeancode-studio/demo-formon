@@ -54,7 +54,12 @@ const widthLabel =
 ---
 
 <li class="card" data-woods={woods.map((wood) => wood.id).join(' ')}>
-  <a href={getFurniturePath(furniture)} class="link">
+  {/* data-vt-card: its photo travels to the piece page (D-96). */}
+  <a
+    href={getFurniturePath(furniture)}
+    class="link"
+    data-vt-card={getFurniturePath(furniture)}
+  >
     <Image
       src={cover.src}
       alt=""

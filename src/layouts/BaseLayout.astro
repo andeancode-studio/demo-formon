@@ -74,6 +74,15 @@ Astro.csp?.insertScriptHash(cspHash(BANNER_RESTORE_SCRIPT));
 // The page transitions (D-96) must listen before the first render: inline
 // too, with its hash.
 Astro.csp?.insertScriptHash(cspHash(PAGE_TRANSITIONS_SCRIPT));
+// Their opt-in goes inline too, before any stylesheet: Chromium decides
+// whether the arriving page takes part before an external stylesheet
+// applies, and skipped about half of the transitions into the piece page.
+const VIEW_TRANSITION_OPT_IN =
+  '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}';
+Astro.csp?.insertStyleHash({
+  hash: cspHash(VIEW_TRANSITION_OPT_IN),
+  kind: 'element',
+});
 
 // Prefetch (D-96): the HTML of a page of the site is fetched when the
 // visitor is about to open it (hovering or pressing a link), so the page
@@ -98,6 +107,7 @@ Astro.csp?.insertScriptHash(cspHash(SPECULATION_RULES));
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {/* Before anything is painted: keeps the closed banner hidden (D-77). */}
     <script is:inline set:html={BANNER_RESTORE_SCRIPT} />
+    <style is:inline set:html={VIEW_TRANSITION_OPT_IN}></style>
     <script is:inline set:html={PAGE_TRANSITIONS_SCRIPT} />
     <script is:inline type="speculationrules" set:html={SPECULATION_RULES} />
     <Font cssVariable="--font-archivo" preload />
