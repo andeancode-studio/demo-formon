@@ -8,7 +8,10 @@
  *   WhatsApp button keep their place, but only if they are on the screen
  *   (a header scrolled out of view would slide down into it);
  * - the photo travels: only the photo of the card that was tapped becomes
- *   the main photo of the piece page, and back again.
+ *   the main photo of the piece page, and back again;
+ * - the tiza mark of the current section (and category) travels to the new
+ *   one, and on the way it stretches ahead: the front edge arrives first
+ *   and the back edge catches up.
  *
  * Inline and parser-blocking in <head> (BaseLayout): `pagereveal` has to be
  * listened to before the new page's first render. Plain JavaScript, checked
@@ -22,6 +25,9 @@
   /** What the old page tells the new one (this tab only). */
   const FROM_KEY = 'formon.transitionFrom';
   const PHOTO_KEY = 'formon.transitionPhoto';
+  const MARKS_KEY = 'formon.transitionMarks';
+  /** How far the mark stretches ahead on its way. */
+  const STRETCH = 1.3;
 
   /** @param {string} url */
   const pathOf = (url) =>
@@ -87,11 +93,12 @@
   };
 
   /**
-   * Off-screen still elements join the page's fade instead.
+   * Off-screen still elements and marks join the page's fade instead.
    * @param {ViewTransition} transition
    */
   const releaseOffScreen = (transition) => {
-    for (const element of document.querySelectorAll('[data-vt-still]')) {
+    const parts = document.querySelectorAll('[data-vt-still], [data-vt-mark]');
+    for (const element of parts) {
       if (element instanceof HTMLElement && !onScreen(element)) {
         nameFor(transition, element, 'none');
       }
@@ -119,6 +126,57 @@
     return photo instanceof HTMLElement && onScreen(photo) ? photo : null;
   };
 
+  /** The marks on the screen: their transition name and left edge. */
+  const markPositions = () =>
+    Object.fromEntries(
+      [...document.querySelectorAll('[data-vt-mark]')]
+        .filter((mark) => mark instanceof HTMLElement && onScreen(mark))
+        .map((mark) => [
+          /** @type {HTMLElement} */ (mark).dataset.vtMark,
+          mark.getBoundingClientRect().left,
+        ]),
+    );
+
+  /**
+   * Stretches each mark that moved toward where it goes, anchored at its
+   * back edge, while the browser slides it (the tokens come from the CSS).
+   * @param {ViewTransition} transition
+   * @param {Record<string, number>} before
+   */
+  const stretchMarks = (transition, before) => {
+    // `ready` fails when the transition is skipped: then nothing stretches.
+    transition.ready
+      .then(() => {
+        const root = getComputedStyle(document.documentElement);
+        // The built CSS may write it in seconds (".32s").
+        const slow = root.getPropertyValue('--motion-slow').trim();
+        const duration = parseFloat(slow) * (slow.endsWith('ms') ? 1 : 1000);
+        const easing = root.getPropertyValue('--ease-in-out').trim();
+        for (const [name, left] of Object.entries(markPositions())) {
+          const from = before[name];
+          if (from === undefined || Math.abs(left - from) < 1) continue;
+          const origin = left > from ? 'left center' : 'right center';
+          document.documentElement.animate(
+            [
+              { transform: 'scaleX(1)', transformOrigin: origin },
+              {
+                transform: `scaleX(${STRETCH})`,
+                transformOrigin: origin,
+                offset: 0.45,
+              },
+              { transform: 'scaleX(1)', transformOrigin: origin },
+            ],
+            {
+              duration,
+              easing,
+              pseudoElement: `::view-transition-image-pair(${name})`,
+            },
+          );
+        }
+      })
+      .catch(() => {});
+  };
+
   // Where the last tapped link leads, for browsers whose pageswap does not
   // say where the visitor is going.
   let clicked = '';
@@ -139,6 +197,7 @@
     releaseOffScreen(transition);
 
     remember(FROM_KEY, pathOf(location.href));
+    remember(MARKS_KEY, JSON.stringify(markPositions()));
     const to = event.activation?.entry?.url ?? clicked;
     const target = to ? pathOf(to) : '';
     // A card to its piece, or the piece back to a page with its card.
@@ -154,6 +213,12 @@
     if (!transition) return;
     skipOnInput(transition);
     releaseOffScreen(transition);
+
+    try {
+      stretchMarks(transition, JSON.parse(recall(MARKS_KEY) ?? '{}'));
+    } catch {
+      // Nothing readable: the marks slide without stretching.
+    }
 
     // Only when the old page sent a photo: it lands on the main photo, or
     // back on the card of the piece the visitor comes from.

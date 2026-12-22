@@ -155,6 +155,11 @@ const quoteLabel =
               }
             >
               {item.label}
+              {/* The tiza mark of the current section travels to the next
+                  one when the page changes (D-96). */}
+              {item.id === current && (
+                <span class="mark" data-vt-mark="nav-mark" aria-hidden="true" />
+              )}
             </a>
           </li>
         ))}
@@ -372,6 +377,8 @@ const quoteLabel =
   }
 
   .sections a {
+    --mark: 2px;
+    position: relative;
     display: flex;
     align-items: center;
     height: 100%;
@@ -389,9 +396,19 @@ const quoteLabel =
   }
 
   .sections a[aria-current] {
-    border-bottom-color: var(--color-tiza);
+    border-bottom-color: transparent;
     color: var(--color-tiza);
     font-weight: 600;
+  }
+
+  /* Over the link's bottom border, where the hover line of the others goes. */
+  .mark {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(-1 * var(--mark));
+    height: var(--mark);
+    background: var(--color-tiza);
+    view-transition-name: nav-mark;
   }
 
   .sections a:focus-visible {
@@ -425,6 +442,7 @@ const quoteLabel =
     }
 
     .sections a {
+      --mark: 3px;
       min-height: 2.75rem;
       border-bottom-width: 3px;
       font-weight: 600;

@@ -102,6 +102,9 @@ const ANCHOR = 'categorias';
         </span>
         <span class="name">Todo</span>
         <span class="count">{all.length} muebles</span>
+        {current === undefined && (
+          <span class="mark" data-vt-mark="category-mark" aria-hidden="true" />
+        )}
       </a>
     </li>
     {drawings.map(({ category, count, plan, floor }) => (
@@ -140,6 +143,13 @@ const ANCHOR = 'categorias';
           )}
           <span class="name">{category.name}</span>
           <span class="count">{count} muebles</span>
+          {category.id === current && (
+            <span
+              class="mark"
+              data-vt-mark="category-mark"
+              aria-hidden="true"
+            />
+          )}
         </a>
       </li>
     ))}
@@ -196,6 +206,7 @@ const ANCHOR = 'categorias';
   }
 
   .cell {
+    position: relative;
     display: grid;
     grid-template-rows: auto auto auto;
     align-content: end;
@@ -203,7 +214,6 @@ const ANCHOR = 'categorias';
     padding: 0.75rem 0.75rem 0.625rem;
     color: var(--color-grafito);
     text-decoration: none;
-    box-shadow: inset 0 -3px 0 transparent;
   }
 
   .cell:focus-visible {
@@ -293,7 +303,16 @@ const ANCHOR = 'categorias';
   /* The current category: drawn in tiza, as the line being measured. */
   .cell[aria-current='page'] {
     background: var(--color-papel);
-    box-shadow: inset 0 -3px 0 var(--color-tiza);
+  }
+
+  /* The tiza line of the current category; it travels to the next one when
+     the page changes (D-96). */
+  .mark {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--color-tiza);
+    view-transition-name: category-mark;
   }
 
   .cell[aria-current='page'] .name {

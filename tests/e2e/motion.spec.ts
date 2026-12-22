@@ -110,3 +110,37 @@ test.describe('the photo that travels (D-96)', () => {
     );
   });
 });
+
+test.describe('the mark that travels (D-96)', () => {
+  test('the section mark slides and stretches to the new one', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      addEventListener('pagereveal', (event) => {
+        event.viewTransition?.ready.then(() =>
+          setTimeout(() => {
+            const stretch = document
+              .getAnimations()
+              .find((animation) =>
+                (
+                  animation.effect as KeyframeEffect | null
+                )?.pseudoElement?.includes('image-pair(nav-mark)'),
+              );
+            document.documentElement.dataset.stretch = String(
+              stretch?.effect?.getComputedTiming().duration ?? 'none',
+            );
+          }),
+        );
+      });
+    });
+    await page.goto('/taller');
+    await expect(page.locator('[data-vt-mark="nav-mark"]')).toHaveCSS(
+      'view-transition-name',
+      'nav-mark',
+    );
+    await sectionLink(page, 'A medida').click();
+    await expect(page).toHaveURL(/a-medida/);
+    // The slow duration of the tokens (DISENO.md §6.1).
+    await expect(page.locator('html')).toHaveAttribute('data-stretch', '320');
+  });
+});
