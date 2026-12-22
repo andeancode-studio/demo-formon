@@ -1,7 +1,7 @@
 # Alcance — Demo Formón
 
 > Qué hace la demo, qué no hace y cuándo está terminada. Si algo cambia, primero se cambia aquí (y se registra en `DECISIONES.md`) y después en el código.
-> Versión 1.7 · 21-dic-2026 · Responsable: Samuel Giraldo Villada
+> Versión 1.8 · 21-dic-2026 · Responsable: Samuel Giraldo Villada
 
 ## 1. Objetivo
 
@@ -55,7 +55,7 @@ En todas las páginas: encabezado con menú (en el celular, el botón "☰ Menú
 | RF-10 | Franja AndeanCode | Visible en todas las páginas (D-76): el texto corto en el celular, "Conversemos" (correo a AndeanCode), "Privacidad" y "Qué tiene este sitio"; la X la oculta por el resto de la visita (`sessionStorage`), sin parpadeo al cambiar de página. La primera fila de categorías de Inicio sigue asomando a 390 × 844 y 360 × 780 |
 | RF-11 | Panel "Qué tiene este sitio" | Se abre desde la franja; explica en hasta 8 puntos lo que Formón hace, con enlaces a cada función donde se puede (`AGENCIA-TEXTOS.md` §3.2), y el contacto; se cierra con botón, con `Esc` y al tocar fuera; el foco entra al abrirlo y vuelve al botón. "Cómo se administra" y el paquete, cuando la agencia los acuerde (P-02) |
 | RF-12 | Código de prospecto | **Fuera de la v1.0** (D-77, pendiente P-02): si la URL trae `?r=CODIGO`, se guardaría durante la visita y se reportaría con los eventos de `ARQUITECTURA.md` §8.3, con el aviso de privacidad actualizado antes |
-| RF-13 | Espacio que necesitas y "¿Qué tamaño me cabe?" (D-44) | **En la ficha:** un bloque fijo con la vista en planta del mueble y el espacio libre recomendado alrededor (`CONTENIDO.md` §10), con las medidas escritas sobre el dibujo y la frase "Para usarlo cómodo necesitas un espacio de 360 × 270 cm". Cambia con el tamaño elegido y se ve sin JavaScript. **En A medida (B6):** el cliente elige el tipo de mueble y escribe el ancho (y, si quiere, el fondo) de su espacio en cm; la página dibuja el espacio y le dice el tamaño máximo que le cabe con sus holguras, con un enlace al cotizador. Con valores fuera de 50–1000 cm muestra un error claro |
+| RF-13 | Espacio que necesitas y "¿Qué tamaño me cabe?" (D-44) | **En la ficha:** un bloque fijo con la vista en planta del mueble y el espacio libre recomendado alrededor (`CONTENIDO.md` §10), con las medidas escritas sobre el dibujo y la frase "Para usarlo cómodo necesitas un espacio de 360 × 270 cm". Cambia con el tamaño elegido y se ve sin JavaScript. **En A medida (pasa a la `v1.2.0`, D-93; la parte de la ficha se cumple en la `v1.0.0`):** el cliente elige el tipo de mueble y escribe el ancho (y, si quiere, el fondo) de su espacio en cm; la página dibuja el espacio y le dice el tamaño máximo que le cabe con sus holguras, con un enlace al cotizador. Con valores fuera de 50–1000 cm muestra un error claro |
 | RF-14 | Tablilla de madera | Al tocar una madera se ve su textura real en grande (B4, D-44) y se puede ampliar en un diálogo que se cierra con botón y con `Esc` (B8). Si la madera aún no tiene textura, se muestra su color |
 | RF-15 | Zoom de fotos | Las fotos del mueble se pueden ampliar sin perder nitidez (las galerías de trabajos y de A medida ya lo hacen desde el B6b, D-70). La versión grande se descarga **solo al ampliar** (el rendimiento en el celular no cambia); se cierra con botón y con `Esc` |
 
@@ -84,10 +84,10 @@ Carrito y pagos · inventario · **panel para editar el catálogo** · cálculo 
 
 ## 8. Criterio de terminado (versión `v1.0.0`)
 
-- [ ] Todos los RF y RNF cumplen su criterio de aceptación.
-- [ ] El cotizador genera bien el mensaje desde la ficha y desde `/cotizar` (prueba e2e en verde).
-- [ ] La franja y el panel funcionan, y el aviso de privacidad dice exactamente lo que hace el sitio (D-77). El `?r=` queda para cuando la agencia lo acuerde.
-- [ ] Lighthouse móvil en verde en la URL publicada (RNF-02 a RNF-04).
-- [ ] `CREDITOS.md` completo y sin fotos de relleno en el sitio publicado.
-- [ ] README con capturas y enlace a la demo.
+- [x] Todos los RF y RNF cumplen su criterio de aceptación (RF-12 queda fuera por D-77 y la parte de A medida de RF-13 pasa a la `v1.2.0`).
+- [x] El cotizador genera bien el mensaje desde la ficha y desde `/cotizar` (prueba e2e en verde).
+- [x] La franja y el panel funcionan, y el aviso de privacidad dice exactamente lo que hace el sitio (D-77). El `?r=` queda para cuando la agencia lo acuerde.
+- [x] Lighthouse móvil en verde en la URL publicada (RNF-02 a RNF-04): Inicio, Catálogo, Ficha y Cotizador, 21-dic (D-92).
+- [x] `CREDITOS.md` completo y sin fotos de relleno en el sitio publicado.
+- [x] README con capturas y enlace a la demo.
 - [ ] Revisión cruzada final con Juan Camilo según `ARQUITECTURA.md` §8.4 (después de terminar).

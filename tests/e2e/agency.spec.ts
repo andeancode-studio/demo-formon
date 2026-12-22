@@ -153,6 +153,23 @@ test.describe('panel «Qué tiene este sitio»', () => {
     await expect(panel(page)).not.toContainText('Accesible para todas');
   });
 
+  test('muestra la velocidad medida con su herramienta y fecha (D-92)', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await panelButton(page).click();
+    await expect(panel(page)).toContainText(
+      'Lo principal aparece en 1,4 segundos en su celular',
+    );
+    await expect(panel(page)).toContainText(
+      'Mediana de PageSpeed Insights (Google)',
+    );
+    await expect(panel(page)).toContainText(
+      'Medido el 21 de diciembre de 2026.',
+    );
+    await expect(panel(page)).not.toContainText('Carga rápida');
+  });
+
   test('ofrece hablar con AndeanCode y el aviso de privacidad', async ({
     page,
   }) => {

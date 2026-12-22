@@ -88,7 +88,7 @@ Regla de honestidad: **solo se lista lo que Formón v1.0 hace de verdad.** Máxi
 | Se usa con teclado y con lector de pantalla (D-89, como Musgo desde su D-278) | — |
 | Sin cookies ni rastreadores invasivos | `/privacidad` |
 
-**La cifra de velocidad** se mide en el B9 (`speed` en `src/agency/config.ts`, hoy `null`). Con la medición, el punto pasa a "Lo principal aparece en {segundos} segundos en su celular" con la nota de Musgo: "Mediana de PageSpeed Insights (Google) en un celular de gama media emulado, con 4G lenta, en tres páginas del sitio. Medido el {fecha}."
+**La cifra de velocidad** se midió en el B9 el 21-dic: **1,4 s** (`demoSpeed` en `src/agency/config.ts`; cómo se midió, en D-92). Con la medición, el punto pasa a "Lo principal aparece en {segundos} segundos en su celular" con la nota de Musgo: "Mediana de PageSpeed Insights (Google) en un celular de gama media emulado, con 4G lenta, en tres páginas del sitio. Medido el {fecha}."
 
 **[pendiente]** "Cómo se administra" y el paquete con su precio "desde" (§7). No se escribe nada que prometa un panel de administración que Formón no tiene.
 
