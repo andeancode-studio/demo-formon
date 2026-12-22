@@ -144,3 +144,57 @@ test.describe('the mark that travels (D-96)', () => {
     await expect(page.locator('html')).toHaveAttribute('data-stretch', '320');
   });
 });
+
+test.describe('the catalog cards (D-97)', () => {
+  const card = (page: Page) =>
+    page.locator('.card', {
+      has: page.locator('[data-vt-card="/catalogo/comedores/comedor-clasico"]'),
+    });
+
+  test('with the mouse, the photo comes closer and the dimension is drawn', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'A finger gets the press answer instead');
+    await page.goto('/catalogo/comedores');
+    await card(page).scrollIntoViewIfNeeded();
+    const before = await card(page).boundingBox();
+    await card(page).hover();
+    await expect(card(page).locator('.photo')).toHaveCSS(
+      'transform',
+      'matrix(1.04, 0, 0, 1.04, 0, 0)',
+    );
+    await expect
+      .poll(() =>
+        card(page)
+          .locator('.cota')
+          .evaluate((cota) => getComputedStyle(cota, '::before').transform),
+      )
+      .toBe('none');
+    // Nothing around it moves.
+    expect(await card(page).boundingBox()).toEqual(before);
+  });
+
+  test('the keyboard focus gets the same answer', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'The keyboard is a PC thing here');
+    await page.goto('/catalogo/comedores');
+    await card(page).locator('a').focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(card(page).locator('.photo')).toHaveCSS(
+      'transform',
+      'matrix(1.04, 0, 0, 1.04, 0, 0)',
+    );
+  });
+
+  test('without motion, the photo stays still', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'A finger gets the press answer instead');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/catalogo/comedores');
+    await card(page).hover();
+    await expect(card(page).locator('.photo')).toHaveCSS('transform', 'none');
+  });
+});
