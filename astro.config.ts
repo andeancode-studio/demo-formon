@@ -34,6 +34,33 @@ export default defineConfig({
   // fail the build instead of only logging a warning.
   prerenderConflictBehavior: 'error',
   integrations: [preact(), sitemap(), devOnlyPages()],
+  // Content-Security-Policy as a <meta> in every page (D-85). Astro adds the
+  // hashes of the scripts and styles it processes; `is:inline` ones add their
+  // own with cspHash(). The headers a <meta> cannot set are in public/_headers.
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data:",
+        // Cloudflare Web Analytics sends its beacon here (D-87).
+        "connect-src 'self' https://cloudflareinsights.com",
+        "object-src 'none'",
+        "base-uri 'self'",
+        // The quote form never submits: WhatsApp opens from a link.
+        "form-action 'none'",
+      ],
+      scriptDirective: {
+        resources: ["'self'", 'https://static.cloudflareinsights.com'],
+      },
+      styleDirective: {
+        resources: [
+          { resource: "'self'", kind: 'element' },
+          // style="" attributes (Preact and Astro); they cannot run code.
+          { resource: "'unsafe-inline'", kind: 'attribute' },
+        ],
+      },
+    },
+  },
   // Archivo is downloaded at build time and served from this site: visitors
   // never contact Google (RNF-05). Only the width and weight ranges the design
   // uses are requested, so the file is smaller (DISENO.md §4).

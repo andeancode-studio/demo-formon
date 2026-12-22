@@ -14,6 +14,7 @@
  */
 import { WOODS } from '../../domain/catalog';
 import WoodSwatch from '../ui/WoodSwatch.astro';
+import { cspHash } from '../layout/csp';
 
 interface Props {
   /** What is shown: a category name or "Todo el catálogo". */
@@ -34,6 +35,8 @@ const rules = WOODS.map((wood) => {
     `${on} [data-card-price="${wood.id}"]{display:inline}`
   );
 }).join('');
+// Inline, so Astro does not hash it: the CSP needs its hash (D-85).
+Astro.csp?.insertStyleHash({ hash: cspHash(rules), kind: 'element' });
 ---
 
 <style is:inline set:html={rules}></style>

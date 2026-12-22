@@ -11,6 +11,7 @@ import {
   REFERENCE_PRICE_NOTE,
   formatCop,
 } from '../../domain/money';
+import { cspHash } from '../layout/csp';
 
 interface Props {
   woods: readonly WoodOption[];
@@ -26,6 +27,8 @@ const rules = [
       `:root:has(input[name="madera"][value="${wood}"]:checked) [data-price="${wood}"]{display:inline}`,
   ),
 ].join('');
+// Inline, so Astro does not hash it: the CSP needs its hash (D-85).
+Astro.csp?.insertStyleHash({ hash: cspHash(rules), kind: 'element' });
 ---
 
 <style is:inline set:html={rules}></style>

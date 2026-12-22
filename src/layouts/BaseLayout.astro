@@ -13,6 +13,7 @@ import Footer from '../components/layout/Footer.astro';
 import Header from '../components/layout/Header.astro';
 import Seo from '../components/layout/Seo.astro';
 import WhatsAppFab from '../components/layout/WhatsAppFab.astro';
+import { cspHash } from '../components/layout/csp';
 import type { ImageMetadata } from 'astro';
 import type { CurrentPage } from '../components/layout/navigation';
 import { getFurniturePath } from '../domain/catalog';
@@ -67,6 +68,10 @@ const panelLinks = {
 };
 
 const storeJsonLd = serializeJsonLd(buildStoreJsonLd(Astro.site?.href ?? ''));
+
+// The banner script is inline, so Astro does not hash it: the CSP needs
+// its hash or the browser blocks it (D-85). JSON-LD is data, not code.
+Astro.csp?.insertScriptHash(cspHash(BANNER_RESTORE_SCRIPT));
 ---
 
 <!doctype html>

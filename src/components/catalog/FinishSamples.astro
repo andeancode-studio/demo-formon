@@ -16,6 +16,7 @@ import {
   type WoodId,
 } from '../../domain/catalog';
 import ToneBoard from '../finish/ToneBoard';
+import { cspHash } from '../layout/csp';
 
 interface Props {
   furniture: CatalogFurniture;
@@ -65,6 +66,8 @@ const pickedRules = tones
       `.tones-set:has(input[name="tono-vista"][value="${tone.id}"]:checked) [data-tone="${tone.id}"]{display:inline}`,
   )
   .join('');
+// Inline, so Astro does not hash it: the CSP needs its hash (D-85).
+Astro.csp?.insertStyleHash({ hash: cspHash(pickedRules), kind: 'element' });
 ---
 
 <style is:inline set:html={pickedRules}></style>
