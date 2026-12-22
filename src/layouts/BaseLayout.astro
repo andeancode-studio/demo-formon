@@ -33,7 +33,6 @@ interface Props {
   image?: ImageMetadata;
   imageAlt?: string;
   imagePosition?: string;
-  noindex?: boolean;
   /**
    * Where the floating WhatsApp button shows. Pages with a MobileActionBar
    * use `desktop`: on mobile, WhatsApp lives inside that bar. The quote
@@ -50,7 +49,6 @@ const {
   image,
   imageAlt,
   imagePosition,
-  noindex = false,
   whatsappFab = 'always',
 } = Astro.props;
 
@@ -88,7 +86,6 @@ Astro.csp?.insertScriptHash(cspHash(BANNER_RESTORE_SCRIPT));
       image={image}
       imageAlt={imageAlt}
       imagePosition={imagePosition}
-      noindex={noindex}
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />

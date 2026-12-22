@@ -5,6 +5,9 @@
  * is cut at build time from an image the site already has: 1200 × 630 (the
  * large preview of WhatsApp, Facebook and X) in a light JPEG, with an
  * absolute URL. Pages without their own image use the cover of Inicio.
+ *
+ * Formón is a fictitious business: no page is indexed (D-86). The link
+ * previews still work, because those crawlers ignore `noindex`.
  */
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
@@ -20,7 +23,6 @@ interface Props {
   imageAlt?: string;
   /** Which part stays when cropping (CSS object-position). */
   imagePosition?: string;
-  noindex?: boolean;
 }
 
 /** The default preview: the cover of Inicio. */
@@ -33,7 +35,6 @@ const {
   image = portada,
   imageAlt = DEFAULT_ALT,
   imagePosition = 'center',
-  noindex = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const SHARE_WIDTH = 1200;
@@ -54,7 +55,7 @@ const imageUrl = new URL(preview.src, Astro.site).href;
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
-{noindex && <meta name="robots" content="noindex" />}
+<meta name="robots" content="noindex, nofollow" />
 
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="es_CO" />

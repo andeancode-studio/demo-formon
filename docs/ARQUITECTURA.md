@@ -61,6 +61,7 @@ demo-formon/
 │   │   ├── town-map.ts             #    el mapa del pueblo: proyección, puntos de referencia y escalas (D-65, D-71)
 │   │   ├── whatsapp.ts             #    buildQuoteMessage(), buildWhatsAppUrl()
 │   │   ├── money.ts                #    formatCop()
+│   │   ├── robots.ts               #    el texto de robots.txt: quién entra y quién no (D-86)
 │   │   ├── measure-plan.ts         #    geometría del plano de medidas (proyección de gabinete + cotas)
 │   │   ├── space-fit.ts            #    "¿Me cabe?": holguras, estados y textos (RF-13)
 │   │   ├── fit-plan.ts             #    geometría de la vista en planta de "¿Me cabe?"
@@ -153,7 +154,7 @@ pages ──► components ──► domain
 - **"¿Me cabe?" (RF-13):** `domain/space-fit.ts` decide las holguras de cada mueble (`CONTENIDO.md` §10), lee y valida las medidas del espacio, calcula si cabe con holgura, justo o no cabe y arma los textos; `domain/fit-plan.ts` calcula la vista en planta (paredes, mueble, espacio libre y cotas). `FitPlan.tsx` la dibuja dentro de la isla `PlanSheet`.
 - **Visor ampliable (D-79):** `components/viewer/ImageViewer.astro` escribe los datos de las imágenes (las URL del `srcset` grande, generadas con `getImage`) y `viewer.ts` importa PhotoSwipe con `import()` solo al abrir. Las cuentas propias (el rectángulo del mini-plano, el zoom máximo según la resolución, los textos del contador) están en `domain/zoom.ts`, con pruebas.
 - **Vista previa al compartir (D-80):** `Seo.astro` recibe la imagen original y la recorta en el build con `getImage` (1200 × 630, JPEG); la descripción de la ficha la arma `domain/share.ts`. `public/site.webmanifest` con los íconos de 192 y 512 px (`scripts/make-icons.mjs`, que se corre una vez).
-- **SEO:** componente `Seo.astro` con título, descripción, canonical, Open Graph y Twitter Card; JSON-LD `FurnitureStore` en el layout y `Product` (con `offers` solo si hay precio) en cada ficha; `@astrojs/sitemap`. **Sin indexar (D-86):** `Seo.astro` pone `noindex, nofollow` en todas las páginas, `_headers` el mismo `X-Robots-Tag`, y `src/pages/robots.txt.ts` deja pasar solo a los rastreadores de vista previa (`WhatsApp`, `facebookexternalhit`, `Twitterbot`, `LinkedInBot`, `Slackbot`, `TelegramBot`) y a `Googlebot` y `Bingbot`, para que lean el `noindex`.
+- **SEO:** componente `Seo.astro` con título, descripción, canonical, Open Graph y Twitter Card; JSON-LD `FurnitureStore` en el layout y `Product` (con `offers` solo si hay precio) en cada ficha; `@astrojs/sitemap`. **Sin indexar (D-86):** `Seo.astro` pone `noindex, nofollow` en todas las páginas, `_headers` el mismo `X-Robots-Tag`, y `src/pages/robots.txt.ts` (con el texto de `domain/robots.ts`) deja pasar solo a los rastreadores de vista previa (`WhatsApp`, `facebookexternalhit`, `Twitterbot`, `LinkedInBot`, `Slackbot`, `TelegramBot`) y a `Googlebot` y `Bingbot`, para que lean el `noindex`.
 - **Dirección del sitio (D-86):** `astro.config.ts` lee `SITE_URL` (variable de entorno; en Workers Builds, *Settings → Build → Variables*) y, si no está, usa `https://demo-formon.andeancode.workers.dev`. De `site` salen el canonical, las vistas previas, el sitemap y `robots.txt`.
 
 ## 7. Calidad, CI y despliegue

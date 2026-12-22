@@ -7,6 +7,8 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Content-Security-Policy: frame-ancestors 'none'
   Cross-Origin-Opener-Policy: same-origin
+  # A fictitious business: out of search engines (D-86).
+  X-Robots-Tag: noindex, nofollow
 
 # Built files carry a hash of their content in the name: they never change.
 /_astro/*

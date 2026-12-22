@@ -92,3 +92,25 @@ test.describe('vista previa al compartir (D-80)', () => {
     );
   });
 });
+
+test.describe('fuera de los buscadores (D-86)', () => {
+  test('cada página pide no ser indexada', async ({ page }) => {
+    for (const { path } of PAGES) {
+      await page.goto(path);
+      expect(await meta(page, 'robots')).toBe('noindex, nofollow');
+    }
+  });
+
+  test('robots.txt deja pasar solo a las vistas previas y a quien lee noindex', async ({
+    request,
+  }) => {
+    const response = await request.get('/robots.txt');
+    expect(response.status()).toBe(200);
+    const text = await response.text();
+    expect(text).toContain('User-agent: WhatsApp\nAllow: /');
+    expect(text).toContain('User-agent: facebookexternalhit\nAllow: /');
+    expect(text).toContain('User-agent: Googlebot\nAllow: /');
+    expect(text).toContain('User-agent: *\nDisallow: /');
+    expect(text).toContain(`Sitemap: ${SITE}/sitemap-index.xml`);
+  });
+});
