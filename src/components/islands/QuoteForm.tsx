@@ -68,6 +68,8 @@ import { formatMeters, parseLengthCm } from '../../domain/length-input';
 import {
   CUSTOM_PROJECT_PRICE,
   REFERENCE_PRICE_LABEL,
+  REFERENCE_PRICE_SUMMARY_LABEL,
+  TAX_INCLUDED,
   formatPriceFrom,
   formatReferencePrice,
 } from '../../domain/money';
@@ -1278,6 +1280,8 @@ function PieceStrip({
           <span class="q-strip-price">
             <span class="sr-only">{REFERENCE_PRICE_LABEL}: </span>
             {price}
+            {/* Visible: on the phone the strip is the only price (D-90). */}
+            <span class="q-strip-tax">, {TAX_INCLUDED}</span>
           </span>
         )}
       </p>
@@ -1868,7 +1872,7 @@ function OrderSummary({
     ...(piece && isWoodId(draft.wood)
       ? [
           {
-            key: REFERENCE_PRICE_LABEL,
+            key: REFERENCE_PRICE_SUMMARY_LABEL,
             value:
               referencePrice(piece, draft) ?? capitalize(formatPriceFrom(null)),
           },

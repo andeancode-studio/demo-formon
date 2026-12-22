@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CATALOG_PRICES_NOTE,
   CUSTOM_PROJECT_PRICE,
   PRICE_ON_REQUEST,
+  REFERENCE_PRICE_LABEL,
   REFERENCE_PRICE_NOTE,
+  REFERENCE_PRICE_SUMMARY_LABEL,
   formatCop,
   formatPriceFrom,
   formatReferencePrice,
@@ -81,8 +84,16 @@ describe('formatReferencePrice (D-72)', () => {
 describe('texts', () => {
   it('are the approved ones (CONTENIDO.md §6)', () => {
     expect(REFERENCE_PRICE_NOTE).toBe(
-      'Precio de referencia. El final depende de la madera, la medida y el acabado.',
+      'Precio de referencia con IVA incluido. El final depende de la madera, la medida y el acabado.',
     );
     expect(CUSTOM_PROJECT_PRICE).toMatch(/^A cotizar: /);
+  });
+
+  it('say the price includes IVA on the page, not in the message (D-90)', () => {
+    expect(REFERENCE_PRICE_SUMMARY_LABEL).toBe(
+      'Precio de referencia, IVA incluido',
+    );
+    expect(CATALOG_PRICES_NOTE).toBe('Precios de referencia con IVA incluido.');
+    expect(REFERENCE_PRICE_LABEL).toBe('Precio de referencia');
   });
 });

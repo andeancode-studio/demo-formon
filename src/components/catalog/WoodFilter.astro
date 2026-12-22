@@ -13,6 +13,7 @@
  * It must sit inside the element marked `data-catalog`, next to the cards.
  */
 import { WOODS } from '../../domain/catalog';
+import { CATALOG_PRICES_NOTE } from '../../domain/money';
 import WoodSwatch from '../ui/WoodSwatch.astro';
 import { cspHash } from '../layout/csp';
 
@@ -63,6 +64,8 @@ Astro.csp?.insertStyleHash({ hash: cspHash(rules), kind: 'element' });
 <p class="results" aria-live="polite" data-filter-status data-scope={scope}>
   {scope}: {total === 1 ? '1 mueble' : `${total} muebles`}
 </p>
+{/* Once, not on every card (D-90, Ley 1480). */}
+<p class="tax-note">{CATALOG_PRICES_NOTE}</p>
 
 <script>
   import { WOODS, isWoodId } from '../../domain/catalog';
@@ -217,5 +220,11 @@ Astro.csp?.insertStyleHash({ hash: cspHash(rules), kind: 'element' });
     color: var(--color-grafito);
     font-size: 1.0625rem;
     font-weight: 650;
+  }
+
+  .tax-note {
+    margin: 0.125rem 0 0;
+    color: var(--color-grafito-suave);
+    font-size: 0.9375rem;
   }
 </style>
