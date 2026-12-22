@@ -26,11 +26,11 @@ const classes = ['btn', variant, wide && 'wide', className];
 ---
 
 {'href' in rest && rest.href !== undefined ? (
-  <a class:list={classes} {...rest}>
+  <a class:list={classes} data-press="button" {...rest}>
     <slot />
   </a>
 ) : (
-  <button type="button" class:list={classes} {...rest}>
+  <button type="button" class:list={classes} data-press="button" {...rest}>
     <slot />
   </button>
 )}

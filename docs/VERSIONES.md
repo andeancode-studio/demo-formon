@@ -2,6 +2,29 @@
 
 > Notas de cada versión publicada, de la más nueva a la más vieja. Son las mismas del Release de GitHub con su etiqueta. Lo que viene después está en `PLAN.md`, [Lo siguiente](PLAN.md#lo-siguiente).
 
+## v1.1.0 · 22-dic-2026
+
+El movimiento de la demo (B9c, D-95 a D-101): pocas animaciones, cortas y con un motivo, para que el sitio se sienta hecho con cuidado. Sin cambios de textos, del orden de las páginas ni del recorrido del cotizador.
+
+**Sitio:** https://demo-formon.andeancode.workers.dev
+
+### Qué incluye
+- **Un sistema de movimiento:** tres duraciones (120, 220 y 320 ms) y tres curvas, las mismas en el CSS y en el código, con una prueba que rechaza cualquier otra.
+- **Transiciones entre páginas** nativas del navegador: la página se funde, lo que no cambia (la franja, el encabezado y el botón de WhatsApp) se queda quieto, **la foto de la tarjeta viaja** a la ficha del mueble y la **raya de la sección y de la categoría** se desliza a la nueva. Un toque o una tecla la cancelan.
+- **Precarga** del HTML de la página que se va a abrir (al pasar el ratón o al empezar a tocar).
+- **Tarjetas del catálogo:** al pasar el ratón o con el teclado, la foto se acerca y se dibuja la cota.
+- **El plano se ajusta** a las medidas nuevas en lugar de saltar.
+- **El precio y la tabla de la madera** cambian con un fundido, sin mover nada alrededor.
+- **El menú del celular y el panel** crecen desde su botón y vuelven a él; en el celular, el panel sube desde abajo. Desde 48 rem, el fondo del panel y del aviso del cotizador se desenfoca.
+- **Respuesta al presionar** en botones, muestras, flechas, miniaturas, tarjetas y filas de opción.
+- **Las imágenes muestran su color** (y, las grandes, una versión borrosa) mientras cargan, calculado al compilar.
+- **El paso del cotizador** entra desde el lado del que viene.
+- **Sin movimiento** para quien lo pide en su sistema: todo aparece en su lugar, el plano marca el cambio con un color por un segundo y no se pierde información.
+
+### Calidad
+- 773 pruebas unitarias y 343 pruebas e2e en un PC y en un celular emulado, con axe en todas las páginas y pruebas del movimiento con y sin `prefers-reduced-motion`.
+- PageSpeed Insights se mide en el sitio publicado con el método de D-92 antes de crear la etiqueta.
+
 ## v1.0.0 · 21-dic-2026
 
 Primera versión publicada de la demo de Formón, un taller de muebles ficticio de El Retiro, hecha por AndeanCode para mostrarles a mueblerías reales cómo se vería su negocio en internet.

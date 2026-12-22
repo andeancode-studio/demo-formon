@@ -234,6 +234,12 @@ export default function QuoteForm({
 }: Props) {
   const [draft, setDraft] = useState<QuoteDraft>(EMPTY_DRAFT);
   const [step, setStep] = useState<QuoteStep>(1);
+  // Which way the last move between steps went: the new step enters from
+  // that side (D-101). None on arrival (the saved step does not slide in).
+  const [direction, setDirection] = useState<'forward' | 'back'>();
+  // The step on screen, for the back button's listener (set once).
+  const shownStep = useRef(step);
+  shownStep.current = step;
   const [errors, setErrors] = useState<QuoteErrors>({});
   // Errors of a measure, shown when the customer leaves it (D-56); unlike
   // `errors`, they do not open the list at the top of the step (D-46).
@@ -286,6 +292,7 @@ export default function QuoteForm({
       setDraft((current) =>
         state.draft && restoresDraft(current, state) ? state.draft : current,
       );
+      setDirection(state.quoteStep < shownStep.current ? 'back' : 'forward');
       setStep(state.quoteStep);
       setErrors({});
       setBlurErrors({});
@@ -398,6 +405,7 @@ export default function QuoteForm({
   const goTo = (next: QuoteStep, keep?: QuoteDraft) => {
     historyIndex.current += 1;
     history.pushState(stepHistoryState(next, historyIndex.current, keep), '');
+    setDirection(next < step ? 'back' : 'forward');
     setStep(next);
     setErrors({});
     setBlurErrors({});
@@ -414,6 +422,7 @@ export default function QuoteForm({
     const previous = step - 1;
     if (!isQuoteStep(previous)) return;
     history.replaceState(stepHistoryState(previous, 0), '');
+    setDirection('back');
     setStep(previous);
     setErrors({});
     setBlurErrors({});
@@ -438,6 +447,7 @@ export default function QuoteForm({
     if (!ready || step !== LAST_STEP || result.ok) return;
     const broken = firstStepWithErrors(result.errors, custom);
     if (broken) {
+      setDirection('back');
       setStep(broken);
       setErrors(stepErrors(result.errors, broken, custom));
       focusAfterRender.current = 'summary';
@@ -506,371 +516,378 @@ export default function QuoteForm({
             continueFrom();
           }}
         >
-          <h2 ref={heading} tabIndex={-1} class="q-title font-heading">
-            {stepTitle(step, custom)}
-          </h2>
+          {/* A new box per step, so it enters (D-101); "Siguiente" stays
+              out: on the phone it is a fixed bar, and a moving box would
+              carry it along. */}
+          <div key={step} class="q-step-body" data-direction={direction}>
+            <h2 ref={heading} tabIndex={-1} class="q-title font-heading">
+              {stepTitle(step, custom)}
+            </h2>
 
-          <ErrorSummary boxRef={summary} errors={errors} />
+            <ErrorSummary boxRef={summary} errors={errors} />
 
-          {step === 1 && (
-            <PieceStep
-              pieces={pieces}
-              draft={draft}
-              error={errors.furnitureSlug}
-              onPiece={(next) => {
-                setDraft((current) => choosePiece(current, next));
-                setErrors({});
-                setCustomNotice(false);
-              }}
-              onProject={(kind) => {
-                setDraft((current) => chooseProject(current, kind));
-                setErrors({});
-              }}
-              description={fieldProps('description')}
-              notice={customNotice}
-            />
-          )}
+            {step === 1 && (
+              <PieceStep
+                pieces={pieces}
+                draft={draft}
+                error={errors.furnitureSlug}
+                onPiece={(next) => {
+                  setDraft((current) => choosePiece(current, next));
+                  setErrors({});
+                  setCustomNotice(false);
+                }}
+                onProject={(kind) => {
+                  setDraft((current) => chooseProject(current, kind));
+                  setErrors({});
+                }}
+                description={fieldProps('description')}
+                notice={customNotice}
+              />
+            )}
 
-          {step === 2 && piece && (
-            <>
-              <p class="q-help">
-                Toca una madera o un tamaño y mira cómo cambia tu mueble en el
-                plano.
-              </p>
-              {/* The container of the sheet on PC (D-61). */}
-              <div class="q-sheet">
-                <PlanSheet
-                  slug={piece.slug}
-                  name={piece.name}
-                  shape={piece.shape}
-                  category={piece.category}
-                  front={piece.front}
-                  lowerShelf={piece.lowerShelf}
-                  sizes={piece.sizes}
-                  woods={woods.flatMap((wood) => {
-                    const option = piece.woods.find(
-                      (item) => item.wood === wood.id,
-                    );
-                    // The "from" of each wood beside it, to compare (D-72).
-                    return option
-                      ? [
-                          option.priceFrom === null
-                            ? wood
-                            : {
-                                ...wood,
-                                price: formatPriceFrom(option.priceFrom),
-                              },
-                        ]
-                      : [];
-                  })}
-                  control={{
-                    wood: draft.wood,
-                    onWoodChange: (wood) => update({ wood: wood }),
-                    size:
-                      draft.sizeKind === 'custom'
-                        ? 'custom'
-                        : Math.max(
-                            0,
-                            piece.sizes.findIndex(
-                              (size) => size.label === draft.sizeLabel,
-                            ),
-                          ),
-                    onSizeChange: (choice: PlanSizeChoice) => {
-                      update(
-                        choice === 'custom'
-                          ? { sizeKind: 'custom' }
-                          : {
-                              sizeKind: 'standard',
-                              sizeLabel: piece.sizes[choice]?.label ?? '',
-                            },
+            {step === 2 && piece && (
+              <>
+                <p class="q-help">
+                  Toca una madera o un tamaño y mira cómo cambia tu mueble en el
+                  plano.
+                </p>
+                {/* The container of the sheet on PC (D-61). */}
+                <div class="q-sheet">
+                  <PlanSheet
+                    slug={piece.slug}
+                    name={piece.name}
+                    shape={piece.shape}
+                    category={piece.category}
+                    front={piece.front}
+                    lowerShelf={piece.lowerShelf}
+                    sizes={piece.sizes}
+                    woods={woods.flatMap((wood) => {
+                      const option = piece.woods.find(
+                        (item) => item.wood === wood.id,
                       );
-                    },
-                    allowCustom: piece.customSizes,
-                    // With help and no measures, the first size as a
-                    // reference (D-50).
-                    customDimensions:
-                      typedDimensions(draft) ??
-                      (draft.measureAdvice ? (piece.sizes[0] ?? null) : null),
-                    referenceNote:
-                      draft.measureAdvice && !typedDimensions(draft)
-                        ? 'Dibujo de referencia: la medida final la definimos contigo.'
-                        : undefined,
-                    customFields: (
-                      <div class="q-custom-size">
-                        <DimensionFields
-                          fieldProps={fieldProps}
-                          names={measureNames(piece)}
-                          range={range}
-                          optional={draft.measureAdvice}
-                        />
-                        <label class="q-check">
-                          <input
-                            type="checkbox"
-                            name="asesoria-medidas"
-                            checked={draft.measureAdvice}
-                            onChange={(event) =>
-                              update({
-                                measureAdvice: event.currentTarget.checked,
-                              })
-                            }
-                          />
-                          <span>Quiero que me asesoren con las medidas</span>
-                        </label>
-                        {draft.measureAdvice && (
-                          <SpaceFields
-                            fieldProps={fieldProps}
-                            names={spaceNames(piece)}
-                            folded={false}
-                            hint="Si nos das las medidas del lugar, te recomendamos la medida exacta. También puedes mandarnos una foto del espacio por WhatsApp."
-                          />
-                        )}
-                        <SizeWayOut
-                          other={suggestOtherPiece(draft, piece, pieces)}
-                          onOther={(other) => {
-                            setDraft((current) =>
-                              moveMeasuresTo(current, other),
-                            );
-                            setErrors({});
-                            // The button goes away: the focus stays on the form.
-                            requestAnimationFrame(() =>
-                              document
-                                .getElementById(fieldId('widthCm'))
-                                ?.focus(),
-                            );
-                          }}
-                          onCustom={() => {
-                            // The entry left keeps the piece, the new one the
-                            // project: "Atrás" brings the piece back (D-62).
-                            const project = toCustomProject(draft, piece);
-                            history.replaceState(
-                              stepHistoryState(
-                                step,
-                                historyIndex.current,
-                                draft,
+                      // The "from" of each wood beside it, to compare (D-72).
+                      return option
+                        ? [
+                            option.priceFrom === null
+                              ? wood
+                              : {
+                                  ...wood,
+                                  price: formatPriceFrom(option.priceFrom),
+                                },
+                          ]
+                        : [];
+                    })}
+                    control={{
+                      wood: draft.wood,
+                      onWoodChange: (wood) => update({ wood: wood }),
+                      size:
+                        draft.sizeKind === 'custom'
+                          ? 'custom'
+                          : Math.max(
+                              0,
+                              piece.sizes.findIndex(
+                                (size) => size.label === draft.sizeLabel,
                               ),
-                              '',
-                            );
-                            setDraft(project);
-                            goTo(1, project);
-                            setCustomNotice(true);
-                            focusAfterRender.current = 'custom-notice';
-                          }}
-                        />
-                      </div>
-                    ),
-                    woodDetail: board(true),
+                            ),
+                      onSizeChange: (choice: PlanSizeChoice) => {
+                        update(
+                          choice === 'custom'
+                            ? { sizeKind: 'custom' }
+                            : {
+                                sizeKind: 'standard',
+                                sizeLabel: piece.sizes[choice]?.label ?? '',
+                              },
+                        );
+                      },
+                      allowCustom: piece.customSizes,
+                      // With help and no measures, the first size as a
+                      // reference (D-50).
+                      customDimensions:
+                        typedDimensions(draft) ??
+                        (draft.measureAdvice ? (piece.sizes[0] ?? null) : null),
+                      referenceNote:
+                        draft.measureAdvice && !typedDimensions(draft)
+                          ? 'Dibujo de referencia: la medida final la definimos contigo.'
+                          : undefined,
+                      customFields: (
+                        <div class="q-custom-size">
+                          <DimensionFields
+                            fieldProps={fieldProps}
+                            names={measureNames(piece)}
+                            range={range}
+                            optional={draft.measureAdvice}
+                          />
+                          <label class="q-check" data-press="row">
+                            <input
+                              type="checkbox"
+                              name="asesoria-medidas"
+                              checked={draft.measureAdvice}
+                              onChange={(event) =>
+                                update({
+                                  measureAdvice: event.currentTarget.checked,
+                                })
+                              }
+                            />
+                            <span>Quiero que me asesoren con las medidas</span>
+                          </label>
+                          {draft.measureAdvice && (
+                            <SpaceFields
+                              fieldProps={fieldProps}
+                              names={spaceNames(piece)}
+                              folded={false}
+                              hint="Si nos das las medidas del lugar, te recomendamos la medida exacta. También puedes mandarnos una foto del espacio por WhatsApp."
+                            />
+                          )}
+                          <SizeWayOut
+                            other={suggestOtherPiece(draft, piece, pieces)}
+                            onOther={(other) => {
+                              setDraft((current) =>
+                                moveMeasuresTo(current, other),
+                              );
+                              setErrors({});
+                              // The button goes away: the focus stays on the form.
+                              requestAnimationFrame(() =>
+                                document
+                                  .getElementById(fieldId('widthCm'))
+                                  ?.focus(),
+                              );
+                            }}
+                            onCustom={() => {
+                              // The entry left keeps the piece, the new one the
+                              // project: "Atrás" brings the piece back (D-62).
+                              const project = toCustomProject(draft, piece);
+                              history.replaceState(
+                                stepHistoryState(
+                                  step,
+                                  historyIndex.current,
+                                  draft,
+                                ),
+                                '',
+                              );
+                              setDraft(project);
+                              goTo(1, project);
+                              setCustomNotice(true);
+                              focusAfterRender.current = 'custom-notice';
+                            }}
+                          />
+                        </div>
+                      ),
+                      woodDetail: board(true),
+                    }}
+                  />
+                </div>
+                <FieldError field="sizeLabel" message={errors.sizeLabel} />
+                <FieldError field="wood" message={errors.wood} />
+                {/* With help, the space is next to the box (D-50). */}
+                {!(draft.sizeKind === 'custom' && draft.measureAdvice) && (
+                  <SpaceFields
+                    fieldProps={fieldProps}
+                    names={spaceNames(piece)}
+                  />
+                )}
+              </>
+            )}
+
+            {step === 2 && custom && (
+              <PlaceStep
+                draft={draft}
+                errors={{ ...blurErrors, ...errors }}
+                fieldProps={fieldProps}
+                onChange={update}
+              >
+                {projectKind && asksQuantity(projectKind) && (
+                  <Quantity
+                    label="¿Cuántas puertas?"
+                    value={draft.quantity}
+                    error={errors.quantity}
+                    onInput={(value) => update({ quantity: value })}
+                  />
+                )}
+              </PlaceStep>
+            )}
+
+            {step === 3 && custom && (
+              <ImagineStep
+                draft={draft}
+                errors={errors}
+                woodSwatches={Object.fromEntries(
+                  woods.map((wood) => [wood.id, wood.background]),
+                )}
+                onChange={update}
+              />
+            )}
+
+            {step === 3 && !custom && (
+              <>
+                <ToneChoices
+                  tones={
+                    piece
+                      ? TONES.filter((tone) => piece.tones.includes(tone.id))
+                      : TONES
+                  }
+                  wood={chosenWood ?? woods[0]}
+                  value={draft.tone}
+                  error={errors.tone}
+                  onChange={(tone) => {
+                    const result = chooseTone(draft, tone);
+                    update(result.draft);
+                    setToLacquer(result.switched);
                   }}
                 />
-              </div>
-              <FieldError field="sizeLabel" message={errors.sizeLabel} />
-              <FieldError field="wood" message={errors.wood} />
-              {/* With help, the space is next to the box (D-50). */}
-              {!(draft.sizeKind === 'custom' && draft.measureAdvice) && (
-                <SpaceFields
-                  fieldProps={fieldProps}
-                  names={spaceNames(piece)}
+                <Choices
+                  name="proteccion"
+                  field="protection"
+                  legend="¿Cómo la protegemos?"
+                  hint="Es la capa que cuida la madera. No cambia el color."
+                  value={draft.protection}
+                  error={errors.protection}
+                  onChange={(protection) => {
+                    update({ protection });
+                    setToLacquer(false);
+                  }}
+                  options={[
+                    ...PROTECTIONS.filter(
+                      (protection) =>
+                        !piece || piece.protections.includes(protection.id),
+                    ).map((protection) => {
+                      const allowed = protectionAllowed(draft, protection.id);
+                      return {
+                        value: protection.id,
+                        label: protection.name,
+                        description: allowed
+                          ? `${protection.description}.`
+                          : 'No va con el blanco envejecido: el aceite lo pone amarillo.',
+                        disabled: !allowed,
+                      };
+                    }),
+                    {
+                      value: '',
+                      label: 'No sé, recomiéndenme',
+                      description:
+                        'Te decimos cuál te conviene según el uso del mueble.',
+                    },
+                  ]}
+                  note={
+                    toLacquer
+                      ? 'Cambiamos a laca mate: el blanco envejecido solo se hace con laca.'
+                      : undefined
+                  }
                 />
-              )}
-            </>
-          )}
-
-          {step === 2 && custom && (
-            <PlaceStep
-              draft={draft}
-              errors={{ ...blurErrors, ...errors }}
-              fieldProps={fieldProps}
-              onChange={update}
-            >
-              {projectKind && asksQuantity(projectKind) && (
+                {piece?.upholstered && (
+                  <Choices
+                    name="tela"
+                    field="fabric"
+                    legend="Tela de los cojines"
+                    hint="Es el tipo de tela. El color lo escoges con nuestro muestrario."
+                    value={draft.fabric}
+                    error={errors.fabric}
+                    onChange={(value) => update({ fabric: value })}
+                    options={[
+                      ...FABRICS.map((fabric) => ({
+                        value: fabric.id,
+                        label: fabric.name,
+                        description: `${fabric.description}.`,
+                      })),
+                      {
+                        value: '',
+                        label: 'Por definir',
+                        description: 'Quiero ver el muestrario',
+                      },
+                    ]}
+                  />
+                )}
                 <Quantity
-                  label="¿Cuántas puertas?"
                   value={draft.quantity}
                   error={errors.quantity}
                   onInput={(value) => update({ quantity: value })}
                 />
-              )}
-            </PlaceStep>
-          )}
+              </>
+            )}
 
-          {step === 3 && custom && (
-            <ImagineStep
-              draft={draft}
-              errors={errors}
-              woodSwatches={Object.fromEntries(
-                woods.map((wood) => [wood.id, wood.background]),
-              )}
-              onChange={update}
-            />
-          )}
-
-          {step === 3 && !custom && (
-            <>
-              <ToneChoices
-                tones={
-                  piece
-                    ? TONES.filter((tone) => piece.tones.includes(tone.id))
-                    : TONES
-                }
-                wood={chosenWood ?? woods[0]}
-                value={draft.tone}
-                error={errors.tone}
-                onChange={(tone) => {
-                  const result = chooseTone(draft, tone);
-                  update(result.draft);
-                  setToLacquer(result.switched);
-                }}
-              />
-              <Choices
-                name="proteccion"
-                field="protection"
-                legend="¿Cómo la protegemos?"
-                hint="Es la capa que cuida la madera. No cambia el color."
-                value={draft.protection}
-                error={errors.protection}
-                onChange={(protection) => {
-                  update({ protection });
-                  setToLacquer(false);
-                }}
-                options={[
-                  ...PROTECTIONS.filter(
-                    (protection) =>
-                      !piece || piece.protections.includes(protection.id),
-                  ).map((protection) => {
-                    const allowed = protectionAllowed(draft, protection.id);
-                    return {
-                      value: protection.id,
-                      label: protection.name,
-                      description: allowed
-                        ? `${protection.description}.`
-                        : 'No va con el blanco envejecido: el aceite lo pone amarillo.',
-                      disabled: !allowed,
-                    };
-                  }),
-                  {
-                    value: '',
-                    label: 'No sé, recomiéndenme',
-                    description:
-                      'Te decimos cuál te conviene según el uso del mueble.',
-                  },
-                ]}
-                note={
-                  toLacquer
-                    ? 'Cambiamos a laca mate: el blanco envejecido solo se hace con laca.'
-                    : undefined
-                }
-              />
-              {piece?.upholstered && (
-                <Choices
-                  name="tela"
-                  field="fabric"
-                  legend="Tela de los cojines"
-                  hint="Es el tipo de tela. El color lo escoges con nuestro muestrario."
-                  value={draft.fabric}
-                  error={errors.fabric}
-                  onChange={(value) => update({ fabric: value })}
-                  options={[
-                    ...FABRICS.map((fabric) => ({
-                      value: fabric.id,
-                      label: fabric.name,
-                      description: `${fabric.description}.`,
-                    })),
-                    {
-                      value: '',
-                      label: 'Por definir',
-                      description: 'Quiero ver el muestrario',
-                    },
-                  ]}
-                />
-              )}
-              <Quantity
-                value={draft.quantity}
-                error={errors.quantity}
-                onInput={(value) => update({ quantity: value })}
-              />
-            </>
-          )}
-
-          {step === 4 && (
-            <>
-              {custom && (
-                <WhenChoices
-                  value={draft.when}
-                  error={errors.when}
-                  onChange={(value) => update({ when: value })}
-                />
-              )}
-              <Choices
-                name="entrega"
-                field="delivery"
-                legend={custom ? '¿Dónde lo instalamos?' : '¿Dónde entregamos?'}
-                columns
-                value={draft.delivery}
-                error={errors.delivery}
-                onChange={(value) => update({ delivery: value })}
-                options={DELIVERY_OPTIONS.map((option) => ({
-                  value: option.id,
-                  label: option.name,
-                }))}
-              />
-              {isDeliveryId(draft.delivery) &&
-                getDeliveryOption(draft.delivery).kind === 'ask-place' && (
-                  <div class="q-nested">
-                    <TextField
-                      {...fieldProps('deliveryPlace')}
-                      label={placeQuestion(draft.delivery)}
-                      autoComplete="address-level2"
-                      spellCheck={false}
-                      next="name"
-                    />
-                  </div>
+            {step === 4 && (
+              <>
+                {custom && (
+                  <WhenChoices
+                    value={draft.when}
+                    error={errors.when}
+                    onChange={(value) => update({ when: value })}
+                  />
                 )}
-              {!pickup && (
-                <AccessChoices
-                  access={draft.access}
-                  errors={errors}
-                  fieldProps={fieldProps}
-                  onChange={(value) => update({ access: value })}
+                <Choices
+                  name="entrega"
+                  field="delivery"
+                  legend={
+                    custom ? '¿Dónde lo instalamos?' : '¿Dónde entregamos?'
+                  }
+                  columns
+                  value={draft.delivery}
+                  error={errors.delivery}
+                  onChange={(value) => update({ delivery: value })}
+                  options={DELIVERY_OPTIONS.map((option) => ({
+                    value: option.id,
+                    label: option.name,
+                  }))}
                 />
-              )}
-              {!custom && (
-                <WhenChoices
-                  value={draft.when}
-                  error={errors.when}
-                  onChange={(value) => update({ when: value })}
-                  weeks={piece?.leadTimeWeeks}
-                  custom={false}
+                {isDeliveryId(draft.delivery) &&
+                  getDeliveryOption(draft.delivery).kind === 'ask-place' && (
+                    <div class="q-nested">
+                      <TextField
+                        {...fieldProps('deliveryPlace')}
+                        label={placeQuestion(draft.delivery)}
+                        autoComplete="address-level2"
+                        spellCheck={false}
+                        next="name"
+                      />
+                    </div>
+                  )}
+                {!pickup && (
+                  <AccessChoices
+                    access={draft.access}
+                    errors={errors}
+                    fieldProps={fieldProps}
+                    onChange={(value) => update({ access: value })}
+                  />
+                )}
+                {!custom && (
+                  <WhenChoices
+                    value={draft.when}
+                    error={errors.when}
+                    onChange={(value) => update({ when: value })}
+                    weeks={piece?.leadTimeWeeks}
+                    custom={false}
+                  />
+                )}
+                <TextField
+                  {...fieldProps('name')}
+                  label="Tu nombre"
+                  autoComplete="name"
+                  spellCheck={false}
                 />
-              )}
-              <TextField
-                {...fieldProps('name')}
-                label="Tu nombre"
-                autoComplete="name"
-                spellCheck={false}
-              />
-              <TextField
-                {...fieldProps('comments')}
-                label="Comentarios"
-                optional
-                hint={
-                  custom
-                    ? 'Cualquier detalle que debamos saber.'
-                    : 'Si es para la finca, un detalle del espacio o cualquier pregunta.'
-                }
-                multiline
-              />
-            </>
-          )}
+                <TextField
+                  {...fieldProps('comments')}
+                  label="Comentarios"
+                  optional
+                  hint={
+                    custom
+                      ? 'Cualquier detalle que debamos saber.'
+                      : 'Si es para la finca, un detalle del espacio o cualquier pregunta.'
+                  }
+                  multiline
+                />
+              </>
+            )}
 
-          {step === LAST_STEP && result.ok && (
-            <Review
-              message={message}
-              editLabels={custom ? CUSTOM_EDIT_LABELS : EDIT_LABELS}
-              onSend={() => dialog.current?.showModal()}
-              onEdit={goTo}
-            >
-              {custom && <PhotosTip />}
-            </Review>
-          )}
+            {step === LAST_STEP && result.ok && (
+              <Review
+                message={message}
+                editLabels={custom ? CUSTOM_EDIT_LABELS : EDIT_LABELS}
+                onSend={() => dialog.current?.showModal()}
+                onEdit={goTo}
+              >
+                {custom && <PhotosTip />}
+              </Review>
+            )}
+          </div>
 
           {/* Phone: a bar fixed at the bottom while the step scrolls, with
               "Siguiente" and the step that comes (D-52); "Paso anterior" is
@@ -881,7 +898,11 @@ export default function QuoteForm({
             }
           >
             {step < LAST_STEP && (
-              <button type="submit" class="q-btn q-btn-primary q-next">
+              <button
+                type="submit"
+                class="q-btn q-btn-primary q-next"
+                data-press="button"
+              >
                 <span class="q-next-wide">
                   {(custom ? CUSTOM_NEXT_LABELS : NEXT_LABELS)[step]}
                 </span>
@@ -892,6 +913,7 @@ export default function QuoteForm({
               <button
                 type="button"
                 class="q-btn q-btn-outline q-back-wide"
+                data-press="button"
                 onClick={goBack}
               >
                 Volver al paso anterior
@@ -921,6 +943,7 @@ export default function QuoteForm({
         <div class="q-dialog-actions">
           <a
             class="q-btn q-btn-primary"
+            data-press="button"
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -936,6 +959,7 @@ export default function QuoteForm({
           <button
             type="button"
             class="q-btn q-btn-outline"
+            data-press="button"
             onClick={() => dialog.current?.close()}
           >
             Volver al pedido
@@ -970,6 +994,7 @@ export default function QuoteForm({
           <button
             type="button"
             class="q-btn q-btn-outline"
+            data-press="button"
             onClick={() => woodDialog.current?.close()}
           >
             Cerrar
@@ -1237,6 +1262,7 @@ function SizeWayOut({
           <button
             type="button"
             class="q-btn q-btn-outline q-suggest-button"
+            data-press="button"
             onClick={() => onOther(other)}
           >
             Cotizar el {other.name} con estas medidas
@@ -1380,6 +1406,7 @@ function SpaceFields({
         <button
           type="button"
           class="q-btn q-btn-outline q-space-open"
+          data-press="button"
           onClick={() => {
             setOpen(true);
             // The button is replaced by the fields: the focus goes to the
@@ -1475,7 +1502,7 @@ function ToneChoices({
         style={wood?.toneWood}
       >
         {options.map((option) => (
-          <label key={option.value} class="q-tone">
+          <label key={option.value} class="q-tone" data-press="row">
             <ToneBoard tone={option.tone} />
             <span class="q-tone-pick">
               <input
@@ -1576,6 +1603,7 @@ function Quantity({
         <button
           type="button"
           class="q-quantity-button"
+          data-press="button"
           aria-label="Quitar una unidad"
           disabled={current <= 1}
           onClick={() => step(-1)}
@@ -1602,6 +1630,7 @@ function Quantity({
         <button
           type="button"
           class="q-quantity-button"
+          data-press="button"
           aria-label="Agregar una unidad"
           disabled={current >= 20}
           onClick={() => step(1)}
@@ -1671,7 +1700,11 @@ function PieceStep({
             </p>
             <div class="q-choices q-choices-columns">
               {byCategory(category.id).map((piece) => (
-                <label key={piece.slug} class="q-choice q-piece">
+                <label
+                  key={piece.slug}
+                  class="q-choice q-piece"
+                  data-press="row"
+                >
                   <input
                     type="radio"
                     name="cotizar-mueble"
@@ -1704,7 +1737,7 @@ function PieceStep({
           </p>
           <div class="q-choices q-choices-columns">
             {PROJECTS.map((project) => (
-              <label key={project.id} class="q-choice">
+              <label key={project.id} class="q-choice" data-press="row">
                 <input
                   type="radio"
                   name="cotizar-mueble"
@@ -2077,6 +2110,7 @@ function Review({
           <button
             type="button"
             class="q-btn q-btn-primary q-btn-send"
+            data-press="button"
             onClick={onSend}
           >
             <WhatsAppIcon />

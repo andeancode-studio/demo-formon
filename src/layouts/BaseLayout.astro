@@ -14,6 +14,8 @@ import Header from '../components/layout/Header.astro';
 import Seo from '../components/layout/Seo.astro';
 import WhatsAppFab from '../components/layout/WhatsAppFab.astro';
 import { cspHash } from '../components/layout/csp';
+import PAGE_TRANSITIONS_SOURCE from '../components/layout/page-transitions.js?raw';
+import { compactScript } from '../components/layout/compact-script';
 import type { ImageMetadata } from 'astro';
 import type { CurrentPage } from '../components/layout/navigation';
 import { getFurniturePath } from '../domain/catalog';
@@ -70,6 +72,35 @@ const storeJsonLd = serializeJsonLd(buildStoreJsonLd(Astro.site?.href ?? ''));
 // The banner script is inline, so Astro does not hash it: the CSP needs
 // its hash or the browser blocks it (D-85). JSON-LD is data, not code.
 Astro.csp?.insertScriptHash(cspHash(BANNER_RESTORE_SCRIPT));
+// The page transitions (D-96) must listen before the first render: inline
+// too, with its hash, and without its comments, since it goes before the
+// content of every page.
+const PAGE_TRANSITIONS_SCRIPT = compactScript(PAGE_TRANSITIONS_SOURCE);
+Astro.csp?.insertScriptHash(cspHash(PAGE_TRANSITIONS_SCRIPT));
+// Their opt-in goes inline too, before any stylesheet: Chromium decides
+// whether the arriving page takes part before an external stylesheet
+// applies, and skipped about half of the transitions into the piece page.
+const VIEW_TRANSITION_OPT_IN =
+  '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}';
+Astro.csp?.insertStyleHash({
+  hash: cspHash(VIEW_TRANSITION_OPT_IN),
+  kind: 'element',
+});
+
+// Prefetch (D-96): the HTML of a page of the site is fetched when the
+// visitor is about to open it (hovering or pressing a link), so the page
+// transition does not wait for the network. Only the HTML: its scripts do
+// not run, so the analytics never counts a prefetch (D-87).
+const SPECULATION_RULES = JSON.stringify({
+  prefetch: [
+    {
+      source: 'document',
+      where: { href_matches: '/*' },
+      eagerness: 'moderate',
+    },
+  ],
+});
+Astro.csp?.insertScriptHash(cspHash(SPECULATION_RULES));
 ---
 
 <!doctype html>
@@ -79,6 +110,9 @@ Astro.csp?.insertScriptHash(cspHash(BANNER_RESTORE_SCRIPT));
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {/* Before anything is painted: keeps the closed banner hidden (D-77). */}
     <script is:inline set:html={BANNER_RESTORE_SCRIPT} />
+    <style is:inline set:html={VIEW_TRANSITION_OPT_IN}></style>
+    <script is:inline set:html={PAGE_TRANSITIONS_SCRIPT} />
+    <script is:inline type="speculationrules" set:html={SPECULATION_RULES} />
     <Font cssVariable="--font-archivo" preload />
     <Seo
       title={title}
@@ -125,6 +159,24 @@ Astro.csp?.insertScriptHash(cspHash(BANNER_RESTORE_SCRIPT));
     )}
     <DemoPanel links={panelLinks} />
     <Analytics />
+    <script>
+      // iOS draws :active (the press answer, D-99) only on a page that
+      // listens to touches. Passive: it never delays the scroll.
+      document.addEventListener('touchstart', () => {}, { passive: true });
+
+      // A lazy image still on its way fades in over its color when it
+      // arrives (D-100). Only those: what is already there stays still, and
+      // without JavaScript every image simply appears.
+      for (const image of document.querySelectorAll<HTMLImageElement>(
+        '[data-placeholder] img[loading="lazy"]',
+      )) {
+        if (image.complete) continue;
+        image.toggleAttribute('data-arriving', true);
+        const arrived = () => image.removeAttribute('data-arriving');
+        image.addEventListener('load', arrived, { once: true });
+        image.addEventListener('error', arrived, { once: true });
+      }
+    </script>
   </body>
 </html>
 

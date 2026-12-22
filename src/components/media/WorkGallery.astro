@@ -17,6 +17,7 @@ import { Picture } from 'astro:assets';
 import type { WorkImage } from '../../data/work';
 import { getWood } from '../../domain/catalog';
 import ImageViewer from '../viewer/ImageViewer.astro';
+import { placeholder } from './placeholder';
 import Button from '../ui/Button.astro';
 import ExampleNote from '../ui/ExampleNote.astro';
 import WoodSwatch from '../ui/WoodSwatch.astro';
@@ -74,6 +75,10 @@ const layout = (index: number) => {
   };
 };
 const total = works.length;
+// Each photo's color and blurred mini while it loads (D-100).
+const behind = await Promise.all(
+  works.map((work) => placeholder(work.src, { blur: true })),
+);
 ---
 
 <div class:list={['gallery', { stacked }]} data-gallery={id}>
@@ -97,6 +102,7 @@ const total = works.length;
               class="open"
               data-viewer-open={id}
               data-index={index}
+              {...behind[index]}
               aria-haspopup="dialog"
               aria-label={`Ver en grande: ${work.caption}`}
             >
@@ -164,6 +170,7 @@ const total = works.length;
       <button
         type="button"
         class="arrow"
+        data-press="button"
         data-step="-1"
         aria-label="Imagen anterior"
         aria-disabled="true"
@@ -177,6 +184,7 @@ const total = works.length;
       <button
         type="button"
         class="arrow"
+        data-press="button"
         data-step="1"
         aria-label="Imagen siguiente"
       >

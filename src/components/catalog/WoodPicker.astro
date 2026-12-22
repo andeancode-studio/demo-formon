@@ -67,7 +67,9 @@ const checked = (id: WoodId) =>
 const rules = [
   ...woods.map(
     ({ wood: id }) =>
-      `[data-wood-picker]${checked(id)} [data-board="${id}"]{display:block}` +
+      `[data-wood-picker]${checked(id)} [data-board="${id}"]{display:block;opacity:1}` +
+      // Same selector, so it outweighs the line above when it first shows.
+      `@starting-style{[data-wood-picker]${checked(id)} [data-board="${id}"]{opacity:0}}` +
       (getWoodTexture(id)
         ? `:root${checked(id)} .plan-part:not(.plan-reference) .plan-front{fill:url(#madera-${id}-frente)}` +
           `:root${checked(id)} .plan-part:not(.plan-reference) .plan-top{fill:url(#madera-${id}-arriba)}` +
@@ -122,7 +124,7 @@ Astro.csp?.insertStyleHash({ hash: cspHash(rules), kind: 'element' });
   <fieldset class="woods">
     <legend class="key">Madera</legend>
     {options.map((option) => (
-      <label class="row">
+      <label class="row" data-press="row">
         <input
           type="radio"
           name="madera"
@@ -157,12 +159,21 @@ Astro.csp?.insertStyleHash({ hash: cspHash(rules), kind: 'element' });
   }
 
   /* The board: a cut plank of the chosen wood, with its edge below. */
+  /* The boards share one cell: the new one fades in over the old one with
+     the price (D-97). The others stay display: none, so their grain is not
+     downloaded until it is chosen. */
   .board {
+    display: grid;
     margin: 0;
   }
 
   .board-face {
+    grid-area: 1 / 1;
     display: none;
+    opacity: 0;
+    transition:
+      opacity var(--motion-fast) var(--ease-out),
+      display var(--motion-fast) allow-discrete;
     aspect-ratio: 22 / 7;
     border-radius: 2px;
     background-position: center;

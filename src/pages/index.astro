@@ -7,6 +7,7 @@
 import { Picture } from 'astro:assets';
 import WhatsAppIcon from '../assets/icons/whatsapp.svg';
 import tallerStack from '../assets/taller/taller-3.jpg';
+import { placeholder } from '../components/media/placeholder';
 import FurnitureCard from '../components/catalog/FurnitureCard.astro';
 import CategoryCards from '../components/home/CategoryCards.astro';
 import HomeHero from '../components/home/HomeHero.astro';
@@ -72,6 +73,8 @@ const TESTIMONIALS = [
 ] as const;
 
 const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
+// The photo's color and blurred mini while it loads (D-100).
+const offerBehind = await placeholder(tallerStack, { blur: true });
 ---
 
 <BaseLayout
@@ -126,6 +129,7 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
         sizes="(min-width: 75rem) 41rem, (min-width: 64rem) 55vw, 100vw"
         loading="lazy"
         class="offer-photo"
+        pictureAttributes={offerBehind}
       />
       {/* D-81: a stock photo of another workshop, said where it is seen. */}
       <figcaption class="offer-note">Foto de ejemplo</figcaption>

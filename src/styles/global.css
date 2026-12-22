@@ -1,5 +1,11 @@
 @import 'tailwindcss';
 
+/* Tailwind makes a class of every word that looks like one. The e2e tests
+   are not pages, and the motion code (D-95, D-99) names blur, backdrop
+   filters and curves as CSS, not as classes: none of them is generated. */
+@source not '../../tests';
+@source not inline('{blur,backdrop-filter,ease-in,ease-out,ease-in-out}');
+
 /*
  * Design tokens (DISENO.md v2.1). Each variable in @theme becomes Tailwind
  * classes (--color-tiza → text-tiza, bg-tiza, border-tiza…) and stays a plain
@@ -57,6 +63,17 @@
   --text-h1--line-height: 1;
   --text-h1-lg: 4.5rem; /* 72 */
   --text-h1-lg--line-height: 1;
+
+  /* Motion (DISENO.md §6.1, D-95): the only durations and curves of the
+     site. src/domain/motion.ts says the same for the JavaScript, and a test
+     checks they match. In @theme, so Tailwind's ease-* classes are these
+     curves too. */
+  --motion-fast: 120ms; /* a tap, a color, whatever leaves, the price */
+  --motion-base: 220ms; /* whatever enters: menu, panel, dialogs */
+  --motion-slow: 320ms; /* only page changes, the travelling photo and mark, the plan */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* enters or answers */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* travels from A to B */
+  --ease-in: cubic-bezier(0.32, 0, 0.67, 0); /* leaves, always with fast */
 }
 
 /* Type roles (§4). Width is Archivo's wdth axis, set with font-stretch. */
@@ -128,14 +145,158 @@
     background-color: color-mix(in srgb, var(--color-tiza) 22%, transparent);
   }
 
+  /* ::backdrop is not matched by * and does not inherit from its element:
+     without it the fade behind the panel and the quote dialog stays. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
-    *::after {
+    *::after,
+    ::backdrop {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/*
+ * Page transitions (DISENO.md §6.3, D-96): native, between documents, and
+ * only for those who do not ask for less motion. The page fades through:
+ * the old one leaves fast, the new one enters right after (a 50 % cross
+ * fade would show both texts at once). What does not change stays still:
+ * the header, the banner and the WhatsApp button have names of their own
+ * (page-transitions.js takes them off while they are off the screen).
+ */
+/* The opt-in itself (@view-transition) is inline in BaseLayout's <head>:
+   Chromium decides whether an arriving page takes part before an external
+   stylesheet applies, and then skipped about half of the transitions. */
+
+[data-vt-still='site-header'] {
+  view-transition-name: site-header;
+}
+
+[data-vt-still='demo-banner'] {
+  view-transition-name: demo-banner;
+}
+
+[data-vt-still='whatsapp'] {
+  view-transition-name: whatsapp;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--motion-slow);
+  animation-timing-function: var(--ease-in-out);
+}
+
+/* Named parts keep the browser's cross fade (old and new add up, so what
+   is the same in both stays solid), with the tokens. */
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--motion-base);
+  animation-timing-function: var(--ease-in-out);
+}
+
+::view-transition-old(root) {
+  animation: vt-out var(--motion-fast) var(--ease-in) both;
+}
+
+::view-transition-new(root) {
+  animation: vt-in var(--motion-base) var(--ease-out)
+    calc(var(--motion-fast) / 2) both;
+}
+
+/* The photo of the tapped card travels to the piece page (D-96): cropped,
+   not stretched, between 4:3 and the page's ratio. The card's photo stays
+   while it travels (the large one is rarely downloaded yet) and the new
+   one fades in as it lands. */
+::view-transition-group(foto-mueble) {
+  overflow: clip;
+}
+
+::view-transition-old(foto-mueble),
+::view-transition-new(foto-mueble) {
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(foto-mueble) {
+  animation: none;
+}
+
+::view-transition-new(foto-mueble) {
+  animation: vt-in var(--motion-base) var(--ease-out)
+    calc(var(--motion-slow) - var(--motion-base)) both;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * The press answer (DISENO.md §6.3, D-99): what can be pressed says so
+ * while the finger or the mouse is down. Each element declares what it is
+ * with data-press: "button" (buttons, swatches, arrows and thumbnails)
+ * shrinks to 0.97; "card" to 0.985, a whole card is large; "row" (a row
+ * of options, as wide as its column) lights up with aserrín instead,
+ * since a full-width row that shrinks looks odd. `scale`, not `transform`,
+ * so it adds to any transform of its own. Without motion, the rows still
+ * light up; nothing shrinks. iOS applies :active only with a touchstart
+ * listener on the page (BaseLayout).
+ */
+[data-press] {
+  transition: scale var(--motion-fast) var(--ease-out);
+  /* No wait for a double tap: these are tapped, not zoomed. */
+  touch-action: manipulation;
+}
+
+/* Where this answer is shown, the browser's gray tap flash would come on
+   top of it; without motion the buttons keep that flash, their only answer. */
+[data-press='row'] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-press='row'] {
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-press] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root [data-press='button']:active:not(:disabled, [aria-disabled='true']) {
+    scale: 0.97;
+  }
+
+  :root [data-press='card']:active {
+    scale: 0.985;
+  }
+}
+
+:root [data-press='row']:active:not(:has(input:disabled)) {
+  background-color: color-mix(in srgb, var(--color-aserrin) 50%, transparent);
+}
+
+/*
+ * Images arrive over their own color (D-100): the box around them carries
+ * the average color (and, for large photos, a blurred mini) from the build;
+ * a lazy image still on its way waits transparent and fades in (the
+ * script in BaseLayout marks it). The LCP image is eager: never marked.
+ */
+[data-placeholder] img {
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+
+[data-placeholder] img[data-arriving] {
+  opacity: 0;
 }
 
 /* <Picture> wraps the <img> in a <picture> (D-81): a block, so the img

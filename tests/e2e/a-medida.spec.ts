@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { settle } from './settle';
 
 /** Waits until the island is awake (Astro removes `ssr` once it is). */
 async function openQuote(page: Page, url: string) {
@@ -77,6 +78,7 @@ test.describe('A medida (D-68)', () => {
 
   test('pasa las reglas de accesibilidad de axe', async ({ page }) => {
     await page.goto('/a-medida');
+    await settle(page);
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
   });
@@ -164,11 +166,13 @@ test.describe('asistente del proyecto a medida (D-67)', () => {
 
   test('los pasos del proyecto pasan axe', async ({ page }) => {
     await openQuote(page, '/cotizar?proyecto=cocina');
+    await settle(page);
     let results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
 
     await next(page, 'Continuar con el estilo');
     await expect(stepTitle(page)).toHaveText('Cómo lo imaginas');
+    await settle(page);
     results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
   });

@@ -24,7 +24,13 @@ const href = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
   aria-label="Contacto por WhatsApp"
   class:list={[{ 'desktop-only': desktopOnly }]}
 >
-  <a href={href} class="fab" aria-label="Escribir por WhatsApp">
+  <a
+    href={href}
+    class="fab"
+    data-press="button"
+    aria-label="Escribir por WhatsApp"
+    data-vt-still="whatsapp"
+  >
     <WhatsAppIcon aria-hidden="true" focusable="false" width="28" height="28" />
   </a>
 </aside>

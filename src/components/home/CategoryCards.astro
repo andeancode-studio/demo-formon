@@ -11,6 +11,7 @@ import type {
   CategoryWithCount,
 } from '../../data/catalog-repository';
 import { categoryCover } from '../../domain/share';
+import { placeholder } from '../media/placeholder';
 
 interface Props {
   categories: readonly CategoryWithCount[];
@@ -23,25 +24,30 @@ const Heading = headingLevel;
 
 // The featured piece's second view, or the first image of the tallest; the
 // category page shares the same image (D-80).
-const cards = categories.map((category) => ({
-  category,
-  image: categoryCover(all, category.id),
-}));
+const cards = await Promise.all(
+  categories.map(async (category) => {
+    const image = categoryCover(all, category.id);
+    // Only the color, as on the furniture cards (D-100).
+    return { category, image, frame: image && (await placeholder(image.src)) };
+  }),
+);
 ---
 
 <ul class="cards">
-  {cards.map(({ category, image }, index) => (
-    <li class="card">
+  {cards.map(({ category, image, frame }, index) => (
+    <li class="card" data-press="card">
       <a href={`/catalogo/${category.id}#categorias`} class="link">
         {image && (
-          <Image
-            src={image.src}
-            alt=""
-            widths={[320, 480, 640, 800]}
-            sizes="(min-width: 64rem) 18rem, 46vw"
-            loading={index < 2 ? 'eager' : 'lazy'}
-            class="photo"
-          />
+          <span class="frame" {...frame}>
+            <Image
+              src={image.src}
+              alt=""
+              widths={[320, 480, 640, 800]}
+              sizes="(min-width: 64rem) 18rem, 46vw"
+              loading={index < 2 ? 'eager' : 'lazy'}
+              class="photo"
+            />
+          </span>
         )}
         <Heading class="name">{category.name}</Heading>
       </a>
@@ -93,13 +99,18 @@ const cards = categories.map((category) => ({
     outline-offset: 4px;
   }
 
+  .frame {
+    display: block;
+    /* Under the photo's own color from the build (D-100). */
+    background: var(--color-aserrin);
+  }
+
   .photo {
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    background: var(--color-aserrin);
   }
 
   /* A link is underlined (D-54), and the name is what the eye looks for. */

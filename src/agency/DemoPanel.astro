@@ -54,6 +54,7 @@ const points = (Object.keys(t.points) as PanelPointId[]).map((id) => {
       popovertargetaction="hide"
       aria-label={t.close}
       class="close"
+      data-press="button"
       autofocus
     >
       <svg
@@ -115,6 +116,16 @@ const points = (Object.keys(t.points) as PanelPointId[]).map((id) => {
     // and is coalesced, so the opener could say the wrong state for a moment.
     panel.addEventListener('beforetoggle', (event) => {
       const open = (event as ToggleEvent).newState === 'open';
+      // From 48 rem it grows from its button (D-99): the one on screen
+      // (Safari does not focus a clicked button, so not activeElement).
+      const from = [...openers].find(
+        (opener) => opener.getBoundingClientRect().width > 0,
+      );
+      if (open && from) {
+        const box = from.getBoundingClientRect();
+        panel.style.setProperty('--from-x', `${box.left + box.width / 2}px`);
+        panel.style.setProperty('--from-y', `${box.top + box.height / 2}px`);
+      }
       for (const opener of openers) {
         opener.setAttribute('aria-expanded', String(open));
       }
@@ -143,25 +154,62 @@ const points = (Object.keys(t.points) as PanelPointId[]).map((id) => {
     border-radius: 10px 10px 0 0;
     background: var(--color-andean-paramo);
     color: var(--color-andean-niebla);
-    opacity: 0;
+    /* The sheet rises from the bottom and goes back down (D-99); it opens
+       at the base pace and closes quicker. */
+    --closed: translateY(100%);
+    transform: var(--closed);
     transition:
-      opacity 160ms ease-out,
-      overlay 160ms allow-discrete,
-      display 160ms allow-discrete;
+      transform var(--motion-fast) var(--ease-in),
+      overlay var(--motion-fast) allow-discrete,
+      display var(--motion-fast) allow-discrete;
   }
 
   .panel:popover-open {
-    opacity: 1;
+    transform: none;
+    transition-duration: var(--motion-base);
+    transition-timing-function: var(--ease-out);
   }
 
   @starting-style {
     .panel:popover-open {
-      opacity: 0;
+      transform: var(--closed);
     }
   }
 
   .panel::backdrop {
     background: rgb(31 61 46 / 0.6);
+    opacity: 0;
+    transition:
+      opacity var(--motion-fast) var(--ease-in),
+      overlay var(--motion-fast) allow-discrete,
+      display var(--motion-fast) allow-discrete;
+  }
+
+  .panel:popover-open::backdrop {
+    opacity: 1;
+    transition-duration: var(--motion-base);
+    transition-timing-function: var(--ease-out);
+  }
+
+  @starting-style {
+    .panel:popover-open::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* From 48 rem the page behind also blurs a little (D-99): the eye stays
+     on the box. On the phone only the dimming: the box covers most of the
+     screen there, and blurring costs battery. */
+  @media (width >= 48rem) {
+    .panel::backdrop {
+      backdrop-filter: blur(6px);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .panel::backdrop {
+      backdrop-filter: none;
+    }
   }
 
   @media (width >= 48rem) {
@@ -174,6 +222,28 @@ const points = (Object.keys(t.points) as PanelPointId[]).map((id) => {
       margin: auto;
       padding: 2rem;
       border-radius: 10px;
+      /* A centered box: it grows from the button (the script gives its
+         center; 50% minus half the viewport turns it into the box's own
+         coordinates). */
+      --closed: scale(0.96);
+      transform-origin: calc(var(--from-x, 50vw) - 50vw + 50%)
+        calc(var(--from-y, 50dvh) - 50dvh + 50%);
+      opacity: 0;
+      transition:
+        transform var(--motion-fast) var(--ease-in),
+        opacity var(--motion-fast) var(--ease-in),
+        overlay var(--motion-fast) allow-discrete,
+        display var(--motion-fast) allow-discrete;
+    }
+
+    .panel:popover-open {
+      opacity: 1;
+    }
+
+    @starting-style {
+      .panel:popover-open {
+        opacity: 0;
+      }
     }
   }
 

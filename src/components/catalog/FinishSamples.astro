@@ -102,7 +102,7 @@ Astro.csp?.insertStyleHash({ hash: cspHash(pickedRules), kind: 'element' });
     <ul class="tones">
       {tones.map((tone, index) => (
         <li>
-          <label class="tone">
+          <label class="tone" data-press="button">
             <input
               class="tone-input"
               type="radio"

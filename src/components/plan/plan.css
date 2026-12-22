@@ -202,25 +202,26 @@
   }
 }
 
-/* The drawing fades in when the visitor changes the size or the door
-   (DISENO.md §6: ≈ 250 ms), with a short flash of sawdust behind it, so a
-   change is noticed (D-55). Reduced motion turns both off globally. */
-.plan-redraw {
-  animation:
-    plan-redraw 250ms ease-out,
-    plan-flash 600ms ease-out;
+/* The drawing adjusts to new measures instead of jumping (D-98,
+   use-tweened.ts). What appears after a change (the door, more dimensions,
+   more parts) fades in; the first paint shows everything at once. */
+.plan-adjusts :is(.plan-door, .plan-part, .plan-dimension, .plan-callout),
+.plan-adjusts:is(.fit-svg) > * {
+  transition: opacity var(--motion-base) var(--ease-out);
 }
 
-@keyframes plan-redraw {
-  from {
-    opacity: 0.25;
+@starting-style {
+  .plan-adjusts :is(.plan-door, .plan-part, .plan-dimension, .plan-callout),
+  .plan-adjusts:is(.fit-svg) > * {
+    opacity: 0;
   }
 }
 
-@keyframes plan-flash {
-  from {
-    background-color: var(--color-aserrin);
-  }
+/* Without motion the drawing changes at once: sawdust behind it for one
+   second says so, with no transition (D-98; found in the tests with older
+   people). */
+.plan-changed {
+  background-color: var(--color-aserrin);
 }
 
 /* The floor plan: the space seen from above. */
@@ -469,7 +470,7 @@
   background: var(--color-papel);
   appearance: none;
   cursor: pointer;
-  transition: background-color 150ms;
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .plan-switch input::after {
@@ -481,7 +482,8 @@
   height: 1.0625rem;
   border-radius: 50%;
   background: var(--color-grafito);
-  transition: transform 150ms;
+  /* The knob only slides: no stretch (D-99). */
+  transition: transform var(--motion-base) var(--ease-out);
 }
 
 .plan-switch input:checked {
@@ -926,7 +928,10 @@
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 150ms;
+  /* With the press answer of global.css (D-99). */
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    scale var(--motion-fast) var(--ease-out);
 }
 
 .plan-write:hover {

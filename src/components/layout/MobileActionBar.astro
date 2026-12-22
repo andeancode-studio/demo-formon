@@ -30,12 +30,13 @@ const { href, label, whatsappMessage = GENERIC_WHATSAPP_MESSAGE } = Astro.props;
 
 <div class="spacer" aria-hidden="true"></div>
 <aside class="bar" aria-label="Acciones rápidas" data-action-bar>
-  <a href={href} class="action">
+  <a href={href} class="action" data-press="button">
     {label}
   </a>
   <a
     href={buildWhatsAppUrl(whatsappMessage)}
     class="whatsapp"
+    data-press="button"
     aria-label="Escribir por WhatsApp"
   >
     <WhatsAppIcon aria-hidden="true" focusable="false" width="26" height="26" />
@@ -75,10 +76,10 @@ const { href, label, whatsappMessage = GENERIC_WHATSAPP_MESSAGE } = Astro.props;
        read as part of the browser and someone missed it. */
     border-top: 2px solid var(--color-grafito);
     background: var(--color-plano);
-    /* Back in 150 ms; the page does not move (its spacer stays). */
+    /* Back in (DISENO.md §6); the page does not move (its spacer stays). */
     transition:
-      transform 150ms ease-out,
-      opacity 150ms ease-out,
+      transform var(--motion-base) var(--ease-out),
+      opacity var(--motion-base) var(--ease-out),
       visibility 0s;
   }
 
@@ -90,9 +91,9 @@ const { href, label, whatsappMessage = GENERIC_WHATSAPP_MESSAGE } = Astro.props;
     opacity: 0;
     visibility: hidden;
     transition:
-      transform 150ms ease-in,
-      opacity 150ms ease-in,
-      visibility 0s 150ms;
+      transform var(--motion-fast) var(--ease-in),
+      opacity var(--motion-fast) var(--ease-in),
+      visibility 0s var(--motion-fast);
   }
 
   .spacer {

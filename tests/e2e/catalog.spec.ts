@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { settle } from './settle';
 
 /** The cards on screen (the filter hides the others with CSS). */
 const visibleCards = (page: Page) => page.locator('[data-woods]:visible');
@@ -314,9 +315,13 @@ test.describe('madera y preguntas de la ficha', () => {
     page,
   }) => {
     await page.goto(URL);
-    const price = page.locator('[data-price]').filter({ visible: true });
+    // The prices share one cell and cross-fade (D-97): innerText leaves out
+    // the hidden ones, so this is the figure that shows.
+    const price = page.locator('.price-block .price');
+    const shows = (text: string) =>
+      expect(price).toHaveText(text, { useInnerText: true });
     // It opens with the wood of the cover picture: nogal cafetero.
-    await expect(price).toHaveText('Desde $3.800.000');
+    await shows('Desde $3.800.000');
     await expect(
       page.getByText(
         'Precio de referencia con IVA incluido. El final depende de la madera, la medida y el acabado.',
@@ -324,9 +329,9 @@ test.describe('madera y preguntas de la ficha', () => {
     ).toBeVisible();
 
     await chooseWood(page, 'Cedro');
-    await expect(price).toHaveText('Desde $3.990.000');
+    await shows('Desde $3.990.000');
     await chooseWood(page, 'Flor morado (roble)');
-    await expect(price).toHaveText('Desde $3.650.000');
+    await shows('Desde $3.650.000');
   });
 
   test('"Así se ve cada acabado" sigue a la madera elegida (D-51)', async ({
@@ -349,6 +354,7 @@ test.describe('madera y preguntas de la ficha', () => {
     await expect(finishes.getByText('cedro', { exact: true })).toBeVisible();
     await expect(finishes.getByText('nogal cafetero')).toBeHidden();
     expect(await texture()).not.toBe(before);
+    await settle(page);
     expect(
       (await new AxeBuilder({ page }).include('#acabados').analyze())
         .violations,

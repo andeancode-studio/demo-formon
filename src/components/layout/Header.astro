@@ -135,7 +135,7 @@ const quoteLabel =
   current === 'a-medida' ? 'Cotizar mi proyecto' : 'Cotizar mi mueble';
 ---
 
-<header class="border-b border-linea px-page">
+<header class="border-b border-linea px-page" data-vt-still="site-header">
   <div class="bar">
     <a href="/" class="home" aria-label="Formón, inicio">
       <Logo class="w-28 max-w-full sm:w-37.5 md:w-45" />
@@ -155,6 +155,11 @@ const quoteLabel =
               }
             >
               {item.label}
+              {/* The tiza mark of the current section travels to the next
+                  one when the page changes (D-96). */}
+              {item.id === current && (
+                <span class="mark" data-vt-mark="nav-mark" aria-hidden="true" />
+              )}
             </a>
           </li>
         ))}
@@ -164,6 +169,7 @@ const quoteLabel =
       <a
         href={quoteHref}
         class:list={['quote', { 'quote-desktop-only': !quoteOnMobile }]}
+        data-press="button"
         aria-current={current === 'cotizar' ? 'page' : undefined}
       >
         Cotizar
@@ -171,6 +177,7 @@ const quoteLabel =
       <button
         type="button"
         class="menu-open"
+        data-press="button"
         aria-haspopup="dialog"
         aria-expanded="false"
         aria-controls="menu-celular"
@@ -187,7 +194,12 @@ const quoteLabel =
       <h2 id="menu-titulo" class="menu-title font-heading">
         Menú
       </h2>
-      <button type="button" class="menu-close" data-menu-close>
+      <button
+        type="button"
+        class="menu-close"
+        data-press="button"
+        data-menu-close
+      >
         <span aria-hidden="true">×</span>
         Cerrar
       </button>
@@ -214,6 +226,7 @@ const quoteLabel =
                 <button
                   type="button"
                   class="menu-toggle"
+                  data-press="button"
                   aria-expanded={section.open ? 'true' : 'false'}
                   aria-controls={`menu-${section.id}`}
                   aria-label={section.children.toggle}
@@ -267,6 +280,7 @@ const quoteLabel =
         <a
           href={quoteHref}
           class="menu-button menu-quote"
+          data-press="button"
           aria-current={current === 'cotizar' ? 'page' : undefined}
         >
           {quoteLabel}
@@ -276,7 +290,11 @@ const quoteLabel =
             </span>
           )}
         </a>
-        <a href={whatsappHref} class="menu-button menu-whatsapp">
+        <a
+          href={whatsappHref}
+          class="menu-button menu-whatsapp"
+          data-press="button"
+        >
           <span class="whatsapp-dot" aria-hidden="true">
             <WhatsAppIcon focusable="false" width="16" height="16" />
           </span>
@@ -300,6 +318,10 @@ const quoteLabel =
   const opener = document.querySelector<HTMLButtonElement>('[data-menu-open]');
   if (menu && opener) {
     opener.addEventListener('click', () => {
+      // It grows from the button and goes back to it (D-99).
+      const box = opener.getBoundingClientRect();
+      menu.style.setProperty('--from-x', `${box.left + box.width / 2}px`);
+      menu.style.setProperty('--from-y', `${box.top + box.height / 2}px`);
       menu.showModal();
       opener.setAttribute('aria-expanded', 'true');
     });
@@ -372,6 +394,8 @@ const quoteLabel =
   }
 
   .sections a {
+    --mark: 2px;
+    position: relative;
     display: flex;
     align-items: center;
     height: 100%;
@@ -389,9 +413,19 @@ const quoteLabel =
   }
 
   .sections a[aria-current] {
-    border-bottom-color: var(--color-tiza);
+    border-bottom-color: transparent;
     color: var(--color-tiza);
     font-weight: 600;
+  }
+
+  /* Over the link's bottom border, where the hover line of the others goes. */
+  .mark {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(-1 * var(--mark));
+    height: var(--mark);
+    background: var(--color-tiza);
+    view-transition-name: nav-mark;
   }
 
   .sections a:focus-visible {
@@ -425,6 +459,7 @@ const quoteLabel =
     }
 
     .sections a {
+      --mark: 3px;
       min-height: 2.75rem;
       border-bottom-width: 3px;
       font-weight: 600;
@@ -574,13 +609,30 @@ const quoteLabel =
     overscroll-behavior: contain;
   }
 
-  .menu[open] {
-    animation: menu-in 160ms ease-out;
+  /* It grows from "Menú" and shrinks back to it (D-99): the script puts the
+     button's center in --from-x and --from-y. Closing is quicker. */
+  .menu {
+    transform-origin: var(--from-x, 100%) var(--from-y, 0);
+    opacity: 0;
+    transform: scale(0.96);
+    transition:
+      opacity var(--motion-fast) var(--ease-in),
+      transform var(--motion-fast) var(--ease-in),
+      overlay var(--motion-fast) allow-discrete,
+      display var(--motion-fast) allow-discrete;
   }
 
-  @keyframes menu-in {
-    from {
+  .menu[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--motion-base);
+    transition-timing-function: var(--ease-out);
+  }
+
+  @starting-style {
+    .menu[open] {
       opacity: 0;
+      transform: scale(0.96);
     }
   }
 
@@ -714,7 +766,7 @@ const quoteLabel =
     position: relative;
     width: 1rem;
     height: 1rem;
-    transition: transform 200ms ease-out;
+    transition: transform var(--motion-base) var(--ease-out);
   }
 
   .plus::before,
@@ -742,8 +794,8 @@ const quoteLabel =
     grid-template-rows: 0fr;
     visibility: hidden;
     transition:
-      grid-template-rows 200ms ease-out,
-      visibility 200ms;
+      grid-template-rows var(--motion-base) var(--ease-out),
+      visibility var(--motion-base);
   }
 
   .menu-sub[data-open] {
