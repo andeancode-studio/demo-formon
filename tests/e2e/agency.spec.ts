@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { settle } from './settle';
 import { SESSION_STORAGE_KEYS } from '../../src/agency/privacy';
 import { agencyCtaHref } from '../../src/agency/texts';
 
@@ -191,6 +192,7 @@ test.describe('panel «Qué tiene este sitio»', () => {
     await expect(panel(page)).toBeVisible();
     await settled(panel(page));
 
+    await settle(page);
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
   });

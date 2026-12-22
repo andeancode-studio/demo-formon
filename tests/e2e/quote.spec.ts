@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { settle } from './settle';
 import { agencyCtaHref } from '../../src/agency/texts';
 
 const SITE = 'https://demo-formon.andeancode.workers.dev';
@@ -13,9 +14,7 @@ const stepTitle = (page: Page) => page.locator('.q-title');
  * measure that contrast.
  */
 async function axeViolations(page: Page) {
-  await expect(page.locator('.q-step-body')).toHaveCSS('opacity', '1');
-  const dialog = page.locator('dialog.q-dialog[open]');
-  if (await dialog.count()) await expect(dialog).toHaveCSS('opacity', '1');
+  await settle(page);
   return (await new AxeBuilder({ page }).analyze()).violations;
 }
 

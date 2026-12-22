@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { settle } from './settle';
 
 /** The cards on screen (the filter hides the others with CSS). */
 const visibleCards = (page: Page) => page.locator('[data-woods]:visible');
@@ -353,6 +354,7 @@ test.describe('madera y preguntas de la ficha', () => {
     await expect(finishes.getByText('cedro', { exact: true })).toBeVisible();
     await expect(finishes.getByText('nogal cafetero')).toBeHidden();
     expect(await texture()).not.toBe(before);
+    await settle(page);
     expect(
       (await new AxeBuilder({ page }).include('#acabados').analyze())
         .violations,

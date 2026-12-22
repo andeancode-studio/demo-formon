@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { settle } from './settle';
 
 /**
  * The image viewer (D-79, RF-14, RF-15): nothing of it comes with the page,
@@ -92,6 +93,7 @@ test.describe('visor ampliable (D-79)', () => {
   test('no tiene errores de accesibilidad abierto (axe)', async ({ page }) => {
     await page.goto(PIECE);
     await openFirstPhoto(page);
+    await settle(page);
     const results = await new AxeBuilder({ page }).include('.pswp').analyze();
     expect(results.violations).toEqual([]);
   });
