@@ -7,6 +7,18 @@ const SITE = 'https://demo-formon.andeancode.workers.dev';
 /** The title of the step on screen (each step has one h2). */
 const stepTitle = (page: Page) => page.locator('.q-title');
 
+/**
+ * axe on the page once what is entering has entered: mid-fade (the step,
+ * D-101; the dialog, D-99) the text is half transparent, and axe would
+ * measure that contrast.
+ */
+async function axeViolations(page: Page) {
+  await expect(page.locator('.q-step-body')).toHaveCSS('opacity', '1');
+  const dialog = page.locator('dialog.q-dialog[open]');
+  if (await dialog.count()) await expect(dialog).toHaveCSS('opacity', '1');
+  return (await new AxeBuilder({ page }).analyze()).violations;
+}
+
 /** Waits until the island is awake (Astro removes `ssr` once it is). */
 async function openQuote(page: Page, url = '/cotizar') {
   await page.goto(url);
@@ -377,16 +389,16 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await page.getByLabel('Cantidad').fill('');
     await next(page, 'Continuar con la entrega');
     await expect(page.getByRole('alert')).toBeVisible();
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await axeViolations(page)).toEqual([]);
 
     // Still on step 3: the quantity is missing.
     await page.getByLabel('Cantidad').fill('1');
     await next(page, 'Continuar con la entrega');
     await finishDelivery(page, 'Medellín', 'Laura');
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await axeViolations(page)).toEqual([]);
 
     await sentMessage(page);
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await axeViolations(page)).toEqual([]);
   });
 
   test('Otra medida: sugiere otro mueble que la cubre (D-49)', async ({

@@ -608,3 +608,73 @@ test.describe('images without JavaScript (D-100)', () => {
     await expect(photo).toHaveCSS('opacity', '1');
   });
 });
+
+test.describe('the quote step enters from its side (D-101)', () => {
+  /** Where the step box starts its entrance, if it is entering. */
+  const entrance = (page: Page) =>
+    page.locator('.q-step-body').evaluate((element) => {
+      const move = element
+        .getAnimations()
+        .find(
+          (animation) =>
+            animation instanceof CSSTransition &&
+            animation.transitionProperty === 'translate',
+        );
+      const effect = move?.effect;
+      return effect instanceof KeyframeEffect
+        ? (effect.getKeyframes()[0]?.translate ?? null)
+        : null;
+    });
+  const next = (page: Page) =>
+    page
+      .getByRole('button', {
+        name: /^(Continuar con el acabado|Siguiente\s*Paso)/,
+      })
+      .click();
+  const back = (page: Page) =>
+    page
+      .getByRole('button', {
+        name: /^(Volver al paso anterior|Paso anterior)$/,
+      })
+      .click();
+
+  test('from the right going forward, from the left going back', async ({
+    page,
+  }) => {
+    // Ten times slower, so the entrance is still running when it is read.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Animation.enable');
+    await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.1 });
+    await page.goto('/cotizar?mueble=comedor-clasico');
+    await expect(page.locator('astro-island')).not.toHaveAttribute('ssr');
+    // Arriving, the step is just there.
+    await expect(page.locator('.q-step-body')).not.toHaveAttribute(
+      'data-direction',
+    );
+
+    await next(page);
+    await expect(page.locator('.q-step-body')).toHaveAttribute(
+      'data-direction',
+      'forward',
+    );
+    expect(await entrance(page)).toMatch(/^12px/);
+
+    await back(page);
+    await expect(page.locator('.q-step-body')).toHaveAttribute(
+      'data-direction',
+      'back',
+    );
+    expect(await entrance(page)).toMatch(/^-12px/);
+    // The heading of the new step still takes the focus (D-46).
+    await expect(page.locator('.q-title')).toBeFocused();
+  });
+
+  test('without motion, the step is just there', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/cotizar?mueble=comedor-clasico');
+    await expect(page.locator('astro-island')).not.toHaveAttribute('ssr');
+    await next(page);
+    await expect(page.locator('.q-step-body')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.q-step-body')).toHaveCSS('translate', 'none');
+  });
+});
