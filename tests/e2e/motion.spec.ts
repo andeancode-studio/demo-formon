@@ -424,3 +424,38 @@ test.describe('what opens from its button (D-99)', () => {
     await expect(panel).toBeHidden({ timeout: 100 });
   });
 });
+
+test.describe('the blur behind (D-99)', () => {
+  const backdrop = (page: Page) =>
+    page
+      .locator('#demo-panel')
+      .evaluate((e) => getComputedStyle(e, '::backdrop').backdropFilter);
+  /**
+   * Playwright has no option for this preference yet; Chromium's DevTools
+   * protocol does. It is set both ways: Chromium follows the system's
+   * (Windows' "transparency effects" off says reduce).
+   */
+  const transparency = async (page: Page, value: string) => {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-transparency', value }],
+    });
+  };
+
+  test('from 48 rem the page behind the panel blurs; on the phone, no', async ({
+    page,
+    isMobile,
+  }) => {
+    await transparency(page, 'no-preference');
+    await page.goto('/');
+    await page.locator('[data-demo-panel-button]').click();
+    expect(await backdrop(page)).toBe(isMobile ? 'none' : 'blur(6px)');
+  });
+
+  test('with less transparency asked, no blur', async ({ page }) => {
+    await transparency(page, 'reduce');
+    await page.goto('/');
+    await page.locator('[data-demo-panel-button]').click();
+    expect(await backdrop(page)).toBe('none');
+  });
+});

@@ -196,6 +196,21 @@ const points = (Object.keys(t.points) as PanelPointId[]).map((id) => {
     }
   }
 
+  /* From 48 rem the page behind also blurs a little (D-99): the eye stays
+     on the box. On the phone only the dimming: the box covers most of the
+     screen there, and blurring costs battery. */
+  @media (width >= 48rem) {
+    .panel::backdrop {
+      backdrop-filter: blur(6px);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .panel::backdrop {
+      backdrop-filter: none;
+    }
+  }
+
   @media (width >= 48rem) {
     .panel {
       inset: 0;
