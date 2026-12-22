@@ -55,3 +55,27 @@ test.describe('page transitions (D-96)', () => {
     expect(names).toEqual(['demo-banner', 'site-header', 'whatsapp']);
   });
 });
+
+test.describe('prefetch (D-96)', () => {
+  test('hovering a link prefetches its page, without breaking the CSP', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Hovering is how a PC starts the prefetch');
+    const blocked: string[] = [];
+    page.on('console', (message) => {
+      if (/Content.Security.Policy|speculation/i.test(message.text())) {
+        blocked.push(message.text());
+      }
+    });
+    await page.goto('/');
+    const prefetched = page.waitForRequest(
+      (request) =>
+        request.url().endsWith('/taller') || request.url().endsWith('/taller/'),
+    );
+    await sectionLink(page, 'El taller').hover();
+    const request = await prefetched;
+    expect(await request.headerValue('sec-purpose')).toContain('prefetch');
+    expect(blocked).toEqual([]);
+  });
+});

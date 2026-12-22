@@ -74,6 +74,21 @@ Astro.csp?.insertScriptHash(cspHash(BANNER_RESTORE_SCRIPT));
 // The page transitions (D-96) must listen before the first render: inline
 // too, with its hash.
 Astro.csp?.insertScriptHash(cspHash(PAGE_TRANSITIONS_SCRIPT));
+
+// Prefetch (D-96): the HTML of a page of the site is fetched when the
+// visitor is about to open it (hovering or pressing a link), so the page
+// transition does not wait for the network. Only the HTML: its scripts do
+// not run, so the analytics never counts a prefetch (D-87).
+const SPECULATION_RULES = JSON.stringify({
+  prefetch: [
+    {
+      source: 'document',
+      where: { href_matches: '/*' },
+      eagerness: 'moderate',
+    },
+  ],
+});
+Astro.csp?.insertScriptHash(cspHash(SPECULATION_RULES));
 ---
 
 <!doctype html>
@@ -84,6 +99,7 @@ Astro.csp?.insertScriptHash(cspHash(PAGE_TRANSITIONS_SCRIPT));
     {/* Before anything is painted: keeps the closed banner hidden (D-77). */}
     <script is:inline set:html={BANNER_RESTORE_SCRIPT} />
     <script is:inline set:html={PAGE_TRANSITIONS_SCRIPT} />
+    <script is:inline type="speculationrules" set:html={SPECULATION_RULES} />
     <Font cssVariable="--font-archivo" preload />
     <Seo
       title={title}
