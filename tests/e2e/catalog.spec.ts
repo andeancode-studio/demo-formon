@@ -314,9 +314,13 @@ test.describe('madera y preguntas de la ficha', () => {
     page,
   }) => {
     await page.goto(URL);
-    const price = page.locator('[data-price]').filter({ visible: true });
+    // The prices share one cell and cross-fade (D-97): innerText leaves out
+    // the hidden ones, so this is the figure that shows.
+    const price = page.locator('.price-block .price');
+    const shows = (text: string) =>
+      expect(price).toHaveText(text, { useInnerText: true });
     // It opens with the wood of the cover picture: nogal cafetero.
-    await expect(price).toHaveText('Desde $3.800.000');
+    await shows('Desde $3.800.000');
     await expect(
       page.getByText(
         'Precio de referencia con IVA incluido. El final depende de la madera, la medida y el acabado.',
@@ -324,9 +328,9 @@ test.describe('madera y preguntas de la ficha', () => {
     ).toBeVisible();
 
     await chooseWood(page, 'Cedro');
-    await expect(price).toHaveText('Desde $3.990.000');
+    await shows('Desde $3.990.000');
     await chooseWood(page, 'Flor morado (roble)');
-    await expect(price).toHaveText('Desde $3.650.000');
+    await shows('Desde $3.650.000');
   });
 
   test('"Así se ve cada acabado" sigue a la madera elegida (D-51)', async ({

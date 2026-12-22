@@ -285,3 +285,55 @@ test.describe('the plan that adjusts (D-98)', () => {
     });
   });
 });
+
+test.describe('the price that changes with the wood (D-97)', () => {
+  const URL = '/catalogo/comedores/comedor-clasico';
+  const chooseWood = (page: Page, name: string) =>
+    page
+      .getByRole('group', { name: 'Madera' })
+      .getByText(name, { exact: true })
+      .click();
+  /** What shows of each price, read in one frame. */
+  const prices = (page: Page) =>
+    page.locator('[data-price]').evaluateAll((spans) =>
+      spans.map((span) => {
+        const style = getComputedStyle(span);
+        return `${span.getAttribute('data-price')}:${style.visibility}`;
+      }),
+    );
+
+  test('the figure fades in its place and nothing around it moves', async ({
+    page,
+  }) => {
+    await page.goto(URL);
+    const price = page.locator('.price-block .price');
+    const note = page.getByText(/^Precio de referencia con IVA incluido/);
+    // Size of the price and where the note sits under it (the click on the
+    // wood may scroll the page, so nothing absolute).
+    const layout = async () => {
+      const a = await price.boundingBox();
+      const b = await note.boundingBox();
+      return a && b ? [a.width, a.height, b.x - a.x, b.y - a.y, b.width] : null;
+    };
+    const before = await layout();
+    expect(before).not.toBeNull();
+
+    await chooseWood(page, 'Cedro');
+    await expect(price).toHaveText('Desde $3.990.000', { useInnerText: true });
+    await expect(page.locator('[data-price="cedro"]')).toHaveCSS(
+      'opacity',
+      '1',
+    );
+    expect(await layout()).toEqual(before);
+    await expect(page.locator('[data-board]:visible')).toHaveCount(1);
+  });
+
+  test('without motion the figure changes at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(URL);
+    await chooseWood(page, 'Cedro');
+    // No gap and no overlap: right after the click, only the new one shows.
+    const visible = (await prices(page)).filter((p) => p.endsWith(':visible'));
+    expect(visible).toEqual(['cedro:visible']);
+  });
+});

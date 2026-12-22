@@ -20,13 +20,15 @@ interface Props {
 const { woods } = Astro.props;
 
 // Only the price of the checked wood is shown (one wood picker per page).
-const rules = [
-  '[data-price]{display:none}',
-  ...woods.map(
+// The others stay in the same cell, hidden (D-97): the cell is as wide as
+// the widest, so nothing around moves, and the new figure fades in right
+// after the old one fades out.
+const rules = woods
+  .map(
     ({ wood }) =>
-      `:root:has(input[name="madera"][value="${wood}"]:checked) [data-price="${wood}"]{display:inline}`,
-  ),
-].join('');
+      `:root:has(input[name="madera"][value="${wood}"]:checked) [data-price="${wood}"]{visibility:visible;opacity:1;--price-curve:var(--ease-out);--price-delay:calc(var(--motion-fast) / 2);--price-hide:0s}`,
+  )
+  .join('');
 // Inline, so Astro does not hash it: the CSP needs its hash (D-85).
 Astro.csp?.insertStyleHash({ hash: cspHash(rules), kind: 'element' });
 ---
@@ -57,9 +59,31 @@ Astro.csp?.insertStyleHash({ hash: cspHash(rules), kind: 'element' });
 
 <style>
   .price {
+    display: grid;
+    justify-items: start;
     margin: 0;
     color: var(--color-grafito);
     line-height: 1.1;
+  }
+
+  /* All the prices in one cell; the checked wood's shows (the rules above). */
+  .price > [data-price] {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    /* Fading out by default; the rules above make the checked one fade in
+       half a beat later, once the old figure is mostly gone. */
+    transition:
+      opacity var(--motion-fast) var(--price-curve, var(--ease-in))
+        var(--price-delay, 0s),
+      visibility 0s var(--price-hide, var(--motion-fast));
+  }
+
+  /* Without motion, no gap between the old figure and the new one. */
+  @media (prefers-reduced-motion: reduce) {
+    .price > [data-price] {
+      transition: none;
+    }
   }
 
   .from {
