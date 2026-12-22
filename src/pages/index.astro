@@ -144,10 +144,10 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
     <h2 id="proceso-titulo" class="font-heading heading">
       Así hacemos tu mueble
     </h2>
-    <ProcessSteps />
-    <div class="cta">
+    {/* The button goes where the line ends: it closes the process (D-94). */}
+    <ProcessSteps drawings>
       <Button href="/cotizar">Cotizar mi mueble</Button>
-    </div>
+    </ProcessSteps>
   </section>
 
   <section class="block px-page" aria-labelledby="a-medida-titulo">
@@ -359,10 +359,6 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
   .offer-text {
     margin: 0.375rem 0 0;
     max-width: 34ch;
-  }
-
-  .cta {
-    margin-top: 0.5rem;
   }
 
   .quotes {
