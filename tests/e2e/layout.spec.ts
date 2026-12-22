@@ -238,6 +238,27 @@ test.describe('pie de página', () => {
     await footer.getByRole('link', { name: 'Privacidad' }).click();
     await expect(page).toHaveURL(/\/privacidad$/);
   });
+
+  test('enlaza los créditos y las licencias (D-91)', async ({ page }) => {
+    await page.goto('/');
+    await page
+      .getByRole('contentinfo')
+      .getByRole('link', { name: 'Créditos' })
+      .click();
+    await expect(page).toHaveURL(/\/creditos$/);
+    const main = page.locator('main');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Créditos y licencias' }),
+    ).toBeVisible();
+    // The notices each license asks for (ODbL, MIT).
+    await expect(main).toContainText('© colaboradores de OpenStreetMap');
+    await expect(main).toContainText('Open Database License (ODbL) 1.0');
+    await expect(main).toContainText(
+      'Copyright (c) 2014-2022 Dmitry Semenov, https://dimsemenov.com',
+    );
+    await expect(main).toContainText('Permission is hereby granted');
+    await expect(main).toContainText('SIL Open Font License 1.1');
+  });
 });
 
 test.describe('botón de WhatsApp', () => {

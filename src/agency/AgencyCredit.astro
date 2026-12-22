@@ -2,9 +2,9 @@
 /**
  * The agency credit in the footer (AGENCIA-TEXTOS.md §4, D-76): Musgo's
  * card on its own andean-paramo band, with "Negocio ficticio con fines de
- * demostración." above it, outside the card (RNF-08).
+ * demostración." above it, outside the card (RNF-08). No tagline, as in
+ * Musgo (D-89): a short line on the phone.
  */
-import { agency } from './config';
 import AndeanSymbol from './AndeanSymbol.astro';
 import { AGENCY_TEXTS, agencyCtaHref } from './texts';
 
@@ -16,7 +16,7 @@ const t = AGENCY_TEXTS.credit;
   <aside aria-label={t.label} data-agency-credit class="card">
     <AndeanSymbol class="symbol" />
     <p class="text">
-      {t.text} · {agency.tagline}.{' '}
+      {t.text}.{' '}
       <a href={agencyCtaHref()} class="link" data-agency-cta="footer">
         {t.cta}
       </a>

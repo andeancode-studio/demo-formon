@@ -299,6 +299,17 @@ test.describe('madera y preguntas de la ficha', () => {
     ).toBeChecked();
   });
 
+  test('el catálogo dice una vez que los precios llevan IVA (D-90)', async ({
+    page,
+  }) => {
+    for (const path of ['/catalogo', '/catalogo/comedores']) {
+      await page.goto(path);
+      await expect(
+        page.getByText('Precios de referencia con IVA incluido.'),
+      ).toHaveCount(1);
+    }
+  });
+
   test('el precio cambia con la madera y dice que es de referencia (D-72)', async ({
     page,
   }) => {
@@ -308,7 +319,7 @@ test.describe('madera y preguntas de la ficha', () => {
     await expect(price).toHaveText('Desde $3.800.000');
     await expect(
       page.getByText(
-        'Precio de referencia. El final depende de la madera, la medida y el acabado.',
+        'Precio de referencia con IVA incluido. El final depende de la madera, la medida y el acabado.',
       ),
     ).toBeVisible();
 

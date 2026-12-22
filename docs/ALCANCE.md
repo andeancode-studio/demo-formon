@@ -1,7 +1,7 @@
 # Alcance — Demo Formón
 
 > Qué hace la demo, qué no hace y cuándo está terminada. Si algo cambia, primero se cambia aquí (y se registra en `DECISIONES.md`) y después en el código.
-> Versión 1.6 · 19-dic-2026 · Responsable: Samuel Giraldo Villada
+> Versión 1.7 · 21-dic-2026 · Responsable: Samuel Giraldo Villada
 
 ## 1. Objetivo
 
@@ -11,7 +11,7 @@ Mostrarle a una mueblería real de El Retiro, La Ceja o Llanogrande **cómo se v
 2. Convierte una visita en un **pedido escrito por WhatsApp** (el cotizador).
 3. Carga rápido en celular y aparece bien en Google y al compartirse por WhatsApp.
 
-Demuestra el paquete **"Recomendado"** de AndeanCode (catálogo o landing, de $0,9 a 2 millones).
+Demuestra el tipo de sitio que AndeanCode le ofrece a un negocio con catálogo. El paquete y su precio están en la hoja de precios privada de los socios: no van en este repositorio, que es público (D-89).
 
 ## 2. Para quién
 
@@ -31,10 +31,11 @@ Demuestra el paquete **"Recomendado"** de AndeanCode (catálogo o landing, de $0
 | `/cotizar` | Cotizador | Formulario por pasos que termina en WhatsApp. Acepta `?mueble=slug` (y la madera y el tamaño) para llegar con el mueble ya elegido, y las medidas del espacio (D-45). Con `?proyecto=` (cocina, clóset, puerta u otro) abre el asistente del proyecto a medida (D-67) |
 | `/a-medida` | Hecho a medida | Cocinas, clósets y puertas con su galería (las imágenes se amplían al tocarlas) y un botón que abre el asistente de cada proyecto; más trabajos a medida; el proceso con tiempos; una guía corta de maderas; preguntas frecuentes (D-68) |
 | `/taller` | El taller | Historia; madera legal; galería de trabajos (D-70); horario, mapa del pueblo con datos de OpenStreetMap que se puede tocar (D-65, D-71), cómo llegar y zonas de envío |
-| `/privacidad` | Aviso de privacidad | El aviso de AndeanCode (Ley 1581), adaptado del de Musgo del 15-dic (D-77): sin cookies, lo que pide el cotizador y que no sale del navegador, lo que guarda `sessionStorage`, el alojamiento y la analítica de Cloudflare, y la política de tratamiento |
+| `/privacidad` | Aviso de privacidad | El aviso de AndeanCode (Ley 1581), adaptado del de Musgo del 15-dic (D-77): sin cookies, lo que pide el cotizador y que no sale del navegador, lo que guarda `sessionStorage`, el alojamiento y la analítica de Cloudflare (que no se carga con Global Privacy Control o «Do Not Track», D-87), y la política de tratamiento (D-88) |
+| `/creditos` | Créditos y licencias | Las fotos de stock con su autor y licencia, las imágenes generadas con IA, los datos de OpenStreetMap (ODbL), la fuente Archivo (SIL OFL), el ícono de WhatsApp y PhotoSwipe (MIT, con su aviso de copyright) (D-91) |
 | `/404` | No encontrada | Mensaje y enlaces al inicio y al catálogo |
 
-En todas las páginas: encabezado con menú (en el celular, el botón "☰ Menú"; D-69), **botón flotante de WhatsApp**, pie de página con "negocio ficticio, fotos de ejemplo", **franja de AndeanCode** y **panel "Qué tiene este sitio"**.
+En todas las páginas: encabezado con menú (en el celular, el botón "☰ Menú"; D-69), **botón flotante de WhatsApp**, pie de página con "negocio ficticio, fotos de ejemplo" y los enlaces a Privacidad y Créditos, **franja de AndeanCode** y **panel "Qué tiene este sitio"**.
 
 ## 4. Requisitos funcionales
 
@@ -65,11 +66,11 @@ En todas las páginas: encabezado con menú (en el celular, el botón "☰ Menú
 | RNF-01 | Celular primero | Todo se usa bien a 360 px de ancho; los botones miden al menos 44 × 44 px |
 | RNF-02 | Rendimiento | Lighthouse móvil ≥ 90 en Rendimiento en la URL publicada (Inicio, Catálogo, Ficha y Cotizador) |
 | RNF-03 | Accesibilidad | Lighthouse ≥ 95; 0 errores de axe; se navega con teclado; foco visible; textos alternativos en todas las fotos; contraste AA |
-| RNF-04 | SEO local | Título y descripción por página; datos estructurados `FurnitureStore` (LocalBusiness) y `Product`; `sitemap.xml`; `robots.txt`; imagen Open Graph por página; Lighthouse SEO ≥ 95 |
-| RNF-05 | Privacidad | Sin cookies; Cloudflare Web Analytics; sin mapas ni fuentes cargados de terceros |
+| RNF-04 | SEO local y vista previa | Título y descripción por página; datos estructurados `FurnitureStore` (LocalBusiness) y `Product`; `sitemap.xml`; imagen Open Graph por página. **Negocio ficticio: no se deja indexar** (`noindex` en la meta y en `X-Robots-Tag`; `robots.txt` solo deja pasar a los rastreadores de vista previa, Googlebot y Bingbot; D-86). Lighthouse SEO ≥ 95 sin la auditoría `is-crawlable`, que falla a propósito |
+| RNF-05 | Privacidad y seguridad | Sin cookies; Cloudflare Web Analytics, cargada después del LCP y nunca con Global Privacy Control o «Do Not Track» (D-87); sin mapas ni fuentes cargados de terceros: la única petición a otro dominio es la analítica; CSP y encabezados de seguridad sin violaciones en la consola (D-85) |
 | RNF-06 | Costo | $0 en hosting y herramientas |
 | RNF-07 | Calidad de código | TypeScript estricto; lint, formato, pruebas y build en verde en CI; cobertura de la capa `domain/` ≥ 90 % |
-| RNF-08 | Contenido honesto | "Negocio ficticio" visible; testimonios y trabajos marcados "de ejemplo"; todas las fotos registradas en `CREDITOS.md` |
+| RNF-08 | Contenido honesto | "Negocio ficticio" visible; cada testimonio y cada trabajo marcados "de ejemplo"; precios de referencia con "IVA incluido" (Ley 1480, D-90); todas las fotos registradas en `CREDITOS.md` y las licencias en `/creditos` (D-91) |
 
 ## 6. Fuera del alcance (extras vendibles)
 

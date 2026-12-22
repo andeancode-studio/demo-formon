@@ -12,6 +12,7 @@ import { getWoodTexture } from '../../data/wood-textures';
 import { getWood, type WoodId, type WoodOption } from '../../domain/catalog';
 import ImageViewer from '../viewer/ImageViewer.astro';
 import WoodSwatch from '../ui/WoodSwatch.astro';
+import { cspHash } from '../layout/csp';
 
 interface Props {
   woods: readonly WoodOption[];
@@ -75,6 +76,8 @@ const rules = [
         : ''),
   ),
 ].join('');
+// Inline, so Astro does not hash it: the CSP needs its hash (D-85).
+Astro.csp?.insertStyleHash({ hash: cspHash(rules), kind: 'element' });
 ---
 
 <style is:inline set:html={rules}></style>

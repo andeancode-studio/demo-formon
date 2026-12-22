@@ -142,6 +142,17 @@ test.describe('panel «Qué tiene este sitio»', () => {
     await expect(panel(page)).toBeHidden();
   });
 
+  test('dice lo que se puede comprobar de la accesibilidad (D-89)', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await panelButton(page).click();
+    await expect(panel(page)).toContainText(
+      'Se usa con teclado y con lector de pantalla',
+    );
+    await expect(panel(page)).not.toContainText('Accesible para todas');
+  });
+
   test('ofrece hablar con AndeanCode y el aviso de privacidad', async ({
     page,
   }) => {
@@ -180,8 +191,9 @@ test.describe('crédito del pie', () => {
     const credit = footer.getByRole('complementary', {
       name: 'Crédito de la agencia',
     });
-    await expect(credit).toContainText(
-      'Sitio de demostración elaborado por AndeanCode',
+    // The same line as Musgo, without the tagline (D-89).
+    await expect(credit).toHaveText(
+      'Sitio de demostración elaborado por AndeanCode. Conversemos',
     );
     await expect(
       credit.getByRole('link', { name: 'Conversemos' }),
@@ -203,6 +215,21 @@ test.describe('aviso de privacidad', () => {
     await expect(storage).toContainText('el borrador del cotizador');
     // No tracking in v1.0 (D-77): those sections are not there.
     await expect(page.locator('main')).not.toContainText('?r=');
-    await expect(page.locator('main')).not.toContainText('Do Not Track');
+    await expect(
+      page.getByRole('heading', {
+        name: /Enlaces personalizados|Qué se registra/,
+      }),
+    ).toHaveCount(0);
+    // What the quote form asks and what is not collected, apart (D-88).
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Lo que pide el cotizador' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Qué no se recoge' }),
+    ).toBeVisible();
+    // The analytics is not loaded with GPC or "Do Not Track" (D-87).
+    await expect(
+      page.getByRole('region', { name: 'Analítica de Cloudflare' }),
+    ).toContainText('Global Privacy Control o «Do Not Track»');
   });
 });

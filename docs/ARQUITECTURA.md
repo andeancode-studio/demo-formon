@@ -50,7 +50,7 @@ demo-formon/
 │   ├── pull_request_template.md
 │   └── dependabot.yml
 ├── docs/                           # esta documentación
-├── public/                         # favicon, robots.txt, imagen Open Graph por defecto
+├── public/                         # favicon, íconos, site.webmanifest y _headers (encabezados de seguridad, D-85)
 ├── src/
 │   ├── domain/                     # ① DOMINIO: tipos y reglas puras (sin Astro ni Preact)
 │   │   ├── catalog.ts              #    Furniture, Category, Wood, Finish, Size, entregas (tipos + catálogos fijos)
@@ -61,6 +61,7 @@ demo-formon/
 │   │   ├── town-map.ts             #    el mapa del pueblo: proyección, puntos de referencia y escalas (D-65, D-71)
 │   │   ├── whatsapp.ts             #    buildQuoteMessage(), buildWhatsAppUrl()
 │   │   ├── money.ts                #    formatCop()
+│   │   ├── robots.ts               #    el texto de robots.txt: quién entra y quién no (D-86)
 │   │   ├── measure-plan.ts         #    geometría del plano de medidas (proyección de gabinete + cotas)
 │   │   ├── space-fit.ts            #    "¿Me cabe?": holguras, estados y textos (RF-13)
 │   │   ├── fit-plan.ts             #    geometría de la vista en planta de "¿Me cabe?"
@@ -70,12 +71,15 @@ demo-formon/
 │   │   └── muebles/*.json          # ② DATOS: un archivo por mueble
 │   ├── content.config.ts           #    esquema Zod de la colección
 │   ├── data/
-│   │   └── catalog-repository.ts   # ③ ACCESO A DATOS: única capa que importa astro:content
+│   │   ├── catalog-repository.ts   # ③ ACCESO A DATOS: única capa que importa astro:content
+│   │   └── credits.ts              #    los créditos y licencias de /creditos (D-91)
 │   ├── agency/                     # ④ AGENCIA: lo que el cliente ve como AndeanCode (ver §8, D-76)
 │   │   ├── config.ts               #    datos de la agencia, velocidad medida y tracking.endpoint (null)
 │   │   ├── texts.ts                #    textos en "usted" y agencyCtaHref() (el mailto, en un solo lugar)
 │   │   ├── privacy.ts              #    lo que guarda sessionStorage y la frase del aviso (lo leen el aviso y la prueba e2e)
 │   │   ├── banner-state.ts         #    la clave de la X y el script del <head> que oculta la franja antes de pintar
+│   │   ├── analytics.ts            #    isTrackingBlocked() (GPC y DNT) y la carga tardía del beacon de Cloudflare (D-87)
+│   │   ├── Analytics.astro         #    el token (solo en el build de main) y el script que llama a loadBeaconLater()
 │   │   ├── AndeanSymbol.astro      #    el símbolo, en línea
 │   │   ├── DemoBanner.astro        #    la franja superior, con la X por sesión
 │   │   ├── DemoPanel.astro         #    "Qué tiene este sitio" (popover nativo)
@@ -85,7 +89,7 @@ demo-formon/
 │   ├── components/                 # ⑤ PRESENTACIÓN
 │   │   ├── ui/                     #    Button, WoodSwatch, ExampleNote…
 │   │   ├── plan/                   #    MeasurePlan.tsx, FitPlan.tsx: dibujan el plano (estáticos o dentro de una isla)
-│   │   ├── layout/                 #    Header (con el menú del celular, D-69), Footer, WhatsAppFab, Seo
+│   │   ├── layout/                 #    Header (con el menú del celular, D-69), Footer, WhatsAppFab, Seo, csp.ts (hashes de lo en línea, D-85)
 │   │   ├── media/                  #    WorkGallery: galería editorial de trabajos (D-70)
 │   │   ├── viewer/                 #    ImageViewer: el visor ampliable de la ficha, los trabajos y la veta (PhotoSwipe, D-79)
 │   │   ├── quote/                  #    campos y pasos del cotizador (fields.tsx, ProjectSteps.tsx)
@@ -97,7 +101,8 @@ demo-formon/
 │   │   ├── catalogo/index.astro
 │   │   ├── catalogo/[categoria]/index.astro
 │   │   ├── catalogo/[categoria]/[mueble].astro
-│   │   ├── cotizar.astro · a-medida.astro · taller.astro · privacidad.astro · 404.astro
+│   │   ├── cotizar.astro · a-medida.astro · taller.astro · privacidad.astro · creditos.astro · 404.astro
+│   │   └── robots.txt.ts           #    robots.txt con la dirección del sitio (D-86)
 │   ├── assets/                     # fotos que Astro optimiza
 │   ├── data/el-retiro-map.json     # calles del centro de El Retiro (OpenStreetMap, ODbL; D-65)
 │   └── styles/global.css           # Tailwind + variables de diseño
@@ -150,7 +155,8 @@ pages ──► components ──► domain
 - **"¿Me cabe?" (RF-13):** `domain/space-fit.ts` decide las holguras de cada mueble (`CONTENIDO.md` §10), lee y valida las medidas del espacio, calcula si cabe con holgura, justo o no cabe y arma los textos; `domain/fit-plan.ts` calcula la vista en planta (paredes, mueble, espacio libre y cotas). `FitPlan.tsx` la dibuja dentro de la isla `PlanSheet`.
 - **Visor ampliable (D-79):** `components/viewer/ImageViewer.astro` escribe los datos de las imágenes (las URL del `srcset` grande, generadas con `getImage`) y `viewer.ts` importa PhotoSwipe con `import()` solo al abrir. Las cuentas propias (el rectángulo del mini-plano, el zoom máximo según la resolución, los textos del contador) están en `domain/zoom.ts`, con pruebas.
 - **Vista previa al compartir (D-80):** `Seo.astro` recibe la imagen original y la recorta en el build con `getImage` (1200 × 630, JPEG); la descripción de la ficha la arma `domain/share.ts`. `public/site.webmanifest` con los íconos de 192 y 512 px (`scripts/make-icons.mjs`, que se corre una vez).
-- **SEO:** componente `Seo.astro` con título, descripción, canonical, Open Graph y Twitter Card; JSON-LD `FurnitureStore` en el layout y `Product` (con `offers` solo si hay precio) en cada ficha; `@astrojs/sitemap`; `robots.txt`.
+- **SEO:** componente `Seo.astro` con título, descripción, canonical, Open Graph y Twitter Card; JSON-LD `FurnitureStore` en el layout y `Product` (con `offers` solo si hay precio) en cada ficha; `@astrojs/sitemap`. **Sin indexar (D-86):** `Seo.astro` pone `noindex, nofollow` en todas las páginas, `_headers` el mismo `X-Robots-Tag`, y `src/pages/robots.txt.ts` (con el texto de `domain/robots.ts`) deja pasar solo a los rastreadores de vista previa (`WhatsApp`, `facebookexternalhit`, `Twitterbot`, `LinkedInBot`, `Slackbot`, `TelegramBot`) y a `Googlebot` y `Bingbot`, para que lean el `noindex`.
+- **Dirección del sitio (D-86):** `astro.config.ts` lee `SITE_URL` (variable de entorno; en Workers Builds, *Settings → Build → Variables*) y, si no está, usa `https://demo-formon.andeancode.workers.dev`. De `site` salen el canonical, las vistas previas, el sitemap y `robots.txt`.
 
 ## 7. Calidad, CI y despliegue
 
@@ -163,7 +169,8 @@ pages ──► components ──► domain
 | Contenido | El build falla si un JSON no cumple el esquema | Zod (Astro) |
 | e2e | 1) ficha → cotizar → vista previa → URL de WhatsApp correcta; 2) filtro por madera; 3) la X de la franja se recuerda por sesión; 4) `sessionStorage` guarda solo lo que dice el aviso; 5) el panel con teclado (Escape, foco, `aria-expanded`) | Playwright |
 | Accesibilidad | 0 errores de axe en todas las páginas | `@axe-core/playwright` |
-| Auditoría | Rendimiento ≥ 90, a11y ≥ 95, SEO ≥ 95 sobre el build | Lighthouse CI |
+| Seguridad | Ninguna violación de la CSP en las páginas principales con el menú, el panel, el visor y el diálogo del cotizador abiertos (D-85) | Playwright (`csp.spec.ts`) |
+| Auditoría | Rendimiento ≥ 90, a11y ≥ 95, SEO ≥ 95 sobre el build (sin `is-crawlable`, D-86) | Lighthouse CI |
 
 ### Verificación visual y auditoría (no forman parte del CI)
 - **Playwright MCP:** Claude abre la página en el servidor local y la mira en 390 y 1440 px al final de cada bloque con interfaz. **No confundir** con Playwright Test (las pruebas e2e del repo, que sí corren en el CI).
@@ -190,6 +197,12 @@ pages ──► components ──► domain
 - Workers Builds usa un **token de API propio de Formón**, guardado en Cloudflare (no en el repositorio).
 - Si Workers Builds da problemas, el plan B es un job de GitHub Actions con `wrangler deploy` y un token guardado en los *secrets* del repo.
 - **Nunca** hay tokens ni claves en el código.
+
+### Seguridad y privacidad (D-85, D-87)
+- **CSP en una `<meta>` generada por Astro** (`security.csp` en `astro.config.ts`). Astro calcula los hashes de los scripts y estilos que procesa; lo que lleva `is:inline` (el script de la franja y los `<style is:inline>` del filtro, el precio y las muestras) agrega su hash con `Astro.csp.insertScriptHash` / `insertStyleHash` y `cspHash()` (`src/components/layout/csp.ts`). Un script o estilo en línea nuevo sin su hash no se ejecuta, y `csp.spec.ts` falla. Astro pone la `<meta>` al final del `<head>`, y una CSP en `<meta>` solo rige lo que viene después: el script de la franja y el `@font-face` de la Fonts API, que van antes, se ejecutan igual (son HTML fijo del build, sin datos del visitante). Por eso `csp.spec.ts` también comprueba en el HTML que cada script y estilo en línea tenga su hash, sin importar el orden.
+- **`public/_headers`** (Workers lo aplica a los archivos estáticos): HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`, `Cross-Origin-Opener-Policy`, `X-Robots-Tag` y caché de un año para `/_astro/*`, cuyos nombres llevan el hash del contenido. `astro preview` no aplica `_headers`: se revisan en el sitio publicado (`curl -I`).
+- **Analítica:** `src/agency/Analytics.astro` solo escribe el token en el build de `main`; su script (`loadBeaconLater()` en `src/agency/analytics.ts`) inserta el beacon después del LCP y del `load`, en un momento ocioso, y nunca con Global Privacy Control o «Do Not Track». Es la única petición a otro dominio (`static.cloudflareinsights.com` y `cloudflareinsights.com`).
+- **Workers Builds y las imágenes:** el despliegue de `main` tardó 49 s el 21-dic (4 min 25 s en el B8, con todas las imágenes nuevas), lejos del límite, así que no hace falta guardar a mano la caché de imágenes entre ejecuciones (E3.5 de Musgo). Si llega a acercarse, guardar `node_modules/.astro` entre builds.
 
 ### Reglas del repositorio (ruleset sobre `main`)
 PR obligatorio · checks de CI obligatorios · **sin aprobación obligatoria** (D-09) · historial lineal (solo *squash*) · sin *force push* ni borrado · borrar la rama al fusionar. Dependabot semanal, con actualizaciones agrupadas.

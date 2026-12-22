@@ -1,0 +1,27 @@
+---
+/**
+ * Cloudflare Web Analytics (D-17, D-87): no cookies, no personal data. The
+ * token goes only into the build of `main`, the one Workers Builds
+ * publishes to production, so CI, previews and local builds are never
+ * counted. The script inserts the beacon after the LCP and the load, and
+ * never with Global Privacy Control or "Do Not Track". The token is public.
+ */
+import { WORKERS_CI_BRANCH } from 'astro:env/server';
+
+const isProduction = WORKERS_CI_BRANCH === 'main';
+const config = JSON.stringify({ token: '4d9d22e7e53b4c67bb3bbcd7e402b399' });
+---
+
+{isProduction && (
+  <script type="application/json" id="cf-analytics" set:html={config} />
+)}
+
+<script>
+  import { loadBeaconLater } from './analytics';
+
+  const config = document.getElementById('cf-analytics')?.textContent;
+  if (config) {
+    const { token } = JSON.parse(config) as { token: string };
+    void loadBeaconLater(token);
+  }
+</script>

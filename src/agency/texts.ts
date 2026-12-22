@@ -28,7 +28,8 @@ export const AGENCY_TEXTS = {
       prices: 'Precios de referencia a la vista en cada mueble',
       custom: 'Un asistente para pedir cocinas, clósets y puertas a medida',
       sharing: 'Se ve bien al compartirlo en WhatsApp y redes',
-      accessible: 'Accesible para todas las personas',
+      // Musgo's wording (D-89): what can be checked, not a promise.
+      accessible: 'Se usa con teclado y con lector de pantalla',
       privacy: 'Sin cookies ni rastreadores invasivos',
     },
     /** With the speed measured in B9 (config.ts `demoSpeed`). */
@@ -80,9 +81,14 @@ export const AGENCY_TEXTS = {
         'Nuestra política de tratamiento de la información está más abajo, en esta misma página:',
       policyLink: 'ver la política',
     },
+    /** What the quote form asks, apart from what is not collected (D-88). */
+    quoteForm: {
+      heading: 'Lo que pide el cotizador',
+      text: 'El cotizador le pide su nombre, el lugar de entrega y, si usted quiere, cómo es la entrada, para cuándo lo necesita y sus comentarios. No los envía a ningún servidor: con ellos arma un mensaje en su navegador, y ese mensaje solo sale si usted lo envía desde su WhatsApp. A partir de ahí aplica la política de privacidad de WhatsApp.',
+    },
     notCollected: {
       heading: 'Qué no se recoge',
-      text: 'El cotizador le pide su nombre, el lugar de entrega y, si usted quiere, cómo es la entrada, para cuándo lo necesita y sus comentarios, pero no los envía a ningún servidor: con ellos arma un mensaje en su navegador, y ese mensaje solo sale si usted lo envía desde WhatsApp. A partir de ahí aplica la política de privacidad de WhatsApp. El sitio no tiene cuentas ni le pide correo, teléfono o dirección exacta.',
+      text: 'El sitio no tiene cuentas ni le pide correo, teléfono o dirección exacta, y no guarda ni envía a ningún servidor lo que usted escribe.',
     },
     storage: {
       heading: 'Sin cookies',
@@ -96,15 +102,16 @@ export const AGENCY_TEXTS = {
     },
     analytics: {
       heading: 'Analítica de Cloudflare',
-      // Always shown: Formón loads Web Analytics only in production (D-77).
-      text: 'Para saber cuántas visitas recibe y qué tan rápido carga, el sitio publicado usa Cloudflare Web Analytics, que carga un pequeño script desde los servidores de Cloudflare. Cloudflare declara que este servicio no usa cookies ni recoge datos personales de los visitantes.',
+      // Always shown: Formón loads Web Analytics only in production (D-77),
+      // and never with GPC or "Do Not Track" (D-87).
+      text: 'Para saber cuántas visitas recibe y qué tan rápido carga, el sitio publicado usa Cloudflare Web Analytics, que carga un pequeño script desde los servidores de Cloudflare. Cloudflare declara que este servicio no usa cookies ni recoge datos personales de los visitantes. Si su navegador envía la señal Global Privacy Control o «Do Not Track», el sitio no carga este script.',
     },
     cloudflarePolicy: 'Política de privacidad de Cloudflare',
     policy: {
       heading: 'Política de tratamiento de la información',
       controller: `Esta es la política de tratamiento de la información de ${name} para este sitio. Los responsables son los indicados al comienzo de este aviso, con domicilio en ${agency.location} y el correo ${agency.contact.email} como canal de atención.`,
       purpose:
-        'Hoy el sitio no recoge datos personales. Si nos escribe al correo, usamos su nombre y su correo solo para responderle.',
+        'Hoy el sitio no guarda ni envía a ningún servidor los datos que usted escribe. Si nos escribe al correo, usamos su nombre y su correo solo para responderle.',
       procedure:
         'Para hacer una consulta o un reclamo, escriba a ese correo con su nombre, la descripción de su solicitud y un medio para responderle. Las consultas se responden en un máximo de 10 días hábiles y los reclamos en 15 días hábiles, como fijan los artículos 14 y 15 de la Ley 1581 de 2012.',
       changes: `Cualquier cambio sustancial a esta política o a este aviso se publicará en esta página antes de aplicarse, con su nueva fecha. Vigente desde el ${agency.privacy.updated}.`,

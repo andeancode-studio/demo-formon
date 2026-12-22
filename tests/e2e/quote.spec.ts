@@ -132,9 +132,16 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await expect(
       page.getByRole('article', { name: 'Nota de pedido' }),
     ).toContainText('Comedor clásico');
+    // Where the data goes, next to the button (D-88).
+    await expect(
+      page.getByText('El mensaje sale desde tu WhatsApp', { exact: false }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Aviso de privacidad' }),
+    ).toHaveAttribute('href', '/privacidad');
     // The piece on screen carries the reference price of the order (D-72).
     await expect(page.locator('.q-strip')).toContainText(
-      'Desde $3.800.000 cada uno',
+      'Desde $3.800.000 cada uno, IVA incluido',
     );
 
     const message = await sentMessage(page);
@@ -258,7 +265,7 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
         '/cotizar?mueble=comedor-clasico&madera=cedro&tamano=otra-medida',
       );
       const summary = page.getByRole('complementary', { name: 'Tu pedido' });
-      await expect(summary).toContainText('Precio de referencia');
+      await expect(summary).toContainText('Precio de referencia, IVA incluido');
       await expect(summary).toContainText(
         'Desde $3.990.000 en el tamaño estándar',
       );

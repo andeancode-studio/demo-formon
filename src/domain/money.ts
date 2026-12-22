@@ -9,12 +9,25 @@ const GROUPED = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
 /** Text shown when a piece has no price yet (D-14). */
 export const PRICE_ON_REQUEST = 'A cotizar';
 
-/** The label of the price in the summary and the message (D-72). */
+/** The label of the price in the WhatsApp message (D-72). */
 export const REFERENCE_PRICE_LABEL = 'Precio de referencia';
 
-/** The one line under the price on the piece page (D-72). */
+/**
+ * The reference prices already include IVA: every source of the research
+ * was a consumer price, which by article 26 of Ley 1480 includes taxes
+ * (D-90). The page says so next to the price; the message does not.
+ */
+export const TAX_INCLUDED = 'IVA incluido';
+
+/** The label of the price in "Tu pedido" and "Tu mueble" (D-90). */
+export const REFERENCE_PRICE_SUMMARY_LABEL = `${REFERENCE_PRICE_LABEL}, ${TAX_INCLUDED}`;
+
+/** The one line under the price on the piece page (D-72, D-90). */
 export const REFERENCE_PRICE_NOTE =
-  'Precio de referencia. El final depende de la madera, la medida y el acabado.';
+  'Precio de referencia con IVA incluido. El final depende de la madera, la medida y el acabado.';
+
+/** Said once in the catalog, next to the count of pieces (D-90). */
+export const CATALOG_PRICES_NOTE = 'Precios de referencia con IVA incluido.';
 
 /** A custom project has no price on the page: why, in one sentence. */
 export const CUSTOM_PROJECT_PRICE =

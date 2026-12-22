@@ -196,6 +196,8 @@ El "desde" de cada madera es el precio del **tamaño más pequeño** del mueble,
 | `biblioteca` (90 cm) | 1.190.000 | 1.550.000 | 1.620.000 | — | Estanterías de madera maciza en Falabella: $1,82–2,46 M |
 | `butacos-barra` (el par) | 740.000 | 950.000 | 990.000 | — | Par de butacos de roble de Legno (Homecenter): $1.669.900; butaco de flor morado de Maderizos: $550.000 |
 
+**Con IVA incluido (D-90, confirmado por Samuel el 21-dic):** todas las fuentes son precios al consumidor, que por el artículo 26 de la Ley 1480 de 2011 (Estatuto del Consumidor) incluyen los impuestos; los "desde" de la tabla también.
+
 Investigación del 18-dic. Ningún taller de El Retiro publica precios por madera salvo Muebles de Oriente, que no dice la madera de cada mueble en sus listados. En el precio del mueble pesa más la mano de obra que la madera: por eso el pino queda un 22 % por debajo y no a la mitad (el pino aserrado cuesta cerca de la mitad del cedro por m³). Fuentes: <https://mueblesdeoriente.com/> · <https://mueblesdeoriente.com/collections/bancas> · <https://mueblesdeoriente.com/collections/mesas-de-centro> · <https://mueblesdeoriente.com/collections/bifes> · <https://www.homecenter.com.co/homecenter-co/category/cat10344/juegos-de-comedor/> · <https://www.exito.com/comedor-camelia-6-puestos-color-natural-madera-roble-flormorado-incluye-mesa-6-sillas-104865094-mp/p> · <https://www.falabella.com.co/falabella-co/shop/comedor-cedro-6-sillas> · <https://www.falabella.com.co/falabella-co/product/122853297/Base-cama-con-Espaldar-Queen-en-pino-Natura-gris-plata-160x190-cm> · <https://www.falabella.com.co/falabella-co/product/155122487/Nochero-En-Madera-Maciza-Flor-Morado-Natural/155122488> · <https://www.falabella.com.co/falabella-co/product/155108397/butaco-en-madera-maciza-flor-morado-natural> · <https://www.homecenter.com.co/homecenter-co/product/497803/poltrona-coleman-100x90x80-ecocuero-negro/497797/> · <https://www.homecenter.com.co/homecenter-co/k/butaco-alto-para-barra> · <https://listado.mercadolibre.com.co/mesa-comedor-en-madera-maciza> · <https://listado.mercadolibre.com.co/comoda> · <https://casalider.co/collections/mesas-de-comedor> · <https://www.exito.com/mueble-tv-orbe-50x160x42-124189665/p> · <https://www.exito.com/sofa-3-puestos-elia-cafe-124189516/p> · <https://www.falabella.com.co/falabella-co/shop/estante-biblioteca> · <https://www.falabella.com.co/falabella-co/product/148256169/Consola-Tayrona-Legno-Colombia> · <https://listado.mercadolibre.com.co/muebles-recibidores-industriales> · <https://oneestimate.ai/en/blog/precios-materiales-construccion-colombia-2026>
 
 **Cómo se muestra el precio (D-72).** Formato colombiano sin espacio tras el signo: **"Desde $1.850.000"** (`formatCop` en `src/domain/money.ts`). Una sola cifra por lugar, en cifras condensadas `grafito`; nada de tachados ni "ofertas".
@@ -203,9 +205,10 @@ Investigación del 18-dic. Ningún taller de El Retiro publica precios por mader
 | Dónde | Texto |
 |---|---|
 | Tarjeta del catálogo | "Desde $1.850.000": el más bajo del mueble; con el filtro de una madera, el de esa madera. Sin más texto |
-| Ficha, bajo el precio (cambia con la madera elegida) | "Precio de referencia. El final depende de la madera, la medida y el acabado." |
+| Catálogo y categoría, junto al conteo de resultados (una sola vez, D-90) | "Precios de referencia con IVA incluido." |
+| Ficha, bajo el precio (cambia con la madera elegida) | "Precio de referencia con IVA incluido. El final depende de la madera, la medida y el acabado." (D-90) |
 | Cotizador, paso 2, junto a cada madera | "desde $3.650.000" |
-| Cotizador, "Tu pedido" (PC) y la franja "Tu mueble" (celular) | "Precio de referencia" · "Desde $3.650.000"; con cantidad mayor que 1, "Desde $3.650.000 cada uno"; con "Otra medida", "Desde $3.650.000 en el tamaño estándar" |
+| Cotizador, "Tu pedido" (PC) y la franja "Tu mueble" (celular) | "Precio de referencia, IVA incluido" (D-90) · "Desde $3.650.000"; con cantidad mayor que 1, "Desde $3.650.000 cada uno"; con "Otra medida", "Desde $3.650.000 en el tamaño estándar" |
 | Cotizador, proyecto a medida ("Tu pedido") | "Precio" · "A cotizar: lo calculamos con tus medidas y te lo enviamos en 1 a 2 días hábiles." |
 | A medida, bajo "¿Qué quieres hacer?" | "Cada proyecto se cotiza aparte: te enviamos el diseño y el precio en 1 a 2 días hábiles." |
 
@@ -398,6 +401,10 @@ En los muebles del catálogo, el paso 4 pregunta, en este orden: "¿Dónde entre
 | Comentarios | Ayuda en un mueble: "Si es para la finca, un detalle del espacio o cualquier pregunta." (antes pedía para cuándo, que ahora tiene su pregunta) |
 
 No se pregunta el horario de contacto (D-78): el taller responde por el chat.
+
+### Bajo "Enviar pedido por WhatsApp" (D-88)
+
+Dos líneas cortas, en "tú": "Se abre WhatsApp con el mensaje listo. Tú eliges el chat y lo envías." y "El mensaje sale desde tu WhatsApp; este sitio no lo guarda ni lo envía a ningún servidor. **Aviso de privacidad**" (enlace a `/privacidad`).
 
 ### Modo demo (RF-08, D-48, D-76)
 

@@ -1016,6 +1016,10 @@ button.q-step-link:hover .q-step-label {
   margin-top: 0.5rem;
 }
 
+.q-privacy-hint {
+  font-size: 0.9375rem;
+}
+
 .q-edit {
   display: grid;
   margin: 1.25rem 0 0;
@@ -1132,6 +1136,12 @@ button.q-step-link:hover .q-step-label {
   font-size: 1rem;
   font-stretch: 72%;
   font-variant-numeric: tabular-nums;
+}
+
+.q-strip-tax {
+  color: var(--color-grafito-suave);
+  font-size: 0.875rem;
+  font-stretch: 100%;
 }
 
 @media (width >= 64rem) {

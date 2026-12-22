@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://demo-formon.andeancode.workers.dev/sitemap-index.xml

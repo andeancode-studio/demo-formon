@@ -1,0 +1,215 @@
+---
+/**
+ * Credits and licenses (D-91): where every photo, the map data, the font,
+ * the icon and the code that reaches the browser come from, with their
+ * license. Same rows as the privacy notice: heading left, text right from
+ * 64 rem. The MIT text stays in English, as the license requires it as is.
+ */
+import {
+  AI_IMAGES_NOTE,
+  CODE_CREDITS,
+  MIT_LICENSE,
+  PHOTO_CREDITS,
+  RESOURCE_CREDITS,
+} from '../../data/credits';
+
+const { map, font, icon } = RESOURCE_CREDITS;
+---
+
+<div class="notice">
+  <header class="measure">
+    <h1 class="font-heading m-0 text-h1 md:text-h1-lg">Créditos y licencias</h1>
+    <p class="mt-8 mb-0 text-lead md:text-lead-lg">
+      Formón es un taller ficticio. Aquí está de dónde viene lo que no se hizo
+      para este sitio, con su licencia.
+    </p>
+  </header>
+
+  <div class="sections">
+    <section aria-labelledby="fotos" class="row">
+      <h2 id="fotos" class="font-heading title">
+        Imágenes
+      </h2>
+      <div class="text">
+        <p>{AI_IMAGES_NOTE}</p>
+        <p>
+          Las fotos de El taller son de stock, de otros talleres, y por eso
+          llevan «Foto de ejemplo»:
+        </p>
+        <ul class="list">
+          {PHOTO_CREDITS.map((photo) => (
+            <li>
+              {photo.what}. Foto de {photo.author} en{' '}
+              <a href={photo.source.href} rel="noopener">
+                {photo.source.label}
+              </a>
+              , con la{' '}
+              <a href={photo.license.href} rel="noopener">
+                {photo.license.label}
+              </a>
+              .
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="mapa" class="row">
+      <h2 id="mapa" class="font-heading title">
+        Mapa
+      </h2>
+      <div class="text">
+        <p>
+          {map.what}: {map.author}, con la{' '}
+          <a href={map.license.href} rel="noopener">
+            {map.license.label}
+          </a>
+          . El mapa está dibujado en el sitio, sin cargar mapas de terceros.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="tipografia" class="row">
+      <h2 id="tipografia" class="font-heading title">
+        Tipografía e íconos
+      </h2>
+      <div class="text">
+        <p>
+          {font.what}, de {font.author}, con la{' '}
+          <a href={font.license.href} rel="noopener">
+            {font.license.label}
+          </a>
+          . Se sirve desde este sitio, sin pedirla a Google Fonts.
+        </p>
+        <p>
+          {icon.what}: {icon.author},{' '}
+          <a href={icon.license.href} rel="noopener">
+            {icon.license.label}
+          </a>
+          .
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="codigo" class="row">
+      <h2 id="codigo" class="font-heading title">
+        Código
+      </h2>
+      <div class="text">
+        <p>
+          El sitio usa estas librerías de código abierto, con la licencia MIT:
+        </p>
+        <ul class="list">
+          {CODE_CREDITS.map((library) => (
+            <li>
+              <a href={library.href} rel="noopener" translate="no">
+                {library.name}
+              </a>
+              , para {library.use}.{' '}
+              <span class="copyright" translate="no">
+                {library.copyright}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div class="license" lang="en">
+          <p class="license-title">The MIT License (MIT)</p>
+          {MIT_LICENSE.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+  .measure,
+  .text {
+    max-width: 70ch;
+  }
+
+  .sections {
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+    margin-top: 4rem;
+  }
+
+  .title {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    scroll-margin-top: 1rem;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .text p {
+    margin: 0;
+  }
+
+  /* Long addresses never push the page sideways. */
+  .text a,
+  .copyright {
+    overflow-wrap: anywhere;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .copyright {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--color-grafito-suave);
+    font-size: 0.9375rem;
+  }
+
+  .license {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-linea);
+    background: var(--color-papel);
+    color: var(--color-grafito-suave);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .license-title {
+    color: var(--color-grafito);
+    font-weight: 600;
+  }
+
+  @media (width >= 64rem) {
+    .row {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+
+    .title {
+      grid-column: span 4;
+    }
+
+    .text {
+      grid-column: span 8;
+      margin-top: 0;
+    }
+
+    .sections {
+      gap: 4rem;
+    }
+  }
+</style>

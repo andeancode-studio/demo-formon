@@ -85,7 +85,7 @@ Regla de honestidad: **solo se lista lo que Formón v1.0 hace de verdad.** Máxi
 | Precios de referencia a la vista en cada mueble | `/catalogo` |
 | Un asistente para pedir cocinas, clósets y puertas a medida | `/cotizar?proyecto=cocina` |
 | Se ve bien al compartirlo en WhatsApp y redes | — |
-| Accesible para todas las personas | — |
+| Se usa con teclado y con lector de pantalla (D-89, como Musgo desde su D-278) | — |
 | Sin cookies ni rastreadores invasivos | `/privacidad` |
 
 **La cifra de velocidad** se mide en el B9 (`speed` en `src/agency/config.ts`, hoy `null`). Con la medición, el punto pasa a "Lo principal aparece en {segundos} segundos en su celular" con la nota de Musgo: "Mediana de PageSpeed Insights (Google) en un celular de gama media emulado, con 4G lenta, en tres páginas del sitio. Medido el {fecha}."
@@ -102,7 +102,9 @@ Encima de la tarjeta, fuera de ella:
 
 Tarjeta (fondo `andean-paramo`, con el símbolo):
 
-> Sitio de demostración elaborado por AndeanCode · Estudio digital del Oriente. **Conversemos**
+> Sitio de demostración elaborado por AndeanCode. **Conversemos**
+
+Sin el lema (D-89): igual que Musgo; el lema ya está en la página de la agencia.
 
 ## 5. Nota del modo demo en el cotizador (`src/agency/QuoteDemoNote.astro`)
 
@@ -125,14 +127,17 @@ El aviso de Formón **describe solo lo que Formón hace.**
 2. **En resumen:** "Sin cookies." · "Lo que escribe en el cotizador no sale de su navegador, salvo en el mensaje que usted envíe por WhatsApp. La analítica de Cloudflare se explica más abajo." · "El cotizador le pide su nombre para el mensaje; no le pedimos correo ni teléfono."
 3. **Responsable:** igual.
 4. **Sin registro de visitas en la v1.0:** se quitan "Qué se registra y para qué", "Enlaces personalizados" y "Global Privacy Control y «Do Not Track»". **Si Juan Camilo confirma que Formón lleva el registro** (§7), esas tres secciones vuelven en el orden de Musgo (después de "Responsable"; el componente marca el lugar), con la lista de eventos de Formón: la página que abre y el dominio desde el que llegó; las secciones de la portada que quedan a la vista al menos un segundo; el tiempo a la vista, redondeado a 5 s; los pasos del cotizador (mueble, tamaño, madera, acabado y cantidad; **nunca** el nombre ni los comentarios); el espacio de la casa que filtra en el catálogo; si pulsa "Enviar por WhatsApp", con el mueble y la cantidad; si pulsa un enlace para contactar a AndeanCode, y desde dónde; si abre el panel. Antes hay que poner `tracking.endpoint` y cambiar los textos: la guarda del build lo exige.
-5. **Qué no se recoge (obligatorio cambiarlo: Formón sí tiene un formulario):**
-   > El cotizador le pide su nombre, el lugar de entrega y, si usted quiere, cómo es la entrada, para cuándo lo necesita y sus comentarios, pero no los envía a ningún servidor: con ellos arma un mensaje en su navegador, y ese mensaje solo sale si usted lo envía desde WhatsApp. A partir de ahí aplica la política de privacidad de WhatsApp. El sitio no tiene cuentas ni le pide correo, teléfono o dirección exacta.
+5. **Lo que pide el cotizador y Qué no se recoge (D-88: dos secciones):**
+   - **Lo que pide el cotizador:**
+     > El cotizador le pide su nombre, el lugar de entrega y, si usted quiere, cómo es la entrada, para cuándo lo necesita y sus comentarios. No los envía a ningún servidor: con ellos arma un mensaje en su navegador, y ese mensaje solo sale si usted lo envía desde su WhatsApp. A partir de ahí aplica la política de privacidad de WhatsApp.
+   - **Qué no se recoge:**
+     > El sitio no tiene cuentas ni le pide correo, teléfono o dirección exacta, y no guarda ni envía a ningún servidor lo que usted escribe.
 6. **Sin cookies:** "El sitio no usa cookies. Usa el almacenamiento de sesión de su navegador (sessionStorage) para dos datos: si usted cerró el aviso de demostración y el borrador del cotizador, para que no pierda lo escrito si recarga la página. El borrador se borra al abrir WhatsApp con el pedido. Para que el botón «Atrás» vuelva al paso anterior, el cotizador también guarda sus pasos en el historial de esa pestaña. Todo se borra al cerrar la pestaña." La lista sale de `SESSION_STORAGE_KEYS` (`src/agency/privacy.ts`), la misma que revisa la prueba e2e.
 7. **Alojamiento del sitio:** igual.
-8. **Analítica de Cloudflare:** igual, redactada como "El sitio publicado usa…", porque Formón carga Web Analytics solo en producción. Se muestra siempre.
-9. **Política de tratamiento:** responsables, procedimiento y cambios iguales. Finalidad: "Hoy el sitio no recoge datos personales. Si nos escribe al correo, usamos su nombre y su correo solo para responderle."
+8. **Analítica de Cloudflare:** igual, redactada como "El sitio publicado usa…", porque Formón carga Web Analytics solo en producción. Se muestra siempre. Termina con la frase de GPC y DNT (D-87, como Musgo en su D-270): "Si su navegador envía la señal Global Privacy Control o «Do Not Track», el sitio no carga este script."
+9. **Política de tratamiento:** responsables, procedimiento y cambios iguales. Finalidad (D-88): "Hoy el sitio no guarda ni envía a ningún servidor los datos que usted escribe. Si nos escribe al correo, usamos su nombre y su correo solo para responderle."
 10. **Sus derechos y preguntas:** la ley igual; "Como lo que escribe en el cotizador no sale de su navegador, hoy AndeanCode no guarda datos suyos. Para ejercer estos derechos o hacer preguntas sobre este aviso, puede escribir a andeancode.estudio@gmail.com."
-11. **Última actualización:** 19 de diciembre de 2026.
+11. **Última actualización:** 21 de diciembre de 2026 (D-87, D-88).
 
 **Guardas (D-77):** el build falla si `tracking.endpoint` deja de ser `null`, y `tests/unit/privacy-guard.test.ts` falla si aparece un envío de datos en `src/`. Así el aviso y el código nunca dicen cosas distintas.
 

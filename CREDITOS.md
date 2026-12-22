@@ -72,3 +72,13 @@ Las **imágenes de vista previa al compartir** (1200 × 630, JPEG) y las version
 |---|---|---|---|
 | Datos del mapa de El Retiro (`src/data/el-retiro-map.json`, base derivada) y el mapa dibujado de El taller e Inicio (D-65) | © colaboradores de OpenStreetMap | ODbL 1.0 (los datos); el mapa dibujado lleva la atribución visible | https://www.openstreetmap.org/copyright |
 | Ícono de WhatsApp (`src/assets/icons/whatsapp.svg`) | Simple Icons (la marca es de WhatsApp LLC; se usa solo para enlazar a WhatsApp) | CC0 1.0 | https://simpleicons.org/?q=whatsapp |
+
+## Código de terceros que se envía al navegador
+
+| Librería | Autor | Licencia | URL | Notas |
+|---|---|---|---|---|
+| PhotoSwipe 5.4.4 (el visor ampliable, D-79) | Dmitry Semenov | MIT: «Copyright (c) 2014-2022 Dmitry Semenov, https://dimsemenov.com» | https://photoswipe.com | El aviso de copyright y el texto de la licencia están en `/creditos` (D-91) |
+| Preact 10 (las islas) | Jason Miller | MIT: «Copyright (c) 2015-present Jason Miller» | https://preactjs.com | El aviso está en `/creditos` |
+| Astro (el script que activa las islas) | Fred K. Schott y colaboradores | MIT: «Copyright (c) 2021 Fred K. Schott» | https://astro.build | El aviso está en `/creditos` |
+
+La página `/creditos` del sitio resume este archivo para el visitante (D-91).
