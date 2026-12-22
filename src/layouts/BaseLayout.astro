@@ -14,6 +14,7 @@ import Header from '../components/layout/Header.astro';
 import Seo from '../components/layout/Seo.astro';
 import WhatsAppFab from '../components/layout/WhatsAppFab.astro';
 import { cspHash } from '../components/layout/csp';
+import PAGE_TRANSITIONS_SCRIPT from '../components/layout/page-transitions.js?raw';
 import type { ImageMetadata } from 'astro';
 import type { CurrentPage } from '../components/layout/navigation';
 import { getFurniturePath } from '../domain/catalog';
@@ -70,6 +71,9 @@ const storeJsonLd = serializeJsonLd(buildStoreJsonLd(Astro.site?.href ?? ''));
 // The banner script is inline, so Astro does not hash it: the CSP needs
 // its hash or the browser blocks it (D-85). JSON-LD is data, not code.
 Astro.csp?.insertScriptHash(cspHash(BANNER_RESTORE_SCRIPT));
+// The page transitions (D-96) must listen before the first render: inline
+// too, with its hash.
+Astro.csp?.insertScriptHash(cspHash(PAGE_TRANSITIONS_SCRIPT));
 ---
 
 <!doctype html>
@@ -79,6 +83,7 @@ Astro.csp?.insertScriptHash(cspHash(BANNER_RESTORE_SCRIPT));
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {/* Before anything is painted: keeps the closed banner hidden (D-77). */}
     <script is:inline set:html={BANNER_RESTORE_SCRIPT} />
+    <script is:inline set:html={PAGE_TRANSITIONS_SCRIPT} />
     <Font cssVariable="--font-archivo" preload />
     <Seo
       title={title}

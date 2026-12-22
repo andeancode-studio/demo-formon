@@ -149,6 +149,66 @@
   }
 }
 
+/*
+ * Page transitions (DISENO.md §6.3, D-96): native, between documents, and
+ * only for those who do not ask for less motion. The page fades through:
+ * the old one leaves fast, the new one enters right after (a 50 % cross
+ * fade would show both texts at once). What does not change stays still:
+ * the header, the banner and the WhatsApp button have names of their own
+ * (page-transitions.js takes them off while they are off the screen).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+[data-vt-still='site-header'] {
+  view-transition-name: site-header;
+}
+
+[data-vt-still='demo-banner'] {
+  view-transition-name: demo-banner;
+}
+
+[data-vt-still='whatsapp'] {
+  view-transition-name: whatsapp;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--motion-slow);
+  animation-timing-function: var(--ease-in-out);
+}
+
+/* Named parts keep the browser's cross fade (old and new add up, so what
+   is the same in both stays solid), with the tokens. */
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--motion-base);
+  animation-timing-function: var(--ease-in-out);
+}
+
+::view-transition-old(root) {
+  animation: vt-out var(--motion-fast) var(--ease-in) both;
+}
+
+::view-transition-new(root) {
+  animation: vt-in var(--motion-base) var(--ease-out)
+    calc(var(--motion-fast) / 2) both;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* <Picture> wraps the <img> in a <picture> (D-81): a block, so the img
    keeps its width, ratio and absolute position. Not `display: contents`:
    Chromium then loads the lazy images inside right away. */
