@@ -32,11 +32,14 @@ export const agency = {
 } as const;
 
 /**
- * DemoPanel's speed point (AGENCIA-TEXTOS.md §3.2): the median LCP in
- * PageSpeed Insights (mobile), measured on the published site in B9. Until
- * then `null`, and the point says "Carga rápida en su celular".
+ * DemoPanel's speed point (AGENCIA-TEXTOS.md §3.2, D-92): the median LCP of
+ * 9 runs in PageSpeed Insights, mobile (emulated Moto G Power, slow 4G,
+ * Lighthouse 13.9.0), on the published site: `/`, the Comedor clásico page
+ * and `/cotizar/`, 3 runs each, from 1.1 to 1.4 s. Same shape as Musgo's:
+ * the tool is named in the note, so measure again only with the same tool.
+ * With `null`, the point says "Carga rápida en su celular".
  */
 export const demoSpeed: {
   readonly seconds: number;
   readonly measuredOn: string;
-} | null = null;
+} | null = { seconds: 1.4, measuredOn: '21 de diciembre de 2026' };
