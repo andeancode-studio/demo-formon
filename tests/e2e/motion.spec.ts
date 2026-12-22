@@ -33,7 +33,9 @@ test.describe('page transitions (D-96)', () => {
     await page.goto('/');
     await sectionLink(page, 'El taller').click();
     await expect(page).toHaveURL(/\/taller/);
-    expect(await page.evaluate(() => window.pageTransitions)).toEqual([true]);
+    await expect
+      .poll(() => page.evaluate(() => window.pageTransitions))
+      .toEqual([true]);
   });
 
   test('without motion, pages change as before', async ({ page }) => {
@@ -42,7 +44,9 @@ test.describe('page transitions (D-96)', () => {
     await page.goto('/');
     await sectionLink(page, 'El taller').click();
     await expect(page).toHaveURL(/\/taller/);
-    expect(await page.evaluate(() => window.pageTransitions)).toEqual([false]);
+    await expect
+      .poll(() => page.evaluate(() => window.pageTransitions))
+      .toEqual([false]);
   });
 
   test('the header, the banner and WhatsApp stay still', async ({ page }) => {
