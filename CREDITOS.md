@@ -10,9 +10,9 @@ Fotos de stock con licencia libre. El sitio las muestra con el pie "Foto de ejem
 
 | Archivo | Uso en el sitio | Autor | Fuente | Descargada | Licencia | URL | Notas |
 |---|---|---|---|---|---|---|---|
-| `src/assets/taller/taller-1.jpg` | El taller: foto principal; vista previa al compartir de El taller | Daniel Reche | Pexels | 14-dic-2026 | Licencia de Pexels | https://www.pexels.com/es-es/foto/manos-aficion-hobby-ocio-7109995/ | **Recortada** abajo para quitar la marca de la escuadra; reducida a 2000 px |
+| `src/assets/taller/taller-1.jpg` | El taller: foto principal; vista previa al compartir de El taller | Daniel Reche | Pexels | 14-dic-2026 | Licencia de Pexels | https://www.pexels.com/es-es/foto/manos-aficion-hobby-ocio-7109995/ | **Recortada** abajo para quitar la marca de la escuadra; **modificada** (21-dic, D-94): se difuminó solo el logo del cepillo, que un recorte no podía quitar sin perder el cepillo o una mano (la licencia de Pexels permite modificarla); reducida a 2000 px |
 | `src/assets/taller/taller-2.jpg` | El taller: historia | Minh Đức | Unsplash | 14-dic-2026 | Licencia de Unsplash | https://unsplash.com/es/fotos/persona-marcando-madera-con-un-lapiz-IAR-l-Cq4Is | Reducida a 2000 px; la cara no se ve |
-| `src/assets/taller/taller-3.jpg` | El taller: madera legal | Árpád Czapp | Unsplash | 14-dic-2026 | Licencia de Unsplash | https://unsplash.com/es/fotos/una-pila-de-tablones-de-madera-sentados-encima-de-una-mesa-47PzUnZ0_i8 | Reducida a 2000 px |
+| `src/assets/taller/taller-3.jpg` | El taller: madera legal; Inicio: "Lo que ofrece el taller" (D-94) | Árpád Czapp | Unsplash | 14-dic-2026 | Licencia de Unsplash | https://unsplash.com/es/fotos/una-pila-de-tablones-de-madera-sentados-encima-de-una-mesa-47PzUnZ0_i8 | Reducida a 2000 px |
 
 ## Imágenes generadas con IA (D-33)
 

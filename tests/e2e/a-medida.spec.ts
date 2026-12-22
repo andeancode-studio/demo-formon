@@ -47,9 +47,12 @@ test.describe('A medida (D-68)', () => {
   test('tiene el proceso, las maderas y las preguntas', async ({ page }) => {
     await page.goto('/a-medida');
 
-    await expect(
-      page.getByRole('region', { name: 'Así hacemos tu proyecto' }),
-    ).toContainText('2–8 semanas');
+    const process = page.getByRole('region', {
+      name: 'Así hacemos tu proyecto',
+    });
+    await expect(process).toContainText('2–8 semanas');
+    // Only the line here: no button, the page closes with its own (D-94).
+    await expect(process.getByRole('link')).toHaveCount(0);
     const woods = page.getByRole('region', { name: '¿Qué madera elegir?' });
     await expect(woods.getByRole('heading', { level: 3 })).toHaveCount(4);
     await expect(

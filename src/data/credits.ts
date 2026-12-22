@@ -61,7 +61,7 @@ export const PHOTO_CREDITS: readonly PhotoCredit[] = [
     license: UNSPLASH_LICENSE,
   },
   {
-    what: 'Pila de tablones de madera (El taller, madera legal)',
+    what: 'Pila de tablones de madera (El taller, madera legal; Inicio)',
     author: 'Árpád Czapp',
     source: {
       label: 'Unsplash',

@@ -57,6 +57,51 @@ test.describe('inicio', () => {
     ).toBeVisible();
   });
 
+  test('lo que ofrece el taller va con la foto de los tablones', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const offer = page.getByRole('region', { name: 'Lo que ofrece el taller' });
+
+    await expect(offer.getByRole('heading', { level: 3 })).toHaveText([
+      'Madera seca e inmunizada',
+      'A tu medida',
+      'Entrega en Medellín y el Oriente',
+    ]);
+    // D-81: a stock photo, said where it is seen.
+    await expect(offer.locator('figcaption')).toHaveText('Foto de ejemplo');
+  });
+
+  for (const { width, height } of [
+    { width: 390, height: 844 },
+    { width: 1366, height: 768 },
+  ]) {
+    test(`el botón del proceso va al final de la cota a ${width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      const process = page.getByRole('region', {
+        name: 'Así hacemos tu mueble',
+      });
+
+      await expect(process).toContainText('2–6 semanas');
+      const button = process.getByRole('link', { name: 'Cotizar mi mueble' });
+      await expect(button).toHaveAttribute('href', '/cotizar');
+      // It closes the process (D-94): after the last step, below it on the
+      // phone and to its right on the PC.
+      const last = await process.getByRole('listitem').last().boundingBox();
+      const box = await button.boundingBox();
+      if (width < 1024) {
+        expect(box?.y ?? 0).toBeGreaterThan((last?.y ?? 0) + 40);
+      } else {
+        expect(box?.x ?? 0).toBeGreaterThanOrEqual(
+          (last?.x ?? 0) + (last?.width ?? 0),
+        );
+      }
+    });
+  }
+
   test('marca los trabajos y los testimonios como de ejemplo', async ({
     page,
   }) => {

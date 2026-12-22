@@ -1,160 +1,506 @@
 ---
 /**
- * The process in 4 steps as a chained dimension line (DISENO.md §5, D-63):
- * each stretch of the line is a step, and over it, how long it takes. The
- * numbers are a real sequence. Vertical on the phone, across on the PC.
- * A medida says its own time in the workshop (CONTENIDO.md §11).
+ * The process in 4 steps as a chained dimension line drawn like a plan
+ * (DISENO.md §5, D-94): each stretch is a step and its time is the
+ * dimension, the figure condensed and the words in the normal width, like
+ * "180 cm" on the measure plan. Vertical on the phone, across on the PC,
+ * where each time sits in a gap of the line. The numbers are a real
+ * sequence.
+ *
+ * Across only when the section measures 60 rem: a container query, whose
+ * rem grows with the text (a media query's does not), so with large text
+ * the line goes back to vertical instead of cutting the words (D-84).
+ *
+ * Optional, for the home page: a drawing over each step on the PC, "from
+ * plan to piece" (sketch, plan, parts, delivered), and an action put in
+ * the slot, which goes where the line ends.
  */
 
 interface Props {
-  /** How long the making takes: "2–6 semanas" for the catalog. */
-  makingTime?: string;
+  /** The weeks of making: "2–6" for the catalog, "2–8" for A medida. */
+  makingWeeks?: string;
+  /** The four drawings over the steps, on the PC only. */
+  drawings?: boolean;
 }
 
-const { makingTime = '2–6 semanas' } = Astro.props;
+const { makingWeeks = '2–6', drawings = false } = Astro.props;
+const hasAction = Astro.slots.has('default');
 
-const STEPS = [
+interface Step {
+  /** The time: a condensed figure and/or words in the normal width. */
+  figure?: string;
+  words?: string;
+  title: string;
+  text: string;
+}
+
+const STEPS: readonly Step[] = [
   {
-    time: 'Hoy',
+    figure: 'Hoy',
     title: 'Cuéntanos qué necesitas',
     text: 'Por WhatsApp o en el taller, con medidas o fotos de tu espacio.',
   },
   {
-    time: '1–2 días hábiles',
+    figure: '1–2',
+    words: 'días hábiles',
     title: 'Diseño y cotización',
     text: 'Te enviamos el diseño y el precio final.',
   },
   {
-    time: makingTime,
+    figure: makingWeeks,
+    words: 'semanas',
     title: 'Fabricación en el taller',
     text: 'Con un anticipo del 50 %. Te mandamos fotos del avance.',
   },
   {
-    time: 'El día de la entrega',
+    words: 'El día de la entrega',
     title: 'Entrega e instalación',
     text: 'Pagas el saldo al recibir.',
   },
 ];
+
+/*
+ * The same dining table in all four drawings, in the cabinet projection of
+ * the measure plan (front true to size, depth at 30° and half): 110 units
+ * wide on a 160 × 100 sheet, the depth going 20.8 right and 12 up. Each
+ * face says which wash or wood tone it takes. Drawn back to front.
+ */
+type Face = 'front' | 'top' | 'side';
+interface Part {
+  face: Face;
+  points: string;
+}
+
+const BACK_LEGS: readonly Part[] = [
+  { face: 'side', points: '46.8,39 51.8,39 51.8,76 46.8,76' },
+  { face: 'side', points: '139.8,39 144.8,39 144.8,76 139.8,76' },
+];
+const APRON: readonly Part[] = [
+  { face: 'side', points: '124,45 144.8,33 144.8,39 124,51' },
+  { face: 'front', points: '26,45 124,45 124,51 26,51' },
+];
+const FRONT_LEGS: readonly Part[] = [
+  { face: 'front', points: '26,51 31,51 31,88 26,88' },
+  { face: 'front', points: '119,51 124,51 124,88 119,88' },
+];
+const TOP: readonly Part[] = [
+  { face: 'top', points: '20,40 130,40 150.8,28 40.8,28' },
+  { face: 'side', points: '130,40 150.8,28 150.8,33 130,45' },
+  { face: 'front', points: '20,40 130,40 130,45 20,45' },
+];
+const TABLE = [...BACK_LEGS, ...APRON, ...FRONT_LEGS, ...TOP];
+
+// The sketch: the same lines by hand, a little off and past the corners.
+const SKETCH = [
+  'M16 40.6 L135 39.7',
+  'M18 45.4 L132.5 44.7',
+  'M36.5 28.4 L155 27.5',
+  'M22 41.2 L43 26.6',
+  'M128.6 40.9 L152.6 26.4',
+  'M150.6 25.8 L151.2 34.6',
+  'M24 51.3 L126.4 50.6',
+  'M26.4 44.6 L25.9 90.4',
+  'M31.1 46 L31.5 88.6',
+  'M118.8 44.8 L119.5 90',
+  'M124.3 46 L123.8 88.2',
+];
 ---
 
-<ol class="steps">
-  {STEPS.map((step, index) => (
-    <li class="step">
-      <p class="time font-figures">{step.time}</p>
-      <h3 class="title">
-        <span class="number font-figures" aria-hidden="true">
-          {index + 1}
-        </span>
-        {step.title}
-      </h3>
-      <p class="text">{step.text}</p>
-    </li>
-  ))}
-</ol>
+<div class="frame">
+  <div class:list={['process', { 'with-drawings': drawings }]}>
+    <ol class="steps">
+      {STEPS.map((step, index) => (
+        <li class="step">
+          {drawings && (
+            <svg
+              class="art"
+              viewBox="0 0 160 100"
+              preserveAspectRatio="xMinYMax meet"
+              aria-hidden="true"
+              focusable="false"
+            >
+              {index === 0 && (
+                <g class="sketch">
+                  <path class="sketch-guide" d="M8 88.6 H152" />
+                  {SKETCH.map((d) => (
+                    <path d={d} />
+                  ))}
+                </g>
+              )}
+              {index === 1 && (
+                <g>
+                  <g class="wash">
+                    {TABLE.map((part) => (
+                      <polygon class={part.face} points={part.points} />
+                    ))}
+                  </g>
+                  <path class="extension" d="M20 37 V12 M130 37 V12" />
+                  <path class="dimension" d="M20 16 H130" />
+                  <path class="tick" d="M17 19 L23 13 M127 19 L133 13" />
+                  <text class="figure" x="75" y="13" text-anchor="middle">
+                    180
+                    <tspan class="figure-unit" dx="2">
+                      cm
+                    </tspan>
+                  </text>
+                </g>
+              )}
+              {index === 2 && (
+                <g class="wood">
+                  <path
+                    class="guide"
+                    d="M28.5 26 V43 M121.5 26 V43 M28.5 52 V55 M121.5 52 V55"
+                  />
+                  <g transform="translate(0 4)">
+                    {[...BACK_LEGS, ...FRONT_LEGS].map((part) => (
+                      <polygon class={part.face} points={part.points} />
+                    ))}
+                  </g>
+                  <g transform="translate(0 -4)">
+                    {APRON.map((part) => (
+                      <polygon class={part.face} points={part.points} />
+                    ))}
+                  </g>
+                  <g transform="translate(0 -20)">
+                    {TOP.map((part) => (
+                      <polygon class={part.face} points={part.points} />
+                    ))}
+                  </g>
+                </g>
+              )}
+              {index === 3 && (
+                <g>
+                  <path class="room" d="M6 8 V88 H156" />
+                  <g class="wood" transform="translate(4 0)">
+                    {TABLE.map((part) => (
+                      <polygon class={part.face} points={part.points} />
+                    ))}
+                  </g>
+                </g>
+              )}
+            </svg>
+          )}
+          <div class="body">
+            <span class="mark" aria-hidden="true" />
+            <p class="time">
+              {step.figure && <span class="time-figure">{step.figure}</span>}
+              {step.figure && step.words && ' '}
+              {step.words && <span class="time-words">{step.words}</span>}
+            </p>
+            {/* The number runs inline with the words, so with large text a
+              long word takes the whole line (D-84). */}
+            <h3 class="title">
+              <span class="number" aria-hidden="true">
+                {index + 1}
+              </span>
+              {step.title}
+            </h3>
+            <p class="text">{step.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class:list={['end', { 'has-action': hasAction }]}>
+      <span class="mark" aria-hidden="true" />
+      {hasAction && (
+        <div class="action">
+          <slot />
+        </div>
+      )}
+    </div>
+  </div>
+</div>
 
 <style>
+  .frame {
+    container-type: inline-size;
+  }
+
   .steps {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* Phone: the dimension line runs down the left edge; an oblique tick
-     opens each step, and a last one closes the line. */
-  /* The indent in px: with large text it would take the room of the
+  /* ── The line, phone first: vertical, down the left edge ─────────────
+     The indent in px: with large text it would take the room of the
      words (D-84). */
-  .step {
+  .body {
     position: relative;
-    padding: 0 0 2rem 28px;
-    border-left: 1.5px solid var(--color-tiza);
+    padding: 0 0 2.5rem 44px;
   }
 
-  .step::before,
-  .steps::after {
+  .body::before {
     content: '';
     position: absolute;
-    width: 14px;
-    height: 2px;
+    top: 0;
+    bottom: 0;
+    left: 14px;
+    width: 2px;
     background: var(--color-tiza);
+  }
+
+  /* Where a step starts: an extension line across and an oblique tick, as
+     on the measure plan. */
+  .mark {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .mark::before,
+  .mark::after {
+    content: '';
+    position: absolute;
+    background: var(--color-tiza);
+  }
+
+  .mark::before {
+    top: 0;
+    left: 0;
+    width: 32px;
+    height: 1px;
+  }
+
+  .mark::after {
+    top: -1px;
+    left: 5px;
+    width: 20px;
+    height: 2.5px;
     transform: rotate(-45deg);
   }
 
-  .step::before {
-    top: 0;
-    left: -8px;
-  }
-
-  .steps {
-    position: relative;
-  }
-
-  .steps::after {
-    bottom: 0;
-    left: -6px;
-  }
-
+  /* The time beside its extension line, centered on it. */
   .time {
-    margin: -0.25rem 0 0;
-    color: var(--color-grafito);
-    font-size: 1.125rem;
-    font-weight: 650;
+    margin: -0.875rem 0 0;
+    color: var(--color-tiza);
+    line-height: 1.75rem;
   }
 
-  /* The number runs inline with the words, so with large text a long word
-     takes the whole line instead of being squeezed next to it (D-84). */
+  .time-figure {
+    font-size: 1.75rem;
+    font-stretch: 72%;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .time-words {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
   .title {
-    margin: 0.375rem 0 0;
-    font-size: 1.25rem;
+    margin: 0.625rem 0 0;
+    /* min(): with the text at 200 % on a phone, "Fabricación" still fits
+       next to its number (D-84). */
+    font-size: min(1.3125rem, 9vw);
     font-weight: 650;
     line-height: 1.2;
+    text-wrap: balance;
   }
 
   .number {
     margin-right: 0.5rem;
     color: var(--color-tiza);
-    font-size: 1.5rem;
+    font-size: min(1.5rem, 9vw);
+    font-stretch: 72%;
     font-weight: 600;
   }
 
   .text {
     margin: 0.375rem 0 0;
     max-width: 34ch;
-    color: var(--color-grafito);
   }
 
-  /* PC: one line across, the time over each stretch. */
-  @media (width >= 64rem) {
+  /* The end of the line: the last extension line and tick and, if there
+     is one, the action, centered on that end (D-94). */
+  .end {
+    position: relative;
+  }
+
+  .end.has-action {
+    padding-left: 44px;
+  }
+
+  .action {
+    margin-top: -1.5rem;
+  }
+
+  /* The drawings only on the PC: at about 100 px on a phone they cannot
+     be read and squeeze the words (D-94). */
+  .art {
+    display: none;
+  }
+
+  /* ── PC: the line across, each time in a gap of the line ──────────── */
+  @container (width >= 60rem) {
+    .process {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding-top: 1.5rem;
+    }
+
+    .process.with-drawings {
+      padding-top: 0;
+    }
+
     .steps {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      padding-top: 2.75rem;
     }
 
-    .step {
-      padding: 1.25rem 1.5rem 0 0;
-      border-top: 1.5px solid var(--color-tiza);
-      border-left: 0;
+    .body {
+      padding: 2.75rem 2rem 0 0;
     }
 
-    .step::before {
-      top: -8px;
-      left: -6px;
-      transform: rotate(-45deg);
-    }
-
-    .steps::after {
-      top: calc(2.75rem - 1px);
-      right: -6px;
+    .body::before {
+      right: 0;
       bottom: auto;
-      left: auto;
+      left: 0;
+      width: auto;
+      height: 2px;
+    }
+
+    .mark::before {
+      top: -1.25rem;
+      width: 1px;
+      height: 3.25rem;
+    }
+
+    .mark::after {
+      top: 0;
+      left: -10px;
     }
 
     .time {
       position: absolute;
-      top: -2.25rem;
-      left: 0;
+      top: 1px;
+      left: 50%;
       margin: 0;
-      font-size: 1.3125rem;
+      padding-inline: 0.625rem;
+      /* The gap in the line: the color of the page (both uses are on plano). */
+      background: var(--color-plano);
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
     }
+
+    .end.has-action {
+      padding-left: 1.75rem;
+    }
+
+    /* 8.5 rem drawing + 1.75 rem under it: the line of the steps. */
+    .with-drawings .end {
+      padding-top: 10.25rem;
+    }
+
+    .with-drawings .end .mark {
+      top: 10.25rem;
+    }
+
+    .art {
+      display: block;
+      width: 100%;
+      max-width: 14rem;
+      height: 8.5rem;
+      margin-bottom: 1.75rem;
+    }
+  }
+
+  /* ── The drawings: the stroke hierarchy of the measure plan (§7) ──── */
+  .art :is(path, polygon) {
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+  }
+
+  .sketch path {
+    fill: none;
+    stroke: var(--color-grafito-suave);
+    stroke-width: 1.25;
+    stroke-linecap: round;
+  }
+
+  .sketch .sketch-guide {
+    stroke: var(--color-linea);
+    stroke-width: 0.75;
+  }
+
+  .art polygon {
+    stroke: var(--color-grafito);
+    stroke-width: 1.25;
+  }
+
+  .wash .front {
+    fill: var(--color-lavado-frente);
+  }
+
+  .wash .top {
+    fill: var(--color-lavado-arriba);
+  }
+
+  .wash .side {
+    fill: var(--color-lavado-lado);
+  }
+
+  /* Flor morado (CONTENIDO.md §3), painted as on the plan (D-60): the top
+     15 % lighter, the sides 20 % darker. */
+  .wood .front {
+    fill: #b88a5e;
+  }
+
+  .wood .top {
+    fill: color-mix(in srgb, #b88a5e 85%, white);
+  }
+
+  .wood .side {
+    fill: color-mix(in srgb, #b88a5e 80%, black);
+  }
+
+  .extension,
+  .guide {
+    fill: none;
+    stroke-width: 0.75;
+  }
+
+  .extension {
+    stroke: var(--color-tiza);
+  }
+
+  .guide {
+    stroke: var(--color-grafito-suave);
+    stroke-dasharray: 2 2;
+  }
+
+  .dimension {
+    stroke: var(--color-tiza);
+    stroke-width: 1;
+  }
+
+  .tick {
+    stroke: var(--color-tiza);
+    stroke-width: 2;
+  }
+
+  .room {
+    fill: none;
+    stroke: var(--color-grafito);
+    stroke-width: 1.5;
+  }
+
+  /* A halo in the color of the page, as every figure of a drawing (D-60). */
+  .figure {
+    fill: var(--color-tiza);
+    font-size: 12px;
+    font-stretch: 72%;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    paint-order: stroke;
+    stroke: var(--color-plano);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+
+  .figure-unit {
+    font-size: 9px;
+    font-weight: 500;
   }
 </style>
