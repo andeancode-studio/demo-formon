@@ -305,6 +305,10 @@ const quoteLabel =
   const opener = document.querySelector<HTMLButtonElement>('[data-menu-open]');
   if (menu && opener) {
     opener.addEventListener('click', () => {
+      // It grows from the button and goes back to it (D-99).
+      const box = opener.getBoundingClientRect();
+      menu.style.setProperty('--from-x', `${box.left + box.width / 2}px`);
+      menu.style.setProperty('--from-y', `${box.top + box.height / 2}px`);
       menu.showModal();
       opener.setAttribute('aria-expanded', 'true');
     });
@@ -592,13 +596,30 @@ const quoteLabel =
     overscroll-behavior: contain;
   }
 
-  .menu[open] {
-    animation: menu-in var(--motion-base) var(--ease-out);
+  /* It grows from "Menú" and shrinks back to it (D-99): the script puts the
+     button's center in --from-x and --from-y. Closing is quicker. */
+  .menu {
+    transform-origin: var(--from-x, 100%) var(--from-y, 0);
+    opacity: 0;
+    transform: scale(0.96);
+    transition:
+      opacity var(--motion-fast) var(--ease-in),
+      transform var(--motion-fast) var(--ease-in),
+      overlay var(--motion-fast) allow-discrete,
+      display var(--motion-fast) allow-discrete;
   }
 
-  @keyframes menu-in {
-    from {
+  .menu[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--motion-base);
+    transition-timing-function: var(--ease-out);
+  }
+
+  @starting-style {
+    .menu[open] {
       opacity: 0;
+      transform: scale(0.96);
     }
   }
 

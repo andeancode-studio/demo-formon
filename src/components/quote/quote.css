@@ -1047,13 +1047,36 @@ button.q-step-link:hover .q-step-label {
   background: rgb(36 39 43 / 0.55);
 }
 
-.q-dialog[open] {
-  animation: q-dialog-in var(--motion-base) var(--ease-out);
+/* It rises a little as it appears and sinks as it goes, quicker (D-99). */
+.q-dialog,
+.q-dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity var(--motion-fast) var(--ease-in),
+    transform var(--motion-fast) var(--ease-in),
+    overlay var(--motion-fast) allow-discrete,
+    display var(--motion-fast) allow-discrete;
 }
 
-@keyframes q-dialog-in {
-  from {
+.q-dialog {
+  transform: translateY(0.5rem);
+}
+
+.q-dialog[open],
+.q-dialog[open]::backdrop {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-out);
+}
+
+@starting-style {
+  .q-dialog[open],
+  .q-dialog[open]::backdrop {
     opacity: 0;
+  }
+
+  .q-dialog[open] {
     transform: translateY(0.5rem);
   }
 }

@@ -337,3 +337,90 @@ test.describe('the price that changes with the wood (D-97)', () => {
     expect(visible).toEqual(['cedro:visible']);
   });
 });
+
+test.describe('what opens from its button (D-99)', () => {
+  /** The transitions running on an element and its backdrop, by property. */
+  const running = (page: Page, selector: string) =>
+    page.locator(selector).evaluate((element) =>
+      element
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => (animation as CSSTransition).transitionProperty)
+        .sort(),
+    );
+
+  test('the menu grows from "Menú" and shrinks back to it', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'The menu is the phone’s');
+    await page.goto('/catalogo');
+    const opener = page
+      .getByRole('banner')
+      .getByRole('button', { name: 'Menú' });
+    const box = await opener.boundingBox();
+    await opener.click();
+    const menu = page.getByRole('dialog', { name: 'Menú' });
+    expect(await running(page, '#menu-celular')).toContain('transform');
+    const origin = await menu.evaluate(
+      (element) => getComputedStyle(element).transformOrigin,
+    );
+    const [x, y] = origin.split(' ').map(parseFloat);
+    expect(x).toBeCloseTo((box?.x ?? 0) + (box?.width ?? 0) / 2, 0);
+    expect(y).toBeCloseTo((box?.y ?? 0) + (box?.height ?? 0) / 2, 0);
+    await expect(menu).toHaveCSS('opacity', '1');
+
+    await menu.getByRole('button', { name: 'Cerrar' }).click();
+    // Closed, yet still drawn while it goes back.
+    expect(await running(page, '#menu-celular')).toContain('transform');
+    await expect(menu).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test('the panel rises (phone) or grows from its button (PC), both ways', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/');
+    const opener = page.locator('[data-demo-panel-button]');
+    await opener.click();
+    const panel = page.locator('#demo-panel');
+    expect(await running(page, '#demo-panel')).toEqual(
+      isMobile ? ['opacity', 'transform'] : ['opacity', 'opacity', 'transform'],
+    );
+    await expect(panel).toHaveCSS('transform', 'none');
+    if (!isMobile) {
+      // The origin, in the box's own coordinates, lands on the button.
+      const button = await opener.boundingBox();
+      const point = await panel.evaluate((element) => {
+        const [x = 0, y = 0] = getComputedStyle(element)
+          .transformOrigin.split(' ')
+          .map(parseFloat);
+        const box = element.getBoundingClientRect();
+        return { x: box.left + x, y: box.top + y };
+      });
+      expect(point.x).toBeCloseTo(
+        (button?.x ?? 0) + (button?.width ?? 0) / 2,
+        -1,
+      );
+      expect(point.y).toBeCloseTo(
+        (button?.y ?? 0) + (button?.height ?? 0) / 2,
+        -1,
+      );
+    }
+    await page.keyboard.press('Escape');
+    expect(await running(page, '#demo-panel')).toContain('transform');
+    await expect(panel).toBeHidden();
+  });
+
+  test('without motion, they appear and go at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.locator('[data-demo-panel-button]').click();
+    const panel = page.locator('#demo-panel');
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveCSS('transform', 'none');
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden({ timeout: 100 });
+  });
+});
