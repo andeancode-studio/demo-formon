@@ -102,11 +102,13 @@ const { map, font, icon } = RESOURCE_CREDITS;
         <ul class="list">
           {CODE_CREDITS.map((library) => (
             <li>
-              <a href={library.href} rel="noopener">
+              <a href={library.href} rel="noopener" translate="no">
                 {library.name}
               </a>
               , para {library.use}.{' '}
-              <span class="copyright">{library.copyright}</span>
+              <span class="copyright" translate="no">
+                {library.copyright}
+              </span>
             </li>
           ))}
         </ul>
@@ -138,6 +140,7 @@ const { map, font, icon } = RESOURCE_CREDITS;
     margin: 0;
     font-size: 1.5rem;
     line-height: 1.15;
+    scroll-margin-top: 1rem;
   }
 
   .text {
