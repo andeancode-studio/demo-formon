@@ -156,6 +156,11 @@ Astro.csp?.insertScriptHash(cspHash(SPECULATION_RULES));
     )}
     <DemoPanel links={panelLinks} />
     <Analytics />
+    <script>
+      // iOS draws :active (the press answer, D-99) only on a page that
+      // listens to touches. Passive: it never delays the scroll.
+      document.addEventListener('touchstart', () => {}, { passive: true });
+    </script>
   </body>
 </html>
 

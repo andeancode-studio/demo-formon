@@ -231,6 +231,39 @@
   }
 }
 
+/*
+ * The press answer (DISENO.md §6.3, D-99): what can be pressed says so
+ * while the finger or the mouse is down. Each element declares what it is
+ * with data-press: "button" (buttons, swatches, arrows and thumbnails)
+ * shrinks to 0.97; "card" to 0.985, a whole card is large; "row" (a row
+ * of options, as wide as its column) lights up with aserrín instead,
+ * since a full-width row that shrinks looks odd. `scale`, not `transform`,
+ * so it adds to any transform of its own. Without motion, the rows still
+ * light up; nothing shrinks. iOS applies :active only with a touchstart
+ * listener on the page (BaseLayout).
+ */
+[data-press] {
+  transition: scale var(--motion-fast) var(--ease-out);
+}
+
+[data-press='row'] {
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root [data-press='button']:active:not(:disabled, [aria-disabled='true']) {
+    scale: 0.97;
+  }
+
+  :root [data-press='card']:active {
+    scale: 0.985;
+  }
+}
+
+:root [data-press='row']:active:not(:has(input:disabled)) {
+  background-color: color-mix(in srgb, var(--color-aserrin) 50%, transparent);
+}
+
 /* <Picture> wraps the <img> in a <picture> (D-81): a block, so the img
    keeps its width, ratio and absolute position. Not `display: contents`:
    Chromium then loads the lazy images inside right away. */

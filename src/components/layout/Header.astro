@@ -169,6 +169,7 @@ const quoteLabel =
       <a
         href={quoteHref}
         class:list={['quote', { 'quote-desktop-only': !quoteOnMobile }]}
+        data-press="button"
         aria-current={current === 'cotizar' ? 'page' : undefined}
       >
         Cotizar
@@ -176,6 +177,7 @@ const quoteLabel =
       <button
         type="button"
         class="menu-open"
+        data-press="button"
         aria-haspopup="dialog"
         aria-expanded="false"
         aria-controls="menu-celular"
@@ -192,7 +194,12 @@ const quoteLabel =
       <h2 id="menu-titulo" class="menu-title font-heading">
         Menú
       </h2>
-      <button type="button" class="menu-close" data-menu-close>
+      <button
+        type="button"
+        class="menu-close"
+        data-press="button"
+        data-menu-close
+      >
         <span aria-hidden="true">×</span>
         Cerrar
       </button>
@@ -219,6 +226,7 @@ const quoteLabel =
                 <button
                   type="button"
                   class="menu-toggle"
+                  data-press="button"
                   aria-expanded={section.open ? 'true' : 'false'}
                   aria-controls={`menu-${section.id}`}
                   aria-label={section.children.toggle}
@@ -272,6 +280,7 @@ const quoteLabel =
         <a
           href={quoteHref}
           class="menu-button menu-quote"
+          data-press="button"
           aria-current={current === 'cotizar' ? 'page' : undefined}
         >
           {quoteLabel}
@@ -281,7 +290,11 @@ const quoteLabel =
             </span>
           )}
         </a>
-        <a href={whatsappHref} class="menu-button menu-whatsapp">
+        <a
+          href={whatsappHref}
+          class="menu-button menu-whatsapp"
+          data-press="button"
+        >
           <span class="whatsapp-dot" aria-hidden="true">
             <WhatsAppIcon focusable="false" width="16" height="16" />
           </span>

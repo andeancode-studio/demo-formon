@@ -373,6 +373,7 @@ export default function PlanSheet({
               <button
                 type="button"
                 class="plan-write"
+                data-press="button"
                 onClick={() =>
                   root.current
                     ?.querySelector<HTMLInputElement>(
@@ -407,7 +408,7 @@ export default function PlanSheet({
             <fieldset class="plan-cell plan-choices">
               <legend class="plan-key">Madera</legend>
               {woods.map((option) => (
-                <label key={option.id} class="plan-choice">
+                <label key={option.id} class="plan-choice" data-press="row">
                   <input
                     type="radio"
                     name={`madera-${slug}`}
@@ -438,7 +439,7 @@ export default function PlanSheet({
             <fieldset class="plan-cell plan-sizes">
               <legend class="plan-key">Tamaño</legend>
               {sizes.map((option, index) => (
-                <label key={option.label} class="plan-size">
+                <label key={option.label} class="plan-size" data-press="row">
                   <input
                     type="radio"
                     name={`tamano-${slug}`}
@@ -453,7 +454,7 @@ export default function PlanSheet({
                 </label>
               ))}
               {control?.allowCustom && (
-                <label class="plan-size">
+                <label class="plan-size" data-press="row">
                   <input
                     type="radio"
                     name={`tamano-${slug}`}

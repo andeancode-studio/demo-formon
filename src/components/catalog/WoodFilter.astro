@@ -48,12 +48,12 @@ Astro.csp?.insertStyleHash({ hash: cspHash(rules), kind: 'element' });
     Elige una para ver solo los muebles que se hacen en ella.
   </p>
   <div class="options">
-    <label class="option">
+    <label class="option" data-press="button">
       <input type="radio" name="madera" value="" checked />
       <span>Todas</span>
     </label>
     {WOODS.map((wood) => (
-      <label class="option">
+      <label class="option" data-press="button">
         <input type="radio" name="madera" value={wood.id} />
         <WoodSwatch wood={wood} size="sm" />
         <span>{wood.name}</span>

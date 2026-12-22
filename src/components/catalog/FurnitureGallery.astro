@@ -100,6 +100,7 @@ const viewerItems = images.map((image) => ({
             <a
               href={`#imagen-${index + 1}`}
               class="thumb-link"
+              data-press="button"
               aria-label={`Ver la imagen ${index + 1} de ${images.length}`}
               aria-current={index === 0 ? 'true' : undefined}
               data-thumb={index}

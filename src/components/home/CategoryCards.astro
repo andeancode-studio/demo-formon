@@ -31,7 +31,7 @@ const cards = categories.map((category) => ({
 
 <ul class="cards">
   {cards.map(({ category, image }, index) => (
-    <li class="card">
+    <li class="card" data-press="card">
       <a href={`/catalogo/${category.id}#categorias`} class="link">
         {image && (
           <Image

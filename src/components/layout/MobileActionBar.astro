@@ -30,12 +30,13 @@ const { href, label, whatsappMessage = GENERIC_WHATSAPP_MESSAGE } = Astro.props;
 
 <div class="spacer" aria-hidden="true"></div>
 <aside class="bar" aria-label="Acciones rápidas" data-action-bar>
-  <a href={href} class="action">
+  <a href={href} class="action" data-press="button">
     {label}
   </a>
   <a
     href={buildWhatsAppUrl(whatsappMessage)}
     class="whatsapp"
+    data-press="button"
     aria-label="Escribir por WhatsApp"
   >
     <WhatsAppIcon aria-hidden="true" focusable="false" width="26" height="26" />

@@ -459,3 +459,67 @@ test.describe('the blur behind (D-99)', () => {
     expect(await backdrop(page)).toBe('none');
   });
 });
+
+test.describe('the press answer (D-99)', () => {
+  test.skip(({ isMobile }) => isMobile, 'Held down with the mouse');
+
+  /** Holds the mouse down on an element and reads a computed property. */
+  async function pressed(page: Page, selector: string, property: string) {
+    const element = page.locator(selector).first();
+    await element.scrollIntoViewIfNeeded();
+    const box = await element.boundingBox();
+    if (!box) throw new Error(`${selector} is not on the screen`);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    const read = () =>
+      element.evaluate(
+        (e, name) => getComputedStyle(e).getPropertyValue(name),
+        property,
+      );
+    return { read, release: () => page.mouse.up() };
+  }
+
+  test('a swatch shrinks to 0.97 and a card to 0.985', async ({ page }) => {
+    await page.goto('/catalogo');
+    const option = await pressed(page, '[data-press="button"].option', 'scale');
+    await expect.poll(option.read).toBe('0.97');
+    await option.release();
+    await expect.poll(option.read).toBe('none');
+
+    const card = await pressed(page, '[data-press="card"]', 'scale');
+    await expect.poll(card.read).toBe('0.985');
+    await card.release();
+  });
+
+  test('a row of options lights up instead of shrinking', async ({ page }) => {
+    await page.goto('/catalogo/comedores/comedor-clasico');
+    const row = await pressed(page, '[data-press="row"]', 'background-color');
+    await expect
+      .poll(row.read)
+      .toBe('color(srgb 0.92549 0.890196 0.831373 / 0.5)');
+    expect(
+      await page
+        .locator('[data-press="row"]')
+        .first()
+        .evaluate((e) => getComputedStyle(e).scale),
+    ).toBe('none');
+    await row.release();
+  });
+
+  test('without motion nothing shrinks, and the rows still light up', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/catalogo');
+    const option = await pressed(page, '[data-press="button"].option', 'scale');
+    expect(await option.read()).toBe('none');
+    await option.release();
+
+    await page.goto('/catalogo/comedores/comedor-clasico');
+    const row = await pressed(page, '[data-press="row"]', 'background-color');
+    await expect
+      .poll(row.read)
+      .toBe('color(srgb 0.92549 0.890196 0.831373 / 0.5)');
+    await row.release();
+  });
+});

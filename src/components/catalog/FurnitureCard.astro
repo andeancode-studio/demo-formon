@@ -53,7 +53,11 @@ const widthLabel =
     : `De ${narrowest} a ${widest} cm ${along}`;
 ---
 
-<li class="card" data-woods={woods.map((wood) => wood.id).join(' ')}>
+<li
+  class="card"
+  data-press="card"
+  data-woods={woods.map((wood) => wood.id).join(' ')}
+>
   {/* data-vt-card: its photo travels to the piece page (D-96). */}
   <a
     href={getFurniturePath(furniture)}

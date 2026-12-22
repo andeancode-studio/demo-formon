@@ -311,6 +311,7 @@ export function Choices({
           <label
             key={option.value}
             class={option.disabled ? 'q-choice q-choice-disabled' : 'q-choice'}
+            data-press="row"
           >
             <input
               type="radio"

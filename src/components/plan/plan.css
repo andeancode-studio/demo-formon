@@ -928,7 +928,10 @@
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color var(--motion-fast) var(--ease-out);
+  /* With the press answer of global.css (D-99). */
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    scale var(--motion-fast) var(--ease-out);
 }
 
 .plan-write:hover {

@@ -603,7 +603,7 @@ export default function QuoteForm({
                           range={range}
                           optional={draft.measureAdvice}
                         />
-                        <label class="q-check">
+                        <label class="q-check" data-press="row">
                           <input
                             type="checkbox"
                             name="asesoria-medidas"
@@ -881,7 +881,11 @@ export default function QuoteForm({
             }
           >
             {step < LAST_STEP && (
-              <button type="submit" class="q-btn q-btn-primary q-next">
+              <button
+                type="submit"
+                class="q-btn q-btn-primary q-next"
+                data-press="button"
+              >
                 <span class="q-next-wide">
                   {(custom ? CUSTOM_NEXT_LABELS : NEXT_LABELS)[step]}
                 </span>
@@ -892,6 +896,7 @@ export default function QuoteForm({
               <button
                 type="button"
                 class="q-btn q-btn-outline q-back-wide"
+                data-press="button"
                 onClick={goBack}
               >
                 Volver al paso anterior
@@ -921,6 +926,7 @@ export default function QuoteForm({
         <div class="q-dialog-actions">
           <a
             class="q-btn q-btn-primary"
+            data-press="button"
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -936,6 +942,7 @@ export default function QuoteForm({
           <button
             type="button"
             class="q-btn q-btn-outline"
+            data-press="button"
             onClick={() => dialog.current?.close()}
           >
             Volver al pedido
@@ -970,6 +977,7 @@ export default function QuoteForm({
           <button
             type="button"
             class="q-btn q-btn-outline"
+            data-press="button"
             onClick={() => woodDialog.current?.close()}
           >
             Cerrar
@@ -1237,6 +1245,7 @@ function SizeWayOut({
           <button
             type="button"
             class="q-btn q-btn-outline q-suggest-button"
+            data-press="button"
             onClick={() => onOther(other)}
           >
             Cotizar el {other.name} con estas medidas
@@ -1380,6 +1389,7 @@ function SpaceFields({
         <button
           type="button"
           class="q-btn q-btn-outline q-space-open"
+          data-press="button"
           onClick={() => {
             setOpen(true);
             // The button is replaced by the fields: the focus goes to the
@@ -1475,7 +1485,7 @@ function ToneChoices({
         style={wood?.toneWood}
       >
         {options.map((option) => (
-          <label key={option.value} class="q-tone">
+          <label key={option.value} class="q-tone" data-press="row">
             <ToneBoard tone={option.tone} />
             <span class="q-tone-pick">
               <input
@@ -1576,6 +1586,7 @@ function Quantity({
         <button
           type="button"
           class="q-quantity-button"
+          data-press="button"
           aria-label="Quitar una unidad"
           disabled={current <= 1}
           onClick={() => step(-1)}
@@ -1602,6 +1613,7 @@ function Quantity({
         <button
           type="button"
           class="q-quantity-button"
+          data-press="button"
           aria-label="Agregar una unidad"
           disabled={current >= 20}
           onClick={() => step(1)}
@@ -1671,7 +1683,11 @@ function PieceStep({
             </p>
             <div class="q-choices q-choices-columns">
               {byCategory(category.id).map((piece) => (
-                <label key={piece.slug} class="q-choice q-piece">
+                <label
+                  key={piece.slug}
+                  class="q-choice q-piece"
+                  data-press="row"
+                >
                   <input
                     type="radio"
                     name="cotizar-mueble"
@@ -1704,7 +1720,7 @@ function PieceStep({
           </p>
           <div class="q-choices q-choices-columns">
             {PROJECTS.map((project) => (
-              <label key={project.id} class="q-choice">
+              <label key={project.id} class="q-choice" data-press="row">
                 <input
                   type="radio"
                   name="cotizar-mueble"
@@ -2077,6 +2093,7 @@ function Review({
           <button
             type="button"
             class="q-btn q-btn-primary q-btn-send"
+            data-press="button"
             onClick={onSend}
           >
             <WhatsAppIcon />
