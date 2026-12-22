@@ -142,6 +142,17 @@ test.describe('panel «Qué tiene este sitio»', () => {
     await expect(panel(page)).toBeHidden();
   });
 
+  test('dice lo que se puede comprobar de la accesibilidad (D-89)', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await panelButton(page).click();
+    await expect(panel(page)).toContainText(
+      'Se usa con teclado y con lector de pantalla',
+    );
+    await expect(panel(page)).not.toContainText('Accesible para todas');
+  });
+
   test('ofrece hablar con AndeanCode y el aviso de privacidad', async ({
     page,
   }) => {
@@ -180,8 +191,9 @@ test.describe('crédito del pie', () => {
     const credit = footer.getByRole('complementary', {
       name: 'Crédito de la agencia',
     });
-    await expect(credit).toContainText(
-      'Sitio de demostración elaborado por AndeanCode',
+    // The same line as Musgo, without the tagline (D-89).
+    await expect(credit).toHaveText(
+      'Sitio de demostración elaborado por AndeanCode. Conversemos',
     );
     await expect(
       credit.getByRole('link', { name: 'Conversemos' }),

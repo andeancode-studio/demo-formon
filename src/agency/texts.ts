@@ -28,7 +28,8 @@ export const AGENCY_TEXTS = {
       prices: 'Precios de referencia a la vista en cada mueble',
       custom: 'Un asistente para pedir cocinas, clósets y puertas a medida',
       sharing: 'Se ve bien al compartirlo en WhatsApp y redes',
-      accessible: 'Accesible para todas las personas',
+      // Musgo's wording (D-89): what can be checked, not a promise.
+      accessible: 'Se usa con teclado y con lector de pantalla',
       privacy: 'Sin cookies ni rastreadores invasivos',
     },
     /** With the speed measured in B9 (config.ts `demoSpeed`). */
