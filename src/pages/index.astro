@@ -4,7 +4,9 @@
  * is that anyone knows in seconds what Formón is and their next step: see
  * the pieces by category, get a quote, or ask for something made to measure.
  */
+import { Picture } from 'astro:assets';
 import WhatsAppIcon from '../assets/icons/whatsapp.svg';
+import tallerStack from '../assets/taller/taller-3.jpg';
 import FurnitureCard from '../components/catalog/FurnitureCard.astro';
 import CategoryCards from '../components/home/CategoryCards.astro';
 import HomeHero from '../components/home/HomeHero.astro';
@@ -109,15 +111,30 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
     </p>
   </section>
 
-  <section class="block px-page" aria-labelledby="ofrece-titulo">
-    <h2 id="ofrece-titulo" class="font-heading heading">
+  {/* One photo and the three points beside it (D-94): the stacked boards,
+      with sticks between them to dry, show "madera seca" without saying it. */}
+  <section class="block px-page offer" aria-labelledby="ofrece-titulo">
+    <h2 id="ofrece-titulo" class="font-heading heading offer-heading">
       Lo que ofrece el taller
     </h2>
-    <ul class="cells">
+    <figure class="offer-figure">
+      <Picture
+        src={tallerStack}
+        formats={['avif', 'webp']}
+        alt="Tablones de madera apilados, con listones entre ellos para que se sequen."
+        widths={[480, 800, 1200, 1600]}
+        sizes="(min-width: 75rem) 41rem, (min-width: 64rem) 55vw, 100vw"
+        loading="lazy"
+        class="offer-photo"
+      />
+      {/* D-81: a stock photo of another workshop, said where it is seen. */}
+      <figcaption class="offer-note">Foto de ejemplo</figcaption>
+    </figure>
+    <ul class="offer-list">
       {DIFFERENTIALS.map((item) => (
-        <li class="cell">
-          <h3 class="cell-title">{item.title}</h3>
-          <p class="cell-text">{item.text}</p>
+        <li class="offer-item">
+          <h3 class="offer-title">{item.title}</h3>
+          <p class="offer-text">{item.text}</p>
         </li>
       ))}
     </ul>
@@ -284,32 +301,64 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
     font-size: 0.9375rem;
   }
 
-  /* The differentials as plain rows, like the questions (D-82): three framed
-     cells in a row were the "three cards" kit. */
-  .cells {
+  /* "Lo que ofrece el taller" (D-94). Phone: heading, the photo edge to
+     edge, then the points as plain rows (D-82). */
+  .offer {
     display: grid;
-    margin: 0;
+  }
+
+  /* Edge to edge: below 64 rem the page margin is always 1.25 rem. */
+  .offer-figure {
+    margin: 0 -1.25rem;
+  }
+
+  .offer-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  .offer-note {
+    margin: 0.5rem 0 0;
+    padding-inline: 1.25rem;
+    color: var(--color-grafito-suave);
+    font-size: 0.875rem;
+  }
+
+  .offer-list {
+    margin: 1.5rem 0 0;
     padding: 0;
     list-style: none;
+    border-top: 1.5px solid var(--color-grafito);
   }
 
-  .cell {
-    padding: 1rem 0;
+  .offer-item {
+    padding: 1.125rem 0;
   }
 
-  .cell + .cell {
+  .offer-item + .offer-item {
     border-top: 1px solid var(--color-linea);
   }
 
-  .cell-title {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 650;
-    line-height: 1.2;
+  .offer-item:last-child {
+    padding-bottom: 0;
   }
 
-  .cell-text {
+  /* min(): with the text at 200 % on a 320 px phone, "inmunizada" still
+     fits the column (D-84). */
+  .offer-title {
+    margin: 0;
+    font-size: min(1.3125rem, 9vw);
+    font-weight: 650;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .offer-text {
     margin: 0.375rem 0 0;
+    max-width: 34ch;
   }
 
   .cta {
@@ -419,16 +468,6 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
       font-size: 2.25rem;
     }
 
-    .cells {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: 2rem;
-    }
-
-    .cell,
-    .cell + .cell {
-      border-top: 1.5px solid var(--color-grafito);
-    }
-
     .quotes {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 2.5rem;
@@ -447,6 +486,40 @@ const whatsappHref = buildWhatsAppUrl(GENERIC_WHATSAPP_MESSAGE);
     .featured {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 1.5rem;
+    }
+
+    /* PC: the photo in 7 columns, the heading and the points in 5, aligned
+       with the bottom of the photo. */
+    .offer {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-rows: 1fr auto;
+      column-gap: 4rem;
+    }
+
+    .offer-figure {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      margin: 0;
+    }
+
+    .offer-photo {
+      aspect-ratio: 5 / 4;
+    }
+
+    .offer-note {
+      padding: 0;
+    }
+
+    .offer-heading {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: end;
+    }
+
+    .offer-list {
+      grid-column: 2;
+      grid-row: 2;
+      margin: 0 0 1.75rem;
     }
 
     .visit {
