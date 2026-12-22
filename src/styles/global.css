@@ -1,5 +1,11 @@
 @import 'tailwindcss';
 
+/* Tailwind makes a class of every word that looks like one. The e2e tests
+   are not pages, and the motion code (D-95, D-99) names blur, backdrop
+   filters and curves as CSS, not as classes: none of them is generated. */
+@source not '../../tests';
+@source not inline('{blur,backdrop-filter,ease-in,ease-out,ease-in-out}');
+
 /*
  * Design tokens (DISENO.md v2.1). Each variable in @theme becomes Tailwind
  * classes (--color-tiza → text-tiza, bg-tiza, border-tiza…) and stays a plain

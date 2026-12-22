@@ -14,7 +14,8 @@ import Header from '../components/layout/Header.astro';
 import Seo from '../components/layout/Seo.astro';
 import WhatsAppFab from '../components/layout/WhatsAppFab.astro';
 import { cspHash } from '../components/layout/csp';
-import PAGE_TRANSITIONS_SCRIPT from '../components/layout/page-transitions.js?raw';
+import PAGE_TRANSITIONS_SOURCE from '../components/layout/page-transitions.js?raw';
+import { compactScript } from '../components/layout/compact-script';
 import type { ImageMetadata } from 'astro';
 import type { CurrentPage } from '../components/layout/navigation';
 import { getFurniturePath } from '../domain/catalog';
@@ -72,7 +73,9 @@ const storeJsonLd = serializeJsonLd(buildStoreJsonLd(Astro.site?.href ?? ''));
 // its hash or the browser blocks it (D-85). JSON-LD is data, not code.
 Astro.csp?.insertScriptHash(cspHash(BANNER_RESTORE_SCRIPT));
 // The page transitions (D-96) must listen before the first render: inline
-// too, with its hash.
+// too, with its hash, and without its comments, since it goes before the
+// content of every page.
+const PAGE_TRANSITIONS_SCRIPT = compactScript(PAGE_TRANSITIONS_SOURCE);
 Astro.csp?.insertScriptHash(cspHash(PAGE_TRANSITIONS_SCRIPT));
 // Their opt-in goes inline too, before any stylesheet: Chromium decides
 // whether the arriving page takes part before an external stylesheet
