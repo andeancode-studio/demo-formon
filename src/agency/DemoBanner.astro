@@ -101,6 +101,8 @@ const t = AGENCY_TEXTS.banner;
 
 <style>
   .banner {
+    /* For the large-text layout at the end (WCAG 1.4.4). */
+    container: agency-banner / inline-size;
     background: var(--color-andean-paramo);
     color: var(--color-andean-niebla);
     font-size: 0.875rem;
@@ -198,5 +200,40 @@ const t = AGENCY_TEXTS.banner;
 
   .banner :focus-visible {
     outline-color: #fff;
+  }
+
+  /* With the text at 200 % on a phone (WCAG 1.4.4, 1.4.10), one line needs
+     about 330 px and words never break (D-84): the X went 11 px off a
+     360 px screen. A container query, whose rem grows with the text (a
+     media query's does not): 12 rem is 192 px with normal text, narrower
+     than any phone, so normal text never gets here. The X stays on the
+     first line, on the right, and the panel button goes under the text. */
+  @container agency-banner (width < 12rem) {
+    .row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+    }
+
+    .row :global(.symbol) {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .text {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .close {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .privacy,
+    .panel-button {
+      grid-column: 2 / -1;
+      justify-self: start;
+    }
   }
 </style>
