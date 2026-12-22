@@ -250,6 +250,14 @@
  */
 [data-press] {
   transition: scale var(--motion-fast) var(--ease-out);
+  /* No wait for a double tap: these are tapped, not zoomed. */
+  touch-action: manipulation;
+}
+
+/* Where this answer is shown, the browser's gray tap flash would come on
+   top of it; without motion the buttons keep that flash, their only answer. */
+[data-press='row'] {
+  -webkit-tap-highlight-color: transparent;
 }
 
 [data-press='row'] {
@@ -257,6 +265,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  [data-press] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   :root [data-press='button']:active:not(:disabled, [aria-disabled='true']) {
     scale: 0.97;
   }

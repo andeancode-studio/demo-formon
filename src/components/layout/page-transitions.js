@@ -93,17 +93,16 @@
   };
 
   /**
-   * Off-screen still elements and marks join the page's fade instead.
-   * @param {ViewTransition} transition
+   * The still elements and marks off the screen: they join the page's fade
+   * instead. Only reads; the handlers write after all their reads, so the
+   * browser does not recompute styles between one and the next.
+   * @returns {HTMLElement[]}
    */
-  const releaseOffScreen = (transition) => {
-    const parts = document.querySelectorAll('[data-vt-still], [data-vt-mark]');
-    for (const element of parts) {
-      if (element instanceof HTMLElement && !onScreen(element)) {
-        nameFor(transition, element, 'none');
-      }
-    }
-  };
+  const offScreen = () =>
+    [...document.querySelectorAll('[data-vt-still], [data-vt-mark]')].flatMap(
+      (element) =>
+        element instanceof HTMLElement && !onScreen(element) ? [element] : [],
+    );
 
   /**
    * The photo of the card of a piece, if it is on the screen.
@@ -194,37 +193,41 @@
     const transition = event.viewTransition;
     if (!transition) return;
     skipOnInput(transition);
-    releaseOffScreen(transition);
-
-    remember(FROM_KEY, pathOf(location.href));
-    remember(MARKS_KEY, JSON.stringify(markPositions()));
+    const hidden = offScreen();
+    const marks = markPositions();
     const to = event.activation?.entry?.url ?? clicked;
     const target = to ? pathOf(to) : '';
     // A card to its piece, or the piece back to a page with its card.
     const photo =
       (target && cardPhoto(target)) ||
       (target && hasCards(target) ? mainPhoto() : null);
-    remember(PHOTO_KEY, photo ? '1' : '');
+
+    for (const element of hidden) nameFor(transition, element, 'none');
     if (photo) nameFor(transition, photo, PHOTO);
+    remember(FROM_KEY, pathOf(location.href));
+    remember(MARKS_KEY, JSON.stringify(marks));
+    remember(PHOTO_KEY, photo ? '1' : '');
   });
 
   addEventListener('pagereveal', (event) => {
     const transition = event.viewTransition;
     if (!transition) return;
     skipOnInput(transition);
-    releaseOffScreen(transition);
+    const hidden = offScreen();
+    // Only when the old page sent a photo: it lands on the main photo, or
+    // back on the card of the piece the visitor comes from.
+    const from = recall(FROM_KEY);
+    const photo =
+      from && recall(PHOTO_KEY) === '1'
+        ? cardPhoto(from) || (hasCards(from) ? mainPhoto() : null)
+        : null;
 
+    for (const element of hidden) nameFor(transition, element, 'none');
+    if (photo) nameFor(transition, photo, PHOTO);
     try {
       stretchMarks(transition, JSON.parse(recall(MARKS_KEY) ?? '{}'));
     } catch {
       // Nothing readable: the marks slide without stretching.
     }
-
-    // Only when the old page sent a photo: it lands on the main photo, or
-    // back on the card of the piece the visitor comes from.
-    const from = recall(FROM_KEY);
-    if (!from || recall(PHOTO_KEY) !== '1') return;
-    const photo = cardPhoto(from) || (hasCards(from) ? mainPhoto() : null);
-    if (photo) nameFor(transition, photo, PHOTO);
   });
 })();
