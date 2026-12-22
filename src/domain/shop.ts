@@ -32,6 +32,9 @@ export const SHOP = {
   directions:
     'Desde Medellín, por la vía Las Palmas, en cerca de una hora en carro.',
   deliveryArea: 'Medellín, el Valle de Aburrá y el Oriente antioqueño',
+  /** "Envíos" on El taller, as one sentence (CONTENIDO.md §8, D-82). */
+  deliveryText:
+    'Llevamos e instalamos en Medellín, el Valle de Aburrá, El Retiro, La Ceja, Rionegro, Llanogrande y el resto del Oriente antioqueño. El envío depende de la distancia y va en la cotización.',
   deliveryTowns: [
     'Medellín',
     'Valle de Aburrá',

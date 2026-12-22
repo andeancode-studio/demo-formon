@@ -1763,6 +1763,20 @@ function referencePrice(
 
 const PENDING = 'Falta elegir';
 
+/**
+ * A summary value; a pending one is a dash on screen (D-82): "Falta elegir"
+ * written seven times was a wall of text. Screen readers still hear it.
+ */
+function SummaryValue({ value }: { value: ComponentChildren }) {
+  if (value !== PENDING) return <>{value}</>;
+  return (
+    <>
+      <span aria-hidden="true">—</span>
+      <span class="sr-only">{PENDING}</span>
+    </>
+  );
+}
+
 function OrderSummary({
   draft,
   piece,
@@ -1884,7 +1898,7 @@ function OrderSummary({
           <div key={row.key}>
             <dt>{row.key}</dt>
             <dd class={row.pending ? 'q-summary-pending' : undefined}>
-              {row.value}
+              <SummaryValue value={row.value} />
             </dd>
           </div>
         ))}
@@ -1991,7 +2005,7 @@ function ProjectSummary({ draft }: { draft: QuoteDraft }) {
           <div key={row.key}>
             <dt>{row.key}</dt>
             <dd class={row.pending ? 'q-summary-pending' : undefined}>
-              {row.value}
+              <SummaryValue value={row.value} />
             </dd>
           </div>
         ))}

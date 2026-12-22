@@ -103,29 +103,29 @@ const total = groups.reduce((sum, group) => sum + group.pieces.length, 0);
 
   /* Each category opens like the title block of a drawing sheet: a heavy
      rule, the name, what it holds and how many pieces. */
+  /* A wrapping row: with the text at 200 % the count goes under the name
+     instead of squeezing it (D-84). */
   .group-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
     gap: 0.5rem 1.5rem;
     margin-bottom: 1.5rem;
     padding-top: 1rem;
     border-top: 1.5px solid var(--color-grafito);
   }
 
-  .group-header h2,
-  .group-header p:not(.group-count) {
-    grid-column: 1;
+  .group-header h2 {
+    flex: 1 1 10rem;
   }
 
-  /* With the text at 200 % a long name is wider than the phone (D-55). */
-  .group-header h2 {
-    overflow-wrap: anywhere;
+  .group-header p:not(.group-count) {
+    flex-basis: 100%;
+    order: 3;
   }
 
   .group-count {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: start;
     margin: 0.25rem 0 0;
     color: var(--color-grafito-suave);
     font-size: 1.0625rem;
@@ -145,9 +145,11 @@ const total = groups.reduce((sum, group) => sum + group.pieces.length, 0);
     text-decoration-color: currentColor;
   }
 
+  /* Two columns down to 320 px; one when the text is large (D-84), so a
+     name or a price never breaks in the middle of a word. */
   .grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
     gap: 2rem 1rem;
     margin: 0;
     padding: 0;
@@ -168,6 +170,12 @@ const total = groups.reduce((sum, group) => sum + group.pieces.length, 0);
 
     .group {
       margin-top: 5rem;
+    }
+
+    /* The results line sits right above the pieces (D-58): the first group
+       starts closer, the others keep the air between categories. */
+    .group:first-of-type {
+      margin-top: 3rem;
     }
 
     .group.single {

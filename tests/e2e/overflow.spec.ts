@@ -90,3 +90,79 @@ test.describe('sin scroll horizontal en el celular', () => {
     });
   }
 });
+
+/**
+ * Words broken in the middle of a line (D-84): with `overflow-wrap:
+ * anywhere` a button could shrink to one letter and show "Cotizar mi pro /
+ * yecto". Each word of three letters or more must sit on one line. Links
+ * and e-mail addresses may break: they are longer than a phone.
+ */
+async function brokenWords(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    for (let y = 0; y <= document.body.scrollHeight; y += innerHeight) {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    }
+    // Measured in Archivo: the fallback font is wider.
+    await document.fonts.ready;
+    const broken = new Set<string>();
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT,
+    );
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      if (
+        !parent ||
+        parent.closest(
+          'svg, script, style, .sr-only, dialog:not([open]), [popover]:not(:popover-open)',
+        ) ||
+        parent.getClientRects().length === 0
+      ) {
+        continue;
+      }
+      const text = node.textContent ?? '';
+      for (const match of text.matchAll(/[^\s/]{3,}/g)) {
+        if (/@|https?:|\.com/.test(match[0])) continue;
+        const range = document.createRange();
+        range.setStart(node, match.index);
+        range.setEnd(node, match.index + match[0].length);
+        const lines = new Set(
+          [...range.getClientRects()]
+            .filter((rect) => rect.width > 0)
+            .map((rect) => Math.round(rect.top)),
+        );
+        if (lines.size > 1) broken.add(match[0]);
+      }
+    }
+    return [...broken];
+  });
+}
+
+test.describe('ninguna palabra partida con la letra al 200 % (D-84)', () => {
+  test.skip(({ isMobile }) => isMobile, 'Basta con un perfil');
+
+  const PAGES = [
+    '/',
+    '/catalogo',
+    '/catalogo/comedores',
+    '/catalogo/comedores/comedor-clasico',
+    '/cotizar',
+    '/cotizar?mueble=comedor-clasico',
+    '/a-medida',
+    '/taller',
+  ];
+
+  test('en las páginas principales a 390 px', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(setTextSize, '200%');
+    const found: string[] = [];
+    for (const path of PAGES) {
+      await page.goto(path);
+      const words = await brokenWords(page);
+      if (words.length > 0) found.push(`${path}: ${words.join(', ')}`);
+    }
+    expect(found).toEqual([]);
+  });
+});

@@ -12,6 +12,7 @@ import { getWoodTexture } from '../../../data/wood-textures';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import FurnitureCard from '../../../components/catalog/FurnitureCard.astro';
 import FurnitureGallery from '../../../components/catalog/FurnitureGallery.astro';
+import PriceFrom from '../../../components/catalog/PriceFrom.astro';
 import WoodPicker from '../../../components/catalog/WoodPicker.astro';
 import FurnitureFaq from '../../../components/catalog/FurnitureFaq.astro';
 import FinishSamples from '../../../components/catalog/FinishSamples.astro';
@@ -29,8 +30,6 @@ import {
   formatDimensions,
   formatLeadTime,
   getCategory,
-  getProtection,
-  getTone,
   getWood,
   getFurniturePath,
 } from '../../../domain/catalog';
@@ -75,12 +74,6 @@ const customQuoteHref = buildQuoteHref({
   furnitureSlug: furniture.slug,
   customSize: true,
 });
-// "Natural, Miel o Wengué": the tones and protections of "El mueble".
-const listFormat = new Intl.ListFormat('es', { type: 'disjunction' });
-const list = (names: string[]) => {
-  const text = listFormat.format(names);
-  return text.charAt(0) + text.slice(1).toLowerCase();
-};
 const pageUrl = new URL(getFurniturePath(furniture), Astro.site).href;
 
 // Absolute image URLs for Open Graph and the Product data.
@@ -142,7 +135,7 @@ const productJsonLd = serializeJsonLd(
     <div class="hero-gallery">
       <FurnitureGallery images={furniture.images} name={furniture.name} tall />
     </div>
-    <div class="hero-data px-page pt-8 lg:px-0 lg:pt-6">
+    <div class="hero-data px-page pt-5 lg:px-0 lg:pt-6">
       <nav aria-label="Ruta" class="text-[0.9375rem]">
         <ol class="crumbs">
           <li>
@@ -157,21 +150,24 @@ const productJsonLd = serializeJsonLd(
         </ol>
       </nav>
       {/* 60 px on desktop: the title sits in a narrow column. */}
-      <h1 class="font-heading mt-4 mb-4 text-h1 md:text-h1-lg lg:text-[3.75rem]">
+      <h1 class="font-heading mt-3 mb-4 text-h1 md:text-h1-lg lg:text-[3.75rem]">
         {furniture.name}
       </h1>
-      <p class="m-0 text-lead md:text-lead-lg">{furniture.summary}</p>
+      {/* The price right under the name (D-83): on a 390 × 844 phone it
+          shows in the first screen. */}
+      <PriceFrom woods={furniture.woods}>
+        {/* Desktop: right under the price, so it shows without scrolling
+            even on a 1366 × 768 laptop. The phone has the fixed bar. */}
+        <div class="mt-5 hidden lg:block">
+          <Button href={quoteHref} wide>
+            Cotizar este mueble
+          </Button>
+        </div>
+      </PriceFrom>
+      <p class="mt-6 mb-0 text-lead md:text-lead-lg">{furniture.summary}</p>
 
-      <div class="mt-8">
-        <WoodPicker woods={furniture.woods} selected={coverWood(furniture)}>
-          {/* Desktop: right under the price, so it shows without scrolling
-              even on a 1366 × 768 laptop. The phone has the fixed bar. */}
-          <div slot="after-price" class="mt-5 hidden lg:block">
-            <Button href={quoteHref} wide>
-              Cotizar este mueble
-            </Button>
-          </div>
-        </WoodPicker>
+      <div class="mt-7">
+        <WoodPicker woods={furniture.woods} selected={coverWood(furniture)} />
       </div>
 
       <div class="mt-6">
@@ -194,8 +190,9 @@ const productJsonLd = serializeJsonLd(
         </Button>
       </div>
       {/* Phone only (D-53): after reading the sizes, the next step is right
-          there too, not only in the fixed bar. */}
-      <div class="mt-8 lg:hidden">
+          there too, not only in the fixed bar; while it shows whole, the bar
+          steps aside (D-83). */}
+      <div class="mt-8 lg:hidden" data-bar-twin>
         <Button href={quoteHref} wide>
           Cotizar este mueble
         </Button>
@@ -214,23 +211,9 @@ const productJsonLd = serializeJsonLd(
         </h2>
         <p class="description">{furniture.description}</p>
       </div>
+      {/* No "Acabados" cell (D-83): "Así se ve cada acabado", right below,
+          shows every tone and protection. */}
       <dl class="details">
-        <div>
-          <dt>Acabados</dt>
-          <dd>
-            {list(furniture.tones.map((id) => getTone(id).name))}, con{' '}
-            {list(
-              furniture.protections.map((id) =>
-                getProtection(id).name.toLowerCase(),
-              ),
-            )}
-            .{' '}
-            <a href="#acabados" class="inline-link">
-              Así se ve cada acabado
-            </a>
-            .
-          </dd>
-        </div>
         {furniture.upholstered && (
           <div>
             <dt>Telas</dt>
@@ -432,15 +415,10 @@ const productJsonLd = serializeJsonLd(
     margin: 0;
   }
 
-  /* A link inside a sentence: underlined, not only colored (WCAG 1.4.1). */
-  .inline-link {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
+  /* Like the catalog grid: one column when the text is large (D-84). */
   .related {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
     gap: 2rem 1rem;
     margin: 0;
     padding: 0;
@@ -510,18 +488,18 @@ const productJsonLd = serializeJsonLd(
       border-bottom: 1px solid rgb(36 39 43 / 0.25);
     }
 
-    /* Acabados takes the first row, so the left cells are the even ones. */
-    .details > div:nth-child(even) {
+    /* Two by two; an odd last cell takes the whole row. */
+    .details > div:nth-child(odd) {
       border-right: 1px solid rgb(36 39 43 / 0.25);
     }
 
-    .details > div:first-child,
-    .details > div:last-child:nth-child(even) {
+    .details > div:last-child:nth-child(odd) {
       grid-column: 1 / -1;
       border-right: 0;
     }
 
-    .details > div:last-child {
+    .details > div:last-child,
+    .details > div:nth-child(odd):nth-last-child(2) {
       border-bottom: 0;
     }
 

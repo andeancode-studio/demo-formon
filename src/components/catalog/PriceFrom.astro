@@ -1,0 +1,85 @@
+---
+/**
+ * The "from" price of a piece (D-72): one figure and one line. The figure
+ * follows the wood checked in WoodPicker with CSS :has() on the page, so it
+ * works without JavaScript and can sit right under the name (D-83), away
+ * from the wood samples. "A cotizar" when the price is null (D-14).
+ */
+import type { WoodOption } from '../../domain/catalog';
+import {
+  PRICE_ON_REQUEST,
+  REFERENCE_PRICE_NOTE,
+  formatCop,
+} from '../../domain/money';
+
+interface Props {
+  woods: readonly WoodOption[];
+}
+
+const { woods } = Astro.props;
+
+// Only the price of the checked wood is shown (one wood picker per page).
+const rules = [
+  '[data-price]{display:none}',
+  ...woods.map(
+    ({ wood }) =>
+      `:root:has(input[name="madera"][value="${wood}"]:checked) [data-price="${wood}"]{display:inline}`,
+  ),
+].join('');
+---
+
+<style is:inline set:html={rules}></style>
+
+<div class="price-block">
+  <p class="price" aria-live="polite">
+    {woods.map((option) => (
+      <span data-price={option.wood}>
+        {option.priceFrom === null ? (
+          <span class="figure">{PRICE_ON_REQUEST}</span>
+        ) : (
+          <>
+            <span class="from">Desde</span>{' '}
+            <span class="figure font-figures">
+              {formatCop(option.priceFrom)}
+            </span>
+          </>
+        )}
+      </span>
+    ))}
+  </p>
+  <p class="price-note">{REFERENCE_PRICE_NOTE}</p>
+  {/* Right under the price: "Cotizar" on desktop (the page fills it). */}
+  <slot />
+</div>
+
+<style>
+  .price {
+    margin: 0;
+    color: var(--color-grafito);
+    line-height: 1.1;
+  }
+
+  .from {
+    font-size: 1.0625rem;
+  }
+
+  .figure {
+    font-size: 1.625rem;
+    font-weight: 600;
+  }
+
+  /* The one line of what changes the final price, quiet under the figure. */
+  .price-note {
+    max-width: 34ch;
+    margin: 0.375rem 0 0;
+    color: var(--color-grafito-suave);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  @media (width >= 48rem) {
+    .figure {
+      font-size: 1.875rem;
+    }
+  }
+</style>

@@ -44,11 +44,16 @@
   --text-lead--line-height: 1.45;
   --text-lead-lg: 1.3125rem; /* 21 */
   --text-lead-lg--line-height: 1.45;
-  --text-h2: 2rem; /* 32 */
-  --text-h2--line-height: 1.05;
-  --text-h2-lg: 3rem; /* 48 */
-  --text-h2-lg--line-height: 1.05;
-  --text-h1: 2.75rem; /* 44 */
+  /* One strong type moment per page, the h1 (D-82): the section titles
+     stay clearly below it. */
+  /* On a phone the titles grow with the text up to the width of the
+     screen (D-84), as A medida and El taller already did: at 390 px and
+     100 % they are 28 and 44 px; at 200 % a word still fits its line. */
+  --text-h2: min(1.75rem, 9vw); /* 28 */
+  --text-h2--line-height: 1.1;
+  --text-h2-lg: 2.25rem; /* 36 */
+  --text-h2-lg--line-height: 1.1;
+  --text-h1: min(2.75rem, 12vw); /* 44 */
   --text-h1--line-height: 1;
   --text-h1-lg: 4.5rem; /* 72 */
   --text-h1-lg--line-height: 1;
@@ -90,17 +95,12 @@
     line-height: var(--text-body--line-height);
     font-kerning: normal;
     -webkit-font-smoothing: antialiased;
-    /* With the text at 200 % (D-55) a long word can be wider than a phone
-       ("construcción" in a heading, a tone name in a narrow cell): it breaks
-       instead of pushing the page sideways. Words that fit never break. */
-    overflow-wrap: anywhere;
-  }
-
-  /* In the big headings, the break takes a hyphen where Spanish allows. */
-  h1,
-  h2,
-  h3 {
-    hyphens: auto;
+    /* With the text at 200 % (D-55, D-84) a word wider than its line breaks
+       instead of pushing the page sideways. `break-word`, not `anywhere`:
+       `anywhere` also lets buttons and cells shrink to one letter, so
+       "Cotizar mi proyecto" broke in the middle of a word even with room
+       for it on the next line. */
+    overflow-wrap: break-word;
   }
 
   @media (width >= 48rem) {

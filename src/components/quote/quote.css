@@ -204,8 +204,8 @@ button.q-step-link:hover .q-step-label {
 
 .q-title {
   margin: 0 0 0.75rem;
-  font-size: 2rem;
-  line-height: 1.05;
+  font-size: var(--text-h2);
+  line-height: var(--text-h2--line-height);
 }
 
 .q-title:focus {
@@ -214,7 +214,8 @@ button.q-step-link:hover .q-step-label {
 
 @media (width >= 48rem) {
   .q-title {
-    font-size: 3rem;
+    font-size: var(--text-h2-lg);
+    line-height: var(--text-h2-lg--line-height);
   }
 }
 
@@ -337,7 +338,7 @@ button.q-step-link:hover .q-step-label {
 .q-notice-box {
   margin: 0.5rem 0 0;
   padding: 0.75rem 1rem;
-  border-left: 3px solid var(--color-tiza);
+  border: 1px solid var(--color-linea);
   background: var(--color-papel);
   color: var(--color-grafito);
   font-size: 1.0625rem;
@@ -1560,7 +1561,7 @@ button.q-step-link:hover .q-step-label {
   align-items: flex-start;
   margin-top: 1.25rem;
   padding: 0.875rem 1rem;
-  border-left: 3px solid var(--color-tiza);
+  border: 1px solid var(--color-linea);
   background: var(--color-papel);
   color: var(--color-grafito);
 }

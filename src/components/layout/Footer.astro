@@ -17,8 +17,12 @@ interface Props {
 
 const { quoteHref = QUOTE_HREF } = Astro.props;
 
-const links = [
-  ...NAV_ITEMS,
+const catalog = NAV_ITEMS.find((item) => item.id === 'catalogo') ?? {
+  label: 'Catálogo',
+  href: '/catalogo',
+};
+const sections = [
+  ...NAV_ITEMS.filter((item) => item.id !== 'catalogo'),
   { id: 'cotizar', label: 'Cotizar', href: quoteHref },
 ];
 ---
@@ -29,31 +33,39 @@ const links = [
       <a href="/" class="inline-block max-w-full" aria-label="Formón, inicio">
         <Logo tone="light" class="w-55 max-w-full md:w-70" />
       </a>
-      <nav aria-label="Pie de página" class="mt-8">
-        <ul class="m-0 flex list-none flex-col p-0">
-          {links.map((item) => (
+      {/* Two columns on the phone too (D-82): the sections on one side, the
+          catalog with its categories on the other; a single column of nine
+          links was a screen of its own. They stack with the text at 200 %. */}
+      <nav aria-label="Pie de página" class="menu mt-8">
+        <ul class="menu-list">
+          {sections.map((item) => (
             <li>
               <a href={item.href} class="menu-link">
                 {item.label}
               </a>
-              {/* People use the footer as a menu: the categories are one
-                  tap away from any page (D-63). */}
-              {item.id === 'catalogo' && (
-                <ul class="categories">
-                  {CATEGORIES.map((category) => (
-                    <li>
-                      <a
-                        href={`/catalogo/${category.id}#categorias`}
-                        class="menu-link"
-                      >
-                        {category.name}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </li>
           ))}
+        </ul>
+        {/* People use the footer as a menu: the categories are one tap away
+            from any page (D-63). */}
+        <ul class="menu-list">
+          <li>
+            <a href={catalog.href} class="menu-link">
+              {catalog.label}
+            </a>
+            <ul class="categories">
+              {CATEGORIES.map((category) => (
+                <li>
+                  <a
+                    href={`/catalogo/${category.id}#categorias`}
+                    class="menu-link"
+                  >
+                    {category.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
         </ul>
       </nav>
     </div>
@@ -106,6 +118,20 @@ const links = [
 </footer>
 
 <style>
+  .menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2rem;
+    max-width: 28rem;
+  }
+
+  .menu-list {
+    flex: 1 1 9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   .menu-link {
     display: inline-flex;
     align-items: center;
@@ -145,7 +171,6 @@ const links = [
   .cajetin > * {
     flex: 1 1 100%;
     min-width: 0;
-    overflow-wrap: anywhere;
   }
 
   .cajetin > .since {

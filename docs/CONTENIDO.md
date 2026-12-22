@@ -1,7 +1,7 @@
 # Contenido — Demo Formón
 
 > El modelo de datos del catálogo y el contenido de la demo. Claude Code **no inventa** contenido que no esté aquí: si falta algo, se agrega primero en este documento.
-> Versión 2.5 · 19-dic-2026 · La v2.5 (B7) trae el mensaje de WhatsApp por secciones y en primera persona, las preguntas de la entrada y de para cuándo, y el modo demo con los textos de la agencia (§9, D-76 y D-78); lo de AndeanCode está en `AGENCIA-TEXTOS.md`. Los precios de referencia están en §6 (D-72, cierra P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49). La v1.7 separa el acabado en tono y protección y simplifica las telas (§4, §4b y §9, D-51). La v1.8 (B5.1) agrega los puestos de la tarjeta (§6, D-54) y los textos del recorrido en el celular (§9, D-52 y D-53). La v1.9 agrega la línea de resultados del catálogo (§9, D-58). La v2.0 (B5.2) agrega el campo `seating` (§1 y §6, D-57) y las medidas en metros con nombres según el mueble (§9, D-56). La v2.1 agrega la pregunta de la escala del dibujo (§7, D-59) y los textos de la lámina y del proyecto a medida (§9, D-59 y D-62). La v2.2 aclara el color de referencia del cedro a `#B3704D` por fidelidad (§3, D-60) y hace que "¿Lo hacen a otra medida?" use los nombres de las medidas de cada mueble (§7, D-56). La v2.3 (B6b) agrega A medida, el asistente del proyecto a medida y su mensaje (§9 y §11, D-67 y D-68), y las imágenes nuevas de los trabajos (§7, §8 y §11, D-70). La v2.4 agrega los precios de referencia y cómo se muestran (§3, §6, §9 y §11, D-72), la fila de secciones y el menú nuevo del celular (§11, D-73 y D-74) y los textos de la galería ampliada (§11, D-75).
+> Versión 2.6 · 21-dic-2026 · La v2.6 (B9a, D-82 a D-84) cambia el título de los diferenciales de Inicio, los envíos de El taller en una frase, quita la entradilla del catálogo y la frase genérica del Comedor clásico, y agrega los textos de los tonos en el celular (§7, §8 y §13). La v2.5 (B7) trae el mensaje de WhatsApp por secciones y en primera persona, las preguntas de la entrada y de para cuándo, y el modo demo con los textos de la agencia (§9, D-76 y D-78); lo de AndeanCode está en `AGENCIA-TEXTOS.md`. Los precios de referencia están en §6 (D-72, cierra P-01); las maderas, los tiempos de fabricación y las medidas son provisionales (P-07). La v1.3 trajo la revisión del catálogo con investigación (issue #8): tiempos por mueble (D-39), cedro en $$ (D-40), maderas que permiten armar juegos y la cama semidoble. La v1.4 (B4) agrega la composición del frente (D-42), las reglas de "¿Me cabe?" (§10) y las imágenes generadas con IA (D-43). La v1.5 (B5) agrega las telas (§4b, D-47), el espacio disponible y los parámetros de la URL del cotizador (§9, D-45 y D-48). La v1.6 agrega el rango de "Otra medida" y la casilla de asesoría (§9, D-49). La v1.7 separa el acabado en tono y protección y simplifica las telas (§4, §4b y §9, D-51). La v1.8 (B5.1) agrega los puestos de la tarjeta (§6, D-54) y los textos del recorrido en el celular (§9, D-52 y D-53). La v1.9 agrega la línea de resultados del catálogo (§9, D-58). La v2.0 (B5.2) agrega el campo `seating` (§1 y §6, D-57) y las medidas en metros con nombres según el mueble (§9, D-56). La v2.1 agrega la pregunta de la escala del dibujo (§7, D-59) y los textos de la lámina y del proyecto a medida (§9, D-59 y D-62). La v2.2 aclara el color de referencia del cedro a `#B3704D` por fidelidad (§3, D-60) y hace que "¿Lo hacen a otra medida?" use los nombres de las medidas de cada mueble (§7, D-56). La v2.3 (B6b) agrega A medida, el asistente del proyecto a medida y su mensaje (§9 y §11, D-67 y D-68), y las imágenes nuevas de los trabajos (§7, §8 y §11, D-70). La v2.4 agrega los precios de referencia y cómo se muestran (§3, §6, §9 y §11, D-72), la fila de secciones y el menú nuevo del celular (§11, D-73 y D-74) y los textos de la galería ampliada (§11, D-75).
 
 ## 1. Modelo de datos: un mueble (`src/content/muebles/<slug>.json`)
 
@@ -226,7 +226,7 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 **Subtítulo:** Comedores, salas y alcobas a la medida de tu casa o tu finca. Te enviamos a Medellín y a todo el Oriente.
 **Botones de la portada:** "Cotizar mi mueble" y "Ver catálogo".
 
-**Diferenciales (Inicio):**
+**Diferenciales (Inicio), con el título "Lo que ofrece el taller" (D-82):**
 1. **Madera seca e inmunizada.** Para que tu mueble no se tuerza ni se pique.
 2. **A tu medida.** Ajustamos tamaños, maderas y acabados a tu espacio.
 3. **Entrega en Medellín y el Oriente.** Llevamos e instalamos.
@@ -260,7 +260,7 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 - Portada: la nota de la foto dice "Comedor clásico, 6 puestos" (enlace a su ficha) y el pie, "Imagen ilustrativa generada con IA".
 - Categorías: "¿Qué mueble buscas?"; cada tarjeta, el nombre, la descripción de §2 y "4 muebles". Debajo, "Ver todo el catálogo (16 muebles)".
 - Destacados: "Muebles destacados".
-- Diferenciales: "Por qué comprar en Formón".
+- Diferenciales: "Lo que ofrece el taller" (D-82; antes "Por qué comprar en Formón", una frase de plantilla). Es verdad para los tres puntos: el taller ofrece la madera seca, los ajustes a la medida y la entrega, aunque no todo pedido sea a medida ni con entrega.
 - Proceso: "Así hacemos tu mueble", con la duración de cada paso: "Hoy", "1–2 días hábiles", "2–6 semanas" y "El día de la entrega". Botón "Cotizar mi mueble".
 - Trabajos: "Lo que no está en el catálogo, lo hacemos a medida" y "Somos un taller de tradición y también hacemos diseños modernos: cocinas, clósets, puertas y muebles para la finca o el apartamento."; los trabajos (§11): "Cocina abierta con isla", "Puerta principal pivotante" y "Cama de plataforma con cabecero de esterilla", con "De ejemplo". Enlace "Ver lo que hacemos a medida".
 - Testimonios: "Lo que dicen nuestros clientes".
@@ -288,7 +288,7 @@ Claude Code redacta `summary` y `description` siguiendo la voz de `DISENO.md` §
 - **Fotos del taller (D-81):** bajo cada una de las 3, "Foto de ejemplo".
 - **Galería:** "Trabajos del taller": los 6 de §11 ("Cocina abierta con isla", "Aparador moderno", "Escalera flotante", "Cama de plataforma con cabecero de esterilla", "Vestier con puertas de listones" y "Puerta principal pivotante"), cada uno con "De ejemplo".
 - **Visítanos:** el horario de arriba; "Cómo llegar": "Desde Medellín, por la vía Las Palmas, en cerca de una hora en carro."; nota del mapa: "El taller es ficticio: el pin marca el parque principal de El Retiro."; botones "Cómo llegar" (Google Maps), "Abrir en Waze" y "Ver en OpenStreetMap".
-- **Envíos:** "Hacemos envíos a" con los municipios de arriba y "El envío depende de la distancia y va en la cotización."
+- **Envíos (D-82):** título "Envíos" y una frase, no cajas con borde que parecen botones: "Llevamos e instalamos en Medellín, el Valle de Aburrá, El Retiro, La Ceja, Rionegro, Llanogrande y el resto del Oriente antioqueño. El envío depende de la distancia y va en la cotización."
 
 ## 9. Cotizador
 
@@ -562,3 +562,13 @@ Fuera del rango: "Escribe el largo de la pared 1 entre 50 y 1000 cm (de 0,5 a 10
 
 El título es el de la página. La descripción de la ficha se arma con sus datos: "{nombre} en madera maciza, desde {precio más bajo} (precio de referencia). {summary}"; con todos los precios en `null`, "{nombre} en madera maciza, a cotizar. {summary}". Las demás páginas usan su meta descripción. La imagen de cada página está en D-80.
 
+## 13. Pulido de diseño (B9a, D-82 a D-84)
+
+| Dónde | Antes | Ahora |
+|---|---|---|
+| Catálogo, entradilla | "Comedores, salas, alcobas y auxiliares en madera maciza. Elige una madera para ver solo los muebles que se hacen en ella." | Sin entradilla (repetía la franja de categorías). Bajo "Madera", en el catálogo y en cada categoría: "Elige una para ver solo los muebles que se hacen en ella." |
+| Comedor clásico, `description` | "… por cada puesto. Un diseño que no pasa de moda, pensado para durar." | Termina en "… por cada puesto." (la última frase era marketing genérico, sin información) |
+| Ficha, "El mueble" | Celda "Acabados" con la lista de tonos y protecciones | Sin esa celda: "Así se ve cada acabado", justo debajo, los muestra con su descripción |
+| Ficha, tonos en el celular | Las 5 tablillas con su descripción, una debajo de otra | Rejilla de 3 + 2 con el nombre; debajo, la descripción del tono tocado: "Miel: dorado y cálido." (el nombre y la descripción de §4, con la descripción en minúscula). Empieza en Natural. Sigue "Lo eliges al cotizar." |
+| Cotizador, "Tu pedido" (PC) | "Falta elegir" en cada dato sin elegir | Una raya "—"; el lector de pantalla oye "Falta elegir" |
+| A medida, cierre | "Escríbenos por WhatsApp" como botón `nogal` | El mismo texto, como botón secundario |

@@ -4,6 +4,12 @@
  * WhatsApp side by side, so no button floats over the text. A spacer of the
  * same height ends the page, so the bar never hides the last content.
  * Pages that use it turn off the floating button (BaseLayout whatsappFab).
+ *
+ * If the page has the same action in its text (an element marked
+ * `data-bar-twin`), the bar steps aside while that one is wholly on screen
+ * (D-83): never two equal buttons in view, and never a screen without one,
+ * since the bar is back as soon as the other starts to leave. Without
+ * JavaScript the bar always shows.
  */
 import WhatsAppIcon from '../../assets/icons/whatsapp.svg';
 import {
@@ -23,7 +29,7 @@ const { href, label, whatsappMessage = GENERIC_WHATSAPP_MESSAGE } = Astro.props;
 ---
 
 <div class="spacer" aria-hidden="true"></div>
-<aside class="bar" aria-label="Acciones rápidas">
+<aside class="bar" aria-label="Acciones rápidas" data-action-bar>
   <a href={href} class="action">
     {label}
   </a>
@@ -35,6 +41,26 @@ const { href, label, whatsappMessage = GENERIC_WHATSAPP_MESSAGE } = Astro.props;
     <WhatsAppIcon aria-hidden="true" focusable="false" width="26" height="26" />
   </a>
 </aside>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-action-bar]');
+  const twins = document.querySelectorAll<HTMLElement>('[data-bar-twin]');
+  if (bar && twins.length > 0) {
+    const whole = new Set<Element>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          // Whole means its full height inside the screen.
+          if (entry.intersectionRatio >= 0.99) whole.add(entry.target);
+          else whole.delete(entry.target);
+        }
+        bar.toggleAttribute('data-aside', whole.size > 0);
+      },
+      { threshold: [0, 0.99, 1] },
+    );
+    for (const twin of twins) observer.observe(twin);
+  }
+</script>
 
 <style>
   .bar {
@@ -49,6 +75,24 @@ const { href, label, whatsappMessage = GENERIC_WHATSAPP_MESSAGE } = Astro.props;
        read as part of the browser and someone missed it. */
     border-top: 2px solid var(--color-grafito);
     background: var(--color-plano);
+    /* Back in 150 ms; the page does not move (its spacer stays). */
+    transition:
+      transform 150ms ease-out,
+      opacity 150ms ease-out,
+      visibility 0s;
+  }
+
+  /* While the button in the page shows whole (D-83). Hidden from the
+     keyboard and screen readers too; prefers-reduced-motion drops the
+     transition (global.css). */
+  .bar[data-aside] {
+    transform: translateY(100%);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      transform 150ms ease-in,
+      opacity 150ms ease-in,
+      visibility 0s 150ms;
   }
 
   .spacer {

@@ -118,6 +118,12 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 **Desde el 19-dic (D-79 a D-81):** el visor ampliable con PhotoSwipe para la ficha, los trabajos y la veta de la tablilla (con el mini-plano y el botón Atrás); la vista previa al compartir de cada página (1200 × 630, menos de 300 KB, con pruebas) y el manifiesto con los íconos del celular; los avisos de IA donde faltaban, "Foto de ejemplo" en El taller, las texturas a 1600 px, AVIF en las imágenes grandes y el peso de imágenes medido antes y después. Rama `feat/b8-imagenes`.
 **Terminado cuando:** no queda ningún relleno, `CREDITOS.md` está completo, el sitio dice en un lugar visible qué imágenes son generadas con IA y RF-14 y RF-15 cumplen su criterio. ☐
 
+## B9a · Pulido de diseño — `feat/b9-pulido`
+**Por qué:** el sitio tenía todas sus funciones, pero en el celular y en el PC se sentía sobrecargado, y en las pruebas las personas mayores se quedaban en la primera pantalla y no leían secciones largas (D-82 a D-84).
+**Herramientas:** frontend-design → Playwright MCP (320, 360, 390, 1366 × 768, 1920 × 1080 y 2560 × 1440; zoom y letra al 200 %; capturas antes y después en `.playwright-mcp/b9/`) → web-design-guidelines sobre todo `src/`.
+**Incluye:** un solo momento tipográfico fuerte (H2 en 28/36) y sin bordes de color a la izquierda como adorno (D-82); lo repetido o que compite, plegado o quitado sin quitar funciones (D-82); las dos primeras pantallas de la ficha: el precio junto al nombre, la barra que se esconde mientras se ve el botón de la página y los tonos en 3 + 2 con su descripción (D-83); las palabras que no se cortan con la letra al 200 % (D-84).
+**Terminado cuando:** la primera fila de categorías de Inicio sigue asomando a 390 × 844 y 360 × 780 (D-63); el precio de la ficha se ve en la primera pantalla a 390 × 844; ninguna palabra se parte a la mitad con la letra al 200 % (e2e); sin scroll horizontal a 320 px con el menú, el panel, el visor y la galería abiertos, con axe en verde; `pnpm verify` en verde. ☐
+
 ## B9 · Pulido, auditoría y lanzamiento — `chore/release-v1`
 **Herramientas:** web-design-guidelines (auditoría completa de `src/`) → Playwright MCP (recorrido final en móvil y escritorio).
 **Incluye:** recorrer el criterio de terminado de `ALCANCE.md` §8, corregir los hallazgos de la auditoría, ajustar Lighthouse, README con capturas y notas de la versión.

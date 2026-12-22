@@ -320,6 +320,9 @@
 
 .plan-sheet-block {
   display: grid;
+  /* minmax(0, 1fr): an auto column grew to its longest word with the text
+     at 200 % (D-84) and pushed the cells past the screen. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   border-top: 1.5px solid var(--color-grafito);
 }
@@ -347,7 +350,8 @@
 
 .plan-name {
   display: block;
-  font-size: 1.5rem;
+  /* Capped by the screen so a name never splits with the text at 200 %. */
+  font-size: min(1.5rem, 8vw);
   font-stretch: 118%;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -360,7 +364,7 @@
   display: block;
   margin: 0;
   color: var(--color-grafito);
-  font-size: 2.125rem;
+  font-size: min(2.125rem, 11vw);
   font-weight: 600;
   line-height: 1.05;
 }
@@ -395,6 +399,7 @@
 
 .plan-size {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.625rem;
   min-height: 2.75rem;
@@ -660,7 +665,8 @@
 .space-title {
   margin: 0 0 0.375rem;
   padding-inline: 0.25rem;
-  font-size: 1.5rem;
+  /* Grows with the text up to the width of the sheet (D-84). */
+  font-size: min(1.5rem, 8.5vw);
   font-stretch: 118%;
   font-weight: 650;
   letter-spacing: -0.02em;
