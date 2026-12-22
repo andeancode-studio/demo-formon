@@ -12,6 +12,7 @@
  */
 import { Picture } from 'astro:assets';
 import portada from '../../assets/portada.jpg';
+import { placeholder } from '../media/placeholder';
 import Button from '../ui/Button.astro';
 
 interface Props {
@@ -32,6 +33,9 @@ const LEFT = 418;
 const RIGHT = 1569;
 const MID = (LEFT + RIGHT) / 2;
 const DIM_Y = 367;
+// The cover's color and blurred mini until the photo arrives (D-100). It
+// is the LCP: it never fades in.
+const cover = await placeholder(portada, { blur: true });
 ---
 
 <section class="hero" aria-labelledby="portada-titulo">
@@ -51,7 +55,7 @@ const DIM_Y = 367;
     </div>
   </div>
 
-  <div class="figure">
+  <div class="figure" {...cover}>
     {/* AVIF first, WebP for browsers without it (D-81). */}
     <Picture
       src={portada}

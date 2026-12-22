@@ -18,6 +18,7 @@ import {
 } from '../../domain/catalog';
 import { measureNames } from '../../domain/measure-names';
 import { PRICE_ON_REQUEST, formatCop } from '../../domain/money';
+import { placeholder } from '../media/placeholder';
 import WoodSwatch from '../ui/WoodSwatch.astro';
 
 interface Props {
@@ -30,6 +31,8 @@ interface Props {
 const { furniture, eager = false, headingLevel = 'h3' } = Astro.props;
 const [cover] = furniture.images;
 if (!cover) throw new Error(`${furniture.slug}: needs an image`);
+// Only the color on the cards, to keep the catalog's HTML light (D-100).
+const frame = await placeholder(cover.src);
 const price = getLowestPriceFrom(furniture);
 /** "Desde $1.850.000", the figure in the condensed cut (D-72). */
 const priceText = (value: number | null) =>
@@ -64,7 +67,7 @@ const widthLabel =
     class="link"
     data-vt-card={getFurniturePath(furniture)}
   >
-    <span class="frame">
+    <span class="frame" {...frame}>
       <Image
         src={cover.src}
         alt=""
@@ -131,6 +134,8 @@ const widthLabel =
   .frame {
     display: block;
     overflow: clip;
+    /* Under the photo's own color from the build (D-100). */
+    background: var(--color-aserrin);
   }
 
   .photo {
@@ -139,8 +144,9 @@ const widthLabel =
     height: auto;
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    background: var(--color-aserrin);
-    transition: transform var(--motion-fast) var(--ease-in);
+    transition:
+      transform var(--motion-fast) var(--ease-in),
+      opacity var(--motion-base) var(--ease-out);
   }
 
   /* A dimension line across the photo, as on a drawing: tiza line, oblique
@@ -189,7 +195,9 @@ const widthLabel =
 
   .card:has(.link:focus-visible) .photo {
     transform: scale(1.04);
-    transition: transform var(--motion-base) var(--ease-out);
+    transition:
+      transform var(--motion-base) var(--ease-out),
+      opacity var(--motion-base) var(--ease-out);
   }
 
   /* With a mouse only: a finger gets the press answer instead (D-99). */
@@ -201,7 +209,9 @@ const widthLabel =
 
     .card:hover .photo {
       transform: scale(1.04);
-      transition: transform var(--motion-base) var(--ease-out);
+      transition:
+        transform var(--motion-base) var(--ease-out),
+        opacity var(--motion-base) var(--ease-out);
     }
   }
 

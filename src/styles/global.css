@@ -264,6 +264,20 @@
   background-color: color-mix(in srgb, var(--color-aserrin) 50%, transparent);
 }
 
+/*
+ * Images arrive over their own color (D-100): the box around them carries
+ * the average color (and, for large photos, a blurred mini) from the build;
+ * a lazy image still on its way waits transparent and fades in (the
+ * script in BaseLayout marks it). The LCP image is eager: never marked.
+ */
+[data-placeholder] img {
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+
+[data-placeholder] img[data-arriving] {
+  opacity: 0;
+}
+
 /* <Picture> wraps the <img> in a <picture> (D-81): a block, so the img
    keeps its width, ratio and absolute position. Not `display: contents`:
    Chromium then loads the lazy images inside right away. */

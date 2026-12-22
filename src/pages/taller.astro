@@ -15,8 +15,16 @@ import { WORK } from '../data/work';
 import { SHOP, keepTimeTogether } from '../domain/shop';
 import { mapLinks } from '../domain/town-map';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { placeholder } from '../components/media/placeholder';
 
 const links = mapLinks(SHOP.mapPin);
+// Each photo's color and blurred mini while it loads (D-100), on its
+// <picture>, which is exactly as large as the image.
+const [behind1, behind2, behind3] = await Promise.all(
+  [taller1, taller2, taller3].map((image) =>
+    placeholder(image, { blur: true }),
+  ),
+);
 ---
 
 <BaseLayout
@@ -43,6 +51,7 @@ const links = mapLinks(SHOP.mapPin);
       loading="eager"
       fetchpriority="high"
       class="wide-photo"
+      pictureAttributes={behind1}
     />
     {/* D-81: stock photos of another workshop, said where they are seen. */}
     <figcaption class="photo-note px-page md:px-0">Foto de ejemplo</figcaption>
@@ -72,6 +81,7 @@ const links = mapLinks(SHOP.mapPin);
         sizes="(min-width: 64rem) 36rem, 100vw"
         loading="lazy"
         class="story-photo"
+        pictureAttributes={behind2}
       />
       <figcaption class="photo-note">Foto de ejemplo</figcaption>
     </figure>
@@ -91,6 +101,7 @@ const links = mapLinks(SHOP.mapPin);
         sizes="(min-width: 64rem) 30rem, 100vw"
         loading="lazy"
         class="legal-photo"
+        pictureAttributes={behind3}
       />
       <figcaption class="photo-note">Foto de ejemplo</figcaption>
     </figure>
@@ -223,7 +234,6 @@ const links = mapLinks(SHOP.mapPin);
     height: auto;
     aspect-ratio: 3 / 2;
     object-fit: cover;
-    background: var(--color-aserrin);
   }
 
   .block {
@@ -267,7 +277,6 @@ const links = mapLinks(SHOP.mapPin);
     height: auto;
     aspect-ratio: 3 / 2;
     object-fit: cover;
-    background: var(--color-aserrin);
   }
 
   .legal-text {

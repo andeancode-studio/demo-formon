@@ -20,6 +20,7 @@ import {
   imageCaption,
   type FurnitureImage,
 } from '../../domain/catalog';
+import { placeholder } from '../media/placeholder';
 import ImageViewer from '../viewer/ImageViewer.astro';
 
 interface Props {
@@ -32,6 +33,10 @@ interface Props {
 const { images, name, tall = false } = Astro.props;
 if (images.length === 0) throw new Error(`${name}: needs at least one image`);
 const many = images.length > 1;
+// Each photo's color and blurred mini while it loads (D-100).
+const behind = await Promise.all(
+  images.map((image) => placeholder(image.src, { blur: true })),
+);
 const viewerId = 'fotos-mueble';
 const viewerItems = images.map((image) => ({
   src: image.src,
@@ -61,6 +66,7 @@ const viewerItems = images.map((image) => ({
           aria-haspopup="dialog"
           data-viewer-open={viewerId}
           data-index={index}
+          {...behind[index]}
         >
           <span class="sr-only">Ver en grande: </span>
           <Picture
@@ -256,7 +262,6 @@ const viewerItems = images.map((image) => ({
     height: auto;
     aspect-ratio: 3 / 2;
     object-fit: cover;
-    background: var(--color-aserrin);
   }
 
   .thumbs {

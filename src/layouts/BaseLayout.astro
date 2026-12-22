@@ -160,6 +160,19 @@ Astro.csp?.insertScriptHash(cspHash(SPECULATION_RULES));
       // iOS draws :active (the press answer, D-99) only on a page that
       // listens to touches. Passive: it never delays the scroll.
       document.addEventListener('touchstart', () => {}, { passive: true });
+
+      // A lazy image still on its way fades in over its color when it
+      // arrives (D-100). Only those: what is already there stays still, and
+      // without JavaScript every image simply appears.
+      for (const image of document.querySelectorAll<HTMLImageElement>(
+        '[data-placeholder] img[loading="lazy"]',
+      )) {
+        if (image.complete) continue;
+        image.toggleAttribute('data-arriving', true);
+        const arrived = () => image.removeAttribute('data-arriving');
+        image.addEventListener('load', arrived, { once: true });
+        image.addEventListener('error', arrived, { once: true });
+      }
     </script>
   </body>
 </html>

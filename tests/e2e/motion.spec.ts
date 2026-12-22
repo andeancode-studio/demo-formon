@@ -523,3 +523,88 @@ test.describe('the press answer (D-99)', () => {
     await row.release();
   });
 });
+
+test.describe('images arrive over their color (D-100)', () => {
+  /** The background of each box that carries a placeholder. */
+  const boxes = (page: Page) =>
+    page.locator('[data-placeholder]').evaluateAll((elements) =>
+      elements.map((element) => {
+        const style = getComputedStyle(element);
+        return {
+          color: style.backgroundColor,
+          blurred: style.backgroundImage.startsWith('url("data:image/svg+xml,'),
+          card: element.matches('.frame'),
+        };
+      }),
+    );
+
+  test('every photo has its own color; the large ones, a blurred mini', async ({
+    page,
+  }) => {
+    // If Astro stops giving the file of an image, these boxes go missing.
+    for (const [path, large] of [
+      ['/', 2],
+      ['/catalogo/comedores/comedor-clasico', 1],
+      ['/taller', 3],
+    ] as const) {
+      await page.goto(path);
+      const found = await boxes(page);
+      expect(found.filter((box) => box.blurred).length).toBeGreaterThan(
+        large - 1,
+      );
+      for (const box of found) {
+        expect(box.color).not.toBe('rgba(0, 0, 0, 0)');
+        // The cards carry only the color, to keep the catalog light.
+        expect(box.blurred).toBe(!box.card);
+      }
+    }
+    await page.goto('/catalogo');
+    const cards = await boxes(page);
+    expect(cards.length).toBeGreaterThan(10);
+    // Each one its own: not one color for all.
+    expect(new Set(cards.map((box) => box.color)).size).toBeGreaterThan(5);
+  });
+
+  test('a lazy photo waits transparent over its color and fades in', async ({
+    page,
+  }) => {
+    // Holds the workshop photos until the test lets them go.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/_astro\/taller-2\..*\.(avif|webp)$/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/taller');
+    const photo = page.locator('.story-photo');
+    await photo.scrollIntoViewIfNeeded();
+    await expect(photo).toHaveAttribute('data-arriving', '');
+    await expect(photo).toHaveCSS('opacity', '0');
+    release();
+    await expect(photo).not.toHaveAttribute('data-arriving');
+    await expect(photo).toHaveCSS('opacity', '1');
+  });
+
+  test('the main photo of the page never fades', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.hero .figure .photo')).not.toHaveAttribute(
+      'data-arriving',
+    );
+    await expect(page.locator('.hero .figure .photo')).toHaveCSS(
+      'opacity',
+      '1',
+    );
+  });
+});
+
+test.describe('images without JavaScript (D-100)', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('they simply appear, over their color', async ({ page }) => {
+    await page.goto('/taller');
+    const photo = page.locator('.story-photo');
+    await photo.scrollIntoViewIfNeeded();
+    await expect(photo).not.toHaveAttribute('data-arriving');
+    await expect(photo).toHaveCSS('opacity', '1');
+  });
+});
