@@ -3,7 +3,7 @@
 > Bloques en orden, cada uno con su objetivo, las herramientas que usa y su criterio de terminado. Un bloque = una rama = un issue = un PR.
 > **Los prompts para Claude Code no van aquí:** se preparan en el chat de decisiones al empezar cada bloque, según cómo vaya el proyecto.
 > Versión 1.4 · 21-dic-2026 · Meta inicial: v1.0.0 el 13-dic; **v1.0.0 lista el 21-dic** (B4 a B9b se ampliaron tras las pruebas con personas) · Sesiones: lunes, miércoles y viernes, 5–10 p. m.
-> **Estado:** B0 a B9b terminados; B9 (lanzamiento) en el PR de `chore/lanzamiento`. Lo que sigue está en [Lo siguiente](#lo-siguiente).
+> **Estado:** `v1.0.0` publicada (B0 a B9b); B9c (el movimiento, `v1.1.0`) en el PR de `feat/b9c-movimiento`. Lo que sigue está en [Lo siguiente](#lo-siguiente).
 
 ## Calendario
 
@@ -144,14 +144,16 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 
 Después de la `v1.0.0`. Cada bloque sigue el mismo flujo (issue, rama, plan, PR) y antes de empezarlo se decide en el chat de decisiones lo que haga falta en `DECISIONES.md` y `DISENO.md`.
 
-### B9c · El movimiento — se publica como `v1.1.0`
-**Herramientas:** frontend-design → Playwright MCP (360, 390, 1366 × 768, 1920 × 1080 y 2560 × 1440; con `prefers-reduced-motion`) → web-design-guidelines.
-**Incluye:** solo CSS y SVG, sin GSAP (D-22) y sin dependencias nuevas:
-1. Transiciones entre páginas.
-2. La foto que viaja de la tarjeta del catálogo a la ficha.
-3. La animación de las miniaturas de la galería.
-4. El menú del celular que crece desde su botón.
-5. Las imágenes con su color mientras cargan.
+### B9c · El movimiento — `feat/b9c-movimiento`, se publica como `v1.1.0`
+**Herramientas:** frontend-design → Playwright MCP (360, 390, 1366 × 768, 1920 × 1080 y 2560 × 1440; con y sin `prefers-reduced-motion`; CPU limitada) → web-design-guidelines.
+**Incluye** (`DISENO.md` §6 v2.18, D-95 a D-101): solo CSS, SVG y JavaScript mínimo, sin GSAP (D-22); única dependencia nueva, `sharp` en desarrollo (D-100):
+1. El sistema de movimiento: tres duraciones y tres curvas, y lo que ya se movía alineado con ellas.
+2. Transiciones entre páginas, la foto que viaja de la tarjeta a la ficha, la raya que viaja y la precarga con *speculation rules*.
+3. Las tarjetas del catálogo (la foto que se acerca y la cota resaltada) y el precio que cambia con un fundido.
+4. El plano que se ajusta a las medidas nuevas, con una señal sin movimiento si se pide menos movimiento.
+5. El menú y el panel que crecen desde su botón, el desenfoque en el PC y la respuesta al toque.
+6. Las imágenes con su color mientras cargan.
+7. El paso del cotizador con dirección.
 
 **Terminado cuando:** con `prefers-reduced-motion` no se mueve nada; las cifras de PageSpeed Insights en el sitio publicado no bajan, medidas igual que en D-92; sin saltos de diseño (CLS 0); el foco y el botón Atrás siguen funcionando; `pnpm verify` en verde.
 
