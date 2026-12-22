@@ -2082,6 +2082,12 @@ function Review({
             Se abre WhatsApp con el mensaje listo. Tú eliges el chat y lo
             envías.
           </p>
+          {/* Where the data goes, right where the doubt comes up (D-88). */}
+          <p class="q-hint q-privacy-hint">
+            El mensaje sale desde tu WhatsApp; este sitio no lo guarda ni lo
+            envía a ningún servidor.{' '}
+            <a href="/privacidad">Aviso de privacidad</a>
+          </p>
           {children}
           <ul class="q-edit">
             {([1, 2, 3, 4] as const).map((step) => (

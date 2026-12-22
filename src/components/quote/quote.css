@@ -1016,6 +1016,10 @@ button.q-step-link:hover .q-step-label {
   margin-top: 0.5rem;
 }
 
+.q-privacy-hint {
+  font-size: 0.9375rem;
+}
+
 .q-edit {
   display: grid;
   margin: 1.25rem 0 0;

@@ -132,6 +132,13 @@ test.describe('cotizador (RF-05 a RF-08)', () => {
     await expect(
       page.getByRole('article', { name: 'Nota de pedido' }),
     ).toContainText('Comedor clásico');
+    // Where the data goes, next to the button (D-88).
+    await expect(
+      page.getByText('El mensaje sale desde tu WhatsApp', { exact: false }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Aviso de privacidad' }),
+    ).toHaveAttribute('href', '/privacidad');
     // The piece on screen carries the reference price of the order (D-72).
     await expect(page.locator('.q-strip')).toContainText(
       'Desde $3.800.000 cada uno',
