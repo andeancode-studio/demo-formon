@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 const PAGES = [
   '/',
   '/privacidad',
+  '/creditos',
   '/taller',
   '/catalogo',
   '/catalogo/comedores',

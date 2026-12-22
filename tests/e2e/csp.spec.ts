@@ -101,6 +101,7 @@ test.describe('CSP sin violaciones (D-85)', () => {
     '/catalogo/comedores',
     '/taller',
     '/privacidad',
+    '/creditos',
     '/no-existe',
   ]) {
     test(`${path} carga sin violaciones`, async ({ page }) => {

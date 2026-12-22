@@ -1,0 +1,17 @@
+---
+/**
+ * Credits and licenses (D-91). The text is in CreditsNotice; this page
+ * only places it.
+ */
+import CreditsNotice from '../components/credits/CreditsNotice.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Créditos y licencias | Formón"
+  description="De dónde vienen las fotos, el mapa, la tipografía y el código de este sitio de demostración, con sus licencias."
+>
+  <article class="px-page py-16 md:py-24">
+    <CreditsNotice />
+  </article>
+</BaseLayout>
