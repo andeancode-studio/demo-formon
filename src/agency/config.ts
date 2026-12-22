@@ -21,7 +21,7 @@ export const agency = {
     controller:
       'Responsables: Juan Camilo Urrea García y Samuel Giraldo Villada, personas naturales que trabajan bajo el nombre AndeanCode, con domicilio en Rionegro, Antioquia, Colombia.',
     /** Date of the last change to the notice and the policy (D-77). */
-    updated: '19 de diciembre de 2026',
+    updated: '21 de diciembre de 2026',
   },
   /**
    * Visit tracking (?r=) is not in v1.0 (D-77, P-02). The privacy notice

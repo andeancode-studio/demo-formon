@@ -96,8 +96,9 @@ export const AGENCY_TEXTS = {
     },
     analytics: {
       heading: 'Analítica de Cloudflare',
-      // Always shown: Formón loads Web Analytics only in production (D-77).
-      text: 'Para saber cuántas visitas recibe y qué tan rápido carga, el sitio publicado usa Cloudflare Web Analytics, que carga un pequeño script desde los servidores de Cloudflare. Cloudflare declara que este servicio no usa cookies ni recoge datos personales de los visitantes.',
+      // Always shown: Formón loads Web Analytics only in production (D-77),
+      // and never with GPC or "Do Not Track" (D-87).
+      text: 'Para saber cuántas visitas recibe y qué tan rápido carga, el sitio publicado usa Cloudflare Web Analytics, que carga un pequeño script desde los servidores de Cloudflare. Cloudflare declara que este servicio no usa cookies ni recoge datos personales de los visitantes. Si su navegador envía la señal Global Privacy Control o «Do Not Track», el sitio no carga este script.',
     },
     cloudflarePolicy: 'Política de privacidad de Cloudflare',
     policy: {
