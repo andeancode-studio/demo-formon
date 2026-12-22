@@ -24,10 +24,19 @@ function devOnlyPages(): AstroIntegration {
   };
 }
 
+/**
+ * The public address of the site (D-86), from the SITE_URL environment
+ * variable (set in Workers Builds), so the domain can change (P-06) without
+ * touching the code. Canonical links, link previews, the sitemap and
+ * robots.txt come from it. `new URL` stops the build if it is not a URL.
+ */
+const site = new URL(
+  process.env.SITE_URL || 'https://demo-formon.andeancode.workers.dev',
+).origin;
+
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
-  // Public URL; sitemap and canonical links need it.
-  site: 'https://demo-formon.andeancode.workers.dev',
+  site,
   // 100 % static: every page is HTML generated at build time (D-05).
   output: 'static',
   // Two pages with the same URL (or two catalog entries with the same id)
