@@ -124,6 +124,13 @@ Según `claude/herramientas-diseno-web.md`: **diseñar → construir → verific
 **Incluye:** un solo momento tipográfico fuerte (H2 en 28/36) y sin bordes de color a la izquierda como adorno (D-82); lo repetido o que compite, plegado o quitado sin quitar funciones (D-82); las dos primeras pantallas de la ficha: el precio junto al nombre, la barra que se esconde mientras se ve el botón de la página y los tonos en 3 + 2 con su descripción (D-83); las palabras que no se cortan con la letra al 200 % (D-84).
 **Terminado cuando:** la primera fila de categorías de Inicio sigue asomando a 390 × 844 y 360 × 780 (D-63); el precio de la ficha se ve en la primera pantalla a 390 × 844; ninguna palabra se parte a la mitad con la letra al 200 % (e2e); sin scroll horizontal a 320 px con el menú, el panel, el visor y la galería abiertos, con axe en verde; `pnpm verify` en verde. ☐
 
+## B9b · Seguridad, privacidad y rendimiento — `feat/b9-seguridad`
+**Por qué:** la revisión cruzada contra Musgo (respuestas de Juan Camilo del 19-dic, fuera del repositorio) encontró que Formón no tenía CSP ni encabezados de seguridad, se dejaba indexar, cargaba la analítica al principio sin mirar las señales de privacidad y publicaba el precio de un paquete de la agencia (D-85 a D-91).
+**Herramientas:** Playwright MCP (consola y capturas con el menú, el panel, el visor y el diálogo del cotizador abiertos) → web-design-guidelines sobre los archivos tocados.
+**Incluye:** CSP con `security.csp` y `public/_headers` (D-85); `noindex`, `X-Robots-Tag` y `robots.txt` con los rastreadores de vista previa, Googlebot y Bingbot (D-86); la analítica después del LCP y sin GPC ni DNT (D-87); el aviso de privacidad y la línea junto al botón de WhatsApp (D-88); los textos de la agencia de Musgo y sin precios de la agencia (D-89); "IVA incluido" (D-90); `/creditos` (D-91); `SITE_URL` (D-86).
+**Después, a mano:** en Workers Builds, la variable `SITE_URL` (opcional mientras sea `workers.dev`); tras el merge, revisar en el sitio publicado los encabezados (`curl -I`), que no haya cookies y la vista previa en WhatsApp.
+**Terminado cuando:** `csp.spec.ts` en verde (sin violaciones de la CSP); la única petición a otro dominio es la analítica; `pnpm verify` en verde. ☐
+
 ## B9 · Pulido, auditoría y lanzamiento — `chore/release-v1`
 **Herramientas:** web-design-guidelines (auditoría completa de `src/`) → Playwright MCP (recorrido final en móvil y escritorio).
 **Incluye:** recorrer el criterio de terminado de `ALCANCE.md` §8, corregir los hallazgos de la auditoría, ajustar Lighthouse, README con capturas y notas de la versión.
