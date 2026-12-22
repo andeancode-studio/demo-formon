@@ -145,10 +145,13 @@
     background-color: color-mix(in srgb, var(--color-tiza) 22%, transparent);
   }
 
+  /* ::backdrop is not matched by * and does not inherit from its element:
+     without it the fade behind the panel and the quote dialog stays. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
-    *::after {
+    *::after,
+    ::backdrop {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }

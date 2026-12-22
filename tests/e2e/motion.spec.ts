@@ -338,6 +338,23 @@ test.describe('the price that changes with the wood (D-97)', () => {
   });
 });
 
+/**
+ * Playwright has no option for prefers-reduced-transparency yet; Chromium's
+ * DevTools protocol does. It is set both ways: Chromium follows the
+ * system's (Windows' "transparency effects" off says reduce; Linux, as in
+ * the CI, says no-preference). One call sets every feature it needs, since
+ * each call replaces the ones before.
+ */
+async function emulate(page: Page, features: Record<string, string>) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setEmulatedMedia', {
+    features: Object.entries(features).map(([name, value]) => ({
+      name,
+      value,
+    })),
+  });
+}
+
 test.describe('what opens from its button (D-99)', () => {
   /** The transitions running on an element and its backdrop, by property. */
   const running = (page: Page, selector: string) =>
@@ -413,15 +430,78 @@ test.describe('what opens from its button (D-99)', () => {
     await expect(panel).toBeHidden();
   });
 
-  test('without motion, they appear and go at once', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    await page.locator('[data-demo-panel-button]').click();
-    const panel = page.locator('#demo-panel');
-    await expect(panel).toBeVisible();
-    await expect(panel).toHaveCSS('transform', 'none');
+  /**
+   * The longest transition or animation an element and its backdrop would
+   * run from their current state, in seconds.
+   */
+  const longestMotion = (page: Page, selector: string) =>
+    page.locator(selector).evaluate((element) =>
+      Math.max(
+        ...[getComputedStyle(element), getComputedStyle(element, '::backdrop')]
+          .flatMap((style) => [
+            style.transitionDuration,
+            style.animationDuration,
+          ])
+          .flatMap((list) => list.split(','))
+          .map(parseFloat),
+      ),
+    );
+
+  /**
+   * Opens, closes, and checks that nothing moved either way: the open
+   * state's durations rule the opening and the closed state's the closing.
+   * Not a stopwatch: one frame with the blur, drawn without a GPU, can take
+   * 50 ms, and Playwright's round trips add to it.
+   */
+  async function appearsAndGoesAtOnce(
+    page: Page,
+    selector: string,
+    open: () => Promise<void>,
+  ) {
+    const element = page.locator(selector);
+    await open();
+    await expect(element).toBeVisible();
+    expect(await longestMotion(page, selector)).toBeLessThan(0.001);
     await page.keyboard.press('Escape');
-    await expect(panel).toBeHidden({ timeout: 100 });
+    await expect(element).toBeHidden();
+    expect(await longestMotion(page, selector)).toBeLessThan(0.001);
+  }
+
+  test.describe('without motion, they appear and go at once', () => {
+    // As on Linux (the CI): no less transparency asked, so the blur is on.
+    test.beforeEach(async ({ page }) => {
+      await emulate(page, {
+        'prefers-reduced-motion': 'reduce',
+        'prefers-reduced-transparency': 'no-preference',
+      });
+    });
+
+    test('the panel', async ({ page }) => {
+      await page.goto('/');
+      await appearsAndGoesAtOnce(page, '#demo-panel', () =>
+        page.locator('[data-demo-panel-button]').click(),
+      );
+    });
+
+    test('the quote dialog', async ({ page }) => {
+      await page.goto('/cotizar?mueble=comedor-clasico');
+      await expect(page.locator('astro-island')).not.toHaveAttribute('ssr');
+      await appearsAndGoesAtOnce(page, '.q-dialog-wood', () =>
+        page
+          .getByRole('button', {
+            name: 'Ver la veta del nogal cafetero de cerca',
+          })
+          .click(),
+      );
+    });
+
+    test('the menu', async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'The menu is the phone’s');
+      await page.goto('/catalogo');
+      await appearsAndGoesAtOnce(page, '#menu-celular', () =>
+        page.getByRole('banner').getByRole('button', { name: 'Menú' }).click(),
+      );
+    });
   });
 });
 
@@ -430,30 +510,18 @@ test.describe('the blur behind (D-99)', () => {
     page
       .locator('#demo-panel')
       .evaluate((e) => getComputedStyle(e, '::backdrop').backdropFilter);
-  /**
-   * Playwright has no option for this preference yet; Chromium's DevTools
-   * protocol does. It is set both ways: Chromium follows the system's
-   * (Windows' "transparency effects" off says reduce).
-   */
-  const transparency = async (page: Page, value: string) => {
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send('Emulation.setEmulatedMedia', {
-      features: [{ name: 'prefers-reduced-transparency', value }],
-    });
-  };
-
   test('from 48 rem the page behind the panel blurs; on the phone, no', async ({
     page,
     isMobile,
   }) => {
-    await transparency(page, 'no-preference');
+    await emulate(page, { 'prefers-reduced-transparency': 'no-preference' });
     await page.goto('/');
     await page.locator('[data-demo-panel-button]').click();
     expect(await backdrop(page)).toBe(isMobile ? 'none' : 'blur(6px)');
   });
 
   test('with less transparency asked, no blur', async ({ page }) => {
-    await transparency(page, 'reduce');
+    await emulate(page, { 'prefers-reduced-transparency': 'reduce' });
     await page.goto('/');
     await page.locator('[data-demo-panel-button]').click();
     expect(await backdrop(page)).toBe('none');
