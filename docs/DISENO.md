@@ -253,7 +253,7 @@ Están en `src/styles/global.css` y, para el JavaScript (el plano), en `src/doma
 
 ### 6.2 Reglas
 
-- **Solo `transform` y `opacity`** (y `filter` solo en el fondo del panel en el PC). Nada que cambie el tamaño o la posición en el flujo: sin saltos (CLS 0).
+- **Solo `transform` y `opacity`** (y `filter` solo en el fondo del panel en el PC). Nada que cambie el tamaño o la posición en el flujo: sin saltos (CLS 0). Única excepción: el desplegable de las secciones dentro del menú (`grid-template-rows`, D-74), que ocurre dentro del diálogo y no mueve la página.
 - **Interrumpible:** el estado de la interfaz se anima con transiciones CSS (que se devuelven desde donde van), nunca con `@keyframes`; el plano, desde el punto en que va. Si la persona vuelve a tocar, responde al instante. Un cambio de página se cancela al primer toque o tecla.
 - **Un solo movimiento por lugar.** Si algo ya se mueve, lo de al lado no.
 - **Lo que no cambia no se mueve:** al cambiar de página, el encabezado, la franja y el botón de WhatsApp se quedan quietos; solo cambia el contenido.

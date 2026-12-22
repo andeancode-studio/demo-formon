@@ -207,8 +207,8 @@
    change is noticed (D-55). Reduced motion turns both off globally. */
 .plan-redraw {
   animation:
-    plan-redraw 250ms ease-out,
-    plan-flash 600ms ease-out;
+    plan-redraw var(--motion-slow) var(--ease-out),
+    plan-flash var(--motion-slow) var(--ease-out);
 }
 
 @keyframes plan-redraw {
@@ -469,7 +469,7 @@
   background: var(--color-papel);
   appearance: none;
   cursor: pointer;
-  transition: background-color 150ms;
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .plan-switch input::after {
@@ -481,7 +481,8 @@
   height: 1.0625rem;
   border-radius: 50%;
   background: var(--color-grafito);
-  transition: transform 150ms;
+  /* The knob only slides: no stretch (D-99). */
+  transition: transform var(--motion-base) var(--ease-out);
 }
 
 .plan-switch input:checked {
@@ -926,7 +927,7 @@
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 150ms;
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .plan-write:hover {

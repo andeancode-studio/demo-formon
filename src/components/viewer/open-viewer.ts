@@ -11,6 +11,7 @@ import PhotoSwipe, { type SlideData } from 'photoswipe';
 // As URLs, not imports: an imported CSS would be linked by every page.
 import photoswipeCss from 'photoswipe/style.css?url';
 import viewerCss from './viewer.css?url';
+import { EASING, MOTION_MS } from '../../domain/motion';
 import {
   counterText,
   isZoomed,
@@ -151,9 +152,12 @@ function start({ id, data, index, opener }: OpenOptions): void {
     secondaryZoomLevel: (levels) => tapZoomLevel(levels.fit),
     maxZoomLevel: (levels) => maxZoomLevel(levels.fit),
     showHideAnimationType: reduce ? 'none' : thumb ? 'zoom' : 'fade',
-    showAnimationDuration: reduce ? 0 : 250,
-    hideAnimationDuration: reduce ? 0 : 200,
-    zoomAnimationDuration: reduce ? 0 : 280,
+    // The motion tokens (DISENO.md §6.1): the photo travels from the page
+    // and back, and zooms where it is.
+    showAnimationDuration: reduce ? 0 : MOTION_MS.slow,
+    hideAnimationDuration: reduce ? 0 : MOTION_MS.base,
+    zoomAnimationDuration: reduce ? 0 : MOTION_MS.base,
+    easing: `cubic-bezier(${EASING.inOut.join(', ')})`,
     // Our own buttons, with the look of D-75.
     arrowPrev: false,
     arrowNext: false,

@@ -57,6 +57,17 @@
   --text-h1--line-height: 1;
   --text-h1-lg: 4.5rem; /* 72 */
   --text-h1-lg--line-height: 1;
+
+  /* Motion (DISENO.md §6.1, D-95): the only durations and curves of the
+     site. src/domain/motion.ts says the same for the JavaScript, and a test
+     checks they match. In @theme, so Tailwind's ease-* classes are these
+     curves too. */
+  --motion-fast: 120ms; /* a tap, a color, whatever leaves, the price */
+  --motion-base: 220ms; /* whatever enters: menu, panel, dialogs */
+  --motion-slow: 320ms; /* only page changes, the travelling photo and mark, the plan */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* enters or answers */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* travels from A to B */
+  --ease-in: cubic-bezier(0.32, 0, 0.67, 0); /* leaves, always with fast */
 }
 
 /* Type roles (§4). Width is Archivo's wdth axis, set with font-stretch. */

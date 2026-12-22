@@ -575,7 +575,7 @@ const quoteLabel =
   }
 
   .menu[open] {
-    animation: menu-in 160ms ease-out;
+    animation: menu-in var(--motion-base) var(--ease-out);
   }
 
   @keyframes menu-in {
@@ -714,7 +714,7 @@ const quoteLabel =
     position: relative;
     width: 1rem;
     height: 1rem;
-    transition: transform 200ms ease-out;
+    transition: transform var(--motion-base) var(--ease-out);
   }
 
   .plus::before,
@@ -742,8 +742,8 @@ const quoteLabel =
     grid-template-rows: 0fr;
     visibility: hidden;
     transition:
-      grid-template-rows 200ms ease-out,
-      visibility 200ms;
+      grid-template-rows var(--motion-base) var(--ease-out),
+      visibility var(--motion-base);
   }
 
   .menu-sub[data-open] {

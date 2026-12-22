@@ -145,9 +145,9 @@ const points = (Object.keys(t.points) as PanelPointId[]).map((id) => {
     color: var(--color-andean-niebla);
     opacity: 0;
     transition:
-      opacity 160ms ease-out,
-      overlay 160ms allow-discrete,
-      display 160ms allow-discrete;
+      opacity var(--motion-base) var(--ease-out),
+      overlay var(--motion-base) allow-discrete,
+      display var(--motion-base) allow-discrete;
   }
 
   .panel:popover-open {

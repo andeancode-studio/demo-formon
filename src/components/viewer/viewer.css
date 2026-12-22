@@ -219,7 +219,7 @@ html:has(.fv) {
   background: #31353a;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 150ms ease;
+  transition: opacity var(--motion-base) var(--ease-out);
 }
 
 /* Above PhotoSwipe's own rule, which shows every control. */

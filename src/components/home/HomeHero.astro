@@ -222,30 +222,32 @@ const DIM_Y = 367;
     font-size: 48px;
   }
 
-  /* "From plan to piece" (D-64): about 2.2 s, once. The trace draws the
+  /* "From plan to piece" (D-64): about 2.2 s, once. Its own choreography,
+     the one exception to the motion durations (DISENO.md §6.1), with the
+     same curves. The trace draws the
      table and fades; the extension lines rise; the dimension line opens
      from the middle; the ticks and the figure land. */
   .trace path {
     stroke-dasharray: 1;
     animation:
-      draw 0.9s cubic-bezier(0.6, 0, 0.3, 1) 0.15s both,
-      fade-out 0.5s ease-in 1.15s both;
+      draw 0.9s var(--ease-in-out) 0.15s both,
+      fade-out 0.5s var(--ease-in) 1.15s both;
   }
 
   .ext {
     transform-box: fill-box;
     transform-origin: bottom;
-    animation: rise 0.35s ease-out 0.95s both;
+    animation: rise 0.35s var(--ease-out) 0.95s both;
   }
 
   .dim path {
     stroke-dasharray: 1;
-    animation: draw 0.6s cubic-bezier(0.3, 0, 0.2, 1) 1.2s both;
+    animation: draw 0.6s var(--ease-in-out) 1.2s both;
   }
 
   .ticks,
   .figure-text {
-    animation: fade-in 0.3s ease-out 1.7s both;
+    animation: fade-in 0.3s var(--ease-out) 1.7s both;
   }
 
   @keyframes draw {

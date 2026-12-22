@@ -63,7 +63,7 @@ const { entries } = Astro.props;
     height: 1rem;
     stroke: var(--color-tiza);
     stroke-width: 2;
-    transition: transform 150ms ease-out;
+    transition: transform var(--motion-base) var(--ease-out);
   }
 
   details[open] svg {

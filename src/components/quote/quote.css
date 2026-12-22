@@ -1048,7 +1048,7 @@ button.q-step-link:hover .q-step-label {
 }
 
 .q-dialog[open] {
-  animation: q-dialog-in 160ms ease-out;
+  animation: q-dialog-in var(--motion-base) var(--ease-out);
 }
 
 @keyframes q-dialog-in {
@@ -1214,7 +1214,7 @@ button.q-step-link:hover .q-step-label {
   border-radius: 50%;
   background: var(--color-papel);
   color: var(--color-grafito);
-  transition: transform 150ms;
+  transition: transform var(--motion-fast) var(--ease-out);
 }
 
 .q-board-zoom:hover .q-board-loupe {
