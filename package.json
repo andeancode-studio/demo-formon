@@ -24,7 +24,7 @@
     "@astrojs/preact": "6.1.7",
     "@astrojs/sitemap": "3.7.8",
     "@tailwindcss/vite": "4.3.5",
-    "astro": "7.5.2",
+    "astro": "7.5.3",
     "photoswipe": "5.4.4",
     "preact": "10.29.8",
     "tailwindcss": "4.3.5"
@@ -39,14 +39,14 @@
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
     "eslint-plugin-jsx-a11y": "6.10.2",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "prettier-plugin-tailwindcss": "0.8.1",
     "sharp": "0.35.6",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.76.0",
+    "typescript-eslint": "8.77.0",
     "vitest": "5.1.2",
-    "wrangler": "4.176.0"
+    "wrangler": "4.177.0"
   }
 }
